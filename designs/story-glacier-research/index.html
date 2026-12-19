@@ -1027,7 +1027,7 @@ legend { padding: 0; font-weight: 600; font-stretch: 87.5%; margin-bottom: var(-
     const drawTl = gsap.timeline({ paused: true });
     fronts.slice(1).forEach((p) => drawTl.fromTo(p, { drawSVG: '0%' }, { drawSVG: '100%', duration: 1, ease: 'none' }));
 
-    let chap = 0, theme = null, curY = null, lakeOn = null, bergsOn = null, chTl = null, loading = false, loadTl = null, advG = null;
+    let chap = 0, theme = null, curY = null, lakeOn = null, bergsOn = null, chTl = null, loading = false, loadTl = null, advG = null, h1Split = null;
 
     const setTheme = (name, instant) => {
       if (name === theme) return;
@@ -1158,7 +1158,7 @@ legend { padding: 0; font-weight: 600; font-stretch: 87.5%; margin-bottom: var(-
       const start = () => {
         if (!loading) return;
         const fontsLate = document.fonts.status !== 'loaded';
-        const h1Split = SplitText.create(h1, { type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: true,
+        h1Split = SplitText.create(h1, { type: 'lines', mask: 'lines', linesClass: 'ln', autoSplit: true,
           onSplit: (self) => { self.masks.forEach((m) => m.classList.add('ln-mask')); gsap.set(h1, { visibility: 'visible' }); return gsap.from(self.lines, { yPercent: 110, duration: 1, ease: 'expo.out', stagger: 0.08, delay: 0.2 }); } });
         if (fontsLate) document.fonts.ready.then(() => h1Split.split());   // started on the 1.2s fallback: re-split once Radio Canada arrives
         loadTl = gsap.timeline({ onComplete: () => { loading = false; advG?.remove(); advG = null; gsap.set(h1, { visibility: 'visible' }); render(st.progress, true); } })
@@ -1181,6 +1181,12 @@ legend { padding: 0; font-weight: 600; font-stretch: 87.5%; margin-bottom: var(-
 
     return () => {   // a media query flipped: back to the static final state
       M.motion = false; M.lenis = null; M.st = null; M.yf = 2026;
+      // Tweens started later by the scroll, a jump or the load are outside the context: stop them and clear what they set.
+      chTl?.kill(); loadTl?.kill?.(); loading = false; h1Split?.revert();
+      const later = [...notes, ...leaders, ...labels.map((l) => l.el), ...stakes.flatMap((t) => [t.g, t.dot]), lakeG, bergsG, cool], marks = $$('.ld path, .ld circle', map);
+      gsap.getTweensOf([...later, ...marks, root]).forEach((t) => t.kill());
+      gsap.set(later, { clearProps: 'opacity,visibility' }); gsap.set(marks, { clearProps: 'all' });
+      labels.forEach((l) => { l.on = null; }); stakes.forEach((t) => { t.s = null; });
       advG?.remove(); ghost.classList.remove('on');
       gsap.ticker.remove(tick);
       gsap.ticker.lagSmoothing(500, 33);

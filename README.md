@@ -23,16 +23,16 @@ designs/<slug>/design.md    metadata and design notes
 designs/<slug>/preview.png  1440x900 capture of the top of the section
 PRINCIPLES.md               the taste behind the collection
 SKILL.md                    instructions for agents using a local clone
-research/                   motion catalogue (published as motion-techniques.md), effects ledger of the retro family, historical plans
+research/                   motion catalogue (published as motion-techniques.md), review process, effects ledger of the retro family, historical plans
 site/                       Astro catalogue, deployed to GitHub Pages
 scripts/shot.sh             screenshot a design with system Chromium
 scripts/check-flows.mjs     node scripts/check-flows.mjs [slug] [--json|--self-test]: fail on dead links, broken flows, console errors
-scripts/motion.mjs          node scripts/motion.mjs <slug|url> <out-dir>: contact sheets of load, scroll and hover frames
+scripts/motion.mjs          node scripts/motion.mjs <slug|url> <out-dir> [--audit]: contact sheets of load, scroll and hover frames; --audit adds the reduced-motion, interrupt, layout-shift, dead-scroll and contrast probes and reduced-motion sheets; --self-test checks the probes (usage at the top of the script)
 ```
 
 ## Contributing a design
 
-Copy `designs/_template/design.md`, read `PRINCIPLES.md`, and build to its quality floor.
+Copy `designs/_template/design.md`, read `PRINCIPLES.md`, and build to its quality floor. Before a design is accepted it passes the review in [`research/review-process.md`](research/review-process.md): a blind critique from screenshots, a motion review for detailed designs, and the checks below.
 
 Checks: `cd site && npm run build` validates every `design.md` (fields, quoted `libraries`, kebab-case tags, `<section>-<subject>` folder names) and runs in CI on every push. `node scripts/check-flows.mjs` (about 25 minutes for the whole collection) is not in CI: run it by hand before a release, or with a slug for one design.
 

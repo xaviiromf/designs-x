@@ -39,8 +39,18 @@ The collection has two tiers. The tier is not a field of its own: it is derived 
 - **Simple** designs use HTML and CSS, with plain JavaScript only where an interaction needs it. Ambient motion is used once at most, to draw attention to the one thing that matters.
 - **Detailed** designs use GSAP and Lenis (pinned versions, listed in `libraries`) and are choreographed end to end: page-load sequence, scroll-driven moments, and a considered response on every interactive item (buttons, links, menus, cards, form controls, cursor). The techniques and recipes live in [motion-techniques.md](https://xaviiromf.github.io/designs-x/motion-techniques.md) (`research/motion-techniques.md` in the repo); the technique codes cited in `design.md` files (MI1, HV2, SC16…) are defined there. Choreography still has one signature moment; everything else supports it. Detailed designs must also: show final states under reduced motion with native scroll; give every hover effect a touch and keyboard equivalent; never hide the native cursor or trap the keyboard; animate only transform, opacity, clip-path and filters; stop Lenis while a menu or dialog is open.
 
+Both tiers follow three more rules:
+
+- **How often a response happens sets its speed.** A change made from the keyboard (arrow keys in tabs or lists, Escape, Enter or Space on a toggle, shortcuts) takes effect at once: no travel, at most a short colour or opacity change. Responses people repeat many times in a visit (nav menus and dropdowns, tabs, filters, CRUD create, edit and delete, form feedback) take about 250 ms or less. This cap is for repeated responses only: longer timings belong to the load sequence, scroll-driven moments and the one signature.
+- **Every animation can be interrupted.** It reverses from where it is instead of jumping to an end state (in GSAP: reverse the timeline, or tween with `overwrite: 'auto'` or `quickTo`), and input is never locked while it runs: no flag that drops clicks or keys. An overlay stops catching clicks as soon as it starts closing, and Escape mid-animation still closes it and returns focus.
+- **No ease-in on arrivals.** Entrances and responses to a press or hover never start slow; an ease-in curve suits only short exits. The curve itself still comes from the design's subject.
+
+Duration bands by purpose are in "Before you animate" (§2.0) of [motion-techniques.md](https://xaviiromf.github.io/designs-x/motion-techniques.md).
+
 ### Words are design
 Copy is specific to the subject and written from the end user's side. Plain verbs, sentence case, no filler, no hype. Buttons say exactly what happens. No lorem ipsum: placeholder copy is real enough to judge the design by.
+
+Avoid the tells of generated copy: the rebuttal pair ("Not a tool. A partner."), buzzwords (seamless, elevate, unlock, next-level) and em dashes stacked through a paragraph.
 
 ## Defaults we avoid
 
@@ -54,6 +64,12 @@ These are the current tells of generated design. They are legitimate for some br
 6. A big number with a small label plus a gradient accent as the default hero.
 7. Accenting a single word of a headline in italic, bold or another colour.
 8. Fade-and-slide-up on every section, hover lift on every card.
+9. A coloured stripe down one side of a rounded card or callout.
+10. Gradient-filled text.
+11. Coloured glows, halos or radial spotlight washes on a dark ground.
+12. The purple-to-blue palette, or cyan on a dark ground.
+13. An icon in a rounded tile above every heading or card title.
+14. Fake liveness: a pulsing "live" dot, a blinking typing cursor, a marquee that scrolls on its own.
 
 ## Quality floor
 
@@ -61,12 +77,17 @@ Every design meets this without announcing it:
 
 - Responsive from 360px to 1600px wide, no horizontal scroll.
 - Semantic HTML: landmarks, real headings in order, real buttons and links.
-- Visible keyboard focus on every interactive element.
-- Text contrast at WCAG AA or better.
+- More space above a heading than below it, so it sits with the text it introduces.
+- Visible keyboard focus on every interactive element. Focus rings and text selection (`::selection`) use the design's own colours.
+- Hover and focus never move neighbouring elements: no change of size, border width or margin that reflows the layout.
+- Text contrast at WCAG AA or better. Secondary text on a coloured ground is a tint or shade of that ground, not a neutral grey.
 - `prefers-reduced-motion` respected.
 - Images and drawings have text alternatives, or are marked decorative.
 - No console errors.
+- No content stays invisible after load, or when JavaScript or a CDN fails. Initial hidden states for animation are set by script, or by CSS scoped to an `html.js` class that the page's script adds and removes at once when a library fails to load; never in plain CSS.
 - No dead ends. Every link, button and form leads somewhere that works, in the same file: an anchor to an element that exists, or a visible in-page result (a confirmation, a panel, a dialog) with a way back. Forms never submit to a server; they handle `submit` in JavaScript and show the outcome. No `href="#"` placeholders and no relative paths to pages that do not exist. External destinations (mailto:, tel:, wa.me, social profiles) are allowed and open with `target="_blank" rel="noopener"`.
+
+Before a design is accepted it also passes the review in [review-process.md](https://github.com/xaviiromf/designs-x/blob/main/research/review-process.md).
 
 ## Styles
 
@@ -90,6 +111,8 @@ When two fit, pick the one a person would name first on seeing the screenshot.
 3. Map the target project's brand onto the `:root` tokens first. Follow **Adapting**.
 4. Replace the copy with the target project's real content. Keep its length and tone roughly the same, or revisit the layout.
 5. Translate to the target stack (React, Vue, Svelte, Tailwind, etc.) only after the tokens and copy are right. Keep the structure and the one bold idea intact.
+
+GSAP is free to use, commercial work included, but it is not open source. It ships under the no-charge [standard licence](https://gsap.com/standard-license), granted by Webflow, which restricts some uses (terms of May 2025, checked December 2026: no use in no-code visual animation tools that compete with Webflow's). A port of a detailed design inherits that licence, so check the current terms before shipping GSAP in a product.
 
 ## The catalogue's fullscreen control is not part of any design
 

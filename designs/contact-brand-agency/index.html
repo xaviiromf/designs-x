@@ -594,10 +594,29 @@
     KB = probe.offsetTop / 100 || .85; // baseline depth in a line-height:1 box
     markA.style.fontSize = fs;
   }
+  // wide screens: the art's height is set, never tweened. The glide is drawn with a clip-path on the art and the
+  // sheet and a transform on what sits under the art; layout changes at the start and end of a glide, never per frame
+  const below = [...$$('.legend, .spec, .sheet__note', sheet), CROSS[2], CROSS[3]];
+  const fit = { h: 0, L: 0, tw: null }; // h: the height on screen, L: the laid-out height (never less than h)
+  const drawFit = () => {
+    const cut = fit.L - fit.h;
+    art.style.clipPath = sheet.style.clipPath = cut > .5 ? `inset(0 0 ${cut.toFixed(1)}px 0)` : '';
+    gsap.set(below, cut > .5 ? { y: -cut } : { clearProps: 'transform' }); // the crosses' own scale and turn are 1 and 0 at rest
+  };
+  const stopFit = () => { if (!fit.tw) return; fit.tw.kill(); fit.tw = null; fit.L = fit.h; drawFit(); };
+  function fitArt(H, d) {
+    if (!d) { stopFit(); art.style.height = H ? `${H}px` : ''; return; }
+    if (!fit.tw) fit.h = art.offsetHeight; // mid-glide, the glide goes on from the height on screen
+    else fit.tw.kill();
+    fit.L = Math.max(fit.h, H); art.style.height = `${fit.L}px`;
+    fit.tw = gsap.to(fit, { h: H, duration: d, ease: 'expo.out', onUpdate: drawFit,
+      onComplete: () => { fit.tw = null; fit.L = H; art.style.height = `${H}px`; drawFit(); } });
+    drawFit();
+  }
   // phones keep the CSS height, so the field under the sheet never moves while the name is typed
   const measureArt = () => {
     Wa = art.clientWidth;
-    if (!wideMQ.matches) { if (libs) gsap.killTweensOf(art); art.style.height = ''; Ha = art.clientHeight; }
+    if (!wideMQ.matches) { fitArt(0, 0); Ha = art.clientHeight; }
   };
 
   function compute() {
@@ -625,8 +644,7 @@
   function place(d = 0) {
     const g = geo = compute();
     if (wideMQ.matches) {
-      if (anim() && d) gsap.to(art, { height: g.H, duration: d, ease: 'expo.out', overwrite: 'auto' });
-      else { if (libs) gsap.killTweensOf(art); art.style.height = `${g.H}px`; }
+      fitArt(g.H, anim() ? d : 0);
     }
     // received: the frame closes on the ink of the letters, padded by a quarter x
     const hug = received, pad = g.u / 4;

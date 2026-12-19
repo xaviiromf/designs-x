@@ -29,6 +29,14 @@ What breaks the design if changed: proportions, relationships, the bold idea, ac
 
 Optional; expected in detailed designs (non-empty `libraries`). The load sequence, scroll moments and interactive responses, with their reduced-motion and touch fallbacks. Technique codes (MI1, SC16…) refer to [motion-techniques.md](https://xaviiromf.github.io/designs-x/motion-techniques.md).
 
+A table works well when there are many moments. The Role column is optional: `entrance` (arrives once, on load or scroll), `response` (answers a hover, press, focus or key), `signature` (the one bold moment), `exit` (leaves: a closing menu or dialog, a removed record).
+
+| Animation | Role | Technique | Trigger | Timing | Reduced motion |
+|---|---|---|---|---|---|
+| Headline lines rise | entrance | TX1 | Load | 0.6s, lines 0.08s apart | Visible |
+| Primary button press | response | MI1 | `pointerdown` (Enter or Space: colour only) | 0.12s | The same |
+| Menu closes | exit | NV1 | Close button, Escape | 0.2s, all items together | Instant |
+
 ## Lineage
 
 Optional. Where the design came from: series, briefs, revisions it went through.

@@ -57,7 +57,7 @@ Everything is built in one `gsap.matchMedia`, with separate `add()` calls for mo
 | Guides, frame, squares, ghost letters | SC16 + letter drop | Art at bottom 95%, so phones see it play; +.45 on load | guides clip-path inset .9s expo.out; frame edges scaleX/Y .9s; squares .4s back.out(2); letters yPercent -40 .5s back.out(1.4) | Static |
 | Field rules draw | SC16 | Load t.85, then batch at top 92% | `--rx` 0 to 1, .7s expo.out | Static |
 | New letters drop (signature) | Letter drop | Typing (rAF-throttled) | .45s back.out(1.4), stagger .03 for pasted runs | Instant |
-| Wordmark resizes, frame and readout follow | FLIP + measured tween | Typing, resize, send | .5s / .6s expo.out, readout snap .1; desktop art height .6s | Instant |
+| Wordmark resizes, frame and readout follow | FLIP + measured tween | Typing, resize, send | .5s / .6s expo.out, readout snap .1; desktop art height .6s, drawn with a clip-path on the art and sheet and a transform on what sits below (the height itself is set, never tweened) | Instant |
 | Outline lens | CU4 | Fine pointer over the art | position quickTo .25s power3.out; radius 0 to 60px .35s expo.out on enter, back on leave or window blur | Off, toggle only |
 | Outline view | Clip-path circle + MI2 label | Click | grows .6s expo.out from the button; shrinks .45s power2.inOut | Instant |
 | Sheet lines, counter | MI2 | Chip change, 40 characters | masked swap .3s cubic-bezier(.65,0,0,1) | Instant |

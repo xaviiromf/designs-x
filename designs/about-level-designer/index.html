@@ -1462,17 +1462,20 @@
 
   /* ---------- The camera on the minimap: the block of the part on screen ---------- */
   const mm = $('.mm'), mmLinks = $$('.mm a'), parts = mmLinks.map((a) => $(a.getAttribute('href')));
-  let nowAt = -1;
+  let nowAt = -1, tops = [];
+  // Scrolling only compares scrollY with the part tops, which are measured again when the page's size changes.
   const spot = () => {
-    const line = innerHeight * .4;
+    const line = scrollY + innerHeight * .4;
     let i = 0;
-    parts.forEach((p, j) => { if (p.getBoundingClientRect().top <= line) i = j; });
+    tops.forEach((t, j) => { if (t <= line) i = j; });
     if (i === nowAt) return;
     nowAt = i;
     mm.style.setProperty('--at', i);
     mmLinks.forEach((a, j) => { j === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
   };
+  const measureParts = () => { tops = parts.map((p) => p.getBoundingClientRect().top + scrollY); spot(); };
   window.addEventListener('scroll', spot, { passive: true });
+  new ResizeObserver(measureParts).observe(document.body);
 
   /* ---------- Press states are held for at least --d-press, so a quick tap still shows them ---------- */
   {
@@ -1493,7 +1496,7 @@
   }
 
   /* ---------- First frame: every canvas shows a composed still, with or without the libraries ---------- */
-  const refit = () => { editor.fit(); toy.fit(); word.fit(); if (!root.classList.contains('pin')) storyStill(); spot(); };
+  const refit = () => { editor.fit(); toy.fit(); word.fit(); if (!root.classList.contains('pin')) storyStill(); measureParts(); };
   refit();
   window.addEventListener('resize', refit);
 
@@ -1544,7 +1547,7 @@
 
     /* The story: scroll is the walk. One tile per --step-px of scroll; nothing is drawn unless the step changes. */
     const story = $('.story'), frame = $('.story-pin'), N = dungeon.N;
-    let lastStep = -1, lastW = 0, lastH = 0;
+    let lastStep = -1;
     const walkTo = (p) => {
       const s = clamp(0, N - 1, Math.floor(p / .96 * (N - 1) + 1e-6));
       if (s === lastStep) return;
@@ -1557,7 +1560,6 @@
       lastStep = -1;
       if (ok) story.style.setProperty('--walk', Math.round(N * (parseFloat(css('--step-px')) || 30)) + 'px');
       else { root.classList.remove('side'); story.style.removeProperty('--walk'); storyStill(); }
-      lastW = innerWidth; lastH = innerHeight;
     };
     layout();
     const st = ScrollTrigger.create({
@@ -1565,11 +1567,10 @@
       onUpdate: (self) => { if (root.classList.contains('pin')) walkTo(self.progress); },
       onRefresh: (self) => { if (root.classList.contains('pin')) { lastStep = -1; walkTo(self.progress); } }
     });
-    // Refit when the width or the height really changes (not for a phone's address bar).
-    on(window, 'resize', () => {
-      if (innerWidth === lastW && Math.abs(innerHeight - lastH) < 90) return;
-      layout(); ScrollTrigger.refresh();
-    });
+    // Refit before every refresh. ScrollTrigger's own resize refresh waits until the resize settles and skips a
+    // phone's address bar, so no resize handler of ours refreshes on every event.
+    ScrollTrigger.addEventListener('refreshInit', layout);
+    off.push(() => ScrollTrigger.removeEventListener('refreshInit', layout));
 
     /* The name: its blocks fall into place as the sign-off scrolls into view, then answer the pointer. */
     const rebuild = $('#rebuild');
@@ -1663,8 +1664,8 @@
     const show = (sel) => () => gsap.set(typeof sel === 'string' ? $$(sel) : sel, { clearProps: 'visibility' });
     Promise.all([fontsReady, visible]).then(([how]) => ctx.add(() => {
       if (dead) return;
-      refit(); layout(); ScrollTrigger.refresh();
-      if (how === 'timeout') document.fonts.ready.then(() => { if (!dead) { refit(); layout(); ScrollTrigger.refresh(); } });
+      refit(); ScrollTrigger.refresh(); // refreshInit runs layout()
+      if (how === 'timeout') document.fonts.ready.then(() => { if (!dead) { refit(); ScrollTrigger.refresh(); } });
       if (played || scrollY > 120) { played = true; root.classList.add('go'); return; }
 
       // Split the headline into its lines as laid out, and give each line a hollow box that hugs its capitals.

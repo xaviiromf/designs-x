@@ -1314,6 +1314,14 @@
     afterLayout = () => { lenis.resize(); ScrollTrigger.refresh(); };
 
     let swapTl, sumTl, iceTl, headSplit, alive = true;
+    // the summary box's glide: h is the height on screen, L the laid-out height (never less than h)
+    const sumFit = { tw: null, el: null, below: [], k: [], h: 0, L: 0, r: '0px' };
+    const sumBelow = el => { const b = []; for (let n = el.nextElementSibling; n; n = n.nextElementSibling) b.push(n); return [...b, $('.nav', form), $('#direct')]; };
+    const drawSum = () => {
+      const cut = sumFit.L - sumFit.h;
+      sumFit.el.style.clipPath = cut > .5 ? `inset(0 0 ${cut.toFixed(1)}px 0 round ${sumFit.r})` : '';
+      sumFit.below.forEach((b, i) => gsap.set(b, cut > .5 ? { y: -cut * sumFit.k[i] } : { clearProps: 'transform' }));
+    };
     const STEP = .09, SPREAD = .7;
     // inverse of power2.inOut: the time at which a front that eases in and out reaches a fraction f of the way
     const inv = f => f < .5 ? Math.sqrt(f / 2) : 1 - Math.sqrt((1 - f) / 2);
@@ -1381,16 +1389,22 @@
       glyph(row) { const p = $('.g1', row); if (p && p.getAttribute('d')) gsap.fromTo(p, { drawSVG: '0%' }, { drawSVG: '100%', duration: .6, ease: 'power2.out' }); },
       // TR1 in place: the text is swapped at once (screen readers and layout get it), the old lines are kept
       // on top as a hidden copy that rolls out while the new lines roll in, and the box eases to its new height.
+      // The height is never tweened: the box is laid out at the larger of the two heights and clipped to the one on
+      // screen, and what sits below it moves by transform, each by the share of the change it really moves.
       text(el, lines, delay = 0) {
+        const hv = sumFit.tw ? sumFit.h : el.offsetHeight; // mid-glide, the next glide starts from the height on screen
         sumTl && sumTl.progress(1).kill();
-        $$('.sum-old', el).forEach(o => o.remove()); gsap.set(el, { clearProps: 'height' });
-        const h0 = el.offsetHeight, old = document.createElement('div');
+        $$('.sum-old', el).forEach(o => o.remove()); el.style.height = '';
+        const old = document.createElement('div');
         old.className = 'sum-old'; old.setAttribute('aria-hidden', 'true'); old.append(...el.childNodes);
         fillLines(el, lines); el.append(old);
-        const h1 = el.offsetHeight;
-        gsap.set(el, { height: h0 });
-        sumTl = gsap.timeline({ delay, onComplete() { old.remove(); gsap.set(el, { clearProps: 'height' }); } })
-          .to(el, { height: h1, duration: .45, ease: 'power2.inOut' }, 0)
+        const h1 = el.offsetHeight, below = sumBelow(el), top = () => below.map(b => b.getBoundingClientRect().top);
+        const t1 = top(); el.style.height = `${hv}px`; const tv = top();
+        Object.assign(sumFit, { el, below, h: hv, L: Math.max(hv, h1), r: getComputedStyle(el).borderTopLeftRadius,
+          k: t1.map((t, i) => Math.abs(h1 - hv) < 1 ? 0 : (t - tv[i]) / (h1 - hv)) });
+        el.style.height = `${sumFit.L}px`; drawSum();
+        sumTl = gsap.timeline({ delay, onComplete() { old.remove(); sumFit.tw = null; sumFit.L = sumFit.h; el.style.height = ''; drawSum(); } })
+          .add(sumFit.tw = gsap.to(sumFit, { h: h1, duration: .45, ease: 'power2.inOut', onUpdate: drawSum }), 0)
           .to($$('.ln > span', old), { yPercent: -100, autoAlpha: 0, duration: .2, ease: 'power2.in' }, 0)
           .fromTo($$(':scope > .ln > span', el), { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: .6, ease: 'expo.out', stagger: .05 }, .18);
       },

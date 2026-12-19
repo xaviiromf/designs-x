@@ -9,7 +9,7 @@ Read `PRINCIPLES.md` first. Two rules from it govern everything here:
 - **Motion answers people.** Motion that responds to an action is welcome when it shows what changed. Ambient motion is used once per design at most.
 - **Default 8 is a tell.** "Fade-and-slide-up on every section, hover lift on every card" is what generated design looks like. A design uses one motion idea as its bold element and keeps the rest quiet.
 
-How to read an entry: **Sees** is what the user perceives. **Recipe** is a precise build. **Timing** gives easing and duration ranges. **Fits** lists designs-x section types (including the proposed new ones in section 5). **Polished / cheap** is the quality bar. **Reduced motion** and **Touch** are mandatory fallbacks. **Seen on** names sites from the sample (short names, see section 1).
+How to read an entry: **Sees** is what the user perceives. **Recipe** is a precise build. **Timing** gives easing and duration ranges; section 2.0 says which end of a range to use. **Fits** lists designs-x section types (including the proposed new ones in section 5). **Polished / cheap** is the quality bar. **Reduced motion** and **Touch** are mandatory fallbacks. **Seen on** names sites from the sample (short names, see section 1).
 
 Labels in the collection: a design that ships plain JavaScript gets the orange "uses JavaScript" underline. A design that loads GSAP, Lenis or any other runtime library gets the red underline and lists the library in `design.md` frontmatter (`libraries: [GSAP 3.15 (ScrollTrigger, SplitText), Lenis 1.3.26]`). Where a technique works in plain CSS or vanilla JS, the entry says so, so a builder can stay orange when the library adds nothing.
 
@@ -122,7 +122,52 @@ What this means for designs-x: GSAP + Lenis is the dominant award stack, but it 
 
 ## 2. Technique catalogue
 
-House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most used curve in the sample), `power3.out`, `power4.inOut` / `expo.inOut` for wipes, `none` for anything scrubbed by scroll. Pick one ease family per design and reuse it; inconsistent easing was the most common cheap tell.
+House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most used curve in the sample), `power3.out`, `power4.inOut` / `expo.inOut` for wipes, `none` for anything scrubbed by scroll. These are the names the recipes happen to use, not a required set: the curve comes from the design's subject (a mechanism snaps, paper drifts, a press thuds). Pick one ease family per design and reuse it; inconsistent easing was the most common cheap tell.
+
+### 2.0 Before you animate
+
+Read this before choosing timings from any entry below. The ranges in the entries describe what the sample did; these rules decide which end of a range a design uses, and they win where an entry disagrees. PRINCIPLES.md and `research/review-process.md` point here for the duration bands.
+
+Sources: the frequency, interruptibility and choreography rules are adapted, in our own words, from Emil Kowalski's public agent skills ([emilkowalski/skills](https://github.com/emilkowalski/skills), MIT). Some review ideas come from [Impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0) and from scroll-craft (the copy-visibility rules in SC3 and the feeling curve below). Nothing is copied from them.
+
+**Roles.** Every animation in a detailed design has one of four roles, the same names as the role column of the `## Motion` table in `design.md`:
+
+- **entrance**: something arrives once, on load or on scroll (the load sequence, a section coming into view);
+- **response**: something answers a person's hover, press, focus or key (a toggle, a tab, a filter, a menu or dialog opening, form feedback);
+- **signature**: the design's one bold motion idea;
+- **exit**: something leaves (a panel closing, a caption swapped out, a dismissed item).
+
+**Frequency sets speed.** A change made from the keyboard (arrow keys in tabs or lists, Escape, Enter or Space on a toggle, shortcuts) takes effect at once: no travel, at most a short colour or opacity change. A `click` fired by Enter or Space has `event.detail === 0`, which lets one handler skip the travel for keyboard users. Responses people repeat many times in a visit (nav menus and dropdowns, tabs, filters, CRUD create, edit and delete, form feedback) stay at or under about 250 ms. Longer timings belong to the load sequence, scroll-driven moments and the one signature.
+
+**Duration bands.** Roughly, by purpose:
+
+| Purpose | Duration |
+|---|---|
+| Press and small feedback (a tick, a badge, a colour change) | about 100–150 ms |
+| Repeated responses (hover, toggles, tabs, nav, CRUD) | about 150–250 ms |
+| One-off panels, dialogs and section entrances | about 300–500 ms |
+| The load sequence and the signature | about 500–800 ms |
+
+If a response repeats, use the lower band. Longer than 800 ms only for the signature or the load sequence, and its text is readable before it finishes. Scrubbed motion follows the scroll and has no duration. Several entrance recipes run a long `expo.out` tail (SC1, TX1, MD1 at 1s or more); with that curve most of the travel is over in the first third, so judge them by when the content is readable, which should fall inside the 300–500 ms band, and keep the tail as settling. Entries whose ranges were written for one-off use carry a "Repeated use" note (NV1 to NV4, HV1, HV2, HV4, CD5 to CD7, CD9, MI2, MI4); in a nav, a list or a CRUD view they take the short band.
+
+**Easing.** No ease-in (`power2.in`, `expo.in`, CSS `ease-in`) on entrances or on responses to a press or hover: a thing that answers a person never starts slow. Ease-in is fine on short exits. Beyond that, the curve comes from the subject, one family per design; no fixed set is imposed.
+
+**Interruptibility.** Every animation can be interrupted, and it reverses from its current value instead of jumping to an end state: play and reverse one timeline (`tl.play()` / `tl.reverse()`), tween with `overwrite: 'auto'`, or drive followers with `quickTo`. Input is never locked: no `isAnimating` flag that drops clicks or keys. An overlay stops catching pointer events (`pointer-events: none`) as soon as it starts closing, and Escape mid-animation still closes it and returns focus. The only accepted lock is the trailing wheel or trackpad inertia of one gesture in a stepped control (SC15, CD2); clicks, keys and buttons still go through.
+
+**Exits** are faster than entrances (roughly two thirds of the time) and happen together, not staggered: a closing menu takes its links with it in one move.
+
+**Choreography.**
+
+- One entrance per container. A container animates in once; do not stack a fade on the container on top of its children's rise.
+- No uniform stagger. A stagger follows reading order or meaning (the headline before its supporting line, the chosen item before its neighbours) and is capped with `stagger: {amount}` so a long list does not take longer than a short one.
+- The load sequence never blocks a button. Calls to action are visible and usable from first paint (LD8); the sequence can dress them but never hide them.
+- Exits happen together and faster than entrances (above).
+- Supporting motion stays quieter than the signature: if two moments compete for attention, tone one down or cut it.
+
+**Planning a detailed design.**
+
+- *Check the signature.* Before choosing it, look at the other detailed designs in the same section (their `## Motion` notes): the same signature technique should not already be another design's signature there. Support techniques can repeat; signatures should not. This is a light version of the retro family's [effects ledger](https://github.com/xaviiromf/designs-x/blob/main/research/effects-ledger.md); there is no ledger for other families yet.
+- *Feeling curve (story and other scroll-led designs).* Before writing the motion plan, write in `design.md` (`## Motion`) a short curve of how the scroll should feel: where it starts, where its single peak sits (for example "at about 60% of the scroll, the movement opens"), and how it settles. Plan scroll lengths around that peak. After building, do a cold scroll-through: someone with fresh eyes, or a fresh subagent that has not read the plan, scrolls the page (or reads the `scroll.png` sheet from `node scripts/motion.mjs <slug> <out-dir>`) and says where the peak felt. If it lands elsewhere, or there is a stretch where nothing changes, fix the lengths before polishing. (The idea comes from scroll-craft.)
 
 ### 2.1 Page load
 
@@ -234,6 +279,7 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 - **Timing:** 1 to 1.5 viewports per chapter; crossfade 0.4 to 0.6s.
 - **Fits:** story, process, features, product hero.
 - **Polished / cheap:** one progress value drives everything; sticky avoids pin-spacer jumps; visible rail; skip link; each chapter readable at rest. Cheap is five stacked pins, equal chapter lengths that flash the last one by, or scrubbed half-visible text.
+- **Copy visibility:** each copy cue has a plateau: it holds at full opacity over a stretch of scroll (a third of its chapter or more), never a fade that peaks for an instant. A hero line is fully visible when the page lands, before any scroll. Middle acts' copy fades out before their stage unpins; only the last act's copy stays on screen as the page moves on. A pinned stage arrives with its background or first copy already showing as it slides in, never an empty frame that fills once the pin starts.
 - **Reduced motion:** unpinned stack of chapter blocks.
 - **Touch:** sticky works with native scroll; shorten chapters.
 - **Seen on:** Sintra, Cowboy, Emotion, Illoca, Matcha Cartel, metic., Gehry, Santioni.
@@ -310,10 +356,10 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 
 #### SC11. CSS progress variable
 - **Sees:** nothing by itself; it lets designers write scroll effects in CSS (`calc(var(--progress) ...)`).
-- **Recipe:** `ScrollTrigger.create({trigger: el, start: 'top bottom', end: 'bottom top', onUpdate: s => el.style.setProperty('--progress', s.progress.toFixed(4))})`. Remap in CSS: `--mapped: max(0, (var(--progress) - .5) / .5)`. Native alternative where supported: `animation-timeline: view()`.
+- **Recipe:** a custom property is inherited, so one set on a section wrapper every frame makes every descendant recalculate its styles every frame. Set it on the smallest element that reads it: `ScrollTrigger.create({trigger: section, start: 'top bottom', end: 'bottom top', onUpdate: s => target.style.setProperty('--progress', s.progress.toFixed(4))})`, where `target` is the element whose transform or opacity uses it. If that element has children, register the property so it stops there: `@property --progress {syntax: '<number>'; inherits: false; initial-value: 0}`. Remap in CSS: `--mapped: max(0, (var(--progress) - .5) / .5)`. When one or two elements move, skip the variable and scrub their transform directly (`gsap.to(el, {yPercent: -20, ease: 'none', scrollTrigger: {..., scrub: true}})`). Native alternative where supported: `animation-timeline: view()` or `scroll()`, which needs no script.
 - **Timing:** n/a.
 - **Fits:** any.
-- **Polished / cheap:** one variable per element, transform and opacity only. Cheap writes many inline styles per frame.
+- **Polished / cheap:** one variable on the element that reads it, transform and opacity only. Cheap sets the variable on a wrapper or `:root` every frame, or writes many inline styles per frame.
 - **Reduced motion:** stop updating, set final values.
 - **Touch:** same.
 - **Seen on:** Locomotive, Lando Norris (data attributes), Delta.
@@ -323,7 +369,8 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 - **Recipe:** `const seq = {f: 0}; gsap.to(seq, {f: frames - 1, snap: 'f', ease: 'none', scrollTrigger: {trigger: wrap, start: 'top top', end: 'bottom bottom', scrub: .3}, onUpdate: () => draw(seq.f)})`. `draw` contain-fits on a canvas with DPR capped at 2 and falls back to the nearest loaded frame. Preload with `decode()` when within 400px of the viewport; a static `<img>` of the last frame sits underneath.
 - **Timing:** about 2/3 of a viewport per 30 frames.
 - **Fits:** story, product hero, features.
-- **Polished / cheap:** never blank, preloaded early. Cheap scrubs `video.currentTime` (stutters) or loads 120 frames on page load.
+- **Video variant:** a scrubbed `<video muted playsinline preload="auto">` can replace the frames if it is encoded for seeking: a keyframe on every frame or every second frame (ffmpeg `-g 1` or `-g 2`) and no audio track (`-an`). Never set `currentTime` straight from the scroll: keep a target time from the trigger's progress and ease the playhead toward it on `gsap.ticker` (`t += (target - t) * (1 - .85 ** gsap.ticker.deltaRatio())`), seeking only when the difference is over about a frame. Provide a portrait encode for narrow screens and choose the source by media query before loading. The poster is the first frame.
+- **Polished / cheap:** never blank, preloaded early. Cheap sets `video.currentTime` raw on a normally encoded video (it stutters, because each seek decodes from a distant keyframe) or loads 120 frames on page load.
 - **Reduced motion:** static last frame.
 - **Touch:** separate portrait frame set.
 - **Seen on:** Nothing, Matcha Cartel, Santioni (inferred).
@@ -393,7 +440,7 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 #### HV1. Two-copy text roll
 - **Sees:** the label slides up out of its line and an identical copy rolls in from below.
 - **Recipe:** CSS only. `a {overflow: hidden; display: inline-grid}`; label and a `::after {content: attr(data-text)}` both in `grid-area: 1/1`; copy starts `translate: 0 100%`. Under `@media (hover: hover) and (pointer: fine)`: on `:hover, :focus-visible`, label `translate: 0 -100%`, copy `translate: 0`. `transition: translate .4s cubic-bezier(.4,0,.1,1)`. Per-character wave: split chars and add `transition-delay: calc(var(--i) * 14ms)`.
-- **Timing:** 0.35 to 0.6s; per-char step 14 to 20ms.
+- **Timing:** 0.35 to 0.6s; per-char step 14 to 20ms. Repeated use: the upper range suits one standalone link or CTA; nav links and lists the pointer crosses often stay at about 0.2 to 0.25s (§2.0).
 - **Fits:** nav, cta, footer, pricing, contact.
 - **Polished / cheap:** pixel-aligned copy, `aria-hidden` duplicate (or the pseudo-element), focus parity, gated by `hover: hover`. Cheap duplicates text in the DOM so screen readers read it twice, or lets the copy show unclipped.
 - **Reduced motion:** colour change only.
@@ -403,7 +450,7 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 #### HV2. Directional underline sweep
 - **Sees:** the underline enters from the left and leaves to the right, as if the pointer passed through.
 - **Recipe:** `a {background: linear-gradient(currentColor, currentColor) 100% 100% / 0 .07em no-repeat; transition: background-size .5s cubic-bezier(.35,0,0,1)} a:hover {background-position: 0 100%; background-size: 100% .07em}`. Marker variant: height 40%, sitting behind the text in an accent tint.
-- **Timing:** 0.3 to 0.5s.
+- **Timing:** 0.3 to 0.5s. Repeated use: in a nav or a long list of links, about 0.2 to 0.25s (§2.0).
 - **Fits:** nav, footer, blog, contact, cta, faq.
 - **Polished / cheap:** thickness in em; exit direction differs from entry. Cheap pops `text-decoration` or animates width.
 - **Reduced motion:** underline shown statically.
@@ -423,7 +470,7 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 #### HV4. Button fill from the entry edge
 - **Sees:** a fill layer sweeps across the button from the side or edge the pointer entered, the label colour flips, an icon turns.
 - **Recipe:** `::before` fill `transform: scaleX(0); transform-origin: var(--from, left)`; on `pointerenter`, set `--from` from `e.clientX < rect.left + rect.width / 2`; hover `scaleX(1)`. Text and icon `z-index: 1`. Scale-background variant: the background layer scales to 1.05 and changes colour while the label stays still. Inset variant: background `inset: 0 -> .125em`.
-- **Timing:** 0.25 to 0.6s; leave slightly faster than enter.
+- **Timing:** 0.25 to 0.6s; leave slightly faster than enter. Repeated use: buttons in a CRUD view or toolbar stay at about 0.2s (§2.0).
 - **Fits:** cta, hero, pricing, contact, crud.
 - **Polished / cheap:** transform-only, one curve, press state distinct. Cheap animates width or uses a bounce.
 - **Reduced motion:** colour change.
@@ -577,17 +624,17 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 #### NV1. Full-screen menu as one reversible timeline
 - **Sees:** the menu panel wipes in (clip-path from the top, or a circle from the button), links rise in a quick stagger, the toggle label swaps from Menu to Close, scroll stops.
 - **Recipe:** `const tl = gsap.timeline({paused: true}).set(panel, {visibility: 'visible'}).fromTo(panel, {clipPath: 'inset(0 0 100% 0)'}, {clipPath: 'inset(0 0 0% 0)', duration: .75, ease: 'expo.inOut'}).from(links, {yPercent: 100, autoAlpha: 0, stagger: .06, duration: .6, ease: 'power3.out'}, '-=.3')`. Open: `tl.timeScale(1).play(); lenis.stop()`; close: `tl.timeScale(1.4).reverse(); lenis.start()` in `onReverseComplete`. Circle variant: `clip-path: circle(0 at <button centre>) -> circle(150vmax at ...)`. Toggle: `aria-expanded`, focus moves into the panel, Escape closes and returns focus, panel `inert` when closed.
-- **Timing:** 0.6 to 0.9s open; close 1.3 to 1.5x faster.
+- **Timing:** 0.6 to 0.9s open; close 1.3 to 1.5x faster. Repeated use: that range is for a menu that is the design's signature. A menu opened throughout a visit opens in about 0.25s, shows at once when opened from the keyboard, and closes in one move with its links rather than replaying their stagger (§2.0).
 - **Fits:** nav.
-- **Polished / cheap:** one timeline killed or reversed on rapid toggles; origin anchored on the button; scroll locked; focus handled. Cheap is a display toggle, or a menu that lets the page scroll behind it.
+- **Polished / cheap:** one timeline reversed from where it is on rapid toggles, never a flag that ignores the click; the panel takes `pointer-events: none` as soon as it starts closing; origin anchored on the button; scroll locked; focus handled. Cheap is a display toggle, or a menu that lets the page scroll behind it.
 - **Reduced motion:** instant show/hide.
 - **Touch:** same (it is the mobile menu).
 - **Seen on:** Archiste, Lando Norris (ellipse), Palaraiffeisen, Lee Holmes, Unseen, Locomotive, Lusion, Alex Van Holtz (circle), Singer, PDA.
 
 #### NV2. Pill nav that morphs
 - **Sees:** a small floating pill scales into the menu panel, or a full-width bar shrinks into a centred pill after the first scroll.
-- **Recipe:** state on an attribute (`data-nav="open"`), CSS transitions on width, height and radius with `cubic-bezier(.625,.05,0,1)`. Scrubbed bar-to-pill: `--header-progress` from `ScrollTrigger.create({start: 0, end: '+=200', scrub: true, onUpdate: ...})`, blur and tint layers separate from the text so text never blurs, CSS transitions disabled inside the header so scrub and transition do not fight.
-- **Timing:** 0.6 to 0.8s, or scrubbed.
+- **Recipe:** state on an attribute (`data-nav="open"`), the panel's visible shape transitions as `clip-path: inset(... round r)` from the pill's box to the panel's, with `cubic-bezier(.625,.05,0,1)` (width and height are layout properties; see anti-pattern 4). Scrubbed bar-to-pill: `--header-progress` from `ScrollTrigger.create({start: 0, end: '+=200', scrub: true, onUpdate: ...})`, blur and tint layers separate from the text so text never blurs, CSS transitions disabled inside the header so scrub and transition do not fight.
+- **Timing:** 0.6 to 0.8s, or scrubbed. Repeated use: a pill opened throughout a visit morphs in about 0.25s; the long range suits a menu that is the signature (§2.0).
 - **Fits:** nav.
 - **Polished / cheap:** one source of truth; closes on route change and Escape. Cheap animates height in JS on every click.
 - **Reduced motion:** instant.
@@ -596,8 +643,8 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 
 #### NV3. Mega-menu with hover intent
 - **Sees:** hovering a top item opens a panel below; rows highlight as the pointer moves through; the panel stays open across the gap.
-- **Recipe:** open on `pointerenter` of trigger or panel; close after a 120ms delayed call that is killed if the pointer returns; `gsap.fromTo(panel, {autoAlpha: 0, y: -6}, {autoAlpha: 1, y: 0, duration: .25, ease: 'power2.out'})`; height between panels `gsap.to(panel, {height: content.scrollHeight, duration: .6, ease: 'expo.out', onComplete: () => panel.style.height = 'auto'})`. Opens on focus too; Escape closes.
-- **Timing:** 0.2 to 0.3s open, 0.15 to 0.25s close.
+- **Recipe:** open on `pointerenter` of trigger or panel; close after a 120ms delayed call that is killed if the pointer returns; `gsap.fromTo(panel, {autoAlpha: 0, y: -6}, {autoAlpha: 1, y: 0, duration: .25, ease: 'power2.out'})`; between panels of different heights, scale a separate background layer (`scaleY` to the measured ratio, `transform-origin: top`, 0.25s) while the content crossfades; never tween `height`. Opens on focus too; Escape closes.
+- **Timing:** 0.2 to 0.3s open, 0.15 to 0.25s close. Repeated use: a mega-menu is opened many times, so stay at the short end (§2.0).
 - **Fits:** nav.
 - **Polished / cheap:** hover intent, invisible bridge, keyboard access. Cheap flickers when crossing the gap.
 - **Reduced motion:** fade only.
@@ -607,7 +654,7 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 #### NV4. Sliding indicator
 - **Sees:** one highlight (pill, underline, background) travels and resizes between options instead of each option lighting up on its own.
 - **Recipe:** one absolutely positioned element; `gsap.to(ind, {x: el.offsetLeft, width: el.offsetWidth, duration: .4, ease: 'power3.out'})`; or `Flip`. Driven by hover, `:focus-visible` and the active state.
-- **Timing:** 0.3 to 0.45s.
+- **Timing:** 0.3 to 0.45s. Repeated use: in nav, tabs and filters about 0.2 to 0.25s; when the arrow keys move the selection, the indicator jumps (§2.0).
 - **Fits:** nav, pricing (billing toggle), faq (tabs), crud (filters).
 - **Polished / cheap:** follows keyboard focus too. Cheap pops per-item backgrounds.
 - **Reduced motion:** jump without travel.
@@ -658,7 +705,7 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 
 #### CD2. Stepped focus carousel (one gesture, one item)
 - **Sees:** wheel, drag or arrow keys move exactly one item; the centre item is large and sharp, neighbours shrink, tilt and dim; the caption swaps in sync.
-- **Recipe:** `state = {pos: 0}`. `Observer.create({target: stage, type: 'wheel,touch,pointer', tolerance: 10, preventDefault: true, onUp: () => step(1), onDown: () => step(-1)})` with a 600ms lock. `step` tweens `gsap.to(state, {pos: target, duration: .8, ease: 'power3.out', onUpdate: layout})`. `layout`: for each item `d = i - state.pos`; `x = d * spacing; scale = 1 - abs(d) * .12; rotateY = clamp(-2, 2, d) * -30; opacity = 1 - clamp(0, 1, abs(d) - 1)`. Keys: ArrowLeft/Right, Home, End. An `aria-live` region announces the item.
+- **Recipe:** `state = {pos: 0}`. `Observer.create({target: stage, type: 'wheel,touch,pointer', tolerance: 10, preventDefault: true, onUp: () => step(1), onDown: () => step(-1)})` with a 600ms lock. `step` tweens `gsap.to(state, {pos: target, duration: .8, ease: 'power3.out', onUpdate: layout})`. `layout`: for each item `d = i - state.pos`; `x = d * spacing; scale = 1 - abs(d) * .12; rotateY = clamp(-2, 2, d) * -30; opacity = 1 - clamp(0, 1, abs(d) - 1)`. Keys: ArrowLeft/Right, Home, End, which step with no travel or a short crossfade (§2.0). An `aria-live` region announces the item.
 - **Timing:** 0.6 to 0.9s per step.
 - **Fits:** portfolio, gallery, product hero, team.
 - **Polished / cheap:** trackpad inertia cannot skip five items; keyboard parity; off-centre items `pointer-events: none`. Cheap maps raw delta to translate or hijacks the whole page.
@@ -689,9 +736,9 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 #### CD5. Flip reflow on filter or view change
 - **Sees:** choosing a filter or switching grid/list moves every item to its new place in one sweep; removed items fade.
 - **Recipe:** `const s = Flip.getState(items); toggle(); Flip.from(s, {duration: .8, ease: 'power3.inOut', stagger: .01, absolute: true, onEnter: el => gsap.fromTo(el, {opacity: 0}, {opacity: 1}), onLeave: el => gsap.to(el, {opacity: 0})})`.
-- **Timing:** 0.6 to 1.2s; stagger 0.01 to 0.03.
+- **Timing:** 0.6 to 1.2s; stagger 0.01 to 0.03. Repeated use: a filter people change often moves in about 0.25s with little or no stagger (§2.0).
 - **Fits:** gallery, portfolio, crud, blog.
-- **Polished / cheap:** tiny stagger reads as one move; input locked only for the duration. Cheap snaps or queues.
+- **Polished / cheap:** tiny stagger reads as one move; a click mid-move takes a new `Flip.getState` where the items are and flips from there, so input is never locked. Cheap snaps or queues.
 - **Reduced motion:** instant.
 - **Touch:** same.
 - **Seen on:** Merci Michel, Podium (inferred), Dardo, Locomotive.
@@ -699,7 +746,7 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 #### CD6. Accordion with real height
 - **Sees:** a row opens smoothly to its content height; the icon turns; other rows close.
 - **Recipe:** CSS: panel wrapper `display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s cubic-bezier(.625,.05,0,1)`, open `1fr`; child `min-height: 0; overflow: hidden`. Or `<details>` plus `interpolate-size: allow-keywords` where supported. After it settles call `lenis.resize()` and `ScrollTrigger.refresh()`. Close faster than open.
-- **Timing:** open 0.4 to 0.8s, close 0.3 to 0.5s.
+- **Timing:** open 0.4 to 0.8s, close 0.3 to 0.5s. Repeated use: an accordion opened row after row (FAQ, CRUD) opens in about 0.25s and closes faster; the longer range suits a single disclosure (§2.0).
 - **Fits:** faq, pricing, features, process, crud.
 - **Polished / cheap:** `aria-expanded`, `inert` on closed panels, no measuring. Cheap uses `max-height` guesses that clip or lag.
 - **Reduced motion:** instant.
@@ -709,7 +756,7 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 #### CD7. Dialog and lightbox open
 - **Sees:** a stage opens from a scaled card or a wipe; the page behind dims and stops scrolling; Escape or Back closes it.
 - **Recipe:** native `<dialog>` with `showModal()`; `dialog::backdrop {background: rgb(0 0 0 / .6); backdrop-filter: blur(4px)}`; `gsap.fromTo(panel, {autoAlpha: 0, y: 12, scale: .98}, {autoAlpha: 1, y: 0, scale: 1, duration: .45, ease: 'expo.out'})`; `lenis.stop()` on open, `lenis.start()` on close; videos load on open.
-- **Timing:** 0.35 to 0.6s in, 0.25 to 0.4s out.
+- **Timing:** 0.35 to 0.6s in, 0.25 to 0.4s out. Repeated use: an edit dialog in a CRUD view opens in about 0.25s; the longer range suits a one-off lightbox (§2.0).
 - **Fits:** portfolio, gallery, pricing, contact, crud.
 - **Polished / cheap:** native focus trap and Escape. Cheap uses a div modal with scroll leaking.
 - **Reduced motion:** fade only.
@@ -729,7 +776,7 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 #### CD9. Tabs with a fixed-height crossfade
 - **Sees:** switching tabs crossfades the content without the layout jumping.
 - **Recipe:** both panels in the same grid cell (`grid-area: 1/1`) so height is the max; `gsap.timeline().to(old, {autoAlpha: 0, y: -4, duration: .15}).fromTo(next, {autoAlpha: 0, y: 4}, {autoAlpha: 1, y: 0, duration: .25, ease: 'power2.out'})`; `role="tablist"`, arrow keys.
-- **Timing:** 0.3 to 0.4s total.
+- **Timing:** 0.3 to 0.4s total. Repeated use: tabs repeat by nature, so overlap the two tweens and keep the swap at or under 0.25s; a change from the arrow keys swaps at once (§2.0).
 - **Fits:** features, pricing, faq, product.
 - **Polished / cheap:** no height jump. Cheap slides for more than 0.4s.
 - **Reduced motion:** instant.
@@ -761,7 +808,7 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 #### MI2. Masked label swap
 - **Sees:** a toggle's word slides up and the new word slides in (Menu / Close, Sound off / on, Copy / Copied); the button keeps its width.
 - **Recipe:** both labels in one grid cell inside `overflow: hidden`; state class translates them `0 -> -100%` and `100% -> 0`, `transition: transform .3s cubic-bezier(.65,0,0,1)`. Reserve width with `min-width` or by measuring the longer label.
-- **Timing:** 0.3 to 0.45s.
+- **Timing:** 0.3 to 0.45s. Repeated use: a toggle label such as Menu / Close swaps in about 0.2s (§2.0).
 - **Fits:** nav, crud, pricing.
 - **Polished / cheap:** width does not jump; `aria-pressed` or `aria-expanded` updates. Cheap swaps text with a reflow.
 - **Reduced motion:** instant swap.
@@ -781,7 +828,7 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 #### MI4. Form feedback
 - **Sees:** labels float above the field when it has focus or a value; a checkbox tick draws; errors appear inline under the field.
 - **Recipe:** `label {transition: transform .2s} .field:focus-within label, input:not(:placeholder-shown) + label {transform: translateY(-1.2em) scale(.8)}`. Tick: SVG path `stroke-dashoffset 1 -> 0`, 0.3s. Error: `aria-invalid`, `aria-describedby`, message reveal `grid-template-rows 0fr -> 1fr`, 0.25s.
-- **Timing:** 0.2 to 0.3s.
+- **Timing:** 0.2 to 0.3s. Repeated use: form feedback stays at or under 0.25s (§2.0).
 - **Fits:** contact, crud, cta (newsletter).
 - **Polished / cheap:** errors never alert; focus returns to the first invalid field. Cheap shakes the whole form.
 - **Reduced motion:** instant.
@@ -1026,10 +1073,10 @@ House easing names used below: `expo.out` (= cubic-bezier(.16,1,.3,1), the most 
 
 #### TR1. Caption swap on index change
 - **Sees:** when the active item changes, the old caption drops out of its mask and the new one rises in, lines staggered.
-- **Recipe:** `tl?.kill(); tl = gsap.timeline().to(lines, {yPercent: 100, autoAlpha: 0, duration: .25, ease: 'power2.in', stagger: .03}).add(setText).fromTo(lines, {yPercent: 100, autoAlpha: 0}, {yPercent: 0, autoAlpha: 1, duration: .6, ease: 'expo.out', stagger: .07})`; announce with `aria-live`.
+- **Recipe:** `tl?.kill(); tl = gsap.timeline().to(lines, {yPercent: 100, autoAlpha: 0, duration: .25, ease: 'power2.in'}).add(setText).fromTo(lines, {yPercent: 100, autoAlpha: 0}, {yPercent: 0, autoAlpha: 1, duration: .6, ease: 'expo.out', stagger: .07})`; announce with `aria-live`.
 - **Timing:** out 0.25s, in 0.5 to 0.6s.
 - **Fits:** gallery, portfolio, testimonials, product.
-- **Polished / cheap:** out faster than in, killed on rapid input. Cheap crossfades two overlapping strings.
+- **Polished / cheap:** out faster than in and all lines together, killed on rapid input. Cheap crossfades two overlapping strings.
 - **Reduced motion:** instant text change.
 - **Touch:** same.
 - **Seen on:** Arc Marumo, Obys, A24, Lee Holmes, Santioni.
@@ -1210,6 +1257,25 @@ Rules that go with the snippet:
 - **Anchors** go through Lenis (`anchors: true` or `lenis.scrollTo`) and move focus to the target.
 - **Feature checks** for anything that needs them: `CSS.supports('clip-path', 'circle(1px at 1px 1px)')`, `'IntersectionObserver' in window`.
 - **`design.md`** for a design using this stack: `js:` describes what the script does, `libraries: [GSAP 3.15 (ScrollTrigger, SplitText), Lenis 1.3.26]`.
+- **Hidden states live under `html.js`.** Initial hidden states are set by script or by CSS scoped to `html.js`, never in plain CSS. The script adds the class and removes it at once if a library is missing, so with no JavaScript or a blocked CDN every element is visible and every control works (anti-pattern 2).
+
+### GSAP API pitfalls
+
+Mistakes the API allows that look fine until a resize, a second tween or a keyboard user finds them:
+
+- **Stacked `from()` tweens.** `from()` and `fromTo()` render their start values immediately (`immediateRender: true` by default). A second `from()` on the same property of the same element reads the first one's start value as its end, so the element never returns to its real state. Use one `fromTo()`, put both in one timeline with explicit values, or give the later tween `immediateRender: false`.
+- **Trigger order.** ScrollTriggers refresh in the order they were created (after any `refreshPriority`, higher first). A pin adds space that moves every trigger below it, so create triggers in page order, top to bottom. Triggers created later, after `fonts.ready` or an image load, that sit above a pin or are pins themselves need a `refreshPriority` (or `ScrollTrigger.sort()`) and a `ScrollTrigger.refresh()` once they exist.
+- **`ScrollTrigger.batch()` callbacks** receive two arrays, `(elements, triggers)`, not a single ScrollTrigger like `ScrollTrigger.create` callbacks. Batch takes no `animation`, `scrub`, `snap` or `toggleActions`: the tween is built inside the callback.
+- **SplitText and kerning.** Characters split into separate elements lose the kerning between them, so the text shifts slightly at the moment of the split. Set `font-kerning: none` on text split into chars (it then looks the same before and after), or accept the shift. Word and line splits keep kerning inside each word.
+- **SplitText and `text-wrap: balance`.** Balanced (or `pretty`) wrapping can break the lines differently once the text is wrapped in split elements, so a line split may not match what was on screen. If lines jump at split time, drop balancing on that element or check the split at two or three widths.
+- **`autoAlpha` drops focus.** At 0 it also sets `visibility: hidden`, which takes the element out of the tab order and drops focus if it was inside. Content a keyboard user can reach before it animates in (scroll reveals, links, buttons) uses `opacity`; keep `autoAlpha` for overlays that should be unreachable while hidden.
+- **Tweens made after setup.** A tween created later in an event handler (click, pointer, key), in a ScrollTrigger callback or after a promise such as `document.fonts.ready` is not recorded by the matchMedia context, so a switch to reduced motion does not revert it. Either it cleans up after itself (`clearProps` on complete, or an end state equal to the CSS state), or the handler is added through the context (`ctx.add('onToggle', fn)`, then call `ctx.onToggle(e)`) and the listener is removed in the cleanup function. Do not create a `gsap.context()` inside a matchMedia callback; the callback already runs in one.
+- **`killTweensOf` with a list.** `gsap.killTweensOf([a, b, c])` removes only those targets from each tween. A multi-target `fromTo()` still in its delay can be left in the timeline half killed: it never plays, yet it is still found by later checks, and the from-state it rendered at once (`immediateRender`, for example `opacity: 0`) stays on screen. Kill whole tweens instead, `gsap.getTweensOf(list).forEach((t) => t.kill())`, and then always set or clear the state you want, since killing a tween never undoes its from-state.
+- **Porting to React.** Use `useGSAP()` from `@gsap/react` (registered with `gsap.registerPlugin(useGSAP)`) with a `scope` ref instead of `useEffect`; it reverts everything on unmount. Wrap event handlers that animate in the hook's `contextSafe()` so their tweens are reverted too. Lenis is created once for the page and still runs on `gsap.ticker`.
+
+### API reference
+
+For API correctness (option names, callback signatures, plugin behaviour), GreenSock's [gsap-skills](https://github.com/greensock/gsap-skills/tree/aed9cfd) repository, pinned at commit `aed9cfd`, is a good reference: `gsap-core`, `gsap-scrolltrigger` and `gsap-plugins` when building; `gsap-react` and `gsap-frameworks` when porting a design to a framework. Read it, do not install it as a skill. This file wins on any conflict: that repo assumes npm or ESM imports (we load pinned UMD builds from jsDelivr), has no Lenis and reaches for `scrollerProxy` (we run Lenis on `gsap.ticker`), uses `duration: 0` for reduced motion (we show final states with native scroll and no Lenis), recommends `autoAlpha` freely (we use `opacity` where focus matters), and suggests GSAP whenever no library is named (simple designs stay CSS). Its `containerAnimation` example is broken; use SC4.
 
 ---
 
