@@ -4,11 +4,13 @@ section: pricing
 subject: Membership plans (day pass, 10-visit card, monthly) for Brickfield Bouldering, a fictional neighbourhood bouldering gym.
 aesthetic: Indoor climbing gym signage. Slate-grey painted plywood, Sharpie ink and hand-torn coloured route-setting tape, laid out like the circuit chart by the front desk.
 mode: light
+style: handmade
 fonts:
   - Archivo, variable wdth 62-125 and wght 100-900 (Google Fonts)
   - Permanent Marker (Google Fonts), plan names on the tape only
 js: Opens a native <dialog> checkout from each buy button (focus moves into it and returns to the button on close), handles its form with preventDefault and shows an in-dialog confirmation with a Back to prices button.
-tags: [pricing, rows, sport, climbing, gym, handwritten, tape, colour-coded, membership, dialog]
+libraries: []
+tags: [rows, sport, climbing, gym, handwritten, tape, colour-coded, membership, dialog]
 use_when:
   - A small physical venue or club (climbing or bouldering gym, dance studio, makerspace, pool) sells two to four plans that differ by how often you come.
   - Each plan can honestly be compared on one number, such as cost per visit or per session.

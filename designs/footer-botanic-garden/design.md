@@ -4,12 +4,13 @@ section: footer
 subject: The site-wide footer of Merrow Park Botanic Garden (fictional, founded 1871), a free city garden run by Dunmore City Council with the Friends of Merrow Park, answering "can I get in, and until when?" for any day of the year and turning regular visitors into members.
 aesthetic: The garden's working materials. A white enamel park-gate sign lettered in Brunswick railing green, a straw daylight band, and one cyclamen accent from what flowers under the cedars in October. Wayfinding sans for everything you use, a book serif for the answer and for botanical names.
 mode: light
+style: clean
 fonts:
   - Literata (Google Fonts, variable opsz 7-72, wght 400-500 roman and italic 400), for the today line, the h2s, membership prices and the italic plant binomials
   - National Park (Google Fonts, variable wght 400-600), for body, links, chart axis and month labels, readout, form controls and buttons
 js: Computes today's opening status and every date on the page from the hours table in the garden's own time zone, draws and drives the year-of-hours chart (load or scroll draw, pointer crosshair that knows which half of a split month it is over, touch drag, month radios with a live readout), draws the structural rules in on scroll, opens the join and topic dialogs, and handles the membership and newsletter forms in place.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText, DrawSVGPlugin), Lenis 1.3.26]
-tags: [footer, opening-hours, chart, svg, membership, newsletter, radio-list, dialog, form, botanic-garden, gsap, lenis, drawsvg, light]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, DrawSVGPlugin)", "Lenis 1.3.26"]
+tags: [opening-hours, chart, svg, membership, newsletter, radio-list, dialog, form, botanic-garden]
 use_when:
   - A place with opening hours that change through the year (gardens, parks, zoos, castles, lidos, ski lifts) and visitors who mostly come to the footer to ask "is it open, and until when?".
   - The hours depend on something drawable (daylight, tides, seasons), so a chart can explain the rule instead of a table of exceptions.

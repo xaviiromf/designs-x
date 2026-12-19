@@ -4,10 +4,12 @@ section: portfolio
 subject: Personal portfolio of Renata Oyarzún, a fictional independent full-stack developer in Concepción, Chile, who maintains two open-source libraries (pliego and ascensor) and takes freelance contracts.
 aesthetic: A developer's own handwriting on lilac-grey paper. Recursive's casual axis for the voice, its linear axis for the data, its mono axis only for real install commands; plum-black ink, two library colours told apart by line style, and one solid red reserved for client work.
 mode: light
+style: clean
 fonts:
   - Recursive, variable wght 300-1000, CASL 0-1, MONO 0-1 (Google Fonts). CASL 1 / 800 for the name and headings, CASL 0 / 400-600 for body, readout and axis ticks, MONO 1 only inside install-command <code>
 js: One script reads DATA and CONTACT at its top, draws the shared-axis timeline as inline SVG with a keyboard and pointer cursor plus a data table, builds the contact and social links (with a prefilled brief in the email and WhatsApp links), and copies install commands with a select-the-text fallback; nothing is sent anywhere.
-tags: [portfolio, personal, developer, freelance, open-source, chart, timeline, inline-svg, interactive, slider, contact-links, social-links, whatsapp, light, variable-font]
+libraries: []
+tags: [personal, developer, freelance, open-source, chart, timeline, inline-svg, interactive, slider, contact-links, social-links, whatsapp, variable-font]
 use_when:
   - One person (or a small studio) wants a portfolio whose evidence is a time series (downloads, sales, clients, publications, followers, anything counted per period).
   - Two or three kinds of activity run in parallel and the point is that they feed each other (open source and client work, teaching and research, commissions and exhibitions).

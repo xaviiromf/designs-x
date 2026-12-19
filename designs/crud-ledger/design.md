@@ -4,11 +4,13 @@ section: crud
 subject: The general journal that Hollis & Pryce, a two-partner UK accounting practice, keeps for its client Fenwick Joinery Ltd while closing the September 2026 books.
 aesthetic: A pale green analysis pad on screen, with printed green ruling, blue-black ledger ink, red ink kept for differences, and the bookkeeper's single and double footing rules.
 mode: light
+style: professional
 fonts:
   - IBM Plex Sans Condensed 400, 500, 600 (Google Fonts)
   - Besley 500, 700 (Google Fonts)
 js: Runs a journal-line CRUD with typed fields (integer entry no., date, chart-of-accounts choice, text, debit and credit parsed into integer pence, VAT choice, reconciled boolean), validation, a details view, edit and cancel, delete with a native confirm dialog and untimed undo, sorting, search, period and account filters, a running balance, and footing totals that stay in view and draw the double rule only when the period balances. Data lives in sessionStorage with an in-memory fallback, a reset and an empty journal action, and runSelfTest() runs at #selftest.
-tags: [crud, accounting, bookkeeping, journal, table, form, double-entry, money, vat, ledger]
+libraries: []
+tags: [accounting, bookkeeping, journal, table, form, double-entry, money, vat, ledger]
 use_when:
   - Professionals post many typed records in a row and one derived total decides whether the work is right (debits and credits, stock in and out, timesheets against a budget).
   - The domain has a paper form or pad that users already trust, and the screen can borrow its ruling and footing.

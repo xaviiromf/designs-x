@@ -4,10 +4,12 @@ section: hero
 subject: Witness Cone, an independent ceramics studio that sells cone 6 glaze recipes, each with its fired test tile.
 aesthetic: Quiet raw-porcelain studio chrome around a real triaxial glaze blend drawn as 21 fired test tiles.
 mode: light
+style: clean
 fonts:
   - Alegreya Sans 400, 500, 800 (Fontsource via jsDelivr; the Google build drops lining figures)
 js: A short script turns tile buttons into in-place picks, computing the picked tile's colourant additions from the triaxial formula and rewriting the recipe beside the triangle, and runs an in-page cart (add, remove, place demo order) plus dialogs for the cart, recipe list and test notes; nothing navigates away or posts to a server.
-tags: [hero, ceramics, craft, shop, colour-blend, data-as-visual, progressive-enhancement]
+libraries: []
+tags: [ceramics, craft, shop, colour-blend, data-as-visual, progressive-enhancement]
 use_when:
   - The product is a set of variants that come from mixing two or three ingredients (glazes, paints, dyes, inks, coffee blends, alloys) and the result is visual.
   - Visitors choose by result, not by name, and every variant can be bought on its own.

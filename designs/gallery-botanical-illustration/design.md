@@ -4,12 +4,13 @@ section: gallery
 subject: The archive of nine watercolour plates by Amalia Ferrán, a fictional Chilean botanical illustrator, drawn from living specimens along the Chilean coastal range between 2017 and 2025.
 aesthetic: A herbarium cabinet rather than a coffee-table botanical book. Cabinet-sage steel, bright mounting sheets, Prussian ink line work, printed specimen labels and folder tabs, with Manuale lettering the flora and Onest doing the archive's working text.
 mode: light
+style: editorial
 fonts:
   - Manuale 400 to 500, roman and italic (Google Fonts, variable)
   - Onest 400 to 600 (Google Fonts, variable)
 js: Draws nine plates as SVG from one data array, runs a stepped carousel whose centre plate inks and paints itself, shows each part's graphite underdrawing under the pointer (or all of it with a toggle), filters a drawer of sheets with a Flip reflow, and opens a plate dialog with a print-price form handled in the page. runSelfTest() runs at #selftest.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText, Observer, Flip, DrawSVGPlugin), Lenis 1.3.26]
-tags: [gallery, detailed, botanical, illustration, archive, herbarium, watercolour, generated-art, svg, carousel, line-draw, filter, flip, dialog, form, light, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, Observer, Flip, DrawSVGPlugin)", "Lenis 1.3.26"]
+tags: [botanical, illustration, archive, herbarium, watercolour, generated-art, svg, carousel, line-draw, filter, dialog, form]
 use_when:
   - A small numbered set of drawn or painted works (plates, prints, drawings, maps) where how a piece is made is part of what people want to see.
   - Each item has real catalogue data worth a label (date, place, medium, size, scale) and deserves a larger view with an enquiry.
@@ -64,6 +65,40 @@ avoid_when:
 - Hidden start states exist only under `html.js`, which is added only when GSAP, ScrollTrigger, SplitText, Observer, Flip, DrawSVGPlugin and Lenis all loaded. Without the libraries the buttons, keys and horizontal wheel step the easel instantly, filters toggle sheets with the live count, the dialog and form work, and the centre plate is shown painted.
 - In the dialog, every layer scales from one origin (`50% 50%`) while it opens; the easel's wash keeps its own bottom-edge origin. Mixing them makes ink and wash slide out of register.
 
+## Motion
+
+Ease family: expo.out for entrances and the wash, power3.out for carousel steps and indicators, power3.inOut for the line draw and Flip, power2.in for exits, none for nothing scrubbed (there are no scrubs). Technique ids refer to `research/motion-techniques.md`. Everything runs in one `gsap.matchMedia` with only `motion` and `reduce` conditions (pointer and width are handled in CSS, so a resize never rebuilds Lenis or kills a signature); Lenis runs from `gsap.ticker` (`autoRaf: false`, `lagSmoothing(0)`), stops while the dialog is open, and is destroyed on cleanup. Under `reduce` there is no Lenis, no hidden state, and every plate is painted.
+
+| Animation | Technique | Trigger | Timing | Reduced motion / touch |
+|---|---|---|---|---|
+| Easel deal: plates glide in from the right and land on Plate 1 | CD2 (`st.pos` from -3) | Load (stage top reaches 85% of the viewport, once), t=0.2 | 1.4s expo.out | Plate 1 centred and painted / same |
+| Caption rises with Plate 1 | TR1 in half | Load, t=0.9 | 0.6s expo.out, stagger 0.07 | Shown at once / same |
+| Plate inks itself, then the wash rises and settles (signature) | DrawSVG + MD1 bottom-edge variant | Load t=1.1; every step (0.3s after it starts); a sheet picked from the drawer (the plate already on the easel drains first, then repaints 0.4s later) | Layers 0.9s power3.inOut, 0.22s apart (stagger 0.15 inside a layer); lettering fades at 0.96s; wash level from 0.7s, 1.4s power2.inOut; wash scale 1.04 to 1, 1.0s expo.out from 0.7s; roundel colour fades in 0.5s once its line ends (1.71s). Deviation from the brief's 0.12s layer gap and 1.0s expo.out fill: at those values the paint covered the flowers and roundel before their ink and the four layers read as one scribble | Painted at once / same |
+| Leaving plate drains back to graphite | Signature support | Step | 0.35s power2.in | Instant / same |
+| Caption lines drop out and rise in | TR1 (SplitText lines with masks) | Every step | Out 0.25s power2.in, stagger 0.03; in 0.6s expo.out, stagger 0.07; killed on rapid input | Instant text change / same |
+| Stepped carousel | CD2 (flat: scale 0.88, opacity 0.55 for neighbours) | Previous, Next, horizontal wheel, swipe or drag (Observer, tolerance 10, dragMinimum 6), arrow keys, Home, End on the focused stage; click on a neighbour | 0.8s power3.out, 600ms gesture lock | Instant / swipe, vertical scroll stays native |
+| Paint lifts off the part under the pointer | Signature read backwards (hit areas per group; replaces CU4) | Mouse over stem, leaf, flower or detail of the centre plate | That part's wash to 0.15 and its pencil line, construction and measurement to 1, 0.3s expo.out in, 0.2s out | Instant / use the toggle |
+| Show and hide underdrawing | Same lift on all four parts + MI2 label swap | Click | Four groups, 0.3s each, 0.08s stagger; label 0.35s expo.out | Instant / this is the touch path |
+| Stage focus | Ring + hint colour | Focus-visible | Hint graphite to ink, 0.2s | Instant / none |
+| Buttons (Previous, Next, Show underdrawing, Open plate, Ask for a price, Close plate) | HV2 rule under the label + MI1 | Hover draws a 2px ink rule from the left and it leaves to the right; focus-visible draws it plus the ring; press scales 0.96; disabled at 45% with no rule | Rule 0.35s expo.out; press 0.12s, release 0.4s power3.out | Instant rule, no scale / press |
+| Masthead links Easel and Drawer | HV2 + NV6 | Hover and focus-visible sweep; click scrolls with Lenis and focuses the section; the current section keeps its underline (IntersectionObserver, rootMargin -40% 0 -55% 0) | Sweep 0.45s; scroll min(1.3s, 0.65s + distance/4000) expo-out | Static underline, immediate scroll / persistent underline on the current section |
+| "Write to Amalia" (masthead and colophon) | HV11 sap-green ellipse | Hover and focus-visible | Draw 0.45s, undraw 0.2s | Shown drawn, no transition / drawn on focus or press |
+| Herbario SGO link | HV2 (the underline gives way to a sweep) | Hover, focus-visible ring | 0.45s | Static / underlined |
+| Drawer tab rail rule draws | SC16 | Scroll, `clamp(top 90%)`, once | 0.9s expo.out | Static / same |
+| Drawer sheets open from the bottom edge | MD1 bottom-edge (the easel wash's direction and ease), ScrollTrigger.batch | Scroll, each sheet's art at `top 88%`, once | clip inset(100% 0 0 0) to 0, scale 1.04 to 1, 1.0s expo.out, stagger 0.08 | Shown / same |
+| Folder-tab indicator slides | NV4 (clip-path, not width) | Click, follows keyboard focus inside the rail, returns on blur | 0.4s power3.out | Jumps / same |
+| Tab hover | HV2 + colour | Hover; focus-visible ring | 0.45s sweep | Static / none |
+| Drawer reflow | CD5 Flip | Filter change, with a polite live count ("4 plates from the forest") | 0.8s power3.inOut, stagger 0.015, absolute on leave; leaving sheets opacity 0 and scale 0.96 in 0.35s power2.in; entering sheets fade in 0.3s and their art opens with the same MD1 bottom-edge reveal after 0.25s | Instant / same |
+| Sheet label rolls from habitat to "Show on the easel" | HV1 | Hover (fine pointer) and focus-visible | 0.45s expo.out | Instant / rolls while pressed |
+| Sheet press | MI1 | Press | 0.97 in 0.12s, release 0.4s | No scale / same |
+| Sheet puts its plate on the easel | Lenis `scrollTo` + CD2 + signature | Click | Scroll min(1.3s, 0.65s + distance/4000); then a 0.9s power3.out step whatever the distance, the signature, and focus on the stage | Immediate scroll, instant step / same |
+| Skip to the drawer | Slide in + Lenis `scrollTo` | Focus; click | translateY 0.3s expo.out; then the scroll and focus on the drawer | Appears instantly, native jump / keyboard only |
+| Plate dialog opens and closes | CD7 + MD1 centre variant | Open plate; Escape, Close, backdrop click, Close plate | Panel autoAlpha 0 and y 12 to rest, 0.45s expo.out; plate clip inset(22%) to 0 with every layer scale 1.08 to 1, 1.2s expo.out; backdrop fade 0.45s; close 0.3s power2.in; Lenis stopped while open | Instant / full-screen sheet under 600px |
+| Close button | Icon rotation + MI1 | Hover and focus-visible rotate 90deg; press | 0.35s power3.out; press 0.94 | No rotation / press |
+| Size cards | MI3 + HV2 on the dimensions | Choose (badge pops, tick draws, border to ink); hover darkens the border and underlines the size | Badge 0.25s overshoot; tick 0.3s; underline 0.45s | Instant / press |
+| Name and email fields | Ink rule draws on focus (MI4 rule; labels stay above the field); errors open by `grid-template-rows` | Focus; submit (focus goes to the first invalid field) | Rule 0.35s expo.out; error 0.25s | Instant / same |
+| Form result | CD9 crossfade in a fixed cell | Valid submit; "Ask about another size" | Out 0.15s, in 0.25s | Instant / same |
+
 ## Adapting
 
 Replace `PLATES` at the top of the script. Each plate needs `no`, `binomial`, `authority`, `common`, `family`, `habitat` (a key of `HABITAT`; `COUNT` holds the live-count wording), `place`, `locality`, `collected`, `year`, the sheet size `w` and `h` in cm, `scale` (1 for life size, 4 for 1:4), `note` (may contain `<i>`), `measures` (text plus the part it belongs to: flower, flower2, leaf, axis, detail), `alt`, and an `art` block. `art.habit` picks the composition (vine, erect, rosette, shrub, branch, scape, infructescence, arching, upright). `leaf.shape` is ovate, lanceolate, linear, strap, obovate, cordate or none; `flower.form` is bell, lily, tube, slipper, cupule, star, drupe, fuchsia or cup4; `detail.kind` is ovary, tepal, flower, pouch, nut, star, coquito, below or capsule. Sizes are in plate units (290 by 420) and colours are pan names (`--pan-*`).
@@ -103,37 +138,3 @@ Retiming or removing effects:
 | `--sheet-ratio`, `--plate-w` | 29:42 and the easel plate width (bounded by viewport width and height) |
 | `--ease-out`, `--ease-follow`, `--ease-sweep`, `--ease-pop` | expo.out, power3.out, the HV2 sweep, the MI3 overshoot |
 | `--dur-fast`, `--dur-mid`, `--dur-slow` | 0.2s, 0.35s, 1s |
-
-## Motion
-
-Ease family: expo.out for entrances and the wash, power3.out for carousel steps and indicators, power3.inOut for the line draw and Flip, power2.in for exits, none for nothing scrubbed (there are no scrubs). Technique ids refer to `research/motion-techniques.md`. Everything runs in one `gsap.matchMedia` with only `motion` and `reduce` conditions (pointer and width are handled in CSS, so a resize never rebuilds Lenis or kills a signature); Lenis runs from `gsap.ticker` (`autoRaf: false`, `lagSmoothing(0)`), stops while the dialog is open, and is destroyed on cleanup. Under `reduce` there is no Lenis, no hidden state, and every plate is painted.
-
-| Animation | Technique | Trigger | Timing | Reduced motion / touch |
-|---|---|---|---|---|
-| Easel deal: plates glide in from the right and land on Plate 1 | CD2 (`st.pos` from -3) | Load (stage top reaches 85% of the viewport, once), t=0.2 | 1.4s expo.out | Plate 1 centred and painted / same |
-| Caption rises with Plate 1 | TR1 in half | Load, t=0.9 | 0.6s expo.out, stagger 0.07 | Shown at once / same |
-| Plate inks itself, then the wash rises and settles (signature) | DrawSVG + MD1 bottom-edge variant | Load t=1.1; every step (0.3s after it starts); a sheet picked from the drawer (the plate already on the easel drains first, then repaints 0.4s later) | Layers 0.9s power3.inOut, 0.22s apart (stagger 0.15 inside a layer); lettering fades at 0.96s; wash level from 0.7s, 1.4s power2.inOut; wash scale 1.04 to 1, 1.0s expo.out from 0.7s; roundel colour fades in 0.5s once its line ends (1.71s). Deviation from the brief's 0.12s layer gap and 1.0s expo.out fill: at those values the paint covered the flowers and roundel before their ink and the four layers read as one scribble | Painted at once / same |
-| Leaving plate drains back to graphite | Signature support | Step | 0.35s power2.in | Instant / same |
-| Caption lines drop out and rise in | TR1 (SplitText lines with masks) | Every step | Out 0.25s power2.in, stagger 0.03; in 0.6s expo.out, stagger 0.07; killed on rapid input | Instant text change / same |
-| Stepped carousel | CD2 (flat: scale 0.88, opacity 0.55 for neighbours) | Previous, Next, horizontal wheel, swipe or drag (Observer, tolerance 10, dragMinimum 6), arrow keys, Home, End on the focused stage; click on a neighbour | 0.8s power3.out, 600ms gesture lock | Instant / swipe, vertical scroll stays native |
-| Paint lifts off the part under the pointer | Signature read backwards (hit areas per group; replaces CU4) | Mouse over stem, leaf, flower or detail of the centre plate | That part's wash to 0.15 and its pencil line, construction and measurement to 1, 0.3s expo.out in, 0.2s out | Instant / use the toggle |
-| Show and hide underdrawing | Same lift on all four parts + MI2 label swap | Click | Four groups, 0.3s each, 0.08s stagger; label 0.35s expo.out | Instant / this is the touch path |
-| Stage focus | Ring + hint colour | Focus-visible | Hint graphite to ink, 0.2s | Instant / none |
-| Buttons (Previous, Next, Show underdrawing, Open plate, Ask for a price, Close plate) | HV2 rule under the label + MI1 | Hover draws a 2px ink rule from the left and it leaves to the right; focus-visible draws it plus the ring; press scales 0.96; disabled at 45% with no rule | Rule 0.35s expo.out; press 0.12s, release 0.4s power3.out | Instant rule, no scale / press |
-| Masthead links Easel and Drawer | HV2 + NV6 | Hover and focus-visible sweep; click scrolls with Lenis and focuses the section; the current section keeps its underline (IntersectionObserver, rootMargin -40% 0 -55% 0) | Sweep 0.45s; scroll min(1.3s, 0.65s + distance/4000) expo-out | Static underline, immediate scroll / persistent underline on the current section |
-| "Write to Amalia" (masthead and colophon) | HV11 sap-green ellipse | Hover and focus-visible | Draw 0.45s, undraw 0.2s | Shown drawn, no transition / drawn on focus or press |
-| Herbario SGO link | HV2 (the underline gives way to a sweep) | Hover, focus-visible ring | 0.45s | Static / underlined |
-| Drawer tab rail rule draws | SC16 | Scroll, `clamp(top 90%)`, once | 0.9s expo.out | Static / same |
-| Drawer sheets open from the bottom edge | MD1 bottom-edge (the easel wash's direction and ease), ScrollTrigger.batch | Scroll, each sheet's art at `top 88%`, once | clip inset(100% 0 0 0) to 0, scale 1.04 to 1, 1.0s expo.out, stagger 0.08 | Shown / same |
-| Folder-tab indicator slides | NV4 (clip-path, not width) | Click, follows keyboard focus inside the rail, returns on blur | 0.4s power3.out | Jumps / same |
-| Tab hover | HV2 + colour | Hover; focus-visible ring | 0.45s sweep | Static / none |
-| Drawer reflow | CD5 Flip | Filter change, with a polite live count ("4 plates from the forest") | 0.8s power3.inOut, stagger 0.015, absolute on leave; leaving sheets opacity 0 and scale 0.96 in 0.35s power2.in; entering sheets fade in 0.3s and their art opens with the same MD1 bottom-edge reveal after 0.25s | Instant / same |
-| Sheet label rolls from habitat to "Show on the easel" | HV1 | Hover (fine pointer) and focus-visible | 0.45s expo.out | Instant / rolls while pressed |
-| Sheet press | MI1 | Press | 0.97 in 0.12s, release 0.4s | No scale / same |
-| Sheet puts its plate on the easel | Lenis `scrollTo` + CD2 + signature | Click | Scroll min(1.3s, 0.65s + distance/4000); then a 0.9s power3.out step whatever the distance, the signature, and focus on the stage | Immediate scroll, instant step / same |
-| Skip to the drawer | Slide in + Lenis `scrollTo` | Focus; click | translateY 0.3s expo.out; then the scroll and focus on the drawer | Appears instantly, native jump / keyboard only |
-| Plate dialog opens and closes | CD7 + MD1 centre variant | Open plate; Escape, Close, backdrop click, Close plate | Panel autoAlpha 0 and y 12 to rest, 0.45s expo.out; plate clip inset(22%) to 0 with every layer scale 1.08 to 1, 1.2s expo.out; backdrop fade 0.45s; close 0.3s power2.in; Lenis stopped while open | Instant / full-screen sheet under 600px |
-| Close button | Icon rotation + MI1 | Hover and focus-visible rotate 90deg; press | 0.35s power3.out; press 0.94 | No rotation / press |
-| Size cards | MI3 + HV2 on the dimensions | Choose (badge pops, tick draws, border to ink); hover darkens the border and underlines the size | Badge 0.25s overshoot; tick 0.3s; underline 0.45s | Instant / press |
-| Name and email fields | Ink rule draws on focus (MI4 rule; labels stay above the field); errors open by `grid-template-rows` | Focus; submit (focus goes to the first invalid field) | Rule 0.35s expo.out; error 0.25s | Instant / same |
-| Form result | CD9 crossfade in a fixed cell | Valid submit; "Ask about another size" | Out 0.15s, in 0.25s | Instant / same |

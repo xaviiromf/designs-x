@@ -4,13 +4,13 @@ section: portfolio
 subject: The portfolio of Mirela Dvořák, a fictional chiptune composer and sound designer in Brno who releases music as bitlark. She writes four-channel tracker music (two pulse channels, a triangle bass, a noise channel) for indie games, and game developers come to hear the range, see how much she has shipped and commission a soundtrack.
 aesthetic: A music tracker on an aubergine screen. A dark well of 32 rows by four channel columns, beat rows a tone lighter, a white-hot pink playhead bar under which the notes become blocks of their channel's hue (yellow, cyan, mint, coral), stepped level meters, buttons whose top edge is a pulse wave, and a form laid out as a short pattern.
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, always at ELSH 2 and ELGR 1 so the modules are square. Used at 700 for the H2, the track sheet's title, the row number in the pattern's readout and the year total in the output chart.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body, 500 for pattern cells and links, 600 for buttons, labels and h3, with tabular-nums in the pattern, the tables, the charts and the form's row numbers.
 js: Parses six 32-row patterns from a DATA constant into a tracker grid, runs a playhead through them on a plain timer at each track's tempo with stepped level meters and optional Web Audio sound (two squares, a triangle, filtered noise), moves an edit cursor by pointer, tap and grid arrow keys, steps the playhead and an order list with the scroll, draws a pickable stacked-bar chart of minutes per year, builds contact links from a CONTACT constant, and handles the track sheet dialog and an enquiry form whose confirmation plays a one-bar fanfare (nothing is sent).
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [portfolio, music, chiptune, tracker, composer, charts, web-audio, grid, dialog, form, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [music, chiptune, tracker, composer, chart, web-audio, grid, dialog, form]
 use_when:
   - A portfolio for someone whose work is a sequence in time that can be shown as rows and channels (a composer, a sound designer, a rhythm-game charter, a lighting programmer), where letting the visitor step through one real piece says more than a list of credits.
   - The owner needs two honest charts (one detailed piece, one yearly output), editable contact links and a short enquiry form in one app-like section.

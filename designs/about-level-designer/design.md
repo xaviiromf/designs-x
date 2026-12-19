@@ -4,12 +4,12 @@ section: about
 subject: "The personal front end of Tomás Ibarra, a fictional freelance level designer in Montevideo who builds grey-box layouts, pacing, secrets and the first hour of play for 2D platformers and top-down adventures, with his studios, games and figures all invented."
 aesthetic: "A tile editor's empty canvas in vermilion. Darker vermilion wells hold a low-resolution grey box the visitor paints, a five-room dungeon walked by scroll, a stepped difficulty curve and a four-layer room; ten tile hues each mark one kind of thing; one pixel monospace carries every word, and everything moves in hard cuts on an 80 ms frame."
 mode: dark
-family: retro
+style: retro
 fonts:
   - "Departure Mono (pinned jsDelivr package @proj-airi/font-departure-mono@0.17.0, SIL Open Font License). The only family, one weight, on its 11px grid: 13.75px for labels, captions, table heads and hints, 16.5px for every running paragraph, 22px for the lede, chapter titles and rule titles, 33px for section headings and the dialog title, and 33/55/66px (44px beside the editor on short wide windows) for the headline. Falls back to the system monospace."
 js: "Runs a tile editor the pointer paints with auto-tiling, walks a marker through a five-room dungeon on a breadth-first route as a pinned scene is scrolled, moves a camera over a minimap of the page, draws a difficulty curve from DATA and contact links from CONTACT, composes a four-layer room through ordered dither, drops the name TOMÁS in blocks, and drives the buttons, fields, bio dialog and level-request form; every flow also works with the libraries blocked."
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [about, personal, level-design, game, tile-editor, auto-tiling, canvas, pointer, pinned-scroll, minimap, chart, dither, dialog, form, monospace, departure-mono, vivid, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [personal, level-design, game, tile-editor, auto-tiling, canvas, pointer, pinned-scroll, minimap, chart, dither, dialog, form, monospace, departure-mono, vivid]
 use_when:
   - "A personal page for someone who builds things out of parts on a grid (levels, maps, type, quilts, circuit boards) and who wants the visitor to try the craft before reading about it."
   - "The person has five clear chapters, a few true figures per project and one playful object from their work; the dungeon, the curve and the layers panel each need real content to mean anything."

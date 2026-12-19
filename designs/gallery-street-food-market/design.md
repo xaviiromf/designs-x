@@ -4,12 +4,13 @@ section: gallery
 subject: The stall gallery for Wharf Street Night Market (fictional), 18 street food stalls in the old tram depot yard at 40 Wharf Street, open Fridays and Saturdays 5 to 11pm, April to October, filterable by cuisine so visitors know which pitches to walk to.
 aesthetic: The depot yard after dark. Wet granite setts for the ground, chalk name boards, cool steel roller shutters, and seven painted awnings carrying all the colour. Sign-writer condensed capitals for names and pitch plates.
 mode: dark
+style: atmospheric
 fonts:
   - Mohave 700 (Google Fonts), condensed sign-writer display for the H2, the stall name boards, the dialog title board and the word "Pitch" on shutter plates
   - Rethink Sans 400/600/700 (Google Fonts), body, chips, aisle headings, meta, prices, and the numerals on the pitch plates (Mohave's zero is slashed) (prices sit right-aligned in their own column, so they line up whether or not tabular figures apply)
 js: Builds the stall fronts, cuisine chips, live count and menu dialog from the STALLS array, runs the shutter roll-up once when the stalls first come into view, and pulls shutters down over stalls that do not match the chosen cuisine; nothing is sent anywhere.
 libraries: []
-tags: [gallery, filter, food, market, street-food, map, wayfinding, inline-svg, dialog, radio-chips, dark, simple]
+tags: [filter, food, market, street-food, map, wayfinding, inline-svg, dialog, radio-chips]
 use_when:
   - A place with fixed physical spots (market pitches, festival stands, fair booths, food hall counters) where filtering should also tell people where to go.
   - A gallery of 8 to 30 vendors or exhibitors with one category to filter on and a short menu or detail each.

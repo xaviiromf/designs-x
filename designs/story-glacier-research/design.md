@@ -4,11 +4,12 @@ section: story
 subject: Tarrant Glacier Station, a fictional research station in the Southern Alps of Canterbury, New Zealand (43°S), whose two-person team has surveyed the glacier front from one rock cairn, T3, every March since 1986, laying down forty years of retreat on one map and opening the record to researchers.
 aesthetic: A glaciologist's retreat-line map. Dated front positions on survey paper, ice-contour blue linework, flagging-tape pink for the newest line, and a ground that turns from snow to glacial-flour silt to moraine till as the years pass. Set in Radio Canada, narrowed on its width axis for map labels and figures.
 mode: light
+style: technical
 fonts:
   - Radio Canada (Google Fonts), variable wdth 75-100, wght 300-700, roman and italic
 js: Lays down the 41 dated front lines from one scroll value and runs the page's controls (year jumps, contents sheet, request dialog, copy citation, 1986 toggle, table); the Motion table lists each behaviour.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText, DrawSVGPlugin), Lenis 1.3.26]
-tags: [story, scroll-story, sticky, pin, map, cartography, annotation, glacier, climate, research, long-term-monitoring, open-data, dialog, form, gsap, lenis, drawsvg, light, detailed]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, DrawSVGPlugin)", "Lenis 1.3.26"]
+tags: [sticky, pin, map, cartography, annotation, glacier, climate, research, long-term-monitoring, open-data, dialog, form]
 use_when:
   - A long-term monitoring record (glacier fronts, coastline, treeline, river channel, shoreline erosion, a dune) whose story is the same measurement repeated over many years from one fixed point.
   - The data fits one drawing that can carry every year at once, so the scroll can build the classic summary diagram line by line and stop on it.

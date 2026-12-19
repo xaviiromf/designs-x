@@ -4,10 +4,12 @@ section: cta
 subject: Wenning Vale Ornithological Society (fictional) asking members and local walkers to sign up for one uncovered survey square in its Winter Bird Count, 9 and 10 January 2027.
 aesthetic: A marked-up survey map. Cool survey paper, OS-style grid blue, organiser's highlighter yellow and blue-black ink, lettered in one humanist sans with a condensed width for map labels.
 mode: light
+style: technical
 fonts:
   - Cabin (Google Fonts, variable with ital, wdth 75-100, wght 400-700)
 js: Choosing a tetrad fills the detail panel under the map and renames the button "Take tetrad K"; submit is handled in JS (no request is sent) and swaps the form for a "Tetrad K is yours" confirmation, with a "Change my tetrad" button that reopens the map and form with the choice kept.
-tags: [cta, sign-up, volunteer, map, grid, radio-group, survey, nature, form]
+libraries: []
+tags: [sign-up, volunteer, map, grid, radio-group, survey, nature, form]
 use_when:
   - The ask is to claim one specific slot from a small, spatial or tabular set (survey squares, allotment plots, stall pitches, litter-pick routes, rota shifts on a grid).
   - Showing which slots are already covered is itself the persuasion ("8 of 25 still need someone").

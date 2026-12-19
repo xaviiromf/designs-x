@@ -4,10 +4,12 @@ section: process
 subject: Wyebank Frame Co. (fictional), a green-oak frame builder in the Welsh Marches, explaining six stages from site survey to raising day to someone thinking about commissioning a house.
 aesthetic: Framing-yard material language. A flat green-oak post with a snapped chalk line and race-knife Roman numerals on blued-whitewash ground, set in one sturdy book serif.
 mode: light
+style: handmade
 fonts:
   - Vollkorn (Google Fonts, variable 400-900 with italics)
 js: One inline script opens the survey-request dialog from the button, validates the three fields, and shows a confirmation inside the dialog; nothing is sent anywhere.
-tags: [process, timeline, craft, building, oak, roman-numerals, sticky-intro, svg]
+libraries: []
+tags: [timeline, craft, building, oak, roman-numerals, sticky-intro, svg]
 use_when:
   - A real, ordered sequence of four to eight stages where the order and the duration of each stage matter.
   - Crafts and trades that have their own counting or marking system (marriage marks, batch numbers, kiln marks) that the numerals can borrow honestly.

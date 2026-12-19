@@ -4,12 +4,13 @@ section: story
 subject: Hollins Road Solar Co-operative, a fictional community energy co-op that owns a 288-panel array on the roof of Hollins Road Baths, explaining to its 236 members how the roof earned £12,980 in the year to 31 March 2026 and where every pound went, with a calculator for what one member's shares paid.
 aesthetic: An array seen against a daylight sky. A clear sky-blue ground, a drawn roof (ridge, parapet, gutter) with silver-framed navy panels, inverter amber and pool-tile teal taken from the kit and the baths underneath; a sturdy slab serif for headings and Mozilla's Fira Sans for everything with a figure in it.
 mode: light
+style: technical
 fonts:
   - Bitter, 600 and 700 (Google Fonts), headings and the result total only, always with lining-nums tabular-nums
   - Fira Sans, 400/500/600 (Google Fonts), body, rail, legend, form and every figure, with tabular-nums
 js: Builds the 288-cell roof from one DATA object (largest-remainder apportionment per chapter), tracks scroll to set the current chapter, rail progress and aria-current, runs the share calculator with in-page validation and result, and console.asserts that every sum and printed figure matches DATA.
 libraries: []
-tags: [story, scroll, sticky, unit-chart, solar, cooperative, community-energy, calculator, form, details, light, simple]
+tags: [scroll, sticky, unit-chart, solar, cooperative, community-energy, calculator, form, details]
 use_when:
   - A member-owned or community organisation explaining where money came from and where it went, in four to six steps that are a real sequence.
   - The subject has one physical thing made of countable units (panels, seats, plots, beds, moorings) that can be repainted to mean something new in each step.
@@ -37,6 +38,17 @@ avoid_when:
 - **No template chrome.** No eyebrow over the H2, no 01-05 on the rail (the `<ol>` already encodes the sequence), no monospace, no arrows on links, no mailto to a made-up address. Radius follows the object: panels 1px, input and button 8px.
 - **No dead ends.** Skip link to `#your-share`, five rail anchors, a `<details>` list, a `novalidate` form handled in JS with in-page errors and an in-page result, "Change the amount" back to the input, and "Back to the start of the story" to `#story-top`. No external links.
 
+## Do not touch
+
+- One roof, repainted. Do not add a second chart or split chapters into separate drawings.
+- The sweep is time-based and triggered by chapter change. Never scrub cell colours with scroll progress; a half-painted roof at rest reads as broken.
+- Counts come from `apportion()` and DATA. Never type a cell count by hand or switch to `Math.round` (Pay would total 289).
+- Prose in normal flow, stage hidden without JS, roof `aria-hidden`, the month list as its text alternative.
+- `lining-nums` on Bitter headings. Without it, 109,400 and £12,980 set in oldstyle figures inside the headings.
+- Amber is a fill only, and it always sits next to navy. On the sky or next to the silver frame it has no contrast.
+- The drawn roof (ridge, parapet, gutter, silver frame gaps). Without it the drawing reads as a generic cell grid.
+- The mobile stage must stay at or under half the viewport at 360x640; check after changing the legend or roof tokens.
+
 ## Motion
 
 Tier: simple. No libraries, no load sequence, no ambient motion (the one allowed slot is left empty on purpose: the sweep already answers the reader's scroll, and an idle sheen would compete with it). All transitions sit inside `@media (prefers-reduced-motion: no-preference)`; under reduce every change is instant with the same end state, and the sticky stage stays. Hover styles sit inside `(hover: hover)`; on touch the underlines are drawn permanently.
@@ -58,17 +70,6 @@ Tier: simple. No libraries, no load sequence, no ambient motion (the one allowed
 | I7 | "Change the amount" hides the result, focuses and selects the input | MI1 press | click | as I5 | no scale |
 
 **Reasoned exceptions.** (R7) The roof repaint animates `background-color` on 288 small elements, which is paint-only (no layout) and runs once per chapter change, never per frame. The transform/opacity-only rule binds Detailed designs; this Simple design takes the exception because a colour change is the meaning of the chart. (R9) SC3's reduced-motion fallback is an unpinned stack; this design keeps the sticky roof and makes every repaint instant instead, because sticky positioning is not motion and an unpinned stack would need five static copies of a 288-cell drawing.
-
-## Do not touch
-
-- One roof, repainted. Do not add a second chart or split chapters into separate drawings.
-- The sweep is time-based and triggered by chapter change. Never scrub cell colours with scroll progress; a half-painted roof at rest reads as broken.
-- Counts come from `apportion()` and DATA. Never type a cell count by hand or switch to `Math.round` (Pay would total 289).
-- Prose in normal flow, stage hidden without JS, roof `aria-hidden`, the month list as its text alternative.
-- `lining-nums` on Bitter headings. Without it, 109,400 and £12,980 set in oldstyle figures inside the headings.
-- Amber is a fill only, and it always sits next to navy. On the sky or next to the silver frame it has no contrast.
-- The drawn roof (ridge, parapet, gutter, silver frame gaps). Without it the drawing reads as a generic cell grid.
-- The mobile stage must stay at or under half the viewport at 360x640; check after changing the legend or roof tokens.
 
 ## Adapting
 

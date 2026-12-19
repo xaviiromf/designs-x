@@ -4,13 +4,13 @@ section: story
 subject: Softlock Week, a seven-day charity speedrun marathon in Gothenburg that raises money for the city's children's hospital fund, told through one run (Lanternfall any% by mossgiant, estimate 11:40, four splits) and ending in a submission form for 2027 and Saturday's schedule.
 aesthetic: Retro platformer broadcast. A plum night ground, a low-resolution side-scrolling stage scaled up in hard pixels, a split timer beside it, brick-tile buttons and gems, with six hues that each mean one thing on the timer or the stage.
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, at ELSH 2 and ELGR 1 so the modules are square. Used at 700 for the H2, the main timer, the calls over the stage, the dialog title, the +1 and the A and B on the controller.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything you read, at 400 for body and 600 for buttons, h3, split names and labels, with tabular figures for every time.
 js: "Draws an original side-scrolling level on a low-resolution canvas and scrubs one run through it with the scroll position (runner, ghost, splits and timer, in both directions), aims the runner's lantern beam at the pointer and twinkles nearby gems, lights a controller diagram from the visitor's own pointer, touch and keys, and runs the load build-in, the brick buttons, the schedule dialog and the in-page run submission (nothing is sent)."
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [story, scroll, speedrun, charity, marathon, game, pixel, canvas, platformer, timer, splits, sticky, form, dialog, dark, gsap, lenis, arcade-series]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [scroll, speedrun, charity, marathon, game, pixel, canvas, platformer, timer, splits, sticky, form, dialog]
 use_when:
   - A story that is a sequence with a clock or a measurable position (a run, a race, a route, a launch, a shift), where scroll progress can honestly be the position.
   - Events, communities or products from games culture that need to explain how something works step by step before asking for a sign-up.

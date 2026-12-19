@@ -4,10 +4,12 @@ section: cta
 subject: Free-trial call to action for Neap, a fictional tide and swell forecast app for small-boat sailors who launch from a slipway.
 aesthetic: Chartplotter night mode. ECDIS night palette (dim deep-water blue, intertidal green, buff ink, chart magenta) with Admiralty chart lettering, where water is sloping type and land is upright.
 mode: dark
+style: atmospheric
 fonts:
   - Spectral, italic 400/500 and upright 400/600 (Google Fonts)
 js: Computes a 72-hour harmonic tide curve for a fictional slipway, draws it as an SVG plot at the measured width, and rewrites the headline with the next daylight window that has enough water and a swell under the limit, for the depth set on a slider. The trial button opens a native dialog with an email form handled in JS (nothing is submitted), which swaps to an in-place confirmation and closes back to the forecast.
-tags: [cta, free-trial, interactive, data-viz, svg, tide, sailing, marine, chart, dark, serif, italic]
+libraries: []
+tags: [free-trial, interactive, data-viz, svg, tide, sailing, marine, chart, serif, italic]
 use_when:
   - The product answers one concrete question with data, and a live sample answer is the best argument for signing up (forecasts, availability, schedules, conditions).
   - The audience can read a simple time-series plot and cares about a threshold ("enough water", "enough snow", "under budget").

@@ -4,9 +4,11 @@ section: hero
 subject: Calder Metro, the transit authority of a fictional mid-size city, announcing that its new light-rail Line 5 opens on Saturday 28 November 2026.
 aesthetic: In-car strip map and platform-column signage, enamel white with one line colour, set in a highway-sign typeface.
 mode: light
+style: clean
 fonts:
   - Overpass (Google Fonts, weights 400, 500, 700, 800)
 js: Opens two native dialogs (plan a trip, opening weekend timetable) and fills them from the station list in the markup; submitting the planner shows the journey time in place.
+libraries: []
 tags: [transit, wayfinding, diagram, public-sector, launch, accessibility, dialog]
 use_when:
   - Announcing a route, line, itinerary or any real ordered sequence of places where position and time matter.

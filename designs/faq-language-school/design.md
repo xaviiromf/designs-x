@@ -4,12 +4,13 @@ section: faq
 subject: Questions and answers for Escuela Ascensor, a fictional Spanish immersion school with homestays on Cerro Concepción, Valparaíso, Chile.
 aesthetic: A linguist's interlinear gloss on the lilac lime-wash of Valparaíso's hills. SIL's own typefaces (Gentium for the Spanish and its glosses, Andika for the school's English), blue-black ink, the ultramarine of a linguist's pen for glosses, and painted-house aqua only where you act.
 mode: light
+style: editorial
 fonts:
   - Gentium Book Plus 400 and 400 italic (Google Fonts)
   - Andika 400 and 700 (Google Fonts)
 js: Collapses the shipped-open answers into an accordion whose rows spread their Spanish words apart and unfold a word-by-word gloss, probes a Spanish word's gloss on hover or tap and every gloss carrying a grammatical term from the key, opens and closes all 14 rows, routes in-page links to the right row or heading with focus moved, checks the question form inline and swaps in an in-page confirmation, and runs the GSAP and Lenis choreography (load build, rotating phrase with a Pause button, scrubbed reverse build of the hero, heading reveals, edge-aware fills) with final states under reduced motion; nothing is sent anywhere.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText), Lenis 1.3.26]
-tags: [faq, accordion, open-all, language-school, education, travel, interlinear-gloss, typography, rotating-phrase, pointer, form, light, gsap, lenis, scrolltrigger, splittext, detailed]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText)", "Lenis 1.3.26"]
+tags: [accordion, open-all, language-school, education, travel, interlinear-gloss, typography, rotating-phrase, pointer, form]
 use_when:
   - An FAQ for anything taught or translated (language schools, translation services, interpreters, travel courses), where showing the second language is the product.
   - The section has one shared worry that can be put as a single sentence, and 8 to 20 real questions in 3 to 6 topics.
@@ -51,37 +52,6 @@ Everything else repeats that idea at a small scale or stays quiet:
 - **Closed rows reserve no gloss width.** `.gw` is `width: 0` when closed so the Spanish reads as a sentence; the FLIP on toggle covers the jump. Removing it brings back uneven word gaps.
 - **Contrast.** On the ground: ink 14.1:1, slate 6.3:1, calamina 7.8:1, red pen 6.8:1. On the aqua tint: ink 13.1:1, calamina 7.3:1, slate 5.9:1. Ink on aqua 10.0:1; whitewash on ink 14.1:1.
 
-## Adapting
-
-Start with the tokens, then the copy.
-
-1. **Another language pair.** Replace the hero sentence with the worry your students actually have, gloss it word by word in Leipzig style, and pick three to four slot phrases that are real people or situations. Write each row's Spanish line as how a student would ask it locally (Chilean *¿cuánto sale?*, not textbook *¿cuánto cuesta?*). Change `:lang(es)` and every `lang="es"` to the target language. If the script is not Latin, choose a family that covers it and keep a separate one for the school's voice.
-2. **Gloss key.** List every abbreviation your glosses use, one `button.k` per term; the probe matches a term against the `<small>` parts of each gloss, split on periods, so `3SG.DAT` answers to both 3SG and DAT.
-3. **Fonts.** Any pair of a text serif for the target language and a very legible sans works; keep them clearly distinct. Gentium and Andika were chosen because SIL made them for linguists and learners.
-4. **Hero size.** `--step-hero` runs from 3rem (the phone sentence breaks over three lines: ¿Y si no le / entiendo / a nadie?) to 5.25rem, so the whole sentence fits one line in the 1320px frame from about 1024px wide. A longer sentence needs a lower cap, or accept the designed wrap (word columns keep their glosses).
-5. **Rows.** Each row is `li.q > h4 > button` containing the question, the icon and an `il-row` line of `.w` columns (`.es` plus `.gw` holding `.tick` and `.gl`). Mark grammatical categories with `<small>`, and wrap an opening ¿ in `<span class="p">`. Answers sit in `.panel > .panel-in > .ans`, max 64ch.
-6. **Topics and counts.** Update the five topic links, the "14 questions in 5 topics" line and the "Open all 14" labels together.
-7. **Facts.** The visa rules, bus route, prices and refund terms are plausible for 2026 but fictional or approximate, and the school, director and address are invented. Verify before real use. The only contact is an email on the reserved `.example` domain; there is no phone or WhatsApp link, since Chile has no reserved fictional number range and an invented one could reach a real person.
-
-| Token | Role |
-|---|---|
-| `--whitewash` | Page ground; label colour on the ink-filled Send button |
-| `--ink` | Hero Spanish, questions, answers, probed columns, Send hover fill |
-| `--slate` | Secondary text, free translation, field base underline, resting ticks, glosses that step back during a probe |
-| `--calamina` | Glosses, row Spanish lines, links, key terms, focus rings, focus underline |
-| `--aqua` | Button fills (hover, focus, press), the Send button, pressed key terms |
-| `--aqua-tint` | Row fill on hover and focus; key term hover and focus |
-| `--red-pen` | Form errors and the invalid underline only |
-| `--rule` | Question separators, key term outlines and the resting link hairline (non-text) |
-| `--font-es` / `--font-en` | Spanish and glosses / the school's English |
-| `--step--1` to `--step-2` | 1.25 scale from 17px: key and errors, body, questions and lede, translation and the confirmation heading |
-| `--step-3` | Display step for topic and form headings (2rem to 2.4rem) |
-| `--step-sc`, `--step-sc-hero`, `--step-es-inline` | Reduced capitals in glosses (0.78em, 0.72em in the hero) and inline Spanish in answers (1.08em) |
-| `--step-hero` / `--step-gloss` | Fluid hero sentence and hero glosses |
-| `--space-1` to `--space-10`, `--gutter`, `--measure`, `--page-max` | Spacing scale, side gutter, answer measure, frame width |
-| `--radius` | Buttons, key terms (rows and inputs are square) |
-| `--ease-*`, `--dur-*` | CSS-driven motion: accordion open and close, fills, label swaps, probe, underlines, icon, press and release, errors |
-
 ## Motion
 
 Everything runs inside one `gsap.matchMedia` (motion, reduce, fine, wide). Lenis runs on GSAP's ticker (`autoRaf: false`, `lagSmoothing(0)`) and feeds `ScrollTrigger.update`; the cleanup removes the tick, restores `lagSmoothing(500, 33)`, destroys Lenis, removes listeners, clears inline fills, hides the Pause button and hands anchors back to native scrolling. Hidden starting states exist only under `html.js:not(.played)` with motion allowed, and only for what the load timeline animates. There are no menus or dialogs; Lenis is stopped only during the 0.25s form crossfade, then resized and, if the shorter block's clamped scroll left it in a stuck native state, reset. Only transform, opacity and clip-path animate, plus the catalogue's `grid-template-rows` accordion and error reveals and the probe's colour change. There is no cursor follower and no magnetic button; the native cursor is never hidden. Technique ids refer to `research/motion-techniques.md`.
@@ -121,3 +91,34 @@ Everything runs inside one `gsap.matchMedia` (motion, reduce, fine, wide). Lenis
 Touch keeps native scrolling (Lenis `syncTouch` stays off). Every hover has a touch and keyboard equivalent: `:active` fills on buttons and rows, tap probing on hero words, the key terms for the probe, and fills from the left on keyboard focus.
 
 **Retiming or removing.** CSS-driven timings are the `--dur-*` and `--ease-*` tokens. The GSAP timings live in the script: the load timeline (`intro`) positions, the slot constants in `T` (`hold`, `turn`, `slotStart`) and the offsets inside the slot loop, the reverse build inside `ctx.add('build')` (its start and end, or delete that timeline), and the row tweens in `env.onOpen` and `env.flip`. To drop the rotating phrase, delete the extra `.slot > .opt` options, the extra translation options in `.free .stack` and the Pause button; the slot code then has nothing to turn. To drop the FLIP, delete `env.flip` (rows then jump to their glossed spacing). To drop all GSAP motion, remove the four CDN tags: the plain-JS core keeps the accordion, probe, links and form working with CSS transitions.
+
+## Adapting
+
+Start with the tokens, then the copy.
+
+1. **Another language pair.** Replace the hero sentence with the worry your students actually have, gloss it word by word in Leipzig style, and pick three to four slot phrases that are real people or situations. Write each row's Spanish line as how a student would ask it locally (Chilean *¿cuánto sale?*, not textbook *¿cuánto cuesta?*). Change `:lang(es)` and every `lang="es"` to the target language. If the script is not Latin, choose a family that covers it and keep a separate one for the school's voice.
+2. **Gloss key.** List every abbreviation your glosses use, one `button.k` per term; the probe matches a term against the `<small>` parts of each gloss, split on periods, so `3SG.DAT` answers to both 3SG and DAT.
+3. **Fonts.** Any pair of a text serif for the target language and a very legible sans works; keep them clearly distinct. Gentium and Andika were chosen because SIL made them for linguists and learners.
+4. **Hero size.** `--step-hero` runs from 3rem (the phone sentence breaks over three lines: ¿Y si no le / entiendo / a nadie?) to 5.25rem, so the whole sentence fits one line in the 1320px frame from about 1024px wide. A longer sentence needs a lower cap, or accept the designed wrap (word columns keep their glosses).
+5. **Rows.** Each row is `li.q > h4 > button` containing the question, the icon and an `il-row` line of `.w` columns (`.es` plus `.gw` holding `.tick` and `.gl`). Mark grammatical categories with `<small>`, and wrap an opening ¿ in `<span class="p">`. Answers sit in `.panel > .panel-in > .ans`, max 64ch.
+6. **Topics and counts.** Update the five topic links, the "14 questions in 5 topics" line and the "Open all 14" labels together.
+7. **Facts.** The visa rules, bus route, prices and refund terms are plausible for 2026 but fictional or approximate, and the school, director and address are invented. Verify before real use. The only contact is an email on the reserved `.example` domain; there is no phone or WhatsApp link, since Chile has no reserved fictional number range and an invented one could reach a real person.
+
+| Token | Role |
+|---|---|
+| `--whitewash` | Page ground; label colour on the ink-filled Send button |
+| `--ink` | Hero Spanish, questions, answers, probed columns, Send hover fill |
+| `--slate` | Secondary text, free translation, field base underline, resting ticks, glosses that step back during a probe |
+| `--calamina` | Glosses, row Spanish lines, links, key terms, focus rings, focus underline |
+| `--aqua` | Button fills (hover, focus, press), the Send button, pressed key terms |
+| `--aqua-tint` | Row fill on hover and focus; key term hover and focus |
+| `--red-pen` | Form errors and the invalid underline only |
+| `--rule` | Question separators, key term outlines and the resting link hairline (non-text) |
+| `--font-es` / `--font-en` | Spanish and glosses / the school's English |
+| `--step--1` to `--step-2` | 1.25 scale from 17px: key and errors, body, questions and lede, translation and the confirmation heading |
+| `--step-3` | Display step for topic and form headings (2rem to 2.4rem) |
+| `--step-sc`, `--step-sc-hero`, `--step-es-inline` | Reduced capitals in glosses (0.78em, 0.72em in the hero) and inline Spanish in answers (1.08em) |
+| `--step-hero` / `--step-gloss` | Fluid hero sentence and hero glosses |
+| `--space-1` to `--space-10`, `--gutter`, `--measure`, `--page-max` | Spacing scale, side gutter, answer measure, frame width |
+| `--radius` | Buttons, key terms (rows and inputs are square) |
+| `--ease-*`, `--dur-*` | CSS-driven motion: accordion open and close, fills, label swaps, probe, underlines, icon, press and release, errors |

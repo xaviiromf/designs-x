@@ -4,12 +4,13 @@ section: testimonials
 subject: Testimonials for Fernlea Youth Orchestra, a fictional orchestra of 72 players aged 11 to 19 that has rehearsed every Saturday morning since 1987, in words from three players, two parents and two patrons, ending with a seat booking for the winter concert.
 aesthetic: A concert night in miniature. Seat velvet under house lights at half, then the same velvet in shadow, where seven parts of cool white music paper stand on music stands fanned around the conductor's podium and only the lamp-lit part is bright. The conductor's blue pencil marks the score. Bona Nova for the score, Gantari for the hall.
 mode: dark
+style: atmospheric
 fonts:
   - Bona Nova 400, 400 italic and 700 (Google Fonts), for the H2, H3, the italic quotes, works in the programme, the boxed rehearsal letters (700) and form errors
   - Gantari (Google Fonts, variable wght 100-900; 400, 500, 600 and 650 used), for body, names, roles, labels, buttons and the form
 js: Swings an arc carousel of seven testimonials by buttons, keys, swipe and horizontal trackpad, auto-advances with a visible pausable timer, crossfades the backdrop between house and stage lighting on scroll, and holds concert seats in-page. runSelfTest() runs at #selftest.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText, Observer), Lenis 1.3.26]
-tags: [testimonials, detailed, gsap, lenis, carousel, arc, auto-advance, scroll-colour, form, orchestra, music, youth, charity, paper, dark]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, Observer)", "Lenis 1.3.26"]
+tags: [carousel, arc, auto-advance, scroll-colour, form, orchestra, music, youth, charity, paper]
 use_when:
   - Five to nine testimonials from a few named groups (players, parents, patrons; staff, students, donors) where one voice at a time deserves the whole stage.
   - The subject has a performance or ceremony with lighting cues (a concert, a play, a match night, a gala) that can carry the section.
@@ -52,6 +53,35 @@ avoid_when:
 - Hidden start states exist only under `html.js`, which the script adds only after GSAP, ScrollTrigger, SplitText, Observer and Lenis all loaded.
 - 3px paper, square letter boxes, pill buttons, no shadows.
 
+## Motion
+
+Technique ids refer to `research/motion-techniques.md`. Ease family: expo (expo.out for entrances and steps, expo.inOut for crossfades and wipes, none for scrubs), with power3.out on the swing only (see Notes). Lenis runs from `gsap.ticker` (lerp 0.1, autoRaf off). Everything is built inside `gsap.matchMedia` (motion, reduce, fine) and cleaned up by its return.
+
+| Animation | Technique | Trigger | Timing | Reduced motion |
+|---|---|---|---|---|
+| House lights dim from above | LD8 variant (radial tungsten pool) | Load, t=0 | Opacity 1 to 0, 1.2s expo.inOut | Static, off |
+| Org name settles | LD8 | Load, t=0 | autoAlpha 0 to 1, y 6 to 0, 0.5s expo.out | Static |
+| H2 lines rise out of their masks | TX1 (SplitText lines, mask) | Load, after fonts (capped 1.2s), from t=0.1 | yPercent 110 to 0, 1.0s expo.out, stagger 0.06; mask padded 0.1em | No split |
+| Intro paragraph | Opacity only | Load, t=0.45 | 0.8s expo.out | Static |
+| Skip link brightens, rest rule draws | LD8 variant | Load, t=0.7 | Opacity 0.6 to 1, rule scaleX 0 to 1, 0.5s expo.out | Static |
+| Stage holds, desks fan out from a stack | SC11-style scrubbed value in a bounded pin | `#voices` centre at centre (53% under 768px), for 55% of the viewport | scrub, ease none; fan from 0.15 to 0.85 of the pin | Fully fanned, no pin |
+| Lights down, lights up | SC9 (one opacity layer) | Pin start; `#concert` top at 75% | 0.7s expo.inOut, overwrite auto | Instant |
+| First lamp | Signature | Lights down and the arc fully open | Paper `--dim` to full and glow, 0.35s | On at once |
+| The arc swings one voice | CD2 (signature) | Buttons, keys, letters, neighbour or stage-side click, swipe (Observer), horizontal trackpad | Upbeat 0.16s expo.out (0.08 place back), then 0.9s power3.out; retarget 0.6s expo.out; wheel and drag lock 600ms | Instant |
+| Lamp hand-over | Signature | Desk lands (within 0.02 of its place) | New paper and glow 0.35s; old 0.2s | Instant |
+| Multi-measure rest | TR2 | Active voice while its lamp is on and the stage is on screen | Serifs appear, 3px pencil bar scaleX 0 to 1 from the active letter to the strip end, ease none, max(9s, words × 0.35s); pauses on desk hover; stops on keyboard focus, Pause, one round, then wipes forward over 0.3s | None |
+| Neighbour leans back, paper pre-glows | Signature hover | Fine pointer over a neighbour | Rotation to 55%, words to 0.75, 0.4s expo.out; brightness 0.7 over 0.25s | Brightness only |
+| "Next: name" chip by the cursor | CU1 (native cursor kept) | Fine pointer over a neighbour | Outer side, clamped to the viewport; quickTo 0.35s; enters scale 0.8 to 1, 0.25s; hides on leave and window leave | Shown without motion |
+| Letter ring, desk pre-glow, arc looks toward the letter | Inner ring + HV7-style link | Hover or focus on a letter | Ring scale 0.8 to 1, 0.25s; visible desk brightness 0.7; out-of-view desk: bracket line turns 2px pencil and the arc leans 0.12 place toward it, 0.35s expo.out, back on leave | Ring and bracket without motion, no lean |
+| Previous, Next, Pause, stepper, submit, Change the booking | HV4 + MI1 | Hover (fill from the entry edge), focus (from the left), press | In 0.4s, out 0.3s; press 0.97 over 0.12s, release 0.4s | Colour only |
+| Pause / Play, Hold my seats / Seats held | MI2 | Click, valid submit | 0.35s expo.out, width reserved | Instant |
+| Skip, mailto and back links | HV2 | Hover, focus | Sweep in from the left, out to the right, 0.45s; persistent on touch | Static underline |
+| Stage focus ring and arrow-key hint | Focus state | Keyboard focus on the stage | Ring and hint fade in, 0.3s | Instant |
+| Field focus rule, errors | MI4 (reserved space) | Focus; invalid submit | Rule scaleX 0.35s; message opacity and y 4 to 0, 0.25s; focus to first invalid field | Instant |
+| Checkbox tick | MI4 tick | Change | stroke-dashoffset 1 to 0, 0.3s | Instant |
+| Booking confirmation and back | MI2 + clip-path wipe | Valid submit; Change the booking | Form fades 0.3s, slip wipes in 0.7s expo.inOut, focus to its heading; back: wipe out 0.5s, form fades in 0.3s, values kept, focus to Name | Instant |
+| In-page links | Lenis `scrollTo` | Skip link, Back to the voices | 1.2s, then focus the H3 or the stage | Native jump, then focus |
+
 ## Adapting
 
 Map the brand onto the colour tokens first, then keep four relationships: text on dark passes on both backdrops (the crossfade passes through every mix); ink and graphite pass 4.5:1 on paper at `--dim-stage`; the accent reaches 7:1 on full paper and is never used on dark; the glow stays out of text and controls. Current figures: paper on velvet 13.1:1 and on shade 15.4:1; horsehair 7.9:1 and 9.3:1; ink on paper 15.7:1 (5.7:1 at `--dim-stage`); graphite 10.2:1 (4.8:1 dimmed); pencil on paper 7.1:1; velvet on the paper button 13.1:1; `--rule-rest` 3.8:1 on velvet.
@@ -86,32 +116,3 @@ Retiming: the arc's recession (scale 0.22 and words 0.86 per place) is in `place
 | `--shaft-w`, `--shaft-h`, `--hood-w`, `--hood-h`, `--r-desk`, `--ledge-h` | Stand shaft, lamp hood, paper radius, stand ledge |
 | `--box`, `--mark-box`, `--mark-gap`, `--grp-gap`, `--strip-pad` | 44px targets; letter boxes (40px under 380px) and their spacing on the strip |
 | `--ease-out`, `--ease-sweep`, `--d-*` | expo.out; the underline sweep; press, fill, sweep, ring, swap, lamp, rule, hint, tint, error and tick durations |
-
-## Motion
-
-Technique ids refer to `research/motion-techniques.md`. Ease family: expo (expo.out for entrances and steps, expo.inOut for crossfades and wipes, none for scrubs), with power3.out on the swing only (see Notes). Lenis runs from `gsap.ticker` (lerp 0.1, autoRaf off). Everything is built inside `gsap.matchMedia` (motion, reduce, fine) and cleaned up by its return.
-
-| Animation | Technique | Trigger | Timing | Reduced motion |
-|---|---|---|---|---|
-| House lights dim from above | LD8 variant (radial tungsten pool) | Load, t=0 | Opacity 1 to 0, 1.2s expo.inOut | Static, off |
-| Org name settles | LD8 | Load, t=0 | autoAlpha 0 to 1, y 6 to 0, 0.5s expo.out | Static |
-| H2 lines rise out of their masks | TX1 (SplitText lines, mask) | Load, after fonts (capped 1.2s), from t=0.1 | yPercent 110 to 0, 1.0s expo.out, stagger 0.06; mask padded 0.1em | No split |
-| Intro paragraph | Opacity only | Load, t=0.45 | 0.8s expo.out | Static |
-| Skip link brightens, rest rule draws | LD8 variant | Load, t=0.7 | Opacity 0.6 to 1, rule scaleX 0 to 1, 0.5s expo.out | Static |
-| Stage holds, desks fan out from a stack | SC11-style scrubbed value in a bounded pin | `#voices` centre at centre (53% under 768px), for 55% of the viewport | scrub, ease none; fan from 0.15 to 0.85 of the pin | Fully fanned, no pin |
-| Lights down, lights up | SC9 (one opacity layer) | Pin start; `#concert` top at 75% | 0.7s expo.inOut, overwrite auto | Instant |
-| First lamp | Signature | Lights down and the arc fully open | Paper `--dim` to full and glow, 0.35s | On at once |
-| The arc swings one voice | CD2 (signature) | Buttons, keys, letters, neighbour or stage-side click, swipe (Observer), horizontal trackpad | Upbeat 0.16s expo.out (0.08 place back), then 0.9s power3.out; retarget 0.6s expo.out; wheel and drag lock 600ms | Instant |
-| Lamp hand-over | Signature | Desk lands (within 0.02 of its place) | New paper and glow 0.35s; old 0.2s | Instant |
-| Multi-measure rest | TR2 | Active voice while its lamp is on and the stage is on screen | Serifs appear, 3px pencil bar scaleX 0 to 1 from the active letter to the strip end, ease none, max(9s, words × 0.35s); pauses on desk hover; stops on keyboard focus, Pause, one round, then wipes forward over 0.3s | None |
-| Neighbour leans back, paper pre-glows | Signature hover | Fine pointer over a neighbour | Rotation to 55%, words to 0.75, 0.4s expo.out; brightness 0.7 over 0.25s | Brightness only |
-| "Next: name" chip by the cursor | CU1 (native cursor kept) | Fine pointer over a neighbour | Outer side, clamped to the viewport; quickTo 0.35s; enters scale 0.8 to 1, 0.25s; hides on leave and window leave | Shown without motion |
-| Letter ring, desk pre-glow, arc looks toward the letter | Inner ring + HV7-style link | Hover or focus on a letter | Ring scale 0.8 to 1, 0.25s; visible desk brightness 0.7; out-of-view desk: bracket line turns 2px pencil and the arc leans 0.12 place toward it, 0.35s expo.out, back on leave | Ring and bracket without motion, no lean |
-| Previous, Next, Pause, stepper, submit, Change the booking | HV4 + MI1 | Hover (fill from the entry edge), focus (from the left), press | In 0.4s, out 0.3s; press 0.97 over 0.12s, release 0.4s | Colour only |
-| Pause / Play, Hold my seats / Seats held | MI2 | Click, valid submit | 0.35s expo.out, width reserved | Instant |
-| Skip, mailto and back links | HV2 | Hover, focus | Sweep in from the left, out to the right, 0.45s; persistent on touch | Static underline |
-| Stage focus ring and arrow-key hint | Focus state | Keyboard focus on the stage | Ring and hint fade in, 0.3s | Instant |
-| Field focus rule, errors | MI4 (reserved space) | Focus; invalid submit | Rule scaleX 0.35s; message opacity and y 4 to 0, 0.25s; focus to first invalid field | Instant |
-| Checkbox tick | MI4 tick | Change | stroke-dashoffset 1 to 0, 0.3s | Instant |
-| Booking confirmation and back | MI2 + clip-path wipe | Valid submit; Change the booking | Form fades 0.3s, slip wipes in 0.7s expo.inOut, focus to its heading; back: wipe out 0.5s, form fades in 0.3s, values kept, focus to Name | Instant |
-| In-page links | Lenis `scrollTo` | Skip link, Back to the voices | 1.2s, then focus the H3 or the stage | Native jump, then focus |

@@ -4,12 +4,13 @@ section: process
 subject: Kiln Row Brewing, a fictional 20 hL craft brewery under the railway arches at Arch 9, Kiln Row, showing how one batch of its pale ale goes from grain on Tuesday 6 October 2026 to cans on Thursday 22 October, with a reservation form for four-packs.
 aesthetic: The inside of Arch 9 on the early shift. A ground of purple-grey Staffordshire blue engineering brick, with one brushed-steel vessel panel on it holding a backlit sight glass, a litre scale plate and a stencilled vessel code. The glass is the only bright thing on the wall.
 mode: dark
+style: atmospheric
 fonts:
   - Gantari, variable wght 400-800 (Google Fonts), the only text family
   - Allerta Stencil 400 (Google Fonts), only for the aria-hidden vessel code painted on the steel panel
 js: Drives one paused master timeline from six contiguous chapter triggers, so a single sight glass fills, clouds, clears, boils, takes a krausen, goes bright and drains while the readout follows; runs the load sequence, the stencil code swap, the chapter rail, the torch band shone through the glass, the scroll slosh, the can-lid progress, the brew-sheet dialog, the four-pack stepper and the reservation form with its in-page confirmation, plus a #selftest of the batch arithmetic.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText, DrawSVGPlugin), Lenis 1.3.26]
-tags: [brewery, process, sight-glass, scroll-story, sticky-stage, readout, stencil, brick, dark, form, dialog, detailed-motion]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, DrawSVGPlugin)", "Lenis 1.3.26"]
+tags: [brewery, sight-glass, scroll-story, sticky-stage, readout, stencil, brick, form, dialog]
 use_when:
   - A process that happens to one physical thing whose state you can show changing (a liquid, a dough, a glaze, a cure), in four to eight dated steps with real readings.
   - You want one scroll-driven signature that carries the whole section, and quiet text beside it that stays readable at every scroll position.
@@ -32,6 +33,17 @@ avoid_when:
 - **Structure is information.** Chapter numbers exist because brewing is a real sequence. Hairlines exist only as real row boundaries (the batch summary, the brew-sheet tables, the scale ticks). There are four panels in all (the steel vessel panel, the reservation form, the dialog, the tray outline), and radius follows the object: the tube is fully rounded, panels are 6px (folded stainless), controls 4px, the can tray 3px.
 - **Arithmetic that holds.** 1,080 L mash water + 1,600 L sparge - 400 L kept by 400 kg of grist - 30 L dead space = 2,250 L in the kettle at 1.043. A 150 L boil-off concentrates it to 2,250 x 43 / 2,100 = 46, so 1.046. 2,100 L - 120 L in the hop bed + 20 L yeast = 2,000 L in fermenter 3. 120 L stays in the cone, so 1,880 L reaches bright tank 1, and 178 trays x 24 = 4,272 cans x 440 ml = 1,880 L. (1.046 - 1.011) x 131.25 = 4.6%. These live in a `DATA` object at the top of the script, and `#selftest` asserts them, the £15-a-four-pack total, the figures printed in the summary, and that the glass readout at the end of every chapter matches that chapter's readings list.
 - **Dates checked against the 2026 calendar:** Tuesday 6 October (brew day, Day 0), Day 7 is Tuesday 13 October, Day 16 is Thursday 22 October, and collection is Friday 23, Saturday 24 or Sunday 25 October.
+
+## Do not touch
+
+- **One state drives the glass.** Change the batch in `DATA` and in `buildMaster()`, never by animating the glass, readout or code separately. Keep every scrubbed tween at `ease: 'none'` and keep tweens on the same property from overlapping in time.
+- **The litre scale is shared.** `DATA.scale` (2,500 L) maps to the range from the bottom of the tube to one tube-radius below its top. The ticks SVG, both copies of the scale numerals, the liquid clip (`clip-path: inset()` on `--lvl`), the surface and krausen wrapper and the torch all use that same range. The level is a clip, not a `scaleY`, so the numerals seen through the beer and the bubbles are not distorted.
+- **Layer order follows the process.** Water, mash, cloud, wort, haze and bright are stacked in the order they first appear and only fade in on top of each other. Inserting a layer out of order breaks the reverse scroll.
+- **Text stays readable.** Inactive chapters change colour to `--mortar` (5.5:1 on the brick), never opacity. Rail siblings do the same. Each chapter's readings list carries the state the glass reaches, and the readout carries the live values (with the Colour row, the clarity the torch also reports, at 992px and wider), so touch, keyboard and screen reader users lose nothing; the glass is `aria-hidden` and the torch line is `aria-hidden` too.
+- **Steel only on the vessel.** The plate, grain, backlight, ink, etch and paint tokens belong to `.panel` and the glass. Putting steel on the form, the dialog or the ground turns the page back into a light steel page and the glass stops being the one lit object. Amber stays inside the glass and the can tops.
+- **Narrow screens.** Below 992px the stage is a sticky band of 36svh (304px at 390x844) on the brick, with the steel panel holding a short glass and the readout, and the rail underneath, leaving 64svh for chapter text. The Colour and Clock rows are dropped from the band (they stay in every chapter's readings), the rail shows numbers only with the vessel and chapter name in each link's accessible name, and the current chapter name is printed under the rail. On landscape phones shorter than 520px the band stops being sticky.
+- **Robustness.** If any library fails to load, `html.js` is never set: the glass shows bright beer at 1,880 L in bright tank 1 with a matching readout, every chapter is foam, the can tray stays hidden (nothing is canned yet in that state), and the anchors, dialog, stepper and form still work in plain JavaScript. Under reduced motion there is no Lenis, no SplitText and native scroll, and the glass jumps to each chapter's end state.
+- **Headings start at h2.** The host page supplies the h1. The dialog title is an h2 in the top layer.
 
 ## Motion
 
@@ -64,17 +76,6 @@ Tier: detailed. Easing family: `expo.out` (CSS `--ease-out: cubic-bezier(.16,1,.
 | I10 | Submit: form fades out, confirmation fades in, "Reserved" rises line by line, the tick draws; focus moves to the heading; `lenis.resize()` and `ScrollTrigger.refresh()` run; nothing is sent | crossfade + TX1 + SC16 (DrawSVG) | submit | out .25 s power2.in, in .5 s, tick .4 s | instant swap |
 
 Cut on purpose, and to stay cut: a scrubbed temperature trace on the rail (features-coffee-roaster's signature is a scrubbed temperature curve with live readouts); a 1px level-reading hairline across the glass (it only repeated the Volume row, while the torch reads clarity, which is what the glass is for); a "Shine a torch" toggle and a magnifying lens (the torch is a band of light, always on for fine pointers, so it is not one more CU4 lens like hero-perfumery's or gallery-botanical-illustration's); a torch label floating beside the tube (it collided with the readout labels, so the reading lives in the readout); a stream falling through the tube from the inlet (a sight glass fills from below); floating labels; a count-up on the summary; ScrambleText; Flip; `ScrollTrigger.batch` reveals; a small lift on rail numbers; and, as the last accessory removed, an overspray halo (a soft text-shadow) on the stencil code, which the speckled paint mask already implies.
-
-## Do not touch
-
-- **One state drives the glass.** Change the batch in `DATA` and in `buildMaster()`, never by animating the glass, readout or code separately. Keep every scrubbed tween at `ease: 'none'` and keep tweens on the same property from overlapping in time.
-- **The litre scale is shared.** `DATA.scale` (2,500 L) maps to the range from the bottom of the tube to one tube-radius below its top. The ticks SVG, both copies of the scale numerals, the liquid clip (`clip-path: inset()` on `--lvl`), the surface and krausen wrapper and the torch all use that same range. The level is a clip, not a `scaleY`, so the numerals seen through the beer and the bubbles are not distorted.
-- **Layer order follows the process.** Water, mash, cloud, wort, haze and bright are stacked in the order they first appear and only fade in on top of each other. Inserting a layer out of order breaks the reverse scroll.
-- **Text stays readable.** Inactive chapters change colour to `--mortar` (5.5:1 on the brick), never opacity. Rail siblings do the same. Each chapter's readings list carries the state the glass reaches, and the readout carries the live values (with the Colour row, the clarity the torch also reports, at 992px and wider), so touch, keyboard and screen reader users lose nothing; the glass is `aria-hidden` and the torch line is `aria-hidden` too.
-- **Steel only on the vessel.** The plate, grain, backlight, ink, etch and paint tokens belong to `.panel` and the glass. Putting steel on the form, the dialog or the ground turns the page back into a light steel page and the glass stops being the one lit object. Amber stays inside the glass and the can tops.
-- **Narrow screens.** Below 992px the stage is a sticky band of 36svh (304px at 390x844) on the brick, with the steel panel holding a short glass and the readout, and the rail underneath, leaving 64svh for chapter text. The Colour and Clock rows are dropped from the band (they stay in every chapter's readings), the rail shows numbers only with the vessel and chapter name in each link's accessible name, and the current chapter name is printed under the rail. On landscape phones shorter than 520px the band stops being sticky.
-- **Robustness.** If any library fails to load, `html.js` is never set: the glass shows bright beer at 1,880 L in bright tank 1 with a matching readout, every chapter is foam, the can tray stays hidden (nothing is canned yet in that state), and the anchors, dialog, stepper and form still work in plain JavaScript. Under reduced motion there is no Lenis, no SplitText and native scroll, and the glass jumps to each chapter's end state.
-- **Headings start at h2.** The host page supplies the h1. The dialog title is an h2 in the top layer.
 
 ## Adapting
 

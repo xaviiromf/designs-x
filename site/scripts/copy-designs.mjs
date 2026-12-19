@@ -1,4 +1,4 @@
-// Copies ../designs/<slug>/ (except "_*") and ../PRINCIPLES.md into public/ so the raw files are served as-is.
+// Copies ../designs/<slug>/ (except "_*"), ../PRINCIPLES.md and ../research/motion-techniques.md into public/ so the raw files are served as-is.
 // DESIGNS_DIR overrides the source folder (used to test the build against fake designs).
 import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -14,4 +14,5 @@ const slugs = existsSync(src)
   : [];
 for (const slug of slugs) cpSync(resolve(src, slug), resolve(out, slug), { recursive: true });
 cpSync(resolve(site, '../PRINCIPLES.md'), resolve(site, 'public/PRINCIPLES.md'));
+cpSync(resolve(site, '../research/motion-techniques.md'), resolve(site, 'public/motion-techniques.md'));
 console.log(`copy-designs: ${slugs.length} design(s) from ${src}`);

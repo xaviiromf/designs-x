@@ -4,10 +4,12 @@ section: hero
 subject: Night-tour bookings for Tolar Observatory, a public dark-sky observatory 12 km outside San Pedro de Atacama, Chile (fictional).
 aesthetic: An astronomer's red-light night mode with a working planisphere, the rotating star wheel sold in every observatory gift shop.
 mode: dark
+style: atmospheric
 fonts:
   - Atkinson Hyperlegible Next (Google Fonts, variable 200-800 with italics)
 js: Opens two native dialogs in place (booking confirmation with a reference, and a booking lookup); the wheel itself needs no script.
-tags: [astronomy, booking, tourism, planisphere, svg, has-selector, single-hue, dark, dialog]
+libraries: []
+tags: [astronomy, booking, tourism, planisphere, svg, has-selector, single-hue, dialog]
 use_when:
   - A booking or choice where each option changes what the visitor will get, and an instrument from the subject's world can show that change.
   - Night-time, outdoor or low-light use where a page must not dazzle (observatories, night tours, theatre or ship's bridge tools).

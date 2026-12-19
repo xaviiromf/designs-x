@@ -4,12 +4,13 @@ section: contact
 subject: The new-business contact of Sixpica, a fictional four-person brand-identity studio on Cerro Concepción, Valparaíso, run by Ana Riquelme, where a prospective client writes a short brief and can still email, phone or visit.
 aesthetic: A construction sheet from an identity-guidelines document, pinned to studio greyboard. A white sheet with non-photo-blue crop marks, cap-height, x-height and baseline guides and a clear-space frame, navy ink, and deep ultramarine for every action. Everything comes from the tools of the trade, such as guides, clear space and Illustrator's outline view.
 mode: light
+style: clean
 fonts:
   - Funnel Display, variable wght 300-800 (Google Fonts). The H2 at 600 with -0.02em tracking and 1.0 leading, the specimen wordmark at 500, H3s, step titles and the contact row keys at 600, and the brief number stamped on the sheet.
   - Funnel Sans, variable wght 300-800 (Google Fonts). Body at 400; labels, chips, buttons and readouts at 500. Its figures are tabular by default, so the readouts never shift.
 js: Validates the brief per field and shows an in-page result, and sets the organisation name on a live construction sheet whose guides, clear-space frame and width readout are measured from the font. It adds an outline lens that follows a fine pointer and an outline-view toggle for everyone else. It also drives the load sequence and the scroll-drawn rules. Nothing is sent anywhere.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText), Lenis 1.3.26]
-tags: [contact, form, validation, brand, agency, live-preview, typography, guides, outline-lens, gsap, lenis, light]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText)", "Lenis 1.3.26"]
+tags: [form, validation, brand, agency, live-preview, typography, guides, outline-lens]
 use_when:
   - Studios and agencies whose craft can be shown on the client's own input, such as identity, naming, signage, type foundries and sign-writers.
   - Lead forms where scope, budget and timing matter more than volume, and where a considered first contact sets the tone of the project.

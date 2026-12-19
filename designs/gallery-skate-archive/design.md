@@ -4,11 +4,12 @@ section: gallery
 subject: The index of video parts held by Kerb Tapes, a fictional volunteer archive that digitises skate videos filmed in and around Leeds between 1994 and 2008.
 aesthetic: A VCR waiting on its no-signal blue screen, with camcorder tapes playing on it. The blue is the page, the painted kerb's double yellow line marks interaction, kerb-wax off-white carries the text, and a heavy, wide italic is set as a 90s video title card. Every picture is generated camcorder footage with its true burn-in.
 mode: dark
+style: bold
 fonts:
   - Zalando Sans (Google Fonts)
 js: One script draws every picture as generated canvas footage, runs a drifting tape shelf you can throw, plays frames on hover, focus or centre, and runs a searchable, filterable index with a native-dialog tape sheet; nothing is sent anywhere.
-libraries: [GSAP 3.15 (ScrollTrigger, Observer, Flip), Lenis 1.3.26]
-tags: [gallery, detailed, video, skateboarding, archive, media-index, canvas, generated-art, hover-to-play, infinite-strip, drag, scroll-snap, filter, search, dialog, dark, gsap, lenis, variable-font]
+libraries: ["GSAP 3.15 (ScrollTrigger, Observer, Flip)", "Lenis 1.3.26"]
+tags: [video, skateboarding, archive, media-index, canvas, generated-art, hover-to-play, infinite-strip, drag, scroll-snap, filter, search, dialog, variable-font]
 use_when:
   - A collection of short video items (parts, clips, episodes, reels) where a few seconds of motion say more than a still.
   - Items have real metadata worth searching and sorting (people, titles, places, years, runtimes), and each one deserves a detail view.
@@ -64,6 +65,43 @@ avoid_when:
 - `[hidden]` is `!important` everywhere except index rows, so that Flip can show leaving rows while they fade. The lending note is part of the Flip so nothing overlaps during a reflow.
 - Hidden start states exist only under `html.js`. The class is removed if GSAP, ScrollTrigger, Observer, Flip or Lenis fail to load. Without them, posters, search, filters, sorting, the sheet, the seek range and Play all still work, with the player on `requestAnimationFrame`; the shelf is a native scroll row, frames stay on their posters until opened, and the counter is hidden.
 
+## Motion
+
+Technique ids refer to `research/motion-techniques.md`. Everything runs in one `gsap.matchMedia` with `motion`, `reduce` and `fine` conditions, and one expo ease family. Lenis is driven from `gsap.ticker` (`autoRaf: false`, `lagSmoothing(0)`), and so are the canvas player and the shelf loop. Lenis stops while the tape sheet is open. Cleanup aborts every listener, removes the shelf's copy and ticker callback, kills the Observer and tweens, disconnects the observers, destroys Lenis and redraws every canvas at frame 0.
+
+| Animation | Technique | Trigger | Timing | Reduced motion |
+|---|---|---|---|---|
+| VCR PLAY readout at the head's top left | LD3 support | Load, t=0 | Fades out 0.35 to 0.6s | Not shown |
+| Tracking band rolls down the head and reveals it, title included | LD3 (clip-path on the head) | Load, after fonts or 1.2s, skipped on repeat visits in a session | 0 to 0.7s, expo.inOut | Not shown |
+| Wordmark, skip link and lede appear | Opacity only | Load, t=0.75 | 0.5s expo.out | Shown |
+| Each visible frame loads its tape: window opens on blue with PLAY, a two-frame tracking band cuts to the footage, then captions | LD7 + LD3 | Load, t=0.9 (cut at +0.25s, captions t=1.1) | Window 1.0s expo.out, stagger 0.06; band 0.08s | Shown |
+| Shelf controls appear | Opacity only | Load, t=1.25 | 0.5s expo.out | Shown |
+| Shelf drifts left in a loop | CD3 | Ambient, once the load ends (fine pointers) | 18 px/s, eases in and out over about 0.3s; pauses on pointer, focus, sheet, off screen, Stop the shelf | Native row, no drift |
+| Leading frame plays its opening shot once | Scroll moment (first view) | Shelf top reaches 80% of the viewport, once, after the load | One 4s shot | None |
+| Running time so far | SC11 (scrubbed text) | Scroll through the list | Live; re-measured after every reflow | Same (text, not movement) |
+| Nothing plays or drifts off screen | Anti-pattern 11 fix | ScrollTrigger toggle on the shelf | Immediate | n/a |
+| Frame rolls its opening shot, PLAY readout fades in, grain steps, caption gets the double yellow line | HV10 (generated), MD4, HV2 | Hover (fine pointer) or keyboard focus, and again when focus returns from the sheet; on touch, the frame centred by the scroller plays once | Loops 4s while hovered or focused; 0.3s readout; grain 0.8s steps(4); line 0.45s | Poster only; ring and line on focus |
+| Follow-cam pans with the pointer | CU3 | Pointer move over a playing frame | quickTo 0.6s expo.out, up to 6% of scene width | Off |
+| Drag and throw the shelf | CD3 (loop, momentum snapped to a whole frame) | Pointer drag of 6px or more (fine pointers); native cursor grab and grabbing; sideways trackpad swipe | Follows the pointer; momentum 1.0s expo.out | Native scroll-snap row |
+| Search mode on every frame on screen | VCR FF/REW (in place of CD3's tilt) | Shelf speed above 300 px/s | In over 0.1s; shear up to 6 degrees with speed; back to PLAY over 0.4s | Never (no drift or throw) |
+| Back and Forward one part | Tween to the next whole frame (loop); native smooth `scrollBy` with snap (touch) | Click | 0.6s expo.inOut | Instant jump |
+| Stop the shelf and Run the shelf | MI2 + HV4 + MI1 | Click | 0.35s label swap; drift eases out | Hidden (nothing drifts) |
+| Frame press | MI1 | Press | 0.97 in 0.12s, release 0.45s expo.out | No scale |
+| Skip link, Clear search, mail link, trick rows | HV2 (double yellow, scaleX) + MI1 | Hover, focus (plus a ring), press; on touch the double line is always shown | 0.45s sweep in from the left, out to the right | Static line |
+| Search, Back, Forward, Stop, Play, Close, Previous, Next | HV4 + MI1 | Hover (fill from the entry edge), focus (fill from the left plus a ring), press | Fill 0.35s in, 0.25s out; label colour steps at 0.06s | Colour swap |
+| Skip to the index | Lenis `scrollTo` | Click | 1.2s expo.inOut, then focus moves to the index heading | Instant jump |
+| Search field and Sort select | Border and label colour step | Hover, focus | Instant | Instant |
+| Checked terrain pill slides to the new chip | NV4 (x and scaleX) | Change | 0.5s expo.out; label colour steps at 0.12s | Jumps |
+| Index reflow | CD5 Flip (leavers fade first, newcomers after the movers are mostly home; the lending note rides along) | Search (150ms debounce), submit, terrain, sort, clear | 0.5s expo.out, stagger 0.015; leave 0.15s; enter after 0.175s | Instant |
+| STOP empty state | Opacity | No matches | 0.25s | Instant |
+| Index row hover | HV2 inside the row + MI1 (0.99) | Hover, focus (plus a ring), press | 0.45s | Static double line |
+| Tape sheet opens | CD7, then a 0.3s blue-screen hold and one cut to the footage | Frame or row | Panel 0.45s expo.out from y 12 and 0.98; backdrop 0.3s; closes 0.3s expo.inOut | Opacity 0.2s; poster until Play |
+| Tape track fills; seek | Transform scaleX; native range | Playback; drag or arrow keys on the range | Live | Same (a plain control) |
+| Play and Pause label | MI2 | Click | 0.35s expo.out, width reserved | Instant |
+| Now caption | TR1 | Playback reaches a new trick, or a trick is chosen | Out 0.2s expo.in, in 0.4s expo.out | Instant |
+| Trick list seeks the clip | Seek | Click | Immediate | Immediate (does not start playback) |
+| Cut between parts | LD3 band reused as a wipe | Previous or Next part | 0.35s (expo.in to cover, expo.out to reveal), throttled to one per wipe | Instant swap |
+
 ## Adapting
 
 Replace `TAPES`, `FILMERS` and `PARTS` at the top of the script. A part needs a skater, tape, spot, `obstacle`, `sky`, `runtime` (m:ss), tape in-point `in` (hh:mm:ss), a `date` for date-stamp formats, and tricks as `'m:ss Name'`. The comment above the data explains how to swap in real media: set `poster` (image URL) and `clip` (muted mp4 URL), render `<img>` and `<video muted loop playsinline preload="none">` in place of the canvas, and call `video.play()` and `video.pause()` where `play()` and `halt()` start and stop the canvas. Search mode then becomes a CSS skew and `playbackRate` on the video. Update the asserts in `runSelfTest()` when the data changes.
@@ -108,40 +146,3 @@ Retiming and removing motion:
 | `--d-*` | Durations for press, release, sweep, fill, leave, hover, the colour step under a fill, swap, pill, band, window, throw, search, nudge, flip, open, close, blue hold, wipe, caption |
 | `--drift` | Shelf drift, px per second |
 | `--shot` | Seconds per generated trick shot |
-
-## Motion
-
-Technique ids refer to `research/motion-techniques.md`. Everything runs in one `gsap.matchMedia` with `motion`, `reduce` and `fine` conditions, and one expo ease family. Lenis is driven from `gsap.ticker` (`autoRaf: false`, `lagSmoothing(0)`), and so are the canvas player and the shelf loop. Lenis stops while the tape sheet is open. Cleanup aborts every listener, removes the shelf's copy and ticker callback, kills the Observer and tweens, disconnects the observers, destroys Lenis and redraws every canvas at frame 0.
-
-| Animation | Technique | Trigger | Timing | Reduced motion |
-|---|---|---|---|---|
-| VCR PLAY readout at the head's top left | LD3 support | Load, t=0 | Fades out 0.35 to 0.6s | Not shown |
-| Tracking band rolls down the head and reveals it, title included | LD3 (clip-path on the head) | Load, after fonts or 1.2s, skipped on repeat visits in a session | 0 to 0.7s, expo.inOut | Not shown |
-| Wordmark, skip link and lede appear | Opacity only | Load, t=0.75 | 0.5s expo.out | Shown |
-| Each visible frame loads its tape: window opens on blue with PLAY, a two-frame tracking band cuts to the footage, then captions | LD7 + LD3 | Load, t=0.9 (cut at +0.25s, captions t=1.1) | Window 1.0s expo.out, stagger 0.06; band 0.08s | Shown |
-| Shelf controls appear | Opacity only | Load, t=1.25 | 0.5s expo.out | Shown |
-| Shelf drifts left in a loop | CD3 | Ambient, once the load ends (fine pointers) | 18 px/s, eases in and out over about 0.3s; pauses on pointer, focus, sheet, off screen, Stop the shelf | Native row, no drift |
-| Leading frame plays its opening shot once | Scroll moment (first view) | Shelf top reaches 80% of the viewport, once, after the load | One 4s shot | None |
-| Running time so far | SC11 (scrubbed text) | Scroll through the list | Live; re-measured after every reflow | Same (text, not movement) |
-| Nothing plays or drifts off screen | Anti-pattern 11 fix | ScrollTrigger toggle on the shelf | Immediate | n/a |
-| Frame rolls its opening shot, PLAY readout fades in, grain steps, caption gets the double yellow line | HV10 (generated), MD4, HV2 | Hover (fine pointer) or keyboard focus, and again when focus returns from the sheet; on touch, the frame centred by the scroller plays once | Loops 4s while hovered or focused; 0.3s readout; grain 0.8s steps(4); line 0.45s | Poster only; ring and line on focus |
-| Follow-cam pans with the pointer | CU3 | Pointer move over a playing frame | quickTo 0.6s expo.out, up to 6% of scene width | Off |
-| Drag and throw the shelf | CD3 (loop, momentum snapped to a whole frame) | Pointer drag of 6px or more (fine pointers); native cursor grab and grabbing; sideways trackpad swipe | Follows the pointer; momentum 1.0s expo.out | Native scroll-snap row |
-| Search mode on every frame on screen | VCR FF/REW (in place of CD3's tilt) | Shelf speed above 300 px/s | In over 0.1s; shear up to 6 degrees with speed; back to PLAY over 0.4s | Never (no drift or throw) |
-| Back and Forward one part | Tween to the next whole frame (loop); native smooth `scrollBy` with snap (touch) | Click | 0.6s expo.inOut | Instant jump |
-| Stop the shelf and Run the shelf | MI2 + HV4 + MI1 | Click | 0.35s label swap; drift eases out | Hidden (nothing drifts) |
-| Frame press | MI1 | Press | 0.97 in 0.12s, release 0.45s expo.out | No scale |
-| Skip link, Clear search, mail link, trick rows | HV2 (double yellow, scaleX) + MI1 | Hover, focus (plus a ring), press; on touch the double line is always shown | 0.45s sweep in from the left, out to the right | Static line |
-| Search, Back, Forward, Stop, Play, Close, Previous, Next | HV4 + MI1 | Hover (fill from the entry edge), focus (fill from the left plus a ring), press | Fill 0.35s in, 0.25s out; label colour steps at 0.06s | Colour swap |
-| Skip to the index | Lenis `scrollTo` | Click | 1.2s expo.inOut, then focus moves to the index heading | Instant jump |
-| Search field and Sort select | Border and label colour step | Hover, focus | Instant | Instant |
-| Checked terrain pill slides to the new chip | NV4 (x and scaleX) | Change | 0.5s expo.out; label colour steps at 0.12s | Jumps |
-| Index reflow | CD5 Flip (leavers fade first, newcomers after the movers are mostly home; the lending note rides along) | Search (150ms debounce), submit, terrain, sort, clear | 0.5s expo.out, stagger 0.015; leave 0.15s; enter after 0.175s | Instant |
-| STOP empty state | Opacity | No matches | 0.25s | Instant |
-| Index row hover | HV2 inside the row + MI1 (0.99) | Hover, focus (plus a ring), press | 0.45s | Static double line |
-| Tape sheet opens | CD7, then a 0.3s blue-screen hold and one cut to the footage | Frame or row | Panel 0.45s expo.out from y 12 and 0.98; backdrop 0.3s; closes 0.3s expo.inOut | Opacity 0.2s; poster until Play |
-| Tape track fills; seek | Transform scaleX; native range | Playback; drag or arrow keys on the range | Live | Same (a plain control) |
-| Play and Pause label | MI2 | Click | 0.35s expo.out, width reserved | Instant |
-| Now caption | TR1 | Playback reaches a new trick, or a trick is chosen | Out 0.2s expo.in, in 0.4s expo.out | Instant |
-| Trick list seeks the clip | Seek | Click | Immediate | Immediate (does not start playback) |
-| Cut between parts | LD3 band reused as a wipe | Previous or Next part | 0.35s (expo.in to cover, expo.out to reveal), throttled to one per wipe | Instant swap |

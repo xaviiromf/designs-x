@@ -4,11 +4,13 @@ section: crud
 subject: A general records manager where the person first defines their own columns and types, then logs records against them, shown with the hire book of Hartwell Tool Hire, a fictional tool-hire counter, and meant for any small business (clinics, workshops, schools, rentals).
 aesthetic: Green-bar continuous stationery. The form is printed in one deep green, the entries are written through blue carbon, rows run in pale green bands of three, and the totals sit under a single rule closed by a double rule. Schibsted Grotesk for the printed form, Courier Prime for what a person typed.
 mode: light
+style: professional
 fonts:
   - Schibsted Grotesk 400, 600 and 700 (Google Fonts), the printed form (heading, labels, buttons, column names, spec keys, messages)
   - Courier Prime 400 and 700 (Google Fonts), typed values only (table cells, text typed into inputs, the totals line)
 js: Builds the form, table, totals and phone list from an editable column schema; validates and parses typed values (text, whole number, decimal, date, yes or no, choice), converts values when a column changes type, keeps records and a 10-step undo stack in sessionStorage with an in-memory fallback, and runs an assert self-test when the URL hash is selftest.
-tags: [crud, records, schema-editor, table, form, validation, undo, session-storage, green-bar, ledger, tool-hire, dialog]
+libraries: []
+tags: [records, schema-editor, table, form, validation, undo, session-storage, green-bar, ledger, tool-hire, dialog]
 use_when:
   - Small businesses whose records do not fit a fixed form (a hire counter, a stockroom, a staff register), and the person needs to add, rename or retype columns themselves (a clinic's appointments, a school's loan register, a rental fleet, a workshop job book).
   - A records tool that should feel like the counter's own paperwork rather than an admin template.

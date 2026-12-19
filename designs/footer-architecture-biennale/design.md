@@ -4,11 +4,12 @@ section: footer
 subject: The footer of Below Grade, the 6th Trieste Biennale of Architecture (fictional), an exhibition about foundations, soil, water and the infrastructure under cities, held from 22 May to 21 November 2027 in five venues in the old port, two of them underground. The footer shows how deep each venue is, takes a ticket reservation and gives press a contact to copy.
 aesthetic: An architect's section drawing and a geotechnical borehole log pinned to a wall of buff Aurisina limestone, the Karst stone of Trieste's port. A street-level datum, ± level marks, 45° clay hatch for cut ground, a dashed water table, and pale stone sheets for the plan, the ticket stubs and the detail panel.
 mode: light
+style: technical
 fonts:
   - Titillium Web (Google Fonts, 400/600/700/900)
 js: Runs the load sequence and the scrubbed wordmark, the venue tablist with its plan highlight and detail crossfade, the excavation toggle on the plan, ticket selection with a live total, date validation that names closed venues, the visitor stepper, an in-place reservation with a reference derived from the date and count, copy-to-clipboard confirmations, eased anchors and the access dialog. Nothing is sent anywhere.
-libraries: [GSAP 3.15.0 (ScrollTrigger, SplitText, DrawSVGPlugin), Lenis 1.3.26]
-tags: [footer, architecture, exhibition, biennale, section-drawing, wordmark, tickets, tablist, site-plan, press, gsap, lenis, scroll, light]
+libraries: ["GSAP 3.15.0 (ScrollTrigger, SplitText, DrawSVGPlugin)", "Lenis 1.3.26"]
+tags: [architecture, exhibition, biennale, section-drawing, wordmark, tickets, tablist, site-plan, press, scroll]
 use_when:
   - An event, museum or building project spread over several sites, where depth, level or height is part of the story (underground venues, floors, terraces, a dig).
   - A footer that has to carry real jobs (where to go, how to book, who to call) and end the page with one strong brand moment.
@@ -53,40 +54,6 @@ avoid_when:
 - **Contrast.** Flysch is 7.0:1 on stone, 10.3:1 on the sheet and 4.8:1 on the band below grade (the hatched outline and the band labels). Marl is 5.0:1 on stone and 7.3:1 on the sheet. Ochre is 4.7:1 on stone and 6.9:1 on the sheet, and sheet text on ochre is 6.9:1. Groundwater is 3.4:1 on the band and 7.3:1 on the sheet. The clay hatch (2.1:1 on the band) is texture: the ink outline carries the letter. Never use `--clay` for text. Keep these ratios if you re-colour. HV7 dimming takes the other rows and index links to 0.45 opacity, below AA, only while a mouse rests on a sibling; the hovered item stays at full contrast and the dim is gone the moment the pointer leaves. Keyboard focus never dims, because focus is a sustained state.
 - **Overflow.** `.mark` uses `overflow: clip`, so the 112vw word never makes the page scroll sideways.
 
-## Adapting
-
-1. **Find your levels.** The design only works when the content has real heights or depths. Replace the five venue rows with your sites, ordered by level, and keep the datum row where ground level falls in your list. Update the level figures, the five `.vpanel` panels and the footprints in `.plan-top` (one `.site` per row, same order, matching `data-v`).
-2. **Redraw the plan.** It is a 400×300 viewBox in three stacked SVGs: the street layer, the underground layer revealed by the toggle, and the footprints on top. Keep the footprints as plain rects or paths so DrawSVG can draw them, and give each an `.ov` overlay of the same shape. The underground layer is painted in `--below`, the same ground as the wordmark's band.
-3. **Replace the name.** Change the two `<tspan>`s in `#word` (the second starts with a space) and the wordmark's `aria-label`. `fit()` sizes the whole name to the 1068-unit slot on one line, and each word to the slot on phones. Two words of 4 to 8 characters work best. Keep the rest fraction (`0.36 * CAP` below grade). If your face has different metrics, set `CAP` and `ASC` to its cap-height and ascender-to-em ratios.
-4. **Tickets and rules.** `PRICE`, `NOUN` (singular and plural) and `OPEN` (the venues with shorter weeks, as day numbers) drive the button label, the helper line, the confirmation and validation. `FIRST` and `LAST` bound the dates, which must match the input's `min` and `max`. Load the page with `#selftest` to check every date, label and sentence rule in the console.
-5. **Retime or remove motion.** CSS durations are `--d-press`, `--d-fast`, `--d-mid`, `--d` and `--d-wipe`, and the sweeps use `--ease-sweep`. The load timeline lists its times in one block in the script. To lengthen or shorten the rise, change the `24svh` and `50svh` (and the phone `64svh`) in the `.mark-run` rules; the scrub follows. To change how far the word travels, change `rise` in `fit()`. To remove the load sequence, delete the `load` timeline and its ScrollTrigger, and the `html.js` hidden-state rules. To remove the signature scrub, delete the `gsap.fromTo(word, ...)` call and set `.mark-run` to `height: auto; min-height: 0`; the word stays at rest. To drop the HV4 entry edge, delete the fine-pointer `mm.add` block; fills then always enter from the left. To drop Lenis, delete its four setup lines and the cleanup. Anchors then fall back to a native jump with focus.
-6. **Re-colour by role.** Keep one ink for text, the datum and focus; a ground, a darker step of the same hue for below grade, and a pale sheet of the same hue for handled things; one clay in two strengths (dark for text and fills under text, light for hatch only); and one water colour for water only. Check the ratios listed under Do not touch.
-
-| Token | Role |
-|---|---|
-| `--stone` | Page ground: Aurisina limestone, the wall the drawings are pinned to; also the ticket punch hole, which shows the wall through the stub |
-| `--below` | Ground below grade: the wordmark's band and the plan's underground layer |
-| `--sheet` | Plan, detail panel, ticket stubs, dialog, stepper disc, toggle fill; text on ink and ochre |
-| `--flysch` | Ink: text, wordmark above grade, datum, outlines, focus ring, Reserve button |
-| `--marl` | Secondary text, floor rules, captions, perforations |
-| `--ochre` | Clay as text or under text: Reserve fill, error mark, focused date line |
-| `--clay` | Lighter clay, never text: hatch below grade, active footprint |
-| `--groundwater` | Water-table line and sea hatch only |
-| `--tint` | Ink at 9% over the sheet: the stub fill |
-| `--backdrop` | Dialog backdrop |
-| `--font` | Titillium Web with fallbacks |
-| `--fs-s` ... `--fs-xl` | Type scale, 1.25 from 17px: 14, 17, 21, 26.5, clamp(36px, 1.4rem + 3vw, 56px) |
-| `--lh-*`, `--w-*`, `--track-head` | Leading (body 1.5, lead 1.4, headings 1.05), weights (400, 600, 700, 900), heading tracking |
-| `--s1` ... `--s10` | Spacing, 4 to 128px |
-| `--max`, `--gap`, `--gutter`, `--band-gap` | 12-column grid: 1360px max, 24px gap (16px under 600px), clamp(16px, 4vw, 56px) gutter, 96px between bands (64px on mobile) |
-| `--rule`, `--datum` | Floor-rule and datum thickness (1px, 2px) |
-| `--perf-y` | Height of the ticket perforation and its side notches |
-| `--d-press`, `--d-fast`, `--d-mid`, `--d`, `--d-wipe` | Durations: 0.12s, 0.25s, 0.35s, 0.4s, 0.8s |
-| `--ease-out`, `--ease-sweep`, `--ease-draw`, `--ease-punch` | The four eases: expo.out (CSS and GSAP), the sweep curve (CSS), power2.inOut and back.out(2.5) (GSAP, documented here) |
-| `--u`, `--dat`, `--band-u`, `--above`, `--band` (on `.mark-run`) | One wordmark viewBox unit (0.1vw); the datum and the ground band in units (set by `fit()`); the same two in px |
-| `--nav-h` (on `.end`) | Height of the index and imprint, measured by `fit()`, so the sticky links settle 48px above the word |
-| `--from`, `--fill`, `--pb` | HV4 entry edge (set on pointerenter), HV4 fill colour per button, extra tap padding under an HV2 rule |
-
 ## Motion
 
 The four eases: **`expo.out`** for entrances, wipes, label swaps and rolls (CSS `--ease-out`). **`cubic-bezier(.35, 0, 0, 1)`** for the HV2 underline sweeps and HV4 fills (CSS `--ease-sweep`). **`power2.inOut`** for DrawSVG only. **`back.out(2.5)`** for the ticket punch only. Lenis 1.3.26 runs with `lerp: 0.1` and `autoRaf: false`, driven by `gsap.ticker`, with `lenis.on('scroll', ScrollTrigger.update)` and `lagSmoothing(0)`. The effects are built inside `gsap.matchMedia`: one context for motion and reduce, one for fine pointers. Under reduced motion there is no Lenis, scrolling is native, CSS transitions are zeroed, the scroll run collapses to the mark's own height, and every element is in its final state. The wordmark sits at rest. Only transform, opacity, clip-path and SVG stroke (DrawSVG) animate. Colour changes are instant swaps. Among the footers this one owns HV2 underline sweeps, HV4 entry-edge fills, HV7 dimming (venue list and bottom index only), CD9 crossfades and CD10 copy confirmations; it uses no text rolls (HV1) and no footer uncover (SC8).
@@ -122,3 +89,37 @@ The four eases: **`expo.out`** for entrances, wipes, label swaps and rolls (CSS 
 | Access dialog | CD7 | Access and step-free routes; Close, Escape, backdrop | Open: autoAlpha 0 to 1, y 12 to 0, scale 0.98 to 1, 0.45s expo.out; close 0.3s; `lenis.stop()` while open; focus returns to the link. Bottom sheet under 600px | Fade only (0.2s) |
 
 The event, venues, people, addresses, phone number and prices are fictional. The `.example` domain is reserved and resolves nowhere.
+
+## Adapting
+
+1. **Find your levels.** The design only works when the content has real heights or depths. Replace the five venue rows with your sites, ordered by level, and keep the datum row where ground level falls in your list. Update the level figures, the five `.vpanel` panels and the footprints in `.plan-top` (one `.site` per row, same order, matching `data-v`).
+2. **Redraw the plan.** It is a 400×300 viewBox in three stacked SVGs: the street layer, the underground layer revealed by the toggle, and the footprints on top. Keep the footprints as plain rects or paths so DrawSVG can draw them, and give each an `.ov` overlay of the same shape. The underground layer is painted in `--below`, the same ground as the wordmark's band.
+3. **Replace the name.** Change the two `<tspan>`s in `#word` (the second starts with a space) and the wordmark's `aria-label`. `fit()` sizes the whole name to the 1068-unit slot on one line, and each word to the slot on phones. Two words of 4 to 8 characters work best. Keep the rest fraction (`0.36 * CAP` below grade). If your face has different metrics, set `CAP` and `ASC` to its cap-height and ascender-to-em ratios.
+4. **Tickets and rules.** `PRICE`, `NOUN` (singular and plural) and `OPEN` (the venues with shorter weeks, as day numbers) drive the button label, the helper line, the confirmation and validation. `FIRST` and `LAST` bound the dates, which must match the input's `min` and `max`. Load the page with `#selftest` to check every date, label and sentence rule in the console.
+5. **Retime or remove motion.** CSS durations are `--d-press`, `--d-fast`, `--d-mid`, `--d` and `--d-wipe`, and the sweeps use `--ease-sweep`. The load timeline lists its times in one block in the script. To lengthen or shorten the rise, change the `24svh` and `50svh` (and the phone `64svh`) in the `.mark-run` rules; the scrub follows. To change how far the word travels, change `rise` in `fit()`. To remove the load sequence, delete the `load` timeline and its ScrollTrigger, and the `html.js` hidden-state rules. To remove the signature scrub, delete the `gsap.fromTo(word, ...)` call and set `.mark-run` to `height: auto; min-height: 0`; the word stays at rest. To drop the HV4 entry edge, delete the fine-pointer `mm.add` block; fills then always enter from the left. To drop Lenis, delete its four setup lines and the cleanup. Anchors then fall back to a native jump with focus.
+6. **Re-colour by role.** Keep one ink for text, the datum and focus; a ground, a darker step of the same hue for below grade, and a pale sheet of the same hue for handled things; one clay in two strengths (dark for text and fills under text, light for hatch only); and one water colour for water only. Check the ratios listed under Do not touch.
+
+| Token | Role |
+|---|---|
+| `--stone` | Page ground: Aurisina limestone, the wall the drawings are pinned to; also the ticket punch hole, which shows the wall through the stub |
+| `--below` | Ground below grade: the wordmark's band and the plan's underground layer |
+| `--sheet` | Plan, detail panel, ticket stubs, dialog, stepper disc, toggle fill; text on ink and ochre |
+| `--flysch` | Ink: text, wordmark above grade, datum, outlines, focus ring, Reserve button |
+| `--marl` | Secondary text, floor rules, captions, perforations |
+| `--ochre` | Clay as text or under text: Reserve fill, error mark, focused date line |
+| `--clay` | Lighter clay, never text: hatch below grade, active footprint |
+| `--groundwater` | Water-table line and sea hatch only |
+| `--tint` | Ink at 9% over the sheet: the stub fill |
+| `--backdrop` | Dialog backdrop |
+| `--font` | Titillium Web with fallbacks |
+| `--fs-s` ... `--fs-xl` | Type scale, 1.25 from 17px: 14, 17, 21, 26.5, clamp(36px, 1.4rem + 3vw, 56px) |
+| `--lh-*`, `--w-*`, `--track-head` | Leading (body 1.5, lead 1.4, headings 1.05), weights (400, 600, 700, 900), heading tracking |
+| `--s1` ... `--s10` | Spacing, 4 to 128px |
+| `--max`, `--gap`, `--gutter`, `--band-gap` | 12-column grid: 1360px max, 24px gap (16px under 600px), clamp(16px, 4vw, 56px) gutter, 96px between bands (64px on mobile) |
+| `--rule`, `--datum` | Floor-rule and datum thickness (1px, 2px) |
+| `--perf-y` | Height of the ticket perforation and its side notches |
+| `--d-press`, `--d-fast`, `--d-mid`, `--d`, `--d-wipe` | Durations: 0.12s, 0.25s, 0.35s, 0.4s, 0.8s |
+| `--ease-out`, `--ease-sweep`, `--ease-draw`, `--ease-punch` | The four eases: expo.out (CSS and GSAP), the sweep curve (CSS), power2.inOut and back.out(2.5) (GSAP, documented here) |
+| `--u`, `--dat`, `--band-u`, `--above`, `--band` (on `.mark-run`) | One wordmark viewBox unit (0.1vw); the datum and the ground band in units (set by `fit()`); the same two in px |
+| `--nav-h` (on `.end`) | Height of the index and imprint, measured by `fit()`, so the sticky links settle 48px above the word |
+| `--from`, `--fill`, `--pb` | HV4 entry edge (set on pointerenter), HV4 fill colour per button, extra tap padding under an HV2 rule |

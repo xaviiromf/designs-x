@@ -4,12 +4,13 @@ section: hero
 subject: Hebble Six, the six-day track race at the fictional Hebble Bridge Velodrome (Tue 10 to Sun 15 November 2026), selling event nights by night, viewing area and seat count.
 aesthetic: A plan-view drawing of a 250 m Siberian-pine track with its real painted lines, an infield lap board and arena navy, set in a wide stadium display face.
 mode: dark
+style: bold
 fonts:
   - Unbounded (Google Fonts, variable wght 200-900), for the H1, H2s, wordmark, menu links, lap boards, seat count, booking reference and the Your night plate
   - Reddit Sans (Google Fonts, variable wght 200-900), for body, rows, form, captions and prices
 js: Runs a real-progress lap-board preloader that flips into the infield, a Madison pair lapping the track with speed coupled to scroll velocity and a lap board that counts down at the finish line, a scrubbed stage tilt, seats-left bars, line reveals, a pointer metre marker, the menu sheet, two dialogs and a validated booking form with a waiting-list branch.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText, Flip), Lenis 1.3.26]
-tags: [hero, booking, events, sport, cycling, velodrome, svg, dark, gsap, lenis, preloader, dialog, form]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, Flip)", "Lenis 1.3.26"]
+tags: [booking, events, sport, cycling, velodrome, svg, preloader, dialog, form]
 use_when:
   - Selling dated sessions of a live event (race nights, match days, festival days) where the venue's plan and the choice of where to sit matter.
   - The subject has a drawable venue or apparatus with real markings that can carry the hero (a track, a pitch, a pool, a ring).

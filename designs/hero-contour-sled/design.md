@@ -4,13 +4,13 @@ section: hero
 subject: "Rodel, a downhill toboggan game by Hangwind, a three-person studio in a former ski-rental shop in Innsbruck: out Thursday 4 February 2027 on Windows, Linux and Steam Deck for EUR 12, asking players to wishlist it on Steam and watch the 1:32 trailer, with one release-day email as the fallback."
 aesthetic: "A contour map printed the wrong way round: the paper is the ochre of contour ink. Stepped 2px isolines in five muted altitude bands, one glacier-cyan line for the run and nothing else, the name standing on a terrace as nested contour rings, and the copy on frozen tarns where no line crosses."
 mode: dark
-family: retro
+style: retro
 fonts:
   - "Handjet (Google Fonts, variable). Display only, at ELSH 2 and ELGR 1 so its modules are square tiles. The name at 800 (sampled by the canvas into the height field) and the dialog heading at 700."
   - "Host Grotesk (Google Fonts, variable 300-800). Everything else: tagline at 500, body at 400, buttons and labels at 600, h3 at 650, tabular figures in the facts, the readout and the shot list."
 js: "Builds a height field (value-noise mountain, a valley bowl, a terrace for the name, flat tarns under the copy), draws it as pixel-stepped contour lines with marching squares into a half-resolution pixel buffer, traces the fall line from the hut, raises hills under the pointer, finger and keyboard focus, drops the snowline with scroll, runs the survey load, the trailer dialog and the release-day email (nothing is sent)."
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [hero, game, indie, sled, mountain, topographic, contour, marching-squares, canvas, pointer, scroll, dialog, form, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [game, indie, sled, mountain, topographic, contour, marching-squares, canvas, pointer, scroll, dialog, form]
 use_when:
   - "A game, sport or place about terrain: descents, trails, climbs, rivers, ski areas, mountain bikes, anything where a map is the honest picture of the product."
   - "A launch hero with one primary ask (wishlist, pre-order, sign-up), one thing to watch, and a fallback email."

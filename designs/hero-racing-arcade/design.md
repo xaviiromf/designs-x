@@ -4,13 +4,13 @@ section: hero
 subject: "Late Apex, a racing arcade in Turin with eight linked sit-down cabinets, asking visitors to book a seat for Thursday league night (heats of eight every 20 minutes from 19:00 to 23:00, EUR 6 a heat) and letting them see last week's standings."
 aesthetic: "Retro arcade racer at dusk. A night-highway blue ground, a low-resolution raster road with tangerine rumble strips and a yellow centre line, a banded magenta and tangerine sun behind a city skyline, cyan roadside lamps, and a display face built from square modules."
 mode: dark
-family: retro
+style: retro
 fonts:
   - "Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, at ELSH 2 and ELGR 1 so the modules are square: the H2 at 700, the HUD at 500 and 700, the GO call at 800, the position numerals on the pit board."
   - "Host Grotesk (Google Fonts, variable wght 300-800). Everything you read: 400 for body, 600 for buttons, h3, terms and links, tabular-nums for lap times and heat times."
 js: "Draws a segment-projected pseudo-3D road on a low-resolution canvas that the pointer steers and scrolling accelerates, pins the stage for one lap of scrolling with checkpoint and finish gantries, runs the start-light load sequence, and handles the booking form (nothing is sent) and the standings dialog; without the libraries it draws one still frame and every flow still works."
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [hero, arcade, racing, retro, pixel, canvas, pseudo-3d, scroll, pointer, booking, form, dialog, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [arcade, racing, pixel, canvas, pseudo-3d, scroll, pointer, booking, form, dialog]
 use_when:
   - "A venue, league or event whose product is driving, riding or running a course (karting, sim racing, a cycling crit, a ski race), with one booking ask and one secondary thing to look at."
   - "The brand can carry a loud retro-game look and the page has room for a full-height hero that plays for one screen of scrolling."

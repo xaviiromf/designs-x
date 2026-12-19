@@ -4,11 +4,13 @@ section: footer
 subject: The site footer of Smalt Type, a fictional independent type foundry in Porto, opening with a live tester for its newest variable family, Moraine Grotesk.
 aesthetic: The back cover of a printed type specimen. One saturated spot ink (smalt blue) with everything reversed out to paper, and no accent colour.
 mode: dark
+style: bold
 fonts:
   - Anybody, variable wdth 50-150 and wght 100-900 (Google Fonts), stand-in for the release face "Moraine Grotesk"; tester line, axis captions and headings
   - Newsreader, variable opsz 6-72 and wght 300-500 (Google Fonts), stand-in for the text face "Pell Text"; links, body, form, imprint
 js: Binds the Width and Weight range inputs to the tester's font-stretch and font-weight (readouts and slider fill included); opens one native <dialog> sheet for every footer link, the Buy and trial buttons (Buy keeps a session-only cart with a mailto order link, trial confirms in place); handles the newsletter submit with a confirmation line.
-tags: [footer, type-foundry, variable-font, type-tester, interactive, spot-colour, print, specimen, newsletter, dark, blue]
+libraries: []
+tags: [type-foundry, variable-font, type-tester, interactive, spot-colour, print, specimen, newsletter, blue]
 use_when:
   - The product is typography or has a variable font (or a similar live parameter) that visitors can try in place, such as foundries, font marketplaces, type-design studios, variable-font launches.
   - You want the footer to sell the newest product one last time instead of showing a giant wordmark.

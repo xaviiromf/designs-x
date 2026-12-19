@@ -4,12 +4,13 @@ section: story
 subject: A scroll story for Halyard & Hold (fictional), a sail cargo line, following Voyage 14 of its 72-metre schooner Alizé from Le Havre to Santa Marta (6 to 30 March) through the loading, a sticky chart of the Atlantic that the ship sails across as the reader scrolls, eight noon reports, the arrival, and a request for space on Voyage 15.
 aesthetic: The ship's own daylight documents (manifest, stowage plan, noon log) on cool sea-fog paper, and one Atlantic chapter set as a dark navigational chart with hand-drawn coasts, a dashed planned route and the sailed route in Q-flag yellow.
 mode: light
+style: technical
 fonts:
   - Special Gothic (Google Fonts), variable wdth 75-125 and wght 400-700. Headings and wordmark at wdth 125 / 700, UI at 100 / 500, data, positions and chart lettering at 87.5 / 500 with tabular figures (measured equal digit widths)
   - Crimson Pro (Google Fonts), variable wght 400-600 plus italic 400. Body in roman. Italic is used only for the mate's own words in the noon reports
 js: Runs the load sequence that hoists the ship's sails, heels the ship to the pointer, links the manifest rows to the stowage plan, closes the hatches and floods the screen with the Atlantic, pins an Atlantic chart while scrolling sails the ship marker along the route (revealing the sailed line, turning the ship and its wind barb, updating the day, miles and latitude, stretching the wake with scroll velocity, following the ship on phones and hoisting the Q flag in Santa Marta), slides the noon reports past, hoists the arrival Q flag, grows and counts the diesel bars, drives the chapter bar and menu, and handles the space request form in the page.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText, CustomEase), Lenis 1.3.26]
-tags: [story, scroll-story, chart, map, sticky, voyage, shipping, logistics, manifest, form, light, detailed-motion]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, CustomEase)", "Lenis 1.3.26"]
+tags: [chart, map, sticky, voyage, shipping, logistics, manifest, form]
 use_when:
   - A journey with a real route on a map and four to ten dated reports along it, told as one continuous scroll.
   - The facts already live in documents the subject keeps (a log, a manifest, a plan), and the page can show them as they are.
@@ -35,6 +36,16 @@ avoid_when:
 - **Template chrome avoided.** There are no eyebrows: place and date are in the H2s. There are no middle dots, no monospace (data uses Special Gothic at wdth 87.5 with tabular figures), no arrows on links, no shadows and no decorative gradients (the only gradients draw the link underline, the chart's degree ticks and the wake's fade), and two radii for UI (3 px cells, 6 px controls), plus a round fix dot. Only the H1 splits into lines. Place names never break across lines. Each chapter enters through its own moment (the flood, the chart, the flag, the bars), not a generic fade-up.
 - **Departures from the first brief, and why.** The brief asked for a horizontal noon-report track (SC4), a latitude-against-distance profile, a pixel-cell hold cover (SC17) and 4,730 nm. The art director's required changes in the approved plan replaced the first three: a pinned horizontal track with a data line and a live readout is already the signature of features-coffee-roaster (and process-bespoke-tailor uses a third SC4), and the cell cover is the signature of process-smallsat and faq-esports-arena. The crossing became a vertical sticky chart, which also lets a westward route read with the scroll. The cover's job, closing the hatches and flooding the screen with the crossing's blue, is done here with the ship's own hatch covers and a rising sea. The 4,730 nm is corrected below. `research/plan.json` still lists the original techniques for this slug.
 - **Cut on the way:** magnetic buttons, a wordmark pennant flick and, as the last accessory, a yellow ring round the current fix. The yellow dot, the slip's yellow rule and the yellow day button already say which noon is current. The wind station keeps the meteorological convention (a full feather is ten knots, a pennant fifty), so force 7 shows three feathers, not a pennant, which would claim a storm.
+
+## Do not touch
+
+- **One map from three places.** The SVG viewBox (`0 0 73.61 50`, `xMidYMid slice`), the CSS chart positions (`--s`, `--ox`, `--oy` from the `.cam` container's units) and the script's `measureChart` all use the same projection and fit. Change one and the fixes, labels, ticks and marker drift off the route. Everything that moves with the chart lives inside `.cam`; the readout and day links stay outside it.
+- **A westward route.** The sailed line is revealed by longitude. A route that turns back east breaks it, and the assert will say so.
+- **Slips in normal flow, spaced by miles.** Each slip's `--gap` is its leg's share of 5,068 nm. The ship's position comes from where the slips actually rest, so a taller slip only stretches its own leg. Never position slips absolutely.
+- **The slip line on wide screens** is computed from the route each refresh. If you widen the slip column or move the chart, run an overlap check at 1024×768 and 1280×720.
+- **`DATA` and its asserts**, and the copy they guard: 24 runs totalling 5,068 nm, the eight printed positions and runs, 352 of 576 positions, 304 t, 88 squares.
+- **Q flag for state only**, and only behind ink or on the atlantic sea: never yellow text on fog, never decoration, never a headline word.
+- **Accessibility wiring.** The chart is a `figure` with a text caption. The readout, marker, fixes and labels are `aria-hidden`, because every value is printed in the slips. The ship and Q flag are `role="img"` with titles. Lot rows are buttons with `aria-pressed` and a live caption. Day links carry the full date in `aria-label` and `aria-current="step"`. Headings run h1 > h2 > h3.
 
 ## Motion
 
@@ -73,16 +84,6 @@ Tier: detailed. Everything sits in one `gsap.matchMedia` with `motion`, `reduce`
 | I11 | Valid submit: form wipes up, result wipes in, focus to its heading; "Change request" reverses | custom wipe | submit | .5 s + .5 s expo.inOut | instant swap |
 
 Verified in Chromium: load, scroll and hover contact sheets at 1440×900 and 390×844, the reduced-motion and no-script pages, keyboard focus on the day links and a keyboard jump to Day 9 (readout "Day 9, 1,673 of 5,068 nm, 28°21′ N"), the phone menu with Escape, scroll lock and Tab loop (motion and reduced motion), manifest hover and pinning, fine-pointer heel and button fills, a fast wheel flick (wake scaleY 1 at rest, 1.73 mid-flick, opacity .35 to .69, at 1440 and 390), the hatch-and-flood hand-over, `check-flows` (24 clicks, 1 form, 1 external link), and the marker-and-slip overlap scan listed above, measured on the drawn hull and wind station.
-
-## Do not touch
-
-- **One map from three places.** The SVG viewBox (`0 0 73.61 50`, `xMidYMid slice`), the CSS chart positions (`--s`, `--ox`, `--oy` from the `.cam` container's units) and the script's `measureChart` all use the same projection and fit. Change one and the fixes, labels, ticks and marker drift off the route. Everything that moves with the chart lives inside `.cam`; the readout and day links stay outside it.
-- **A westward route.** The sailed line is revealed by longitude. A route that turns back east breaks it, and the assert will say so.
-- **Slips in normal flow, spaced by miles.** Each slip's `--gap` is its leg's share of 5,068 nm. The ship's position comes from where the slips actually rest, so a taller slip only stretches its own leg. Never position slips absolutely.
-- **The slip line on wide screens** is computed from the route each refresh. If you widen the slip column or move the chart, run an overlap check at 1024×768 and 1280×720.
-- **`DATA` and its asserts**, and the copy they guard: 24 runs totalling 5,068 nm, the eight printed positions and runs, 352 of 576 positions, 304 t, 88 squares.
-- **Q flag for state only**, and only behind ink or on the atlantic sea: never yellow text on fog, never decoration, never a headline word.
-- **Accessibility wiring.** The chart is a `figure` with a text caption. The readout, marker, fixes and labels are `aria-hidden`, because every value is printed in the slips. The ship and Q flag are `role="img"` with titles. Lot rows are buttons with `aria-pressed` and a live caption. Day links carry the full date in `aria-label` and `aria-current="step"`. Headings run h1 > h2 > h3.
 
 ## Adapting
 

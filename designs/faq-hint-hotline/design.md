@@ -4,13 +4,13 @@ section: faq
 subject: The FAQ of Hintline, a volunteer-run telephone line and text chat in Utrecht that gives spoiler-free hints for point-and-click and text adventures from 1985 to 1999, every evening from 18:00 to 23:00 CET, organised like the line's own telephone menu.
 aesthetic: An old bakelite desk telephone drawn in flat pixel geometry on its own red-brown. A handset lifted off its cradle, a coiled cord, a display window with line-green digits, and a 3 x 4 keypad framed by the four row tones and three column tones of touch-tone dialling. Four branch hues mark the four menu branches.
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, at ELSH 2 and ELGR 1 so the modules are square tiles. The H2 at 700, the display digits, key legends, question numbers and branch numbers.
   - "Host Grotesk (Google Fonts, variable wght 300-800). Everything else: body at 400, buttons, questions and labels at 600, the display title at 500, with tabular-nums on frequencies, slots and numbers."
 js: Plain JavaScript dials the FAQ (keypad, keyboard digits, display, accordion, scroll-following display, line lamp, form, dialog); GSAP and Lenis add the handset lift, the coiled cord that pays out with the scroll, and the stepped dialog frames.
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [faq, accordion, telephone, keypad, dtmf, pixel, sticky, canvas, dialog, form, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [accordion, telephone, keypad, dtmf, pixel, sticky, canvas, dialog, form]
 use_when:
   - A help line, support desk or service whose questions can be numbered like a phone menu (branches and items), so that a short code is a real way in.
   - An FAQ long enough (a dozen questions or more) that a sticky navigator beside it earns its place.

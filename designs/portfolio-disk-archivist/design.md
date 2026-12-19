@@ -4,13 +4,13 @@ section: portfolio
 subject: "The portfolio of Odile Brandt, a fictional software-preservation archivist in Hamburg-Ottensen who has read 1,480 floppy disks, data cassettes and cartridge saves since 2017 for museums, game studios, schools and families, with recovery figures by collection, format and decade, her method, contact links and an enquiry form for a box of old media."
 aesthetic: "An old computer case in the shade of a workshop. A sage-slate ground, off-white label text, pencil-grey rules, four outcome colours that only ever mean what came back from a medium, and one cyan-white for the drive head: the cursors, picks, focus and the primary button. Square blocks everywhere: the map, the chart bars, the pips, the Handjet numerals."
 mode: dark
-family: retro
+style: retro
 fonts:
   - "Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, at ELSH 2 and ELGR 1 so its modules are square: the H2 at 700, the legend counts and the step numbers at 700."
   - "Host Grotesk (Google Fonts, variable wght 300-800). Everything else: body at 400, labels, chips and buttons at 500 to 600, tabular figures in the readouts, tables, legend and form."
 js: "Draws the block map in a canvas and consolidates it by outcome with a disk-optimiser swap plan scrubbed by scroll or run on demand, drives a read head for pointer, touch and keyboard, builds the stepped bar chart, tables and contact links from DATA and CONTACT, validates the enquiry form with checksum pips, and runs the load develop, link head, dialog magnification and parity check (nothing is sent)."
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [portfolio, archivist, preservation, floppy, block-map, canvas, chart, scroll-scrub, pin, form, dialog, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [archivist, preservation, floppy, block-map, canvas, chart, scroll-scrub, pin, form, dialog]
 use_when:
   - A person or small studio whose work is a set of items with outcomes (repairs, cases, tests, deliveries) and who wants visitors to see how often it works.
   - The evidence is a few hundred records that can each be one square, so the whole body of work fits on one screen.

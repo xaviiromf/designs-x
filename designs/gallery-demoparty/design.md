@@ -4,13 +4,13 @@ section: gallery
 subject: Rasterline, a demoparty held every Easter in Bergen, showing the twelve podium entries of its 2026 competitions (64k intro, 4k intro, Oldschool demo, Pixel graphics, Tracked music, Wild) with a filter by competition, a detail dialog for each entry and the entry rules for 2027.
 aesthetic: An 8-bit home-computer display. A thick blue-violet border area around an opaque screen, copper bars that live in the border and show through the letters of the headline, seven bright hues that each mean a competition, a display face built from square modules and stills drawn as indexed pixels.
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, set at ELSH 2 and ELGR 1 so the modules are square. The H2 at 800, the greetings scroller and the dialog's entry title at 700, the place numeral on each tile at 700.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything you read, at 400 for body and 600 for buttons, chips, links, h3, tile titles, tags and dl terms, with tabular-nums for byte sizes, counts and rule figures.
 js: Draws twelve procedural stills on small indexed canvases, positions six copper bars from the pointer, touch, scroll or focus and mirrors them into the headline's clipped background, moves a sine scroller from the scroll position, runs the load decrunch and bit-depth builds, and handles the filter and the entry dialog (which also work in plain JavaScript without the libraries).
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [gallery, demoscene, demoparty, retro, 8-bit, pixel, canvas, filter, dialog, copper bars, raster, pointer, scroll, dark, gsap, lenis, arcade series]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [demoscene, demoparty, 8-bit, pixel, canvas, filter, dialog, copper-bars, raster, pointer, scroll]
 use_when:
   - A gallery of a dozen or so works that fall into a handful of categories, where each category can own a colour and the visitor filters by it.
   - The subject comes from home-computer, demoscene, chiptune, pixel-art or retro-game culture, so a border area, raster bars and limited palettes are its own vocabulary.

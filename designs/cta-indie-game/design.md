@@ -4,13 +4,13 @@ section: cta
 subject: Noctiluca, a night-harbour puzzle game by Lowwater, a two-person studio in Hobart, asking players to wishlist it on Steam and play the free demo (Bay One) tonight, with a launch-day email as the fallback.
 aesthetic: A harbour at night drawn on the game's own board. Deep harbour-navy water dotted with a 12px lattice of dormant plankton, blue sparks that exist only where something moves, one boat-lamp yellow for the wishlist button, and a display face whose letters are built from square modules.
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, set at ELSH 2 and ELGR 1 so the modules are square tiles. Used for the H2 at 700 and as the source for the dormant NOCTILUCA wordmark at 800.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body, 600 for buttons, h3 and dl terms, tabular-nums so the figures in the demo facts and store sizes line up.
 js: Lights a canvas cell field in a decaying square wake behind the pointer, touch, scrolling, focus and a sent form, raises the cropped NOCTILUCA wordmark in the same cells as the page ends, and runs the load sequence, micro-interactions, demo dialog and in-place email confirmation (nothing is sent).
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText), Lenis 1.3.26]
-tags: [cta, game, indie, wishlist, demo, canvas, lattice, pointer, dialog, form, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText)", "Lenis 1.3.26"]
+tags: [game, indie, wishlist, demo, canvas, lattice, pointer, dialog, form]
 use_when:
   - A game, app or tool whose core mechanic can be shown as a field that responds to the visitor (light, ink, sound, growth), and the page has one or two concrete asks.
   - Asking for a wishlist, pre-order or waitlist, with a free trial or demo as the second step and an email as the fallback.

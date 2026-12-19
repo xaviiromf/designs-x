@@ -4,12 +4,13 @@ section: faq
 subject: The FAQ for Tallis Removals (fictional), a house-removals firm in Bristol with three-person crews, 3.5-tonne Luton vans and a storage warehouse in St Philips, for people two to six weeks before a move.
 aesthetic: A moving box. One piece of double-wall kraft board with its flute showing at the cut edge, a printed "this way up" mark, and whatever you search written on it in marker, on a cool off-white page set in a condensed van-livery sans.
 mode: light
+style: handmade
 fonts:
   - Mona Sans, variable wdth 75-100 and wght 400-700 (Google Fonts). Everything printed. H2 at wdth 75 / 700, group headings and the label heading at wdth 87.5 / 600, questions at 100 / 600, body and answers at 100 / 400, small print at 500.
   - Kalam 400 and 700 (Google Fonts). Hand-lettering, used only for the text typed into the search field and its placeholder.
 js: One inline script filters the 24 answers live as you type (AND matching on every word over question, answer and synonym keywords, ignoring case and diacritics), marks the matched words, shows a one-line excerpt for answers that match only in their body, opens the answer when exactly one matches, updates the group counts, the tally and the empty state, clears on Escape, runs the APG disclosure toggles, and makes cross-links and hashes clear a hiding filter before opening and focusing their target.
 libraries: []
-tags: [faq, search, filter, accordion, disclosure, removals, moving, local-business, kraft, handwriting, light, simple]
+tags: [search, filter, accordion, disclosure, removals, moving, local-business, kraft, handwriting]
 use_when:
   - A service business whose FAQ is long enough (15 to 40 questions) that people search for one worry rather than read it all.
   - Questions fall into a few groups with a natural order, such as the stages of a booking, a trip or a move.
@@ -37,6 +38,17 @@ avoid_when:
 - **Font changed from the plan.** The plan's Instrument Sans was the most overused face in the batch. Its replacement, Fira Sans with Fira Sans Condensed, went to story-solar-coop, and the named fallback, Radio Canada, is already used by story-glacier-research. Mona Sans keeps the same width roles and is unused in the collection. Google serves it at the condensed, semi-condensed and normal widths (75, 87.5 and 100), which are exactly the three roles.
 - **Cut at critique:** a packing-tape strip across the label, a highlighter sweep that replayed on every keystroke, auto-opening every match, colour-coded room stickers per group, an all-caps "CONTENTS" print, an "Open all" button, the heavy 2px ink rule above the list, which competed with the label, the 1px frame round the label (the flute already draws the cut top edge and the bottom-edge line grounds it, so the frame said the same thing twice) and, last, the row of group links under the chips: it repeated the group headings and their counts, and during a search it offered links to empty groups.
 
+## Do not touch
+
+- The label is the only kraft object and the only hand-lettering. Kalam is for the typed query and the placeholder, never for answers or headings.
+- Marks stay static. Do not animate highlights per keystroke.
+- Panels stay open without JS: only `html.js .panel:not(.open)` collapses them. The search field and "Often asked" buttons stay behind `html.js`.
+- Keep `inert` on closed panels and the h4 > button structure; a `<details>` swap loses heading navigation.
+- No load, scroll or ambient motion. The sticky label is placement, not animation; keep it unanimated.
+- The excerpt sits outside the button, under the h4, so it never changes the button's accessible name.
+- `--ink-soft` is for text on paper only.
+- Opening is slower than closing (0.45s against 0.3s). Keep the asymmetry.
+
 ## Motion
 
 Simple tier: CSS transitions and one small script, no libraries. No page-load sequence, no scroll-driven moments, and ambient motion is used 0 of the 1 allowed times. One house ease for everything: `--ease: cubic-bezier(.16,1,.3,1)` (expo out). Every transition is inside `@media (prefers-reduced-motion: no-preference)`; outside it the end states show with no movement. Every text link and text button has a static underline at rest for every pointer type: the "Often asked" words and the phone and email links carry a 1px `--ink-soft` hairline, Clear carries an ink underline, and cross-links in answers keep `text-decoration: underline`. The HV2 ink sweep draws over the hairline on hover (hover-capable pointers only) and on keyboard focus. Question text has no underline at rest; under a fine pointer an underline sweeps in on hover or focus, and on touch it never shows, because 24 underlined headings would be noise.
@@ -56,17 +68,6 @@ Simple tier: CSS transitions and one small script, no libraries. No page-load se
 | Focus ring | none | keyboard focus | 3px ink outline at 3px offset, never animated | same |
 
 Checked on 2026-10-25 with `scripts/motion.mjs` at 1440 and 390: the load and wheel-scroll contact sheets show no movement apart from the label holding its place at desktop, no console errors and no libraries. The hover contact sheet was taken in headless Chromium, which reports `hover: none`, so it shows the rest states (hairlines and ink-soft arrows), not the sweeps. Panel timings are the `--dur-open` and `--dur-close` tokens; the panel clips rather than fades, so text stays readable while it opens.
-
-## Do not touch
-
-- The label is the only kraft object and the only hand-lettering. Kalam is for the typed query and the placeholder, never for answers or headings.
-- Marks stay static. Do not animate highlights per keystroke.
-- Panels stay open without JS: only `html.js .panel:not(.open)` collapses them. The search field and "Often asked" buttons stay behind `html.js`.
-- Keep `inert` on closed panels and the h4 > button structure; a `<details>` swap loses heading navigation.
-- No load, scroll or ambient motion. The sticky label is placement, not animation; keep it unanimated.
-- The excerpt sits outside the button, under the h4, so it never changes the button's accessible name.
-- `--ink-soft` is for text on paper only.
-- Opening is slower than closing (0.45s against 0.3s). Keep the asymmetry.
 
 ## Adapting
 

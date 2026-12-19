@@ -4,13 +4,13 @@ section: portfolio
 subject: The portfolio of Juno Achterberg, a fictional freelance isometric pixel illustrator in Rotterdam, who since 2019 has drawn 70 commissions of three kinds (key art and tilesets for indie games, editorial illustrations for magazines, wayfinding maps for festivals and campuses) and wants art directors to see the volume and mix at a glance, open six selected projects and write to her.
 aesthetic: A sheet of drafting film. A cobalt blueprint ground, paper-white outlines and chalk rules, three flat hues that each mean one kind of commission, one signal orange for whatever is in progress or picked, and every solid on the page (towers, emblems, the hours floor, the confirmation) drawn by one whole-pixel 2:1 isometric box routine on low-resolution canvases scaled up hard.
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, always at ELSH 2 and ELGR 1 so its modules are square tiles. Used at 700 for the h2, the readout name and the orange dimension total.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, 400 for body, 600 for buttons, keys, links and headings h3 and h4, tabular-nums wherever figures line up (axis labels, readout, tables, facts).
 js: "Draws an isometric bar chart of 70 commissions as towers of floor slabs on a pixelated canvas, builds it with a crane as the page scrolls, steps a picked tower apart for counting, regroups it by year or client type, draws the project emblems, the hours floor and the confirmation tower with the same box routine, and runs the project dialog, the enquiry form (nothing is sent) and the links built from a CONTACT constant."
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [portfolio, illustrator, isometric, pixel-art, chart, canvas, scroll, dialog, form, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [illustrator, isometric, pixel-art, chart, canvas, scroll, dialog, form]
 use_when:
   - A one-person portfolio whose work comes in a few countable kinds, where the mix over the years is itself an argument (an illustrator, a type designer, a translator, a small studio).
   - The page needs real figures a visitor can check, with a chart that is also the hero picture and a second, smaller chart about process.

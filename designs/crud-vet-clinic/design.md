@@ -4,12 +4,13 @@ section: crud
 subject: Fennick Road Vets (fictional), a two-vet surgery whose nurse and receptionist keep Thursday 22 October 2026's patient list at the front desk and weigh every animal on arrival.
 aesthetic: The consult room's materials. Heather safety vinyl for the ground, aubergine-graphite ink, a white 270-degree spring-dial weighing scale with one red needle, cohesive-bandage lime for whatever is selected, and the fluorescent orange "Handle with care" sticker that goes on the files of patients who bite.
 mode: light
+style: professional
 fonts:
   - Reddit Sans Condensed (Google Fonts, variable wght 200-900), for the H1, the patient name and the lettering on the dial
   - Reddit Sans (Google Fonts, variable wght 200-900), for body text and controls
 js: "A session-only patient list (sessionStorage with an in-memory fallback) that creates, sorts, searches, filters, edits and deletes typed patient records with per-type validation, weighs each selected patient on a drawn auto-ranging spring dial whose needle swings, overshoots and settles while the readout follows it, shows a hollow ghost needle for the hovered row, draws a six-visit history line, deletes through an inline confirm with an untimed undo, resets to sample data, and runs an assert self-test at #selftest; nothing posts to a server."
-libraries: [GSAP 3.15 (ScrollTrigger, Flip, CustomEase, DrawSVGPlugin), Lenis 1.3.26]
-tags: [crud, records, veterinary, clinic, appointments, weight, dial, spring-scale, needle, inline-svg, flip, dialog, inline-confirm, undo, session-storage, gsap, lenis, light, variable-font]
+libraries: ["GSAP 3.15 (ScrollTrigger, Flip, CustomEase, DrawSVGPlugin)", "Lenis 1.3.26"]
+tags: [records, veterinary, clinic, appointments, weight, dial, spring-scale, needle, inline-svg, dialog, inline-confirm, undo, session-storage, variable-font]
 use_when:
   - A desk or counter list of animals, people or items where one measured number is read first and its trend matters (weights at a clinic, parcels at a depot, dough at a bakery).
   - Records are short and typed, there are tens rather than thousands, and staff work through them in time order on one day.

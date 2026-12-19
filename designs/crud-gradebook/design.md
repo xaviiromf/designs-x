@@ -4,11 +4,12 @@ section: crud
 subject: The mark book of Ms Adaeze Okafor, who teaches science at Northfield Academy, a fictional UK secondary school, across three classes (9X1 Science, 10C Chemistry, 11B Physics), with students, weighted assessments and GCSE 9 to 1 grades.
 aesthetic: A classroom whiteboard with aluminium trim and round-nibbed marker lettering, the UK green-pen marking policy and the purple pen of progress, and the angled column titles of a paper mark book.
 mode: light
+style: professional
 fonts:
   - M PLUS Rounded 1c, 400, 500, 700 and 800 (Google Fonts), the only family
 js: Runs a gradebook CRUD for classes, students, assessments and marks (typed fields with per-type validation from one schema, inline mark entry with keyboard navigation, weighted averages, class means and GCSE grades, search, sort and a below-target filter, details accordions, add and edit dialogs with cancel, delete with confirmation and an undo stack for every record type, sessionStorage with an in-memory fallback, reset, aria-live outcomes and runSelfTest() at #selftest), choreographed with GSAP and smooth-scrolled with Lenis.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText, Flip), Lenis 1.3.26]
-tags: [crud, gradebook, class-strip, mark-book, school, teacher, grades, weighted-average, table, inline-editing, form, dialog, undo, strip-plot, flip, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, Flip)", "Lenis 1.3.26"]
+tags: [gradebook, class-strip, mark-book, school, teacher, grades, weighted-average, table, inline-editing, form, dialog, undo, strip-plot]
 use_when:
   - People enter many numbers into a grid, and each number changes a few derived figures (marks and averages, timesheets and totals, scores and standings, stock counts and reorder levels).
   - The derived figures matter more than the raw entries, and users need to see which ones a single edit touched.
@@ -42,6 +43,20 @@ The demo edit is Tolu Adeyemi, Atomic structure test, 21 to 24. Every figure is 
 - **Reasoned defaults.** The light ground follows from the whiteboard and from daytime marking. Headings are typed and rendered in sentence case; there are no eyebrows, middle dots, arrows or monospace labels. The rules carry meaning only: the board's aluminium bezel, the app bar's header rule, the grid header rule and the tray's ledge above Class mean, with no rules between student rows and none between sections (space separates them). Radii follow hierarchy: 4px chips, 8px buttons and fields, 10px menu, 14px frame and dialog, and fully round only for the switch and the grade pill. The only shadow is on the dialog sheet.
 - **Cut at critique.** Three stat tiles in the hero (now one sentence whose figures roll); scroll entrances on the assessments and footer (the only scroll moments left carry data); scrubbed strip plots (wrong mid-scroll); scrambled candidate numbers; a cursor-replacing follower (now the ruler behind the row); hovering rows that lifted; Lexend and then Inclusive Sans, both now used by other designs for the same reading-ease reason; navy ink and #B4 red, too close to crud-ledger; distance-ordered ripples on the load rows, angled titles, menu items and dialog fields, which diluted the signature (TR3 now appears only in the wash and the strip dots, where distance means something); the edge lines on the column band, so only the row ruler keeps an edge; the S2 roll of every average and mean on scroll and the hero figure rolling on load (nothing had changed, so they spent the signature's language and showed wrong figures mid-roll); and the hairline rules between sections.
 
+## Do not touch
+
+- **Purple means "just changed".** Do not use it for links, headings, charts or decoration. Green is ink and actions, red is errors, delete and below target, and rules are trim.
+- **SC13 is reserved for figures that just changed.** Averages, means, the class average and grades roll only inside the signature chain or after a real data change (undo, delete, edit). Nothing rolls on load or on scroll: a roll there says "this changed" when nothing did, and shows wrong figures mid-roll.
+- **TR3 is reserved.** Distance-ordered ripples appear only in the signature wash and the strip dots. Adding them to rows, menus or dialogs makes the signature one ripple among many.
+- **Figures are computed.** Never type a number into the copy. Keep `round1` before `grade()` so the grade always matches the figure shown, keep blank (not handed in) different from 0, and keep the weighted-average formula in `studentAvg`.
+- **The fast-entry contract.** One chain per commit, replaced (finished, not queued) by a later commit on the same row or column; rolls with `overwrite: 'auto'` that restart from the figure on screen; the 600ms live debounce; the delta measured from the last commit; focus moving on the keypress. Without these, a teacher typing at speed gets stacked animations and a stream of announcements.
+- **Arrow-key rules in cells.** Left and Right move only from the caret's edge or a full selection, and `nextCell` stays covered by the self-test.
+- **Angled titles stay pictures.** The upright cell is the target. Making the rotated text clickable brings back overlapping hit areas.
+- **The grid's own scroll region.** Keep `role="region"`, the class-specific label, `data-lenis-prevent-horizontal`, the sticky name column and `scroll-padding-left`. Washes inside the grid stay inside its box, or the region gains a phantom scroll.
+- **Flip with `absoluteOnLeave`, not `absolute`.** Absolutely positioning every row collapses the list mid-animation and drags the Class mean row over the students. The foot and empty state are Flip targets too.
+- **Hidden first frames only under `html.js.intro`.** The grid's clip and the hero's opacity are set inline by GSAP before the class is removed.
+- **Contrast** on the board: ink 13.6:1, ink-2 6.4:1, pen 5.1:1, purple 7.0:1 on the board (6.2:1 on the delta chip's 11% tint), red 5.0:1; trim 3.6:1 for borders. Tints were set so green and red text stay above 4.5:1 on them: the ruler at 8% trim (green 4.7:1, red 4.6:1), pen-tint at 8% (4.6:1), the menu's danger tint at 7% on white (4.8:1). Ink on the 22% purple wash is 9.6:1 and ink-2 4.5:1. Green on the wash (3.6:1) lasts only for the 0.6s pulse under the cell just committed. Mark inputs turn white on hover and focus, so a green mark there is 5.4:1. The tray tint (10% trim on the board) keeps ink above 11:1.
+
 ## Motion
 
 All library motion lives in `gsap.matchMedia` with the conditions `motion`, `reduce`, `fine` and `wide` (900px). The house ease is expo.out (`--ease-out`) for entrances, power3.out (`--ease-follow`) for rolls and followers, and none for the scrub. Closes run at about 60% of the open duration. Lenis runs from `gsap.ticker` (`autoRaf: false`, lerp 0.1). It is stopped while the class menu or a dialog is open. After every accordion settles and after every Flip, `lenis.resize()` and `ScrollTrigger.refresh()` run. Anchors go through `lenis.scrollTo`, and focus then moves to the target. The first-frame hidden states exist only under `html.js.intro`. GSAP takes them over inline, and the class is removed if the CDN is blocked, after 2.5s, or under reduced motion.
@@ -71,20 +86,6 @@ All library motion lives in `gsap.matchMedia` with the conditions `motion`, `red
 | Switch knob, ticks, grade pill, select chevron, clear button | MI4, NV4 | change, hover | 0.2 to 0.3s | instant |
 
 Touch: no hover effects (they live under `@media (hover: hover)`), the ruler parks on tap, buttons answer with the press scale and an `:active` underline, Lenis leaves touch scrolling native. The keyboard reaches every control. Only the native modal dialog holds focus, and Esc closes it.
-
-## Do not touch
-
-- **Purple means "just changed".** Do not use it for links, headings, charts or decoration. Green is ink and actions, red is errors, delete and below target, and rules are trim.
-- **SC13 is reserved for figures that just changed.** Averages, means, the class average and grades roll only inside the signature chain or after a real data change (undo, delete, edit). Nothing rolls on load or on scroll: a roll there says "this changed" when nothing did, and shows wrong figures mid-roll.
-- **TR3 is reserved.** Distance-ordered ripples appear only in the signature wash and the strip dots. Adding them to rows, menus or dialogs makes the signature one ripple among many.
-- **Figures are computed.** Never type a number into the copy. Keep `round1` before `grade()` so the grade always matches the figure shown, keep blank (not handed in) different from 0, and keep the weighted-average formula in `studentAvg`.
-- **The fast-entry contract.** One chain per commit, replaced (finished, not queued) by a later commit on the same row or column; rolls with `overwrite: 'auto'` that restart from the figure on screen; the 600ms live debounce; the delta measured from the last commit; focus moving on the keypress. Without these, a teacher typing at speed gets stacked animations and a stream of announcements.
-- **Arrow-key rules in cells.** Left and Right move only from the caret's edge or a full selection, and `nextCell` stays covered by the self-test.
-- **Angled titles stay pictures.** The upright cell is the target. Making the rotated text clickable brings back overlapping hit areas.
-- **The grid's own scroll region.** Keep `role="region"`, the class-specific label, `data-lenis-prevent-horizontal`, the sticky name column and `scroll-padding-left`. Washes inside the grid stay inside its box, or the region gains a phantom scroll.
-- **Flip with `absoluteOnLeave`, not `absolute`.** Absolutely positioning every row collapses the list mid-animation and drags the Class mean row over the students. The foot and empty state are Flip targets too.
-- **Hidden first frames only under `html.js.intro`.** The grid's clip and the hero's opacity are set inline by GSAP before the class is removed.
-- **Contrast** on the board: ink 13.6:1, ink-2 6.4:1, pen 5.1:1, purple 7.0:1 on the board (6.2:1 on the delta chip's 11% tint), red 5.0:1; trim 3.6:1 for borders. Tints were set so green and red text stay above 4.5:1 on them: the ruler at 8% trim (green 4.7:1, red 4.6:1), pen-tint at 8% (4.6:1), the menu's danger tint at 7% on white (4.8:1). Ink on the 22% purple wash is 9.6:1 and ink-2 4.5:1. Green on the wash (3.6:1) lasts only for the 0.6s pulse under the cell just committed. Mark inputs turn white on hover and focus, so a green mark there is 5.4:1. The tray tint (10% trim on the board) keeps ink above 11:1.
 
 ## Adapting
 

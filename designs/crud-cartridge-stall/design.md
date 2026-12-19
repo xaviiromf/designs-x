@@ -4,13 +4,13 @@ section: crud
 subject: "Lot 14, a two-person second-hand video game stall at the Sunday flea market in Bologna: the stock book where Ilaria and Teo add an item when they buy it, update it when they test or reprice it, and delete it when it sells."
 aesthetic: A rust awning in the afternoon. A crate seen from above, ten compartments wide, packed with flat pixel tiles in four kind hues; paper price tags on twine; price-sticker yellow for money and only money; Handjet for the headline and the totals.
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable). Display only, at ELSH 2 and ELGR 1 so its modules are square tiles. The H2 at 700 and the four totals figures at 700.
   - Host Grotesk (Google Fonts, variable 300-800). Everything else, body at 400, labels and buttons at 600 to 650, tabular figures in the table, tags, badges, readings and the status line.
 js: Keeps typed records in sessionStorage (with an in-memory fallback), packs them first-fit into a ten-column crate grid, renders the crate, detail, stock book and totals, runs the add/edit dialog, delete with Undo and the self test, and adds the lamps-on load, the dialog swing and the scroll-stamped tally.
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [crud, inventory, grid, packing, flea-market, retro, games, table, dialog, form, tally, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [inventory, grid, packing, flea-market, games, table, dialog, form, tally]
 use_when:
   - Records have a category that can honestly be turned into a size, so a packed grid shows the stock at a glance (stock, storage bins, shelf space, seats).
   - A small team keeps a session-length list of typed records and needs totals, sorting, filters and an undoable delete.

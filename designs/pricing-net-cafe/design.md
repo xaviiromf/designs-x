@@ -4,13 +4,13 @@ section: pricing
 subject: Afterimage, a 24-hour net cafe (PC bang) with 96 seats in Seomyeon, Busan, showing three ways to pay (by the hour, the night pack, the 30-hour card) across three booth types, with a dialog that holds a seat.
 aesthetic: A smoked room full of tubes. A brown-black ground, three plan panels drawn as monitors with stepped corners and a faint scanline mask, amber phosphor prices in a square-module pixel face, and pink and cyan colour ghosts that separate from the text only while something moves.
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, set at ELSH 2 and ELGR 1 so the modules are square. Used for the H2 at 700, the plan names at 600, the prices at 700 and the seat code on the receipt at 700.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything you read, at 400 for body and 600 for buttons, segments, units and terms, with tabular figures.
 js: Updates the 3x3 price table from the booth control, runs the hold-a-seat dialog with validation and a receipt (nothing is sent), and adds the motion layer (pointer-driven RGB split, tube power-on, hum bar, degauss, beam re-scan, glitch buttons, link afterimage, vertical-hold dialog, receipt feed).
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [pricing, net cafe, pc bang, arcade series, crt, rgb split, glitch, scanlines, segmented control, dialog, receipt, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [net-cafe, pc-bang, crt, rgb-split, glitch, scanlines, segmented-control, dialog, receipt]
 use_when:
   - A venue or service priced by time, where one choice (room, seat or tier) changes every price and the table must stay small, such as net cafes, karaoke rooms, studios or arcades.
   - A brand whose world is screens, tubes or late-night rooms, so that scanlines and colour fringing describe the place and are not a filter laid over it.

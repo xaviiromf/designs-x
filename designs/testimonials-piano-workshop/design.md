@@ -4,10 +4,12 @@ section: testimonials
 subject: A piano tuning and restoration workshop, with words from a concert pianist, a primary school and a family who brought instruments in.
 aesthetic: Inside the piano case. Green bushing cloth, felt white and plate gold, set in a late-19th-century scientific "Modern" serif, with each quote beside a measured 88-key tuning record.
 mode: dark
+style: editorial
 fonts:
   - Old Standard TT 400, 400 italic, 700 (Google Fonts)
 js: none
-tags: [testimonials, data-chart, inline-svg, before-after, serif, dark, craft, music]
+libraries: []
+tags: [data-chart, inline-svg, before-after, serif, craft, music]
 use_when:
   - The service changes something you can measure, and each customer's result can be shown as their own before and after record.
   - Testimonials should read as evidence rather than praise, for skilled trades, restoration, calibration, repair or tuning.

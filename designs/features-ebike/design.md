@@ -4,11 +4,12 @@ section: features
 subject: Kade Cargo, a fictional Rotterdam maker of urban cargo e-bikes, presenting the systems of its new front-loader, the Kade L2, and taking test-ride bookings.
 aesthetic: The Dutch street. A slab of red bike-lane asphalt on warm concrete paving, with the bike laid down on it in round-capped white thermoplastic, one marking-cart pass per system, and SAE pedal-reflector amber kept for the dimension lines and the headlamp.
 mode: light
+style: bold
 fonts:
   - Wix Madefor Display 600-800 (Google Fonts). Headline 800 at -0.02em, chapter and section titles 700, bay names 700, button labels 600
   - Wix Madefor Text 400-500 (Google Fonts). Body, chapter facts, chapter links, spec rows (figures 500), form, SVG dimension labels 500. Same Dalton Maag superfamily as the display cut
 js: Runs the sticky chapter stage, where one scrubbed timeline paints the bike onto the lane while the drawn headlamp aims at a fine pointer or parks on the chapter's system, plus the setup toggles and the test-ride booking dialog.
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
 tags: [product, cargo-bike, e-bike, mobility, drawing, svg, scroll-story, sticky, chapters, road-marking, dialog, form]
 use_when:
   - A physical product that can be explained as a handful of systems, each one visible in a single side or front elevation (bikes, scooters, prams, trailers, small machines).

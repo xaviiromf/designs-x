@@ -4,12 +4,13 @@ section: portfolio
 subject: Personal portfolio of Rayén Aliaga, a fictional night-wildlife photographer in Arica, Chile, who works with camera traps and hides, with frames, field notes and expedition stats.
 aesthetic: The monochrome of an infrared camera trap on a high-altitude indigo night, with the trap's data stamp as the type voice and one green-gold used only to annotate.
 mode: dark
+style: atmospheric
 fonts:
   - Rosario (Google Fonts, variable wght 300-700, Omnibus-Type, Argentina), for the name, headings, nav, buttons, counters, chart labels and the camera data strip, always with lining tabular figures
   - Faustina (Google Fonts, variable wght 300-800 with italic, Omnibus-Type, Argentina), for the lede, intros, captions, field notes and form help; italic only for Latin binomials
 js: Builds everything from one CONTACT object and one DATA array (a 296-trigger histogram that fills night by night and opens into the cat's frame, the gallery with a Flip region filter and an Eye-AF hover, the field-note dialog, the expedition list with SVG bars, the 24-hour chart with a keyboard cursor and hidden tables, the contact shortcuts with a copy button, and a form that drafts a mailto or WhatsApp message), runs Lenis smooth scroll and the page choreography, and asserts its data at #selftest.
-libraries: [GSAP 3.15 (ScrollTrigger, Flip), Lenis 1.3.26]
-tags: [portfolio, photography, wildlife, charts, svg, dark, monochrome, gsap, lenis, scrollytelling, pin, dialog, filter, form]
+libraries: ["GSAP 3.15 (ScrollTrigger, Flip)", "Lenis 1.3.26"]
+tags: [photography, wildlife, chart, svg, monochrome, scrollytelling, pin, dialog, filter, form]
 use_when:
   - A personal portfolio where the numbers behind the work are the story (field researchers, photographers, surveyors, anyone whose output is one result out of many attempts).
   - The work can be shown as frames, and one frame deserves a slow reveal.

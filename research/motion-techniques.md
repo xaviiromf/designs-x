@@ -1,5 +1,7 @@
 # Motion techniques for designs-x
 
+> Note: the catalogue itself is current and is what technique codes in `design.md` files (MI1, SC16…) refer to. The framing is historical: "proposed new" sections (nav, story, gallery, faq, contact, team) have since been built, and the live rules are in PRINCIPLES.md.
+
 A deduplicated catalogue of motion techniques, distilled from a structured analysis of 60 award-level websites (October 2026). It is written for two readers: AI agents choosing or adapting a design, and the people and agents building the next designs. Every recipe is original: it describes the behaviour in GSAP 3 + Lenis (or CSS when CSS is better), not any site's code.
 
 Read `PRINCIPLES.md` first. Two rules from it govern everything here:

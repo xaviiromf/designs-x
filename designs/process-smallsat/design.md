@@ -4,12 +4,13 @@ section: process
 subject: Petrel Orbital, a small-satellite integrator in Glasgow that flies customers' 1U to 12U CubeSats on shared rideshare launches, explaining the seven stages from a booked slot to the satellite's first beacon, with open launches and a form to hold a slot.
 aesthetic: Clear-anodised integration room to deployed indigo array. Bead-blasted dispenser aluminium and Kapton tape for the stages, then the violet indigo of space-grade solar cells, with cropped corners and silver busbars, once the satellite is deployed. Set in B612, the face Airbus drew for cockpit displays.
 mode: light
+style: technical
 fonts:
   - B612 (Google Fonts, 400, 400 italic, 700), headings, body, rail, form and buttons
   - B612 Mono (Google Fonts, 700), only the large L-minus countdown readout
 js: Keeps one active stage from an IntersectionObserver (readout, rail, mobile strip, sheet, gates), steps one stage per wheel gesture on large fine-pointer screens through Lenis's virtualScroll hook, scrubs a fixed layer of solar cells on after stage 7, moves a sun glint across the deployed array with the pointer, validates the hold form with pure functions asserted at #selftest, and runs the GSAP and Lenis choreography.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText, ScrambleTextPlugin), Lenis 1.3.26]
-tags: [process, timeline, space, satellite, rideshare, countdown, solar-cell, scroll-story, gsap, lenis, form, light]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, ScrambleTextPlugin)", "Lenis 1.3.26"]
+tags: [timeline, space, satellite, rideshare, countdown, solar-cell, scroll-story, form]
 use_when:
   - A multi-stage service with real gates and lead times, such as integration, manufacturing slots, certification or a build programme.
   - Each stage has something the customer sends, something you send and a condition that closes it.

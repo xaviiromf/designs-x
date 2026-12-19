@@ -4,11 +4,12 @@ section: contact
 subject: The trip-planning enquiry of Hinlopen Outfitters, a fictional guiding and rental shop in Longyearbyen, Svalbard, that runs ski crossings, snowmobile trips and sailing circuits from March to September.
 aesthetic: The Norwegian Ice Service's morning ice chart spread out on the shop counter. WMO sea-ice concentration colours on a plain topographic outline, the page as pale sea and every field as white land, one Scandinavian grotesk.
 mode: light
+style: technical
 fonts:
   - Familjen Grotesk, variable wght 400-700, upright only (Google Fonts), the only family
 js: Five-step trip planner with per-field validation and an in-page result, a Svalbard sea-ice chart that redraws for the chosen month and route and marks where the ice blocks it, a hover, tap and legend (keyboard) reading of the sea regions, copy buttons, and GSAP/Lenis motion. runSelfTest() runs on #selftest.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText, DrawSVGPlugin), Lenis 1.3.26]
-tags: [contact, form, multi-step, validation, map, inline-svg, sea-ice, chart, svalbard, expedition, travel, gsap, lenis, light]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, DrawSVGPlugin)", "Lenis 1.3.26"]
+tags: [form, multi-step, validation, map, inline-svg, sea-ice, chart, svalbard, expedition, travel]
 use_when:
   - An outfitter, tour operator or charter whose answer depends on season and conditions (sea ice, snow, river levels, wind, tides) and can be shown on one map.
   - The enquiry has a real sequence (where, when, who, how to reach you) and the answer to the first two questions changes what you can offer.

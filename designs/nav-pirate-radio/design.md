@@ -4,13 +4,13 @@ section: nav
 subject: "Static Harbour 87.9, a community radio station in Marseille that began in 1987 as a pirate transmitter on a trawler and now broadcasts chiptune, city pop and late-night talk from a shipping container. The site navigation is its tuner: six destinations sit at frequencies on the dial."
 aesthetic: "The back-lit scale of an old receiver, switched off: tarnished brass ground, a darker brass window, a lighter brass scale plate with ivory numerals and ticks, one hot-orange needle, a red on-air lamp, and three programme hues used only for programme kinds."
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable). Display only, always at ELSH 2 and ELGR 1 so the modules are square. The station's name (the first h2), section h2s, the scale numerals, the frequency readout, phone frequencies and the dialog titles.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, 400 for body, 600 for station names, buttons, labels and terms; tabular-nums on times, frequencies and figures.
 js: A plain-JS tuner (pointer, touch drag, keys and scroll all set one detent value from which the needle, lock lamp, display plate and signal meter are drawn), an on-air readout computed from SCHEDULE and Marseille time, two native dialogs and a request form; GSAP adds the detent motor, the band scan, scroll scrubbing, the tuning eye and the dialog frame.
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [nav, header, radio, tuner, dial, needle, sticky, scroll, dialog, form, brass, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [header, radio, tuner, dial, needle, sticky, scroll, dialog, form, brass]
 use_when:
   - A site with five to eight destinations that can honestly be laid along one axis (frequencies, dates, stops, chapters), and a subject that has a physical tuner, scale or gauge.
   - A long single page where the visitor benefits from always seeing where they are and how far the next part is.

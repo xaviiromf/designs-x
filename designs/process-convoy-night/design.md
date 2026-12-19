@@ -4,13 +4,13 @@ section: process
 subject: Halfway Station, a fictional flight club of about sixty pilots who fly a cargo convoy together every Friday at 21:00 CET in the space-trading simulator Longhaul, explaining the night in five steps (Muster, Plot, Jump, Dock, Debrief) to someone thinking of joining, with a sign-up for the next Friday.
 aesthetic: Deep space as a chosen petrol blue. A low-resolution viewport of pixel stars and nine small ships in three wing colours sits beside five numbered steps; changing step stretches every star into a thin streak and cuts to another star system. Stepped corners, hard cuts, one signal green for "go".
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, always at ELSH 2 and ELGR 1 so the modules are square. Used at 700 for the H2, the five step numerals, the dialog title and the rule numbers.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body, 500 for route labels and errors, 600 for step titles, chips, buttons, links, labels and the HUD, with tabular-nums on times, the HUD and the confirmation.
 js: "Draws a seeded starfield, five system bodies and nine ships in a whole-pixel canvas, lets scroll choose the step and play one jump per change, breaks a wing out of formation from any wing chip, spells the visitor's initials as a constellation after sign-up, and runs the load sequence, the form, the rules dialog and the press states (nothing is sent)."
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [process, steps, space, convoy, club, canvas, starfield, scroll, pinned, pixel, form, dialog, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [steps, space, convoy, club, canvas, starfield, scroll, pinned, pixel, form, dialog]
 use_when:
   - A process of four to six steps that happens in sequence at set times, where the same few roles do something different at each step.
   - Onboarding for a club, guild, crew or team whose activity is a journey (a route, a tour, a shift, a release train), ending in a short sign-up.

@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 import { SECTIONS } from './sections';
-export { SECTIONS, SECTION_NAMES, type Section } from './sections';
+export { SECTIONS, SECTION_NAMES, type Section, STYLES, STYLE_NAMES, type Style } from './sections';
 
 export const REPO = 'https://github.com/xaviiromf/designs-x';
 const BASE = import.meta.env.BASE_URL.replace(/\/?$/, '/');
@@ -16,6 +16,8 @@ export type Design = CollectionEntry<'designs'>;
 
 export async function getDesigns(): Promise<Design[]> {
   const all = await getCollection('designs');
+  const misnamed = all.filter((d) => !d.id.startsWith(`${d.data.section}-`)).map((d) => d.id);
+  if (misnamed.length) throw new Error(`Design folders must be named <section>-<subject>: ${misnamed.join(', ')}`);
   return all.sort(
     (a, b) => SECTIONS.indexOf(a.data.section) - SECTIONS.indexOf(b.data.section) || a.data.title.localeCompare(b.data.title),
   );

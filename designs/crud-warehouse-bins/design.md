@@ -4,11 +4,12 @@ section: crud
 subject: The night-shift record for Aisle 14 at Sowerby Ridge Distribution, a fictional regional warehouse in West Yorkshire that supplies 38 motor-factor branches; 6 bays by 4 levels of pallet racking plus a 4-slot staging lane at Dock 3.
 aesthetic: A rack elevation drawn from the racking itself under high-bay LEDs on the night shift; RAL 5010 gentian blue as the room, lit blue uprights, orange beams that double as load meters, kraft carton loads, location-label white and floor-marking yellow.
 mode: dark
+style: technical
 fonts:
   - Hubot Sans, variable wdth 75-125 and wght 200-900 (Google Fonts), the only family; wdth 75 / 760 for codes and licence plates, wdth 125 / 700 for the heading and level letters, wdth 100 / 620 for interface, wdth 100 / 420 for body
 js: "Session-only CRUD for pallets in one racking aisle: typed validation, sortable and searchable list with details, edit and cancel, delete with confirm and stacked undo, reset; pallets move between bins by drag, tap or keyboard with beam-capacity checks; sessionStorage with in-memory fallback; GSAP + Lenis choreography; runSelfTest() on #selftest."
-libraries: [GSAP 3.15 (ScrollTrigger, Flip, ScrambleTextPlugin, CustomEase), Lenis 1.3.26]
-tags: [crud, warehouse, logistics, racking, pallets, inventory, drag-and-drop, capacity, flip, dialog, undo, session-storage, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger, Flip, ScrambleTextPlugin, CustomEase)", "Lenis 1.3.26"]
+tags: [warehouse, logistics, racking, pallets, inventory, drag-and-drop, capacity, dialog, undo, session-storage]
 use_when:
   - Records live in physical places with a capacity, such as bins, shelves, bays, lockers, parking spaces, cold-store slots or berths.
   - Moving a record from one place to another is the main job, and some moves must be refused (weight, size, temperature, hazard class).
@@ -33,6 +34,20 @@ avoid_when:
 - **A tool that scrolls like a tool.** The rack is not pinned and nothing hijacks the wheel. Text is never hidden. The load sequence animates only rack structure (uprights rise, beams draw bottom level first, pallets arrive solid and are lowered level A to D, each beam dipping slightly as its load lands). Figures never count up on load: the tally and totals print their final values, and they only tween when a move, receive, edit or delete changes them.
 - **CRUD that respects the floor.** Typed fields with per-type parsers: the licence plate is text (`LP-` plus six digits, upper-cased, unique), product is 3 to 60 characters (counted as characters, not UTF-16 units), cases are an integer from 1 to 500, gross weight is a decimal ("655.5", "655,5", "655.50" and " 655 " are accepted; "1.25" is refused; 10.0 to 1,200.0 kg), the received date is a date (no future, nothing before 1 Jan 2025, a half-typed date counts as an error), hold is a boolean and "Put it in" is a choice. There is one cross-field rule ("14-02-D takes 800 kg. Choose a lower level or dock 3."). Errors appear inline with `aria-invalid` and `aria-describedby`, and focus goes to the first one. Delete asks first, with "Keep pallet" focused. Undo bars stack (three at most, oldest dropped) and never time out. Undoing into a bin that is now occupied sends the pallet to Dock 3 and says why.
 - **Cut at critique.** A high-bay spotlight following the pointer (it competed with the scanner tag), KPI tiles (replaced by the generated tally), section fade-ups and pallet hover lift (lift now only means "you are holding this"), scrambling all 24 labels on load (now one label, only on a drop), monospace codes, the word "Empty" printed under every empty bin (the empty slot already says it, and screen readers still hear it), and, as the last accessory, the little hazard swatch in front of "Hold" in the table: the stripe now lives only where it encodes a real place, the pallet base and the dock line.
+
+## Do not touch
+
+- **`canPlace` is the only move rule.** Do not add a check in one route (for example, drag) without moving it into `canPlace`, or the routes drift apart.
+- **Integer tenths of a kilogram** for weights and sums. Never store or add decimals.
+- **Orange only on beams and meters; yellow only for hold, the dock line and the changed-row bar; white for actions.** If you add a state, give it a pattern or a word as well as a colour.
+- **Text is never hidden.** `html.intro` hides only uprights, beams and pallet bodies, and only with `prefers-reduced-motion: no-preference`. The scramble runs on one label per drop, the label strip is `aria-hidden`, and the pallet button's `aria-label` carries the real licence plate.
+- **The readout mirrors the scanner tag.** Every word the tag shows also goes to the visible, polite readout under the rack, so touch, keyboard and screen-reader users get it. Move results go to the readout. Saves, deletes, undo, reset and filter counts go to the separate `#live` region.
+- **Dialogs and undo bars animate opacity, not autoAlpha.** `visibility: hidden` on the first frame would stop focus from landing in the dialog or on the Undo button.
+- **`#rows { overflow: clip }`** keeps rows that travel during a reflow from flying over the form.
+- **The list switches to two-line rows below 900px** (LPN, Hold and bin on the first line; product and weight on the second, with weight right-aligned under the bin), and the "Sort by" select replaces the column headers, with both directions for every column so a header sort never leaves it blank. The seven-column grid needs about 816px, so a lower breakpoint brings back horizontal scroll.
+- **Contrast** (WCAG, measured): label on shed 12.0:1, on deck 9.6:1, on deck-2 8.1:1; muted on shed 7.7:1, on deck 6.1:1, on deck-2 5.2:1; yellow on shed 8.5:1, on deck-2 5.8:1; red on shed 6.0:1, on deck 4.8:1 (the Remove button in dialogs); kraft ink on kraft 5.6:1; shed text on the label-white buttons 12.0:1, on the hover fill 9.7:1; scanner tag (shed on label) 12.0:1. Beam orange as a meter: 5.1:1 on shed, 4.1:1 on deck. Upright lines: 6.2:1 on shed, 4.9:1 on deck when lit, 3.5:1 on deck at the idle 75% opacity. Upright blue is never used for small body text; the bay numbers are 15px heavy codes at 6.2:1.
+- **Targets of 44px and up** at 360px: bins are `minmax(0, 1fr)` with the level axis in a 1.25rem column (measured at 360px: bins 52px tall, pallets 44px wide, no horizontal scroll).
+- **`TODAY` is the real date, never earlier than 2026-10-22** (the newest seed), so received dates up to today are accepted and "Days in aisle" is live. The self-test only uses dates that hold on any later day.
 
 ## Motion
 
@@ -74,20 +89,6 @@ All JS motion runs inside `gsap.matchMedia` with `motion` (no-preference), `redu
 | Undo bars | D3 | delete, undo, dismiss | yPercent 100 to 0, 0.35s; out 0.25s | instant |
 
 Touch: there is no drag in a scrolling page. `touch-action: none` is set on pallets only for a fine primary pointer (mouse or pen), so a finger on a pallet still scrolls the page. Tap a pallet to pick it up, tap "Move here" (or "Too heavy", which explains the refusal), and the same landing plays. There is no follower and no hover preview; buttons fill on `:active`. Load order: the libraries are deferred, and the inline script sets `html.js` and `html.intro` (the hidden rack structure, only with no-preference) before first paint. A 2s timer releases `html.intro` if the libraries are slow, and once it has fired the load sequence is skipped, so a late library never blanks and replays the rack. If they fail, `html.js` is removed and every flow keeps working with instant changes.
-
-## Do not touch
-
-- **`canPlace` is the only move rule.** Do not add a check in one route (for example, drag) without moving it into `canPlace`, or the routes drift apart.
-- **Integer tenths of a kilogram** for weights and sums. Never store or add decimals.
-- **Orange only on beams and meters; yellow only for hold, the dock line and the changed-row bar; white for actions.** If you add a state, give it a pattern or a word as well as a colour.
-- **Text is never hidden.** `html.intro` hides only uprights, beams and pallet bodies, and only with `prefers-reduced-motion: no-preference`. The scramble runs on one label per drop, the label strip is `aria-hidden`, and the pallet button's `aria-label` carries the real licence plate.
-- **The readout mirrors the scanner tag.** Every word the tag shows also goes to the visible, polite readout under the rack, so touch, keyboard and screen-reader users get it. Move results go to the readout. Saves, deletes, undo, reset and filter counts go to the separate `#live` region.
-- **Dialogs and undo bars animate opacity, not autoAlpha.** `visibility: hidden` on the first frame would stop focus from landing in the dialog or on the Undo button.
-- **`#rows { overflow: clip }`** keeps rows that travel during a reflow from flying over the form.
-- **The list switches to two-line rows below 900px** (LPN, Hold and bin on the first line; product and weight on the second, with weight right-aligned under the bin), and the "Sort by" select replaces the column headers, with both directions for every column so a header sort never leaves it blank. The seven-column grid needs about 816px, so a lower breakpoint brings back horizontal scroll.
-- **Contrast** (WCAG, measured): label on shed 12.0:1, on deck 9.6:1, on deck-2 8.1:1; muted on shed 7.7:1, on deck 6.1:1, on deck-2 5.2:1; yellow on shed 8.5:1, on deck-2 5.8:1; red on shed 6.0:1, on deck 4.8:1 (the Remove button in dialogs); kraft ink on kraft 5.6:1; shed text on the label-white buttons 12.0:1, on the hover fill 9.7:1; scanner tag (shed on label) 12.0:1. Beam orange as a meter: 5.1:1 on shed, 4.1:1 on deck. Upright lines: 6.2:1 on shed, 4.9:1 on deck when lit, 3.5:1 on deck at the idle 75% opacity. Upright blue is never used for small body text; the bay numbers are 15px heavy codes at 6.2:1.
-- **Targets of 44px and up** at 360px: bins are `minmax(0, 1fr)` with the level axis in a 1.25rem column (measured at 360px: bins 52px tall, pallets 44px wide, no horizontal scroll).
-- **`TODAY` is the real date, never earlier than 2026-10-22** (the newest seed), so received dates up to today are accepted and "Days in aisle" is live. The self-test only uses dates that hold on any later day.
 
 ## Adapting
 

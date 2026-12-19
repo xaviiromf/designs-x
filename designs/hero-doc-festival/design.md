@@ -4,11 +4,12 @@ section: hero
 subject: Programme launch and pass sales for the 11th Aldermouth Documentary Festival, nine days of documentaries in a small English harbour town (fictional).
 aesthetic: "The projection booth and cutting room before the print is laced: academy-leader grey, a carbon booth dark, projector-screen white and a red chinagraph pencil."
 mode: dark
+style: bold
 fonts:
   - Red Hat Display (Google Fonts, variable 300-900), the only family
 js: Lifts a leader-card curtain, pins the hero so the title flies past its own full stop as it opens into an iris onto the programme, runs a scroll-driven footage counter, draws pencil marks on hover, and drives the mobile menu, the synopsis and pass dialogs and the pass reservation (validation, live total, in-dialog confirmation).
-libraries: [GSAP 3.15 (ScrollTrigger, DrawSVGPlugin), Lenis 1.3.26]
-tags: [film-festival, documentary, cinema, iris, scroll-pin, fly-through, typographic-hero, dark, dialog, form, gsap, lenis, detailed]
+libraries: ["GSAP 3.15 (ScrollTrigger, DrawSVGPlugin)", "Lenis 1.3.26"]
+tags: [film-festival, documentary, cinema, iris, scroll-pin, fly-through, typographic-hero, dialog, form]
 use_when:
   - A launch where one short statement is the brand and the page can afford one bounded scroll moment to move from that statement into the content (festivals, film or photo programmes, publishers, archives).
   - The headline ends in a full stop and the display face has a truly round one.
@@ -48,6 +49,38 @@ avoid_when:
 - **Button bars are a second copy of the label.** The script appends an `aria-hidden` `.btn__bar` holding a clone of `.btn__label`; when you change a label at run time, update both (`setLabel`).
 - **Accessibility details.** The film row button is stretched over the row with `::after` and named "Synopsis of <film>"; focus draws the ring on the whole row. Native `<dialog>` with Escape and backdrop close, focus returned to the opener; the pass dialog focuses the chosen pass. Errors use `aria-invalid`, `aria-describedby` and a revealed message, never colour alone. The menu panel is `inert` when closed and `main` is `inert` while it is open; the header sits outside `main`, so Menu/Close stays operable. Nothing invisible takes focus: the hero text is `inert` once it has faded out (pin progress above .12), and tabbing into the scene before the iris has opened jumps to the pin end, where that control is visible. The pass dialog's accessible name follows its content (`pass-title`, then `done-title`). The quantity stepper uses `aria-disabled` at its limits, so focus never moves and a held key cannot reverse. The counter, curtain and cue are `aria-hidden`, and the cue and counter only show in the motion branch (they describe the pinned iris). `html` has `scroll-padding` (header height plus 16px at the top, 24px at the bottom), so a control reached with Tab or Shift+Tab never lands under the fixed header or with its ring cut off at the bottom. While the mobile menu is open the skip link and wordmark are `inert` with `main`, so Tab stays on the menu and Menu/Close. The hero text leaves the pin with opacity and a 12px drop, never a clip, so nothing at rest is clipped and focus rings and pencil marks paint outside their boxes. Dialogs animate `opacity`, never `visibility` (`autoAlpha`), because a hidden dialog drops the focus placed inside it.
 - **No-JS and blocked-CDN paths.** The curtain lifts by CSS on its own after .6s. If the script arrives while that lift is running, the load reveals are chained onto it, re-hiding only what the card still covers; they are skipped only once the card has cleared. With the page script but no CDN, the dialogs, menu and form work without animation. Hidden states are only set once the script adds `.is-pinned`; without JS the page is a static layout and the pass and synopsis buttons need JS.
+
+## Motion
+
+Ease family: expo throughout (`expo.out` entrances, `expo.inOut` wipes). Scrubbed tweens use `none`, with one documented exception: the fly-through scale (exponential, `24 ** t^1.3`) and the iris radius (`power2.in`) are curved inside the scrubbed timeline so the fly-past accelerates steadily. Everything runs inside `gsap.matchMedia` (motion, reduce, fine pointer, 992px); Lenis runs on `gsap.ticker` with `autoRaf: false` and stops while the menu or a dialog is open. Technique ids refer to `research/motion-techniques.md`.
+
+| Moment | Technique | Trigger | Timing | Reduced motion / touch |
+|---|---|---|---|---|
+| Leader-card curtain lifts, slate leads it | LD3 | Page load (first visit in the session; CSS lifts it alone after .6s if the script is late or blocked, and a late script chains the reveals onto that lift) | Hold .35s, `yPercent -100` 1.1s expo.inOut, slate `yPercent -60` | Removed / same |
+| Title grows toward the reader about its full stop, words fade in | TX8 (load half) | Load, .75s | Whole title scale .8 to 1 about the stop, 1.2s expo.out; word opacity .5s, stagger .08 | Final state / same |
+| Lede, button row, then scroll cue, revealed as blocks | MD1 (inset only) | Load, 1.15s, 1.23s and 1.5s | `clip-path` inset from the bottom, .8s expo.out | Final state / same |
+| Header items arrive | LD8 | Load, 1.3s | `y -8`, .6s expo.out, stagger .05 | Final state / same |
+| Footage counter appears | LD8 | Load, 1.5s | fade .4s | Not shown / hidden under 760px |
+| Fly-through and iris (signature) | TX8 + clip-path circle | Scroll, pinned 180% from 992px, 160% below | Hero text (lede, buttons, cue) fades out with a 12px drop over .02-.1, whole lines at once; ring 0-.08; scale 1 to 24 .08-.9 (exponential); iris .08-.92; masking over the title 0 to .72 over .25-.75; lit aperture fades .6-.95; ring 2 to 5px; title hidden at .9 (safety); scene frame slides from time-on-the-dot and settles 1.12 to 1 over .6-.9 on a cubic out-curve; pencil ellipse round opening night .94-.99; hold | No pin, scene in normal flow / same timeline, 160% pin, `scrub: .4` catch-up |
+| Grain steps while the pin moves | MD4 | Pin progress between 0 and 1 | `.8s steps(1)`, 4 positions | Static / same |
+| Footage counter | SC11 (readout) | Every scroll event | `round(y / 4)` frames as feet+frames, 16 a foot, bottom right under the cue; fades .3s past the title sequence | Not shown (no title sequence to read) / hidden under 760px |
+| Pencil circle round the five-film pass | SC16 | Scroll, row top reaches 70% | DrawSVG `0% 0%` to `0% 100%`, .7s power2.inOut, drawn once and never rewound | Drawn / same |
+| Header hides reading down, returns reading up | NV5 | Scroll past 120px | .4s expo.out | Instant / same |
+| Eased anchors with focus | NV6 | Header, menu, skip link, "Browse the programme" | `min(1.3, .65 + distance / 4000)`s; programme goes to the pin end | Instant jump plus focus / same |
+| Mobile menu panel and Menu/Close label | NV1 + MI2 | Menu button, Escape, link | Panel clip .75s expo.inOut, links `yPercent 100` stagger .06; close reversed at 1.4x; label .35s | Instant / this is the touch menu |
+| Buttons: lower-third wipe under a pencil tick, press | Lower-third variant of HV4 + MI1 | Hover, focus-visible, `:active` | Tick .2s, bar .35s expo.out (leader bar on outline buttons, an inverted booth bar inside the white border on solid ones); press scale .96 in .12s, release .4s overshoot | Instant colour change, no scale / `:active` bar and press |
+| Wordmark dims | House | Hover, focus-visible, `:active` | Colour to leader, .35s; press scale .97 | Instant / press |
+| Links: hand-drawn red underline that leaves forward | HV11 (line) | Hover and focus-visible on fine pointers | DrawSVG in .45s, out to `100% 100%` .35s | Static underline on hover and focus / 1px grey underline, red line while pressed or focused |
+| Film rows: pencil ellipse round the time, pencil underline under "Synopsis", title nudges | HV11 + MI1 | Hover or focus-visible on the row | Ellipse and underline .45s in, .35s out forward; title `x .25em` .5s; press scale .985 | Marks static, colour only / "Synopsis" always shown, marks shown while the row is pressed, press |
+| Synopsis and pass dialogs | CD7 | Open and close | In .45s expo.out (`y 16`, scale .98), out .28s; anchored 10svh from the top from 600px so errors and the confirmation change the height downward only; full-screen sheet under 600px `yPercent 100` .5s | Opacity .15s / sheet |
+| Pass picker circles the chosen price | MI3 variant (CSS dashoffset) | Radio change | .4s | Instant / same |
+| Name and email rules, errors | MI4 | Focus, invalid submit | Red rule `scaleX` .3s; message `grid-template-rows` .25s; focus to first invalid field | Instant / same |
+| Quantity digit roll | MI2 + MI1 | Minus and plus buttons (`aria-disabled` at 1 and 6) | `yPercent ±70` to 0, .3s expo.out | Instant / same |
+| Concession tick draws | MI4 | Checkbox | `stroke-dashoffset` .3s | Instant / same |
+| Confirmation replaces the form | MD1 | Valid submit | `clip-path` inset .5s expo.out | Instant / same |
+| Skip link slides in | House (no catalogue id) | Keyboard focus | `translateY` .35s | Instant / keyboard only |
+
+Removed during review: the cursor follower (its labels only repeated visible text), magnetic buttons, and finally the idle nudge on the scroll cue (the cue is now still and fades with the hero text), so the only ambient motion on the page is the grain during the pin.
 
 ## Adapting
 
@@ -89,35 +122,3 @@ Retiming or removing effects:
 | `--focus-w`, `--focus-off` | Focus ring 2px, offset 3px |
 | `--grain-o` | Grain opacity (.07) |
 | `--tick`, `--noise` | Mask images for the pencil tick and the grain tile (coloured by tokens through `mask`) |
-
-## Motion
-
-Ease family: expo throughout (`expo.out` entrances, `expo.inOut` wipes). Scrubbed tweens use `none`, with one documented exception: the fly-through scale (exponential, `24 ** t^1.3`) and the iris radius (`power2.in`) are curved inside the scrubbed timeline so the fly-past accelerates steadily. Everything runs inside `gsap.matchMedia` (motion, reduce, fine pointer, 992px); Lenis runs on `gsap.ticker` with `autoRaf: false` and stops while the menu or a dialog is open. Technique ids refer to `research/motion-techniques.md`.
-
-| Moment | Technique | Trigger | Timing | Reduced motion / touch |
-|---|---|---|---|---|
-| Leader-card curtain lifts, slate leads it | LD3 | Page load (first visit in the session; CSS lifts it alone after .6s if the script is late or blocked, and a late script chains the reveals onto that lift) | Hold .35s, `yPercent -100` 1.1s expo.inOut, slate `yPercent -60` | Removed / same |
-| Title grows toward the reader about its full stop, words fade in | TX8 (load half) | Load, .75s | Whole title scale .8 to 1 about the stop, 1.2s expo.out; word opacity .5s, stagger .08 | Final state / same |
-| Lede, button row, then scroll cue, revealed as blocks | MD1 (inset only) | Load, 1.15s, 1.23s and 1.5s | `clip-path` inset from the bottom, .8s expo.out | Final state / same |
-| Header items arrive | LD8 | Load, 1.3s | `y -8`, .6s expo.out, stagger .05 | Final state / same |
-| Footage counter appears | LD8 | Load, 1.5s | fade .4s | Not shown / hidden under 760px |
-| Fly-through and iris (signature) | TX8 + clip-path circle | Scroll, pinned 180% from 992px, 160% below | Hero text (lede, buttons, cue) fades out with a 12px drop over .02-.1, whole lines at once; ring 0-.08; scale 1 to 24 .08-.9 (exponential); iris .08-.92; masking over the title 0 to .72 over .25-.75; lit aperture fades .6-.95; ring 2 to 5px; title hidden at .9 (safety); scene frame slides from time-on-the-dot and settles 1.12 to 1 over .6-.9 on a cubic out-curve; pencil ellipse round opening night .94-.99; hold | No pin, scene in normal flow / same timeline, 160% pin, `scrub: .4` catch-up |
-| Grain steps while the pin moves | MD4 | Pin progress between 0 and 1 | `.8s steps(1)`, 4 positions | Static / same |
-| Footage counter | SC11 (readout) | Every scroll event | `round(y / 4)` frames as feet+frames, 16 a foot, bottom right under the cue; fades .3s past the title sequence | Not shown (no title sequence to read) / hidden under 760px |
-| Pencil circle round the five-film pass | SC16 | Scroll, row top reaches 70% | DrawSVG `0% 0%` to `0% 100%`, .7s power2.inOut, drawn once and never rewound | Drawn / same |
-| Header hides reading down, returns reading up | NV5 | Scroll past 120px | .4s expo.out | Instant / same |
-| Eased anchors with focus | NV6 | Header, menu, skip link, "Browse the programme" | `min(1.3, .65 + distance / 4000)`s; programme goes to the pin end | Instant jump plus focus / same |
-| Mobile menu panel and Menu/Close label | NV1 + MI2 | Menu button, Escape, link | Panel clip .75s expo.inOut, links `yPercent 100` stagger .06; close reversed at 1.4x; label .35s | Instant / this is the touch menu |
-| Buttons: lower-third wipe under a pencil tick, press | Lower-third variant of HV4 + MI1 | Hover, focus-visible, `:active` | Tick .2s, bar .35s expo.out (leader bar on outline buttons, an inverted booth bar inside the white border on solid ones); press scale .96 in .12s, release .4s overshoot | Instant colour change, no scale / `:active` bar and press |
-| Wordmark dims | House | Hover, focus-visible, `:active` | Colour to leader, .35s; press scale .97 | Instant / press |
-| Links: hand-drawn red underline that leaves forward | HV11 (line) | Hover and focus-visible on fine pointers | DrawSVG in .45s, out to `100% 100%` .35s | Static underline on hover and focus / 1px grey underline, red line while pressed or focused |
-| Film rows: pencil ellipse round the time, pencil underline under "Synopsis", title nudges | HV11 + MI1 | Hover or focus-visible on the row | Ellipse and underline .45s in, .35s out forward; title `x .25em` .5s; press scale .985 | Marks static, colour only / "Synopsis" always shown, marks shown while the row is pressed, press |
-| Synopsis and pass dialogs | CD7 | Open and close | In .45s expo.out (`y 16`, scale .98), out .28s; anchored 10svh from the top from 600px so errors and the confirmation change the height downward only; full-screen sheet under 600px `yPercent 100` .5s | Opacity .15s / sheet |
-| Pass picker circles the chosen price | MI3 variant (CSS dashoffset) | Radio change | .4s | Instant / same |
-| Name and email rules, errors | MI4 | Focus, invalid submit | Red rule `scaleX` .3s; message `grid-template-rows` .25s; focus to first invalid field | Instant / same |
-| Quantity digit roll | MI2 + MI1 | Minus and plus buttons (`aria-disabled` at 1 and 6) | `yPercent ±70` to 0, .3s expo.out | Instant / same |
-| Concession tick draws | MI4 | Checkbox | `stroke-dashoffset` .3s | Instant / same |
-| Confirmation replaces the form | MD1 | Valid submit | `clip-path` inset .5s expo.out | Instant / same |
-| Skip link slides in | House (no catalogue id) | Keyboard focus | `translateY` .35s | Instant / keyboard only |
-
-Removed during review: the cursor follower (its labels only repeated visible text), magnetic buttons, and finally the idle nudge on the scroll cue (the cue is now still and fades with the hero text), so the only ambient motion on the page is the grain during the pin.

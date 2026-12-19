@@ -4,13 +4,13 @@ section: features
 subject: Moth-1, an open-hardware cyberdeck kit (a pocket Linux computer you solder yourself) by Dusklight Labs, a two-person workshop in Tallinn, sold as six modules for EUR 289 with a reservation form.
 aesthetic: A solder-masked circuit board seen through a falling-block game. Solder-mask green ground, a seeded network of copper traces, silkscreen-white text, gold for everything you touch, and five module hues that appear only as pixel blocks, chips and LEDs.
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, set at ELSH 2 and ELGR 1 so the modules are square. Used for the H2 at 700, the well's status line and the deck's display at 600, and the build numbers in the chips at 700.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything you read, at 400 for body, 600 for buttons, h3, chips and dl terms, tabular-nums for specs, facts and the bill of materials.
 js: Draws a seeded PCB trace tile and a 12 by 16 block well on canvas, drops one module block per feature into the well as the page scrolls, sends gold pulses along the traces away from the pointer, touch or keyboard focus, and runs the LED self-test, keycap and switch states, the unfolding bill-of-materials dialog and the in-place reservation (nothing is sent).
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [features, hardware, kit, open-hardware, canvas, scroll, pinned, falling-blocks, pcb, pointer, dialog, form, dark, arcade-series, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [hardware, kit, open-hardware, canvas, scroll, pinned, falling-blocks, pcb, pointer, dialog, form]
 use_when:
   - A product made of a small number of physical or logical modules (four to eight) that go together in a fixed order, where the order is itself worth showing.
   - Hardware, kits, electronics, modular tools or developer products whose audience enjoys a retro game or circuit-board vernacular.

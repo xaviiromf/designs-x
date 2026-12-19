@@ -4,13 +4,13 @@ section: team
 subject: Kestrel Row, a fighting-game team from Valparaíso with six players, one coach and one analyst, introducing its eight people, showing five sets from 2026 and taking requests for a coaching set.
 aesthetic: An arcade character-select screen on a wine-dark cabinet. Eight procedural pixel portraits in a 4x2 grid, a red player-one cursor, a red-against-blue versus band, lime health bars and yellow round calls, set in a display face built from square modules.
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, set at ELSH 2 and ELGR 1 so the modules are square. Used for the H2 at 700, the selected handle, the set scores and "Set requested" at 800, and the diegetic calls (SET 1, GO, VS, the versus names) at 800 to 900.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything you read, at 400 for body and 600 for buttons, h3, slot names, links and definition values, with tabular-nums for scores, years and dates.
 js: Builds eight 20x20 portrait sprites from feature data and makes their pupils follow the pointer, touch or keyboard focus, runs the roster as a roving-tabindex grid with an impact slam on selection, drives a sticky versus band from scroll, drains the result bars, and validates the coaching form with an in-place confirmation (nothing is sent).
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [team, esports, fighting-game, arcade, pixel-art, character-select, canvas, portraits, eye-tracking, form, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [esports, fighting-game, arcade, pixel-art, character-select, canvas, portraits, eye-tracking, form]
 use_when:
   - A team of about six to ten people where each person has a handle, a role and a few comparable facts, and the audience knows game interfaces.
   - Esports teams, game studios, speedrunning or tabletop groups, where picking a person is more natural than reading a wall of cards.

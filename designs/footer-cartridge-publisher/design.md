@@ -4,13 +4,13 @@ section: footer
 subject: "The site footer of Dust Jacket, a four-person publisher in Porto that makes and sells new games on cartridge for old consoles: nine titles on three hardware lines (8-bit, 16-bit, handheld), a makers' programme, a shop that ships worldwide, a signup for release emails, socials and the legal row."
 aesthetic: "Dust on a shelf at dusk. A dusty-mauve ground, a darker well for the name, the name itself made of about 4,500 flat dust specks that a breath blows away and that walk home in whole pixels, column titles stuck on like paper labels, buttons that are cartridges seated in a slot with gold contact fingers, and three hardware-line hues used only where a line is named."
 mode: dark
-family: retro
+style: retro
 fonts:
   - "Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, at ELSH 2 and ELGR 1 so its modules are square: the stub's h2 at 700, and the source the DUST JACKET wordmark is sampled from at 800 (also its text fallback)."
   - "Host Grotesk (Google Fonts, variable wght 300-800). Everything else: body at 400, links and titles at 500, labels, chips, buttons and column plates at 600-700, tabular figures in prices, dates and the shipping table."
 js: "Samples the wordmark from Handjet 800 into about 4,500 canvas specks that the pointer, a drag, a tap, a gust button, link focus and a sent form blow away and that walk home, settles the word feet first as the footer scrolls in, sticks the column titles on once, and runs the signup form, the shipping dialog and the press states in plain JavaScript (nothing is sent)."
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [footer, publisher, cartridge, shop, canvas, particles, wordmark, pointer, scroll, dialog, form, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [publisher, cartridge, shop, canvas, particles, wordmark, pointer, scroll, dialog, form]
 use_when:
   - A site footer for a maker, shop or label whose name can carry the page's last moment as a big wordmark, with a catalogue, help links and one signup.
   - The brand has a physical product with a tactile vocabulary (slots, labels, sleeves, contacts) that buttons and states can borrow.

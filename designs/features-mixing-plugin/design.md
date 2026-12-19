@@ -4,12 +4,13 @@ section: features
 subject: Brack Audio, two engineers in Sheffield, presenting Brack 2408, a mixing-console plugin (VST3, AU, AAX) modelled on the Lindqvist B-24, a 1974 broadcast desk they restored, with a 21-day trial.
 aesthetic: The desk itself in daylight. Putty broadcast-grey paint, a lighter grey strip face with engraved legends, black knob and key caps, illuminated push-buttons with real lens colours, and a black Nordic peak programme meter.
 mode: light
+style: technical
 fonts:
   - Hedvig Letters Sans 400 (Google Fonts, Kanon Foundry), wordmark, nav, tabs and button legends, strip legends, meter scale, readouts
   - Hedvig Letters Serif, opsz 12-24, 400 (Google Fonts, Kanon Foundry), the manual voice - h2, statement, headings, lede, panel body, spec values, form help and messages
 js: "Synthesises a 92 BPM demo loop with Web Audio and runs it through a working channel strip (WaveShaper preamp, four biquads, compressor, bus and glue compressor) whose controls live in four crossfading tabs. A peak programme meter reads the result with Type I ballistics, the drawn strip's knobs follow the controls, and GSAP and Lenis drive the power-up sequence (lamp test, meter lamp, a line-up snap to Test, a hold and a slow fall), the word illumination, the scrubbed fader rise, the rule draw-in, eased anchors and the meter-glass glare."
 libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, CustomEase)", "Lenis 1.3.26"]
-tags: [audio, plugin, mixing-console, peak-meter, web-audio, tabs, scroll-driven, gsap, lenis, light, product, hardware-model]
+tags: [audio, plugin, mixing-console, peak-meter, web-audio, tabs, scroll-driven, product, hardware-model]
 use_when:
   - Software that models a piece of hardware, where the hardware's own instruments (meters, knobs, lamps) can show what the software does.
   - A product whose features are stages in a chain that runs in order (signal chain, pipeline, processing steps), three to five of them.
@@ -79,44 +80,6 @@ The desk is shown in daylight on its own putty paint, so the meter is the only d
 - **Hidden states.** The load-time states (dark lamps, the meter lamp at 12%, the scale and the Test legend at 30%) live under `html.js:not(.lit)` and `html.js:not(.booted)`. The inactive panels and the trial result are hidden under `html.js` by state. The CDN-failure path removes `html.js` and leaves a complete static page: all four panels stacked as plain sections (the tab roles, `tabindex` and labels are added by the script, so they are not left pointing at a hidden tablist), no play button, and the lede's "Play the loop" sentence hidden. The trial form still validates and answers in that state.
 - **The menu lock.** While the mobile sheet is open, `html.menu-open` sets `overflow: hidden` (this is what locks scrolling under reduced motion, where there is no Lenis), Lenis is stopped, and `main`, the footer, the skip link and the wordmark are inert.
 
-## Adapting
-
-Change the `:root` tokens first. The colour roles are physical: the paint the object stands on (`--ground`), its panel (`--panel`), its legend ink, a worn secondary ink, two lens colours, a key-cap black, a meter face with its scale ink, and a single warning red. If you change a lens colour, keep `--ink` on the lit lens above 4.5:1. If the subject has a different instrument, redraw the meter rather than recolouring this one.
-
-For another product, replace the stages (tabs, panels and strip modules) one for one, in the order the product processes things. Three to five stages fit. Each panel needs a heading that names an outcome, two or three sentences, one control and one spec line. Replace the demo graph in `audio.build()` and `audio.apply()` with what your product really does. If there is no honest live signal, remove the play button and the needle readout rather than faking them.
-
-To retime motion, change the `--m-*` tokens (CSS transitions: lamps, presses, swaps, underlines, drift realignment, the beat-locked equaliser) and the `--g-*` and `--ge-*` tokens (seconds and GSAP ease names read by the script). The load sequence is one timeline in the `matchMedia` callback. Delete its `.from(chrome…)` line to drop the header entrance, the knob `fromTo` to drop the recall, or the `lamps.forEach` block to drop the lamp test. Keep the `.call` that sets `meter.on`, the test peak, `meter.hold` and `meter.tap`, and the `.set` that lights the Test legend, because that is the signature (the stop-pin tap and the play-key flash run from the ticker when the needle first lands). Each scroll moment (statement, faders, spec rules) is one tween; delete it and its elements render in their final state. To remove the glare, delete the `fine && wide` block. `--m-beat` must equal one beat of the loop's tempo (60 / BPM), and `--g-fall` is seconds per 20 dB of meter fall, and `--g-hold` is the line-up hold on Test.
-
-| Token | Role |
-|---|---|
-| `--ground` | Page background: the desk's putty paint |
-| `--panel` | Strip face, input fields, legends on black keys |
-| `--ink` | Text, engraved legends, focus ring, legends on lit caps |
-| `--ink-2` | Captions, legend labels, knob scales, fader unity marks |
-| `--lens-green` | The lit active-stage lens (tab and strip stage lamp) |
-| `--lens-white` | A lit selection lamp (radios, drift, playing key, open menu, meter backlight) |
-| `--key` | Black key caps (Try it free, Email me the trial, Menu, play), knob caps, fader caps |
-| `--meter`, `--scale` | PPM face, and its scale ink and needle |
-| `--peak` | PPM red zone and peak LED only |
-| `--white`, `--black` | Highlight and shadow ink for the derived colours |
-| `--lens-off`, `--lens-green-off` | Unlit lenses |
-| `--rule`, `--cap-edge`, `--skirt`, `--groove`, `--bezel`, `--screw-hi`, `--screw-lo` | Derived: section and row rules, cap edges, the skirt under caps, fader and range slots, meter bezel and cover, screw heads |
-| `--glow-white`, `--glow-green`, `--bloom-white`, `--bloom-green` | A lit lamp: the gradient behind the lens and the light it throws round it |
-| `--font-legend`, `--font-text` | Hedvig Letters Sans (legends, UI, scale, readouts), Hedvig Letters Serif (h2, statement, headings, manual voice) |
-| `--step--2` to `--step-3` | Type scale, perfect fourth on a 17px body (`--step--2` is the 12px floor for strip legends; `--step-0-5` is the wordmark; `--step-3` sets both the h2 and the statement) |
-| `--s1` to `--s10`, `--gutter`, `--max`, `--hdr-h` | 4px spacing scale, page gutter, max width, header height |
-| `--strip-w`, `--knob` | Width of the drawn strip and knob size |
-| `--r-plate`, `--r-cap`, `--r-fader` | Radius by object: plate, push-button cap, fader cap |
-| `--m-lamp-on`, `--m-lamp-off` | Lamp warm-up and afterglow |
-| `--m-beat` | One beat at 92 BPM, the equaliser bars' period |
-| `--m-stage`, `--m-press`, `--m-release`, `--m-swap`, `--m-underline`, `--m-reveal`, `--m-error`, `--m-drift`, `--m-drift-step` and their `--m-ease-*` | Remaining CSS motion: stage backlight, press and release, label swap, underline, skip and label reveal, error reveal, drift realignment |
-| `--g-chrome`, `--g-recall`, `--g-test`, `--g-lamp` | Load: header entrance, knob recall, one step of the lamp test, meter lamp warm-up |
-| `--g-ppm`, `--g-fall`, `--g-hold` | PPM rise (0.03 s), fall (1.7 s per 20 dB) and the power-on line-up hold on Test (0.6 s) |
-| `--g-in`, `--g-out` | CD9 crossfade halves (tabs, bridge note, form and result) |
-| `--g-detent`, `--g-air` | Stepped knob detents, air knob follow |
-| `--g-sheet`, `--g-links`, `--g-rule`, `--g-glare` | Menu sheet, menu links, spec rule draw-in, meter glare |
-| `--ge-*` | The GSAP ease name for each `--g-*` duration |
-
 ## Motion
 
 Detailed tier. Technique codes refer to the catalogue in `research/motion-techniques.md`. GSAP 3.15.0 (ScrollTrigger, SplitText, CustomEase) and Lenis 1.3.26 load from jsDelivr, and Lenis runs on `gsap.ticker` with `autoRaf: false` and `lagSmoothing(0)`. Everything that moves on its own sits inside `gsap.matchMedia` with four conditions: `motion`, `reduce`, `fine` and `wide` (min-width 820px). Cleanup removes the ticker callback and window listeners, reverts SplitText and the tweens, destroys Lenis, and leaves every lamp powered and the meter live. Under reduced motion:
@@ -173,3 +136,41 @@ Every interactive item:
 Removed during review (the accessory): a static 18% "armed" glow left on the play key after power-up, and the 18% hover wash on every black key. On a black key in daylight both read as disabled rather than ready; the lamp test and the end-of-power-up flash already show the play key.
 
 Non-interactive by design: the drawn strip and the 24 faders do nothing on hover, so no content exists only on hover.
+
+## Adapting
+
+Change the `:root` tokens first. The colour roles are physical: the paint the object stands on (`--ground`), its panel (`--panel`), its legend ink, a worn secondary ink, two lens colours, a key-cap black, a meter face with its scale ink, and a single warning red. If you change a lens colour, keep `--ink` on the lit lens above 4.5:1. If the subject has a different instrument, redraw the meter rather than recolouring this one.
+
+For another product, replace the stages (tabs, panels and strip modules) one for one, in the order the product processes things. Three to five stages fit. Each panel needs a heading that names an outcome, two or three sentences, one control and one spec line. Replace the demo graph in `audio.build()` and `audio.apply()` with what your product really does. If there is no honest live signal, remove the play button and the needle readout rather than faking them.
+
+To retime motion, change the `--m-*` tokens (CSS transitions: lamps, presses, swaps, underlines, drift realignment, the beat-locked equaliser) and the `--g-*` and `--ge-*` tokens (seconds and GSAP ease names read by the script). The load sequence is one timeline in the `matchMedia` callback. Delete its `.from(chrome…)` line to drop the header entrance, the knob `fromTo` to drop the recall, or the `lamps.forEach` block to drop the lamp test. Keep the `.call` that sets `meter.on`, the test peak, `meter.hold` and `meter.tap`, and the `.set` that lights the Test legend, because that is the signature (the stop-pin tap and the play-key flash run from the ticker when the needle first lands). Each scroll moment (statement, faders, spec rules) is one tween; delete it and its elements render in their final state. To remove the glare, delete the `fine && wide` block. `--m-beat` must equal one beat of the loop's tempo (60 / BPM), and `--g-fall` is seconds per 20 dB of meter fall, and `--g-hold` is the line-up hold on Test.
+
+| Token | Role |
+|---|---|
+| `--ground` | Page background: the desk's putty paint |
+| `--panel` | Strip face, input fields, legends on black keys |
+| `--ink` | Text, engraved legends, focus ring, legends on lit caps |
+| `--ink-2` | Captions, legend labels, knob scales, fader unity marks |
+| `--lens-green` | The lit active-stage lens (tab and strip stage lamp) |
+| `--lens-white` | A lit selection lamp (radios, drift, playing key, open menu, meter backlight) |
+| `--key` | Black key caps (Try it free, Email me the trial, Menu, play), knob caps, fader caps |
+| `--meter`, `--scale` | PPM face, and its scale ink and needle |
+| `--peak` | PPM red zone and peak LED only |
+| `--white`, `--black` | Highlight and shadow ink for the derived colours |
+| `--lens-off`, `--lens-green-off` | Unlit lenses |
+| `--rule`, `--cap-edge`, `--skirt`, `--groove`, `--bezel`, `--screw-hi`, `--screw-lo` | Derived: section and row rules, cap edges, the skirt under caps, fader and range slots, meter bezel and cover, screw heads |
+| `--glow-white`, `--glow-green`, `--bloom-white`, `--bloom-green` | A lit lamp: the gradient behind the lens and the light it throws round it |
+| `--font-legend`, `--font-text` | Hedvig Letters Sans (legends, UI, scale, readouts), Hedvig Letters Serif (h2, statement, headings, manual voice) |
+| `--step--2` to `--step-3` | Type scale, perfect fourth on a 17px body (`--step--2` is the 12px floor for strip legends; `--step-0-5` is the wordmark; `--step-3` sets both the h2 and the statement) |
+| `--s1` to `--s10`, `--gutter`, `--max`, `--hdr-h` | 4px spacing scale, page gutter, max width, header height |
+| `--strip-w`, `--knob` | Width of the drawn strip and knob size |
+| `--r-plate`, `--r-cap`, `--r-fader` | Radius by object: plate, push-button cap, fader cap |
+| `--m-lamp-on`, `--m-lamp-off` | Lamp warm-up and afterglow |
+| `--m-beat` | One beat at 92 BPM, the equaliser bars' period |
+| `--m-stage`, `--m-press`, `--m-release`, `--m-swap`, `--m-underline`, `--m-reveal`, `--m-error`, `--m-drift`, `--m-drift-step` and their `--m-ease-*` | Remaining CSS motion: stage backlight, press and release, label swap, underline, skip and label reveal, error reveal, drift realignment |
+| `--g-chrome`, `--g-recall`, `--g-test`, `--g-lamp` | Load: header entrance, knob recall, one step of the lamp test, meter lamp warm-up |
+| `--g-ppm`, `--g-fall`, `--g-hold` | PPM rise (0.03 s), fall (1.7 s per 20 dB) and the power-on line-up hold on Test (0.6 s) |
+| `--g-in`, `--g-out` | CD9 crossfade halves (tabs, bridge note, form and result) |
+| `--g-detent`, `--g-air` | Stepped knob detents, air knob follow |
+| `--g-sheet`, `--g-links`, `--g-rule`, `--g-glare` | Menu sheet, menu links, spec rule draw-in, meter glare |
+| `--ge-*` | The GSAP ease name for each `--g-*` duration |

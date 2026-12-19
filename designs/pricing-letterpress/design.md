@@ -4,11 +4,13 @@ section: pricing
 subject: An interactive quote builder for wedding invitations and business cards at Quarry Lane Press, a fictional letterpress print shop.
 aesthetic: Letterpress job shop. Press-bed grey ground, warm rubber-base black for text and checked controls, Pantone Reflex Blue only on the total and the button, a Fell-type display and an engineering drawing of the card cut edge-on.
 mode: light
+style: editorial
 fonts:
   - IM Fell English (Google Fonts), H2 and the quote total only
   - Work Sans 400 and 600 (Google Fonts), everything else, tabular numerals in the docket
 js: Reads the form, recalculates the itemised quote, and redraws an inline SVG of the card cut edge-on (the printed line in outline above, sheet thickness, bite depth, ink, edge paint, show-through) with a tween that reads --dur. On submit it opens a modal proof confirmation (the itemised quote, a way back, and a mailto link) instead of sending anything.
-tags: [pricing, quote-builder, configurator, interactive, svg, print, letterpress, stationery, itemised, form]
+libraries: []
+tags: [quote-builder, configurator, interactive, svg, print, letterpress, stationery, itemised, form]
 use_when:
   - The price is built from a few physical choices (material, thickness, finish, colour count) and the buyer cannot see what they are paying for in a flat mock-up.
   - Craft or manufacturing businesses that quote per job, such as letterpress, foil, bookbinding, screen print, laser cutting, signage, packaging, bespoke paper goods.

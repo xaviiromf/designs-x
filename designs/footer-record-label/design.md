@@ -4,12 +4,13 @@ section: footer
 subject: The site footer of Marram Records, a fictional independent vinyl label in Leith, Edinburgh (folk, drone and field recordings from around the Firth of Forth, pressed in runs of 300), sitting under the release page for MRM 041, Ailsa Grieve's "Haar Songs".
 aesthetic: The end of a record side. An oxblood sleeve-board ground, a 12-inch LP drawn at true proportions with a working tonearm, dead-wax etchings and centre-label print, and the newest release's sea-glass colourway as the only bright colour.
 mode: dark
+style: editorial
 fonts:
   - Georama, variable wdth 75-100 and wght 400-700 (Google Fonts). The only text family. Wordmark at wdth 75 / 700, headings at wdth 87.5 / 600, body at wdth 100 / 400, catalogue numbers and durations at wdth 75 / 600 with tabular figures.
   - Reenie Beanie (Google Fonts). Only for the two hand-scratched etchings in the record's dead wax.
 js: Scrubs the record's run-out with scroll (the label turns 720 degrees while the tonearm swings along its pivot arc and the lead-out spiral draws under the stylus), plays one needle drop at the page end (a 33 1/3 rpm spin-down, the locked groove and etchings drawing in, a pluck of the string divider), opens one native release dialog from the release rows, handles the release-emails form in place with a way back, bends the string divider toward the pointer, and scrolls back to the top in two phases (the side unwinds at a watchable speed, then the page returns to the top) with focus.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText, DrawSVGPlugin), Lenis 1.3.26]
-tags: [footer, record-label, vinyl, music, tonearm, svg, scroll-scrub, footer-uncover, dialog, newsletter, dark, oxblood, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, DrawSVGPlugin)", "Lenis 1.3.26"]
+tags: [record-label, vinyl, music, tonearm, svg, scroll-scrub, footer-uncover, dialog, newsletter, oxblood]
 use_when:
   - The brand makes or sells something that has a physical end state you can draw truthfully (a record side, a reel, a print run, a tide table), so the end of the page can mean the end of the thing.
   - A small label, shop or publisher that wants the footer to carry its latest releases, a shop address, a demos or submissions policy and a release mailing list.

@@ -4,12 +4,13 @@ section: pricing
 subject: Membership plans (hot desk, fixed desk, studios for 2, 4 and 6) and hourly meeting rooms at Ropewalk Works, a fictional coworking space in a converted 1790s ropewalk, 96 m long.
 aesthetic: "Architect's floor plan of a limewashed industrial building in Stockholm-tar ink, tar plastic key-fob tags with paper inserts, and one card-reader 'access granted' green. Palette - limewash #EEF0EC ground, Stockholm tar #3A2A1E ink, weathered tar #5A4C41, access green #50D47E for 'open' only."
 mode: light
+style: technical
 fonts:
   - Zilla Slab (Google Fonts, 700), display, wordmark, plan and room names, prices in proportional lining figures
   - Chivo (Google Fonts, 400, 500, 700), body, controls, plan labels, form; tabular figures only in room rows, hours ticks and the dialog total
 js: Drives the fob-flood floor plan, billing and headcount toggles with Flip reflow and price counts, room booking dialog and trial-day form, with Lenis smooth scroll.
-libraries: [GSAP 3.15 (ScrollTrigger, Flip), Lenis 1.3.26]
-tags: [pricing, coworking, floor-plan, access, key-fob, membership, headcount, billing-toggle, flip, sticky, dialog, booking, form, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger, Flip)", "Lenis 1.3.26"]
+tags: [coworking, floor-plan, access, key-fob, membership, headcount, billing-toggle, sticky, dialog, booking, form]
 use_when:
   - A place sells access to physical spaces (coworking, makerspace, studios, members' club, storage, gym zones) and plans differ by which rooms and hours they unlock.
   - Price depends on headcount or seats, and some plans stop fitting as the team grows.
@@ -39,6 +40,20 @@ avoid_when:
 - **Figures are chosen per job.** Display prices use Zilla Slab's proportional lining figures (`lining-nums proportional-nums`), because its tabular digits leave visible gaps ('£ 1 6 5') at 28 to 44px. While a price counts, the script holds the span at the wider of its start and end values as a `min-width` in `ch`, so "a month" does not jitter, and releases it when the count ends. Tabular figures are kept where numbers line up in columns: the room rows, the hours ticks and the dialog total.
 - **Copy is specific.** Prices include VAT; meeting rooms are named after knots; the Ofcom drama number on a `tel:` link; results are computed from the inputs ("Reef is booked for Friday 23 October, 10:00 to 13:00."), with weekdays from `Intl.DateTimeFormat('en-GB')` on local dates. No eyebrows, no all-caps, no 'most popular'.
 - **Cut at critique:** the masked line rise on the heading (the stock award-site entrance, a fifth load effect competing with the pour; the heading is set statically and SplitText is not loaded); a "Showing: a meeting-room booking" line that repeated the caption; the permanent divider track that left the tag row short of the measure (the divider is now a rule drawn in the gap); the wall draw and delayed pour on phones (the full plan is static and poured; the strip carries the pour); the commit band (a tar-edged pale-green band that ran over a still-lit Walk), the reader tick at the front door and the pulse ring on the chosen badge, three accessories on one moment that the drain-and-pour now says plainly; the phone snap rail of tags (it hid the reorder and the divider off the right edge); a pointer sheen on the tag plastic (it competed with the preview, the real hover answer); the price count on entrance (a static price counting up is a gimmick; numbers count only when desks, billing or booking length change them); a persistent focus ring on the chosen tag; the green rule on form results; sibling dimming on the meeting-room rows (it dropped live prices below AA).
+
+## Do not touch
+
+- **Green means open, and nothing else is green.** No green buttons, links, pills, rules, focus rings or success banners. If you add a state, give it a pattern as well as a colour.
+- **Fill from doors, in walking order.** A commit drains the Walk and pours from the front door; rooms that stay open dip and re-flood from their door as the flood passes, never blank; a preview is a diff. Never fill from an arbitrary edge, never fill every room at once, never loop the flood as an ambient demo. `data-pos` is the door's position in metres along the Walk; if rooms seem to open together, lengthen `--d-walk` rather than shortening fills.
+- **Walls above fills.** Partitions are `.room::after` at `z-index: 2` inside `.floor { isolation: isolate }`, and the outer wall is its own element; outlines on rooms get half-covered by neighbouring fills.
+- **Tags keep one size during Flip.** Equal grid tracks, translate-only Flip. From 1200px the 'too small' divider takes no track: it is absolutely placed in the `--tag-gap` before the first tag that does not fit (`--div-col`), with its label set vertically. Animating scale or width makes text wobble.
+- **Display prices are proportional; counts hold their width.** Do not put `tabular-nums` back on `.tag__price`, and keep `[data-price]`, `[data-each]` and `[data-total]` inline-block so the count's `min-width` applies.
+- **Hidden states only in the first frame.** `html.intro` and `html.js` hide only what the load sequence animates; everything is real text and real controls (radios in fieldsets, buttons with `aria-pressed`, native `<dialog>`, `aria-live` caption).
+- **One floor, two drawings.** The reach strip is a clone of `.floor` made at start-up; `ROOMS[id].fill` holds both fills, so anything that floods the plan floods the strip. Add rooms to the markup, not to the strip.
+- **DOM order follows the drawing.** Below 992px the script moves the plan after `#plans`, and back above 992px; do not reorder with CSS `order` alone or Tab jumps 2,700px down and back.
+- **The sticky threshold and the cut.** The plan is sticky only at 1200 x 720px and up (with shorter tags from 720 to 879px tall), where a row of tags with Choose buttons fits under the stuck plan. `--plan-cut` and `--plan-h` are measured by a ResizeObserver; keep `scroll-padding-top` tied to `--plan-h`. A URL with a hash lands again once fonts and the page have loaded, because the browser's first jump uses an unsettled `--plan-h`.
+- **Contrast:** tar #3A2A1E is 12.0:1 on limewash and 12.7:1 on paper; weathered tar #5A4C41 is 7.2:1 and 7.6:1; tar on the access green is 7.2:1. Room labels on green and stripes stay tar; meeting-room labels sit on a limewash chip. Never dim text with opacity: too-small tags grey their plastic only.
+- **Dates are local.** `parseDay()` builds `new Date(y, m - 1, d)`; never `new Date('2026-11-03')`, which is UTC and shifts the weekday west of Greenwich.
 
 ## Motion
 
@@ -71,20 +86,6 @@ All JS motion lives in `gsap.matchMedia` with `motion`, `reduce`, `fine` (hover 
 | Form result swaps | TR1 | valid submit; 'Book another time' and 'Change the booking' swap back and refocus | 0.15s out, 0.35s in | instant |
 
 Touch: no hover preview; Choose commits (and pours along the reach strip off the stage), 'See its doors on the plan' shows a tag's doors on the plan and 'Back to plans' returns and clears that view. On wide touch screens a tap on a tag's body also previews it, and 'Back to plans' appears under the plan whenever a tag's doors are shown, at every width. The booking sheet also closes on a tap outside it. No follower, persistent underlines, `:active` press. Load order is safe: the libraries are `defer`red so the inline script sets `html.intro` (first-frame states) before first paint; GSAP takes those states over on `DOMContentLoaded`. If the libraries are missing at `DOMContentLoaded`, `html.js` is removed and the page shows its finished state; if they are only slow, a 2s timer shows it. Either way every control, the dialog and both forms keep working with instant state changes.
-
-## Do not touch
-
-- **Green means open, and nothing else is green.** No green buttons, links, pills, rules, focus rings or success banners. If you add a state, give it a pattern as well as a colour.
-- **Fill from doors, in walking order.** A commit drains the Walk and pours from the front door; rooms that stay open dip and re-flood from their door as the flood passes, never blank; a preview is a diff. Never fill from an arbitrary edge, never fill every room at once, never loop the flood as an ambient demo. `data-pos` is the door's position in metres along the Walk; if rooms seem to open together, lengthen `--d-walk` rather than shortening fills.
-- **Walls above fills.** Partitions are `.room::after` at `z-index: 2` inside `.floor { isolation: isolate }`, and the outer wall is its own element; outlines on rooms get half-covered by neighbouring fills.
-- **Tags keep one size during Flip.** Equal grid tracks, translate-only Flip. From 1200px the 'too small' divider takes no track: it is absolutely placed in the `--tag-gap` before the first tag that does not fit (`--div-col`), with its label set vertically. Animating scale or width makes text wobble.
-- **Display prices are proportional; counts hold their width.** Do not put `tabular-nums` back on `.tag__price`, and keep `[data-price]`, `[data-each]` and `[data-total]` inline-block so the count's `min-width` applies.
-- **Hidden states only in the first frame.** `html.intro` and `html.js` hide only what the load sequence animates; everything is real text and real controls (radios in fieldsets, buttons with `aria-pressed`, native `<dialog>`, `aria-live` caption).
-- **One floor, two drawings.** The reach strip is a clone of `.floor` made at start-up; `ROOMS[id].fill` holds both fills, so anything that floods the plan floods the strip. Add rooms to the markup, not to the strip.
-- **DOM order follows the drawing.** Below 992px the script moves the plan after `#plans`, and back above 992px; do not reorder with CSS `order` alone or Tab jumps 2,700px down and back.
-- **The sticky threshold and the cut.** The plan is sticky only at 1200 x 720px and up (with shorter tags from 720 to 879px tall), where a row of tags with Choose buttons fits under the stuck plan. `--plan-cut` and `--plan-h` are measured by a ResizeObserver; keep `scroll-padding-top` tied to `--plan-h`. A URL with a hash lands again once fonts and the page have loaded, because the browser's first jump uses an unsettled `--plan-h`.
-- **Contrast:** tar #3A2A1E is 12.0:1 on limewash and 12.7:1 on paper; weathered tar #5A4C41 is 7.2:1 and 7.6:1; tar on the access green is 7.2:1. Room labels on green and stripes stay tar; meeting-room labels sit on a limewash chip. Never dim text with opacity: too-small tags grey their plastic only.
-- **Dates are local.** `parseDay()` builds `new Date(y, m - 1, d)`; never `new Date('2026-11-03')`, which is UTC and shifts the weekday west of Greenwich.
 
 ## Adapting
 

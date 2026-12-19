@@ -4,6 +4,7 @@ section: testimonials
 subject: Gasthof Zirmegg (fictional), an eleven-room mountain hotel at 1,780 m at the head of the Lärchtal in Tyrol, run by Marta and Sepp Kofler, showing entries from the guest book on the stove bench in its Stube.
 aesthetic: A stack of guest-book pages in five national school handwritings, lying on the green glazed tiles of a Tyrolean stove bench, with the owner's Alpenrose-pink highlighter linking the questions people phone about to the guests who answered them.
 mode: dark
+style: handmade
 fonts:
   - Reddit Sans (Google Fonts, variable wght 200-900, loaded 400-600)
   - Reddit Sans Condensed (Google Fonts, variable wght 200-900, loaded 500-700)
@@ -13,8 +14,8 @@ fonts:
   - Playwrite CL (Google Fonts, variable wght 100-400, used at 350)
   - Playwrite DE Grund (Google Fonts, variable wght 100-400, used at 350)
 js: Smooth-scrolls the page, stacks the guest-book pages with depth as you scroll, sweeps Marta's highlighter under each question and its answer, glides to a page from its question, and adds your own handwritten page from the form.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText), Lenis 1.3.26]
-tags: [testimonials, hotel, guest-book, handwriting, highlighter, sticky-stack, form, scroll-scrub, detailed]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText)", "Lenis 1.3.26"]
+tags: [hotel, guest-book, handwriting, highlighter, sticky-stack, form, scroll-scrub]
 use_when:
   - Testimonials that answer specific buying questions (getting there, children, weather, food, noise), so each quote can be tied to the question it settles.
   - A small hospitality business (inn, hut, guesthouse, B&B, campsite) whose guests write in a physical book or leave long reviews.
@@ -64,6 +65,30 @@ avoid_when:
 - **One pen stroke per glide.** A rail click glides past other pages; while it does (`st.glide`), only `aria-current` moves and no mark sweeps. On landing (`st.settle`) the target question strikes, then its answer 0.15 s later. Answer triggers are live while their page is on top, from either direction, and kill themselves after a real mark, so a page flown past still gets its stroke when the reader scrolls back to it. A timer completes the glide if a wheel or touch cuts it short, and runs the same completion (focus, the new page's stamp) exactly once from either path.
 - **No dead ends.** Rail links and "Read your page" go to existing page ids and move focus (the form link focuses the Name field); after a glide the URL carries the page's hash, and a direct link or reload with that hash is placed again once the pages are measured and the fonts settle (`toHash`), so the linked page is the one on top. The mail line follows the stack in the markup, so tab order matches reading order at every width; the mailto opens with `target="_blank" rel="noopener"`; the form handles `submit` in script and answers with a new page and a status line linking to it.
 
+## Motion
+
+Everything runs inside one `gsap.matchMedia` (motion, fine, wide at 1024 px, tall at 641 px). Lenis runs on the GSAP ticker (`autoRaf: false`, `lagSmoothing(0)`, smooth wheel, touch stays native); cleanup removes the tick, restores lag smoothing (500, 33), destroys Lenis, reverts every split and clears `aria-current`. Crossing a breakpoint rebuilds the context and puts the reader back on the same page, at the same share of the way to the next one (pixel offsets differ per layout); the jump also clears Lenis's scrolling state. Hidden start states are set by the script only, in the motion branch; without JavaScript or under reduced motion every element is in its final state, scroll is native and the marks are static. No menu or dialog exists, so Lenis is never stopped; one added later must call `lenis.stop()` and `lenis.start()` around it. The load is one header gesture (board wipe, H2 lines), then the first page laid on the stack, then the pen: the stroke is the page's consequence. Animated properties are transform, opacity and clip-path, plus the catalogue's `grid-template-rows` error reveal; the covered-page shade is an opacity driven through the `--dim` variable. Dates (new page, status line, the blank page's Date) always come from the visitor's local clock at the moment of submit. Technique ids refer to `research/motion-techniques.md`.
+
+| Moment | Technique | Trigger | Timing | Reduced motion |
+|---|---|---|---|---|
+| The panorama board opens from the left, labels and leader lines with it | MD1 | Load, t 0 | clip-path `inset(-3em 100% 0 0)` to `inset(-3em 0% 0 0)` (labels above the frame never clipped), 0.9 s expo.out | Visible |
+| H2 lines rise from their masks | TX1 | Fonts ready (1.5 s cap), at t 0.15 | 1.0 s expo.out, stagger 0.08, autoSplit | Not split |
+| The first page is laid on the stack: drops 28 px and straightens from a quarter of its stamp's angle | Load's main beat | Load, t 0.45; when the page starts below 85% of the viewport (short phones), once as it scrolls up to 85%, so the drop and the stroke after it are always seen | 0.9 s expo.out, y and rotation only (composes with the depth scrub's scale) | Static |
+| **Signature**: pink sweeps under the rail question, then under the guest's answer | TX5 (per-word clip-path bands, one progress tween) with NV6 spy | As the page lands: its sentinel 120 px above where it sticks; the first page at 60% of the viewport, after it settles (1.35 s). Answer trigger live while the page is on top, from either direction; killed after its mark. During an anchor glide no mark sweeps; the target's stroke runs on landing | One pen speed: width / 700 px/s, clamped 0.45-1.1 s; answer at +0.15 s; power2.inOut | Static marks; current question marked instantly |
+| Below 1024 px: "Marked for" question, then the answer | TX5 | Sentinel at 45%, same live range and glide rule | Same pen speed, answer at +0.15 s | Static marks |
+| Rail mark leaves to the right, then resets invisibly | HV3 reset | Next page becomes current (a question passed during a glide, never marked, is reset silently) | 0.4 s power2.inOut | Instant |
+| Covered page scales to 0.955 and settles under an 8% slate shade | SC6 | Scrub from the next page's first overlap to where it sticks | ease none | Pages stack, no scale or shade |
+| Rail and mail underline enters left, leaves right, over a 1 px resting rule | HV2 | Hover (fine pointer), focus-visible; `:active` on every pointer (a tap draws it before the glide) | 0.45 s cubic-bezier(.35,0,0,1); 0.12 s on press | Instant; mail underline always shown |
+| Anchors glide, then focus moves to the page (or the Name field) | NV6 | Click on any in-page link | min(1.3, 0.65 + distance/4000) s | Jump plus focus |
+| Field rule darkens; an ink rule draws from the left on focus | SC16 as a focus response | Hover (fine pointer), focus | 0.2 s; 0.3 s expo.out | Instant |
+| Name, Remarks and Date cross-fade into the chosen country's hand | State change | From select change | 0.1 s out, 0.1 s in | Instant swap |
+| Error rows open under the fields | MI4 | Invalid submit | 0.25 s grid-template-rows | Instant |
+| Submit fill enters from the edge the pointer crossed, label turns paper | HV4 | Pointer enter and leave; from the left on focus | 0.35 s in, 0.25 s out, expo.out | Colour change |
+| Button press and release | MI1 | `:active` | 0.12 s press to 0.97, 0.4 s expo.out release | No scale |
+| Your page is inserted, the stack rebuilds, the page glides into place and the violet house stamp lands | I7 (motion answers an action) | Valid submit | Scroll 1.0 s; stamp 1.18 to 1, -14 deg to its angle, 0.35 s expo.out | Inserted, instant jump, static stamp |
+
+Hover effects apply only on `(hover: hover) and (pointer: fine)`. On every pointer, rail and mail links carry a 1 px resting rule (`--mist`; paper under "Add your page", the one action) so they read as links at rest; the current question drops it and carries only its pink mark. On touch, `:active`, focus and those resting rules carry the response.
+
 ## Adapting
 
 Map the brand onto the `:root` tokens first. Keep one meaning per colour: a marker colour that appears anywhere else breaks the idea. Check the marker under the handwriting colour (at least 4.5:1), the chrome colour on the ground, and the text colour a rail question switches to on the marker. On a light ground, rail text can stay one colour and the band copies are unnecessary (drop the `.qs .band` rules and the copy span in `makeMark`).
@@ -99,27 +124,3 @@ If the product has no physical book, keep the structure (questions rail, stacked
 | `--mk-up` / `--mk-down` | Highlighter reach above and below the baseline (larger on the rail) |
 | `--ease-out` / `--ease-under` | expo.out; the underline curve cubic-bezier(.35,0,0,1) |
 | `--dur-under` `--dur-hover` `--dur-rule` `--dur-fill-in` `--dur-fill-out` `--dur-press` `--dur-release` `--dur-err` | .45, .2, .3, .35, .25, .12, .4, .25 s |
-
-## Motion
-
-Everything runs inside one `gsap.matchMedia` (motion, fine, wide at 1024 px, tall at 641 px). Lenis runs on the GSAP ticker (`autoRaf: false`, `lagSmoothing(0)`, smooth wheel, touch stays native); cleanup removes the tick, restores lag smoothing (500, 33), destroys Lenis, reverts every split and clears `aria-current`. Crossing a breakpoint rebuilds the context and puts the reader back on the same page, at the same share of the way to the next one (pixel offsets differ per layout); the jump also clears Lenis's scrolling state. Hidden start states are set by the script only, in the motion branch; without JavaScript or under reduced motion every element is in its final state, scroll is native and the marks are static. No menu or dialog exists, so Lenis is never stopped; one added later must call `lenis.stop()` and `lenis.start()` around it. The load is one header gesture (board wipe, H2 lines), then the first page laid on the stack, then the pen: the stroke is the page's consequence. Animated properties are transform, opacity and clip-path, plus the catalogue's `grid-template-rows` error reveal; the covered-page shade is an opacity driven through the `--dim` variable. Dates (new page, status line, the blank page's Date) always come from the visitor's local clock at the moment of submit. Technique ids refer to `research/motion-techniques.md`.
-
-| Moment | Technique | Trigger | Timing | Reduced motion |
-|---|---|---|---|---|
-| The panorama board opens from the left, labels and leader lines with it | MD1 | Load, t 0 | clip-path `inset(-3em 100% 0 0)` to `inset(-3em 0% 0 0)` (labels above the frame never clipped), 0.9 s expo.out | Visible |
-| H2 lines rise from their masks | TX1 | Fonts ready (1.5 s cap), at t 0.15 | 1.0 s expo.out, stagger 0.08, autoSplit | Not split |
-| The first page is laid on the stack: drops 28 px and straightens from a quarter of its stamp's angle | Load's main beat | Load, t 0.45; when the page starts below 85% of the viewport (short phones), once as it scrolls up to 85%, so the drop and the stroke after it are always seen | 0.9 s expo.out, y and rotation only (composes with the depth scrub's scale) | Static |
-| **Signature**: pink sweeps under the rail question, then under the guest's answer | TX5 (per-word clip-path bands, one progress tween) with NV6 spy | As the page lands: its sentinel 120 px above where it sticks; the first page at 60% of the viewport, after it settles (1.35 s). Answer trigger live while the page is on top, from either direction; killed after its mark. During an anchor glide no mark sweeps; the target's stroke runs on landing | One pen speed: width / 700 px/s, clamped 0.45-1.1 s; answer at +0.15 s; power2.inOut | Static marks; current question marked instantly |
-| Below 1024 px: "Marked for" question, then the answer | TX5 | Sentinel at 45%, same live range and glide rule | Same pen speed, answer at +0.15 s | Static marks |
-| Rail mark leaves to the right, then resets invisibly | HV3 reset | Next page becomes current (a question passed during a glide, never marked, is reset silently) | 0.4 s power2.inOut | Instant |
-| Covered page scales to 0.955 and settles under an 8% slate shade | SC6 | Scrub from the next page's first overlap to where it sticks | ease none | Pages stack, no scale or shade |
-| Rail and mail underline enters left, leaves right, over a 1 px resting rule | HV2 | Hover (fine pointer), focus-visible; `:active` on every pointer (a tap draws it before the glide) | 0.45 s cubic-bezier(.35,0,0,1); 0.12 s on press | Instant; mail underline always shown |
-| Anchors glide, then focus moves to the page (or the Name field) | NV6 | Click on any in-page link | min(1.3, 0.65 + distance/4000) s | Jump plus focus |
-| Field rule darkens; an ink rule draws from the left on focus | SC16 as a focus response | Hover (fine pointer), focus | 0.2 s; 0.3 s expo.out | Instant |
-| Name, Remarks and Date cross-fade into the chosen country's hand | State change | From select change | 0.1 s out, 0.1 s in | Instant swap |
-| Error rows open under the fields | MI4 | Invalid submit | 0.25 s grid-template-rows | Instant |
-| Submit fill enters from the edge the pointer crossed, label turns paper | HV4 | Pointer enter and leave; from the left on focus | 0.35 s in, 0.25 s out, expo.out | Colour change |
-| Button press and release | MI1 | `:active` | 0.12 s press to 0.97, 0.4 s expo.out release | No scale |
-| Your page is inserted, the stack rebuilds, the page glides into place and the violet house stamp lands | I7 (motion answers an action) | Valid submit | Scroll 1.0 s; stamp 1.18 to 1, -14 deg to its angle, 0.35 s expo.out | Inserted, instant jump, static stamp |
-
-Hover effects apply only on `(hover: hover) and (pointer: fine)`. On every pointer, rail and mail links carry a 1 px resting rule (`--mist`; paper under "Add your page", the one action) so they read as links at rest; the current question drops it and carries only its pink mark. On touch, `:active`, focus and those resting rules carry the response.

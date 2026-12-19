@@ -4,10 +4,12 @@ section: features
 subject: Ashby Seed Library, a free community seed library in a public library that lends heirloom seeds to local gardeners and asks for saved seed back at harvest.
 aesthetic: Library supplies on a seed-testing bench. A manila index-ruled checkout card with rubber band-dater stamps, laid on blue germination blotter paper.
 mode: light
+style: handmade
 fonts:
   - Libre Franklin 400/500/600/700 (Google Fonts)
   - Barlow Condensed 600 (Google Fonts), only inside stamp impressions
 js: Opens and closes the variety catalogue dialog from the lede button (native dialog showModal, closes on button, Escape or backdrop click).
+libraries: []
 tags: [library, lending, loop, index-card, stamp, ruled, scroll-driven, civic, gardening]
 use_when:
   - The features are stages of a real loop or lifecycle (borrow, use, return; order, ship, renew) and you want to show who acts at each stage.

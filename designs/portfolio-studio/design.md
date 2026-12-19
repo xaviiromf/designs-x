@@ -4,10 +4,12 @@ section: portfolio
 subject: Business portfolio of Taller Riquelme, a fictional family-run architecture and building studio of twelve staff in Valparaíso, Chile, that repairs and reworks old timber, adobe and corrugated-iron houses on the city's hills.
 aesthetic: Ink on the pale green vinyl of a drawing board, with one white print. The only colour is the old red-and-yellow alteration-drawing convention (yellow for walls taken out, red for walls built new), and Encode Sans's width axis stands in for drafting lettering.
 mode: light
+style: technical
 fonts:
   - Encode Sans, variable wdth 75-125 and wght 300-700 (Google Fonts), the only family. Headings and buttons at wdth 118 / 600, body and the plan-state control at wdth 100, plan room labels, chart ticks and title-block values at wdth 87.5 / 500, with tabular figures. Checked on 2026-10-22 against the served Google build (v23 latin subset). The width axis loads as 75-125%, and with tabular-nums "1111" and "0000" set to the same width. In the collection, only this design uses Encode Sans.
 js: One script reads CASES, PROJECTS and CONTACT at its top. It draws each house's alteration plan as inline SVG (walls are rotated rects, windows cut the walls they sit on, doors, windows, stairs and fixtures are hairline symbols, and the scale bar comes from the same units). It draws a year bar chart and a cost-versus-quote strip plot at their measured width, with hover and keyboard values, hidden tables and live lines, builds the contact links, and turns the visit form into an in-page summary with prefilled WhatsApp and email links. Nothing is sent anywhere.
-tags: [portfolio, business, architecture, renovation, construction, family-business, before-after, floor-plan, inline-svg, bar-chart, strip-plot, interactive, contact-links, social-links, whatsapp, form, light, variable-font]
+libraries: []
+tags: [business, architecture, renovation, construction, family-business, before-after, floor-plan, inline-svg, bar-chart, strip-plot, interactive, contact-links, social-links, whatsapp, form, variable-font]
 use_when:
   - A small studio or trade business (architects, builders, joiners, landscape designers, kitchen fitters) wants to show before-and-after work as drawings rather than photos.
   - The business has an honest record per job (year, size, final cost against quote) and wants to show reliability as data, not as a hero number.

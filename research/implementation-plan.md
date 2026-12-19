@@ -1,5 +1,7 @@
 # Implementation plan: motion tier and new sections
 
+> Historical: the plan as written in October 2026, kept for the record. Counts and per-design techniques here (and in `research/plan.json`, which shares its status) no longer match what was built; the designs' own `design.md` files are the source of truth.
+
 Source: `research/motion-techniques.md`, built from 60 sampled entries (57 distinct sites; 3 more are added during build to reach 60).
 
 ## Scope

@@ -4,12 +4,13 @@ section: team
 subject: The touring company of Fellside Fit-Up, a fictional small-scale theatre company from the Cumbrian fells, on its autumn 2026 village-hall tour of The Winter's Tale (41 halls, 9 September to 28 November, one Luton van, 13 people).
 aesthetic: Rehearsal-room mark-out. A neutral grey sprung floor, a black dance floor, spike tape in one colour per department, and the company drawn as prompt-book blocking circles, set in a playbill gothic and Baskerville.
 mode: light
+style: bold
 fonts:
   - League Gothic 400 (Google Fonts), display only. The headline, people's names, the initials in the circles and the name tags.
   - Libre Baskerville 400, 400 italic, 700 (Google Fonts), everything else. Parts are in italic, as in a printed programme, and 700 is used only for "Clear the stage".
 js: Lenis smooth scroll on the GSAP ticker. A get-in load sequence builds the stage plan, and each member of the company is pencilled in as a circle, from down centre outward. Selecting a person (circle, arrow keys, or their row in the programme list) draws a dashed move arrow and walks them to down centre while the rest of the line closes the gap and turns to look at them, nearest first. The follow-spot's iris lands on them, the surtitle caption swaps, and their programme note opens with Flip. Hovering or focusing a row lights that person on the plan and makes the spot glance at them. On fine pointers the spot follows the pointer, iris narrowed, while nobody is chosen. A tape strip slides between the nav links, and the house lights dim on scroll.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText, Flip), Lenis 1.3.26]
-tags: [team, theatre, ensemble, blocking-diagram, ground-plan, spike-tape, follow-spot, ripple, sticky, flip, gsap, lenis, light]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, Flip)", "Lenis 1.3.26"]
+tags: [theatre, ensemble, blocking-diagram, ground-plan, spike-tape, follow-spot, ripple, sticky]
 use_when:
   - A company whose people have real places relative to each other, such as a cast and crew, a band on a stage plot, a kitchen brigade, a surgical team, a crew on a boat or a team at a race pit.
   - The group splits into a few departments that a colour can honestly encode.
@@ -36,6 +37,19 @@ avoid_when:
 - **Plain copy.** There are no stat tiles, eyebrows or middle-dot meta strings. The facts (17 parts, 41 halls, the 760 mm door at Garsdale) live in sentences, and meta is written as a sentence: "From Sedbergh; with us since 2012."
 - **Restored after review.** The critique had cut the line closing the gap as too close to nav-concert-hall. That design lights chairs on a platform and moves nobody, and without the close the signature left a dead spike mark and one moving body. The close is one mark, not a re-spacing of the whole line, and it ripples from the gap.
 - **Cut at critique.** The company walking on from the wings at load. CU2 cursor-following portrait cards with giant cropped initials: a stock trope, a second pointer follower beside the spot, and a repeat of the plan's circles. A stat row, a handwritten marker face for the initials, DrawSVG (every tape strip and the arrow are straight `scaleX` strokes; the arrow is dashed with an open chevron head, as moves are pencilled), the vertical "Wings" label, and, as the last accessory removed, a small scale "bow" when the chosen person arrived. The walk down centre already is the bow.
+
+## Do not touch
+
+- **One selection model.** A circle, a row and the keyboard all call `select(id)`. Choosing the chosen person again clears the stage. Each call jumps the previous timeline to its end (`progress(1)`) before building its own, so rapid taps never stack, and the load timeline is finished first, so nothing waits on the get-in.
+- **The line closes by one mark.** `layout(id)` is the only source of positions: the chosen actor goes to down centre and everyone on their outer side (further from the centre line) moves one mark (76 units) in. `select()` tweens to it and `paint()` sets it. The returning actor always leaves down centre at once, and the ripple that reopens their mark starts first, so two circles never sit on one mark.
+- **Positions are plan units.** Each person's home is `--x`/`--y` in an 800 x 620 plan (curtain-call line on y 190, down centre at 400, 362), placed with `left`/`top` percentages. GSAP moves them by x/y in pixels, computed as units x width / 800 and re-applied by a ResizeObserver. Keep `aspect-ratio: 800 / 620` on `.plan`, or every position drifts.
+- **28px targets on phones.** The curtain-call marks are 76 units apart, and the plan is full-bleed below 600px. That keeps the 28px circles at least 6px apart at 360px wide, with initials at 12.9px. Fewer, wider marks are fine. More marks need fewer people or the list as the main touch path. A move arrow shorter than 16px is not drawn (the walk alone shows the move). Every cast mark, and down centre, stays on the black floor, because the chalk focus ring on cast circles needs the dark ground; anyone placed in the hall gets `data-zone="hall"` and an ink ring.
+- **The house never dims below 6:1.** `--house-dim` stops at 0.22 ink, where ink labels on the dimmed floor are 6.5:1 (6.1:1 at 0.25, 5.5:1 at 0.30).
+- **Dimmed rows stay readable.** `--row-dim` 0.72 keeps ink on the floor at 4.9:1. At 0.5 it falls to 2.8:1.
+- **Only transform, opacity and clip-path animate.** The accordion is a Flip of the row buttons and group heads (only transforms), the pencil-in is a clip-path polygon, and the tape and arrow are `scaleX` strokes. Do not swap in `height`, `grid-template-rows`, stroke-dashoffset or DrawSVG.
+- **The caption keeps its height.** `--cap-h` reserves room for a name, a parts line and the two actions, so the sticky stage never changes height and the list never jumps under a finger when someone is chosen.
+- **Sticky, not pinned.** The stage uses CSS `position: sticky` (desktop top 24px; below 992px top 0, only when the viewport is at least 700px tall). Anchors into the list use `scroll-margin-top` set from the stage's measured height (`--stick`).
+- **Contrast:** ink on floor 9.8:1, on chalk 15.0:1; ink-soft on floor 5.8:1, on chalk 8.9:1; chalk on the dance floor 15.0:1 (9.9:1 under the working-light wash); chalk on blue 5.5:1; ink on yellow 9.7:1, on pink 4.9:1 (measured with the WCAG formula). Yellow on the floor is about 1:1, so yellow strips always carry an ink edge and never stand alone; yellow, blue and pink are never text on the floor.
 
 ## Motion
 
@@ -71,19 +85,6 @@ Everything runs inside `gsap.matchMedia` with the conditions `motion`, `reduce` 
 | Skip link | slide | focus | translateY(-110%) to 0, 0.3s expo.out, 2px ink outline | appears instantly |
 
 Touch: the load sequence and scroll moments play the same, on native scroll (Lenis leaves touch alone). Hover effects sit under `@media (hover: hover)` or check `pointerType === 'mouse'`. Under `(pointer: coarse)` each row's strip becomes a 44px prompt-book circle with the person's initials in a ring of their department colour, filled ink when their note is open. A tap selects. Name tags show only for the chosen person. Links keep their underline, and buttons answer with the press scale and an `:active` fill. Keyboard: Tab enters the plan at the chosen person (or the first). Arrow keys, Home and End move between people (roving tabindex). Enter and Space choose. Escape clears the stage from the plan, the caption or the list; from the caption, focus moves to the person who was cleared, since the caption buttons disappear, and from inside an open note it moves to that person's row, since the note hides. Focus outlines are chalk on the stage and ink in the hall and elsewhere.
-
-## Do not touch
-
-- **One selection model.** A circle, a row and the keyboard all call `select(id)`. Choosing the chosen person again clears the stage. Each call jumps the previous timeline to its end (`progress(1)`) before building its own, so rapid taps never stack, and the load timeline is finished first, so nothing waits on the get-in.
-- **The line closes by one mark.** `layout(id)` is the only source of positions: the chosen actor goes to down centre and everyone on their outer side (further from the centre line) moves one mark (76 units) in. `select()` tweens to it and `paint()` sets it. The returning actor always leaves down centre at once, and the ripple that reopens their mark starts first, so two circles never sit on one mark.
-- **Positions are plan units.** Each person's home is `--x`/`--y` in an 800 x 620 plan (curtain-call line on y 190, down centre at 400, 362), placed with `left`/`top` percentages. GSAP moves them by x/y in pixels, computed as units x width / 800 and re-applied by a ResizeObserver. Keep `aspect-ratio: 800 / 620` on `.plan`, or every position drifts.
-- **28px targets on phones.** The curtain-call marks are 76 units apart, and the plan is full-bleed below 600px. That keeps the 28px circles at least 6px apart at 360px wide, with initials at 12.9px. Fewer, wider marks are fine. More marks need fewer people or the list as the main touch path. A move arrow shorter than 16px is not drawn (the walk alone shows the move). Every cast mark, and down centre, stays on the black floor, because the chalk focus ring on cast circles needs the dark ground; anyone placed in the hall gets `data-zone="hall"` and an ink ring.
-- **The house never dims below 6:1.** `--house-dim` stops at 0.22 ink, where ink labels on the dimmed floor are 6.5:1 (6.1:1 at 0.25, 5.5:1 at 0.30).
-- **Dimmed rows stay readable.** `--row-dim` 0.72 keeps ink on the floor at 4.9:1. At 0.5 it falls to 2.8:1.
-- **Only transform, opacity and clip-path animate.** The accordion is a Flip of the row buttons and group heads (only transforms), the pencil-in is a clip-path polygon, and the tape and arrow are `scaleX` strokes. Do not swap in `height`, `grid-template-rows`, stroke-dashoffset or DrawSVG.
-- **The caption keeps its height.** `--cap-h` reserves room for a name, a parts line and the two actions, so the sticky stage never changes height and the list never jumps under a finger when someone is chosen.
-- **Sticky, not pinned.** The stage uses CSS `position: sticky` (desktop top 24px; below 992px top 0, only when the viewport is at least 700px tall). Anchors into the list use `scroll-margin-top` set from the stage's measured height (`--stick`).
-- **Contrast:** ink on floor 9.8:1, on chalk 15.0:1; ink-soft on floor 5.8:1, on chalk 8.9:1; chalk on the dance floor 15.0:1 (9.9:1 under the working-light wash); chalk on blue 5.5:1; ink on yellow 9.7:1, on pink 4.9:1 (measured with the WCAG formula). Yellow on the floor is about 1:1, so yellow strips always carry an ink edge and never stand alone; yellow, blue and pink are never text on the floor.
 
 ## Adapting
 

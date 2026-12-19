@@ -4,11 +4,13 @@ section: portfolio
 subject: Professional portfolio of Ines Saavedra Lagos, a fictional certified conference interpreter in Santiago de Chile (Spanish A, English B, Portuguese C), hired by event organisers, ministries, mining and health companies, unions and banks.
 aesthetic: A booth window onto a béton-brut conference hall. Board-marked concrete grey, graphite ink and one red mic tally light; a text serif for speech, a semi-condensed sans for console legends.
 mode: light
+style: editorial
 fonts:
   - Piazzolla (Google Fonts)
   - Saira (Google Fonts)
 js: One script reads CONTACT, LANGS, HOURS, YEARS and CALENDAR at its top and builds the contact links, a one-time word-by-word hero sequence, two keyboard-navigable inline-SVG charts with data tables, a pickable availability calendar that fills the enquiry, and a drafted email with mailto and WhatsApp send links, and sends nothing.
-tags: [portfolio, professional, interpreter, languages, chart, bar-chart, stacked-columns, inline-svg, calendar, availability, enquiry-form, contact-links, social-links, whatsapp, light, serif, multilingual]
+libraries: []
+tags: [professional, interpreter, languages, chart, bar-chart, stacked-columns, inline-svg, calendar, availability, enquiry-form, contact-links, social-links, whatsapp, serif, multilingual]
 use_when:
   - A freelance professional sells their time by the day and the buyer's first question is "are you free on these dates?" (interpreters, translators, sound engineers, locum doctors, event photographers, mountain guides).
   - The work has a natural unit worth charting honestly (directions, specialties, routes) plus a yearly volume split two ways (on site and remote, solo and team).

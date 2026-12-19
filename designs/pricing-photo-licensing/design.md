@@ -4,12 +4,13 @@ section: pricing
 subject: Licence tiers for Pyne & Daughters Plate Archive, Bristol (fictional), 182,400 glass and film negatives from a commercial and press studio, 1889 to 1968, licensed to picture editors and rights managers at publishers.
 aesthetic: The archive's store room and the north light it lets in. Green Solander-box buckram, glass negatives standing in a rack, sepia positives, a kraft negative sleeve with a thumb cut and a blind stamp, set in Caslon, the English book face of the publishing trade.
 mode: dark
+style: atmospheric
 fonts:
   - Libre Caslon Display (Google Fonts)
   - Libre Caslon Text (Google Fonts)
 js: Opens and develops the licence plates in the rack, dims the recent-licences ledger around the row in focus, prefills and validates the request form, shows an in-page confirmation with a sequential reference, opens the terms dialog, and runs the load sequence, two scroll moments and smooth anchors with GSAP and Lenis.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText), Lenis 1.3.26]
-tags: [pricing, licensing, photo-archive, publishing, dark, serif, gsap, lenis, expanding-rows, svg, dialog, form]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText)", "Lenis 1.3.26"]
+tags: [licensing, photo-archive, publishing, serif, expanding-rows, svg, dialog, form]
 use_when:
   - Per-use licensing where each tier is a different use of the same item (inside page, cover, all editions, an annual account), and the difference is easier to show than to list.
   - An archive, library or catalogue whose items have IDs that buyers quote back (plate numbers, catalogue numbers, accession numbers).
@@ -49,39 +50,6 @@ avoid_when:
 - **Text alternatives.** Each exposed drawing has `role="img"` and an `aria-label` that starts "Drawing of plate 1911/0417, ..." and ends with the year, except the publisher-account contact sheet ("Drawing of a contact sheet of six plates ..., 1911 to 1958"); the sleeve's label is rewritten when the plate changes. The thumbnails inside the plate buttons and ledger rows are `aria-hidden` because the button or row text already names the plate. The rack's visible captions are `aria-hidden` because they repeat the drawing's label.
 - **No shadows anywhere.** Plates get a 1px highlight on the top edge (light through glass), the stamp's relief is two offset strokes, and the 3px radius belongs to glass only (plates, thumbnails, the sleeve's plate). Everything else is square, except the licence radios, which are round so they read as one choice and not as checkboxes.
 - **No eyebrows, middle dots or arrows.** Ledger meta uses commas and its own line.
-
-## Adapting
-
-1. **Tokens first.** Change the colour tokens on `:root`, keeping `--silver` at 4.5:1 or better on `--board` (it is 7.4:1 on `--buckram` and 5.6:1 on `--board` here) and `--daylight` distinct from `--gelatin` so focus and selection read. The image tones (`--toner`, `--img-black` to `--img-paper`) set the print colour; keep them warm, because a warm positive inverts to the cool negative the idea needs.
-2. **Tiers.** Each `<article class="plate">` holds a button (name, fee, unit), the drawing, a caption and a terms panel with a "Request this licence" link carrying `data-tier`. The rack expects four plates (its geometry is three closed strips plus one open plate); for three or five, change the `3 *` factors in `geom()` and check the closed width range (`--closed-min`, `--closed-max`) still fits a name and a price. Add a matching radio (`value` equal to `data-tier`, `data-label` for the summary).
-3. **Items and images.** Replace the symbols in the sprite and the `PLATES` table in the script (plate number, symbol id, short title, drawing description). Ledger rows carry `data-plate` and `data-tier`. Real photographs can replace the drawings: put an `<img>` inside `.emul` (and the thumbnails), keep it at 600px wide or less, and the develop filter works unchanged.
-4. **Copy length.** Terms panels hold three items of up to about 85 characters at 1080px, the narrowest rack (measured in Caslon Text: no overflow on any plate from 1080 to 1600px, which is why `--rack-h` has a 496px floor). Below 1080px the rack switches to rows, because between 992 and 1080px the terms panel would be about 240px wide and clip its own button. Longer terms need a taller `--rack-h`. Licence names longer than about 20 characters crowd the vertical edge label.
-5. **Layout.** At 992px and wider the header bar is sticky. At 1080px and wider the rack stands horizontally (HV9). From 900px the ledger is a six-column grid; from 768px the sleeve is sticky beside the form (32px from the top, or 24px under the header bar from 992px), so the plate stays in view while the fields are filled. Under 600px the intro starts 32px under the header, so plate 1's open drawing is in the first screen and its develop is seen without scrolling. From 600 to 1079px the rack is a list of rows with the open plate's drawing and terms side by side; under 600px they stack. From 600px the four licence radios are a 2x2 grid, mirroring the four plates (one column below). Every width from 360 to 1600 has no horizontal scroll.
-6. **Retiming motion.** Durations and easings are `:root` tokens that the script reads: `--open` (rack swap, 0.7s), `--dev` (develop, 1.1s), `--redev` (re-invert, 0.6s), `--intent` (hover intent, 120ms), `--t-ind` (nav indicator, 0.4s), `--t-in`/`--t-out` (terms fade), `--t-press`/`--t-release` (button press). To remove an effect: delete the S1 block (ledger rules) or the S2 tween (sleeve rise) inside `mm.add`; set `const first = false` to drop the load sequence (then plate 1 starts open and developed); set `--dev` and `--redev` to `0s` to keep the rack but drop the development (do not, unless the design changes its idea).
-7. **Composing into a page.** The title bar and nav sit inside the section here, so the design has no `banner` landmark of its own. In a full page, move the bar into the site-level `<header>` and keep the nav's section spy pointed at these ids.
-8. **Contacts.** Replace `licensing@pyneanddaughters.example` and `0117 496 0723` (an Ofcom drama number) in the success panel and the dialog footer. To send requests to a real endpoint, `fetch` from the submit handler and show the confirmation on success; never give the form an `action`.
-
-| Token | Role |
-|---|---|
-| `--buckram` | Ground: green Solander-box buckram |
-| `--board` | Raised surfaces: header bar, plates, sleeve, dialog |
-| `--gelatin` | Primary text, prices, filled button |
-| `--silver` | Secondary text, rules, closed-plate labels |
-| `--daylight` | State only: focus, selected licence, nav indicator, field focus rule |
-| `--toner`, `--img-black` to `--img-paper` | Image tones, never text |
-| `--rule`, `--glass-hi`, `--scrim` | Derived: hairlines, the glass highlight, the dialog backdrop |
-| `--sleeve`, `--fold` | The kraft sleeve's front, mixed from the image tones (gelatin label 5.9:1 on it), and its fold line and printed index ruling. The front is printed paper: three `--fold` rules the written plate number and title sit on (wide screens only; on phones the label sits beside the sleeve), the `--grain` tile multiplied at 35%, and side and bottom edges a shade darker (`--img-shadow` mixed in). It covers the lower 38% of the plate |
-| `--grain` | Static noise tile inside the drawings |
-| `--font-display`, `--font-text` | Libre Caslon Display (24px and up) and Libre Caslon Text (below), with Georgia as fallback |
-| `--fs-xs` to `--fs-xxl` | Type scale: 14, 16, 18 (body), 24, 36-60 (open price, section headings), 44-88 (h2) |
-| `--figures` | `tabular-nums` (Caslon Text) for fees, plate numbers, print runs and references |
-| `--s1` to `--s9`, `--gutter`, `--max` | Spacing scale, page gutter, content width |
-| `--thumb`, `--ctl-h`, `--lh-snug` | Thumbnail size, text field height, the snug line-height for captions, hints and options |
-| `--rack-h`, `--rack-gap`, `--edge`, `--foot`, `--closed-min`, `--closed-max` | Rack geometry |
-| `--r-glass` | The only radius, glass only |
-| `--neg`, `--pos` | The two ends of the develop filter |
-| `--flare-neg`, `--flare-pos` | The two sides of the develop's single tone cut, lifted but with their contrast kept, so the drawing never flattens to grey. Do not touch: part of the develop |
-| `--ease-*`, `--open`, `--dev`, `--redev`, `--intent`, `--t-*` | Motion timing |
 
 ## Motion
 
@@ -127,3 +95,36 @@ Every interactive item:
 | "Edit request" | HV4 + MI1 | Outline | Restores the filled form, focus in "Plate numbers" | MI1 | Colour only |
 
 Pointer-driven effects are the plates' hover intent and the HV4 entry edge. A cursor-following ledger preview, a glare on the open plate and a light halo behind it were left out so the develop stays the only bold motion; confirm-by-holding belongs to other designs in the collection, so the request sends with an ordinary button.
+
+## Adapting
+
+1. **Tokens first.** Change the colour tokens on `:root`, keeping `--silver` at 4.5:1 or better on `--board` (it is 7.4:1 on `--buckram` and 5.6:1 on `--board` here) and `--daylight` distinct from `--gelatin` so focus and selection read. The image tones (`--toner`, `--img-black` to `--img-paper`) set the print colour; keep them warm, because a warm positive inverts to the cool negative the idea needs.
+2. **Tiers.** Each `<article class="plate">` holds a button (name, fee, unit), the drawing, a caption and a terms panel with a "Request this licence" link carrying `data-tier`. The rack expects four plates (its geometry is three closed strips plus one open plate); for three or five, change the `3 *` factors in `geom()` and check the closed width range (`--closed-min`, `--closed-max`) still fits a name and a price. Add a matching radio (`value` equal to `data-tier`, `data-label` for the summary).
+3. **Items and images.** Replace the symbols in the sprite and the `PLATES` table in the script (plate number, symbol id, short title, drawing description). Ledger rows carry `data-plate` and `data-tier`. Real photographs can replace the drawings: put an `<img>` inside `.emul` (and the thumbnails), keep it at 600px wide or less, and the develop filter works unchanged.
+4. **Copy length.** Terms panels hold three items of up to about 85 characters at 1080px, the narrowest rack (measured in Caslon Text: no overflow on any plate from 1080 to 1600px, which is why `--rack-h` has a 496px floor). Below 1080px the rack switches to rows, because between 992 and 1080px the terms panel would be about 240px wide and clip its own button. Longer terms need a taller `--rack-h`. Licence names longer than about 20 characters crowd the vertical edge label.
+5. **Layout.** At 992px and wider the header bar is sticky. At 1080px and wider the rack stands horizontally (HV9). From 900px the ledger is a six-column grid; from 768px the sleeve is sticky beside the form (32px from the top, or 24px under the header bar from 992px), so the plate stays in view while the fields are filled. Under 600px the intro starts 32px under the header, so plate 1's open drawing is in the first screen and its develop is seen without scrolling. From 600 to 1079px the rack is a list of rows with the open plate's drawing and terms side by side; under 600px they stack. From 600px the four licence radios are a 2x2 grid, mirroring the four plates (one column below). Every width from 360 to 1600 has no horizontal scroll.
+6. **Retiming motion.** Durations and easings are `:root` tokens that the script reads: `--open` (rack swap, 0.7s), `--dev` (develop, 1.1s), `--redev` (re-invert, 0.6s), `--intent` (hover intent, 120ms), `--t-ind` (nav indicator, 0.4s), `--t-in`/`--t-out` (terms fade), `--t-press`/`--t-release` (button press). To remove an effect: delete the S1 block (ledger rules) or the S2 tween (sleeve rise) inside `mm.add`; set `const first = false` to drop the load sequence (then plate 1 starts open and developed); set `--dev` and `--redev` to `0s` to keep the rack but drop the development (do not, unless the design changes its idea).
+7. **Composing into a page.** The title bar and nav sit inside the section here, so the design has no `banner` landmark of its own. In a full page, move the bar into the site-level `<header>` and keep the nav's section spy pointed at these ids.
+8. **Contacts.** Replace `licensing@pyneanddaughters.example` and `0117 496 0723` (an Ofcom drama number) in the success panel and the dialog footer. To send requests to a real endpoint, `fetch` from the submit handler and show the confirmation on success; never give the form an `action`.
+
+| Token | Role |
+|---|---|
+| `--buckram` | Ground: green Solander-box buckram |
+| `--board` | Raised surfaces: header bar, plates, sleeve, dialog |
+| `--gelatin` | Primary text, prices, filled button |
+| `--silver` | Secondary text, rules, closed-plate labels |
+| `--daylight` | State only: focus, selected licence, nav indicator, field focus rule |
+| `--toner`, `--img-black` to `--img-paper` | Image tones, never text |
+| `--rule`, `--glass-hi`, `--scrim` | Derived: hairlines, the glass highlight, the dialog backdrop |
+| `--sleeve`, `--fold` | The kraft sleeve's front, mixed from the image tones (gelatin label 5.9:1 on it), and its fold line and printed index ruling. The front is printed paper: three `--fold` rules the written plate number and title sit on (wide screens only; on phones the label sits beside the sleeve), the `--grain` tile multiplied at 35%, and side and bottom edges a shade darker (`--img-shadow` mixed in). It covers the lower 38% of the plate |
+| `--grain` | Static noise tile inside the drawings |
+| `--font-display`, `--font-text` | Libre Caslon Display (24px and up) and Libre Caslon Text (below), with Georgia as fallback |
+| `--fs-xs` to `--fs-xxl` | Type scale: 14, 16, 18 (body), 24, 36-60 (open price, section headings), 44-88 (h2) |
+| `--figures` | `tabular-nums` (Caslon Text) for fees, plate numbers, print runs and references |
+| `--s1` to `--s9`, `--gutter`, `--max` | Spacing scale, page gutter, content width |
+| `--thumb`, `--ctl-h`, `--lh-snug` | Thumbnail size, text field height, the snug line-height for captions, hints and options |
+| `--rack-h`, `--rack-gap`, `--edge`, `--foot`, `--closed-min`, `--closed-max` | Rack geometry |
+| `--r-glass` | The only radius, glass only |
+| `--neg`, `--pos` | The two ends of the develop filter |
+| `--flare-neg`, `--flare-pos` | The two sides of the develop's single tone cut, lifted but with their contrast kept, so the drawing never flattens to grey. Do not touch: part of the develop |
+| `--ease-*`, `--open`, `--dev`, `--redev`, `--intent`, `--t-*` | Motion timing |

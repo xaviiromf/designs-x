@@ -4,12 +4,13 @@ section: nav
 subject: Hilván (fictional), an independent womenswear and menswear label in Valdivia, Chile, that cuts small numbered runs from end-of-roll Chilean cloth, sells through atelier fittings and four stockists, and mends what it makes free for life.
 aesthetic: The coat itself, outer cloth outside and lining inside. The page is grey wool flannel with a paper pattern piece laid on it, and the menu is the mulberry lining, opening with a pinking-shear edge. Josefin Sans fashion-plate lettering over a text serif.
 mode: light
+style: editorial
 fonts:
   - Josefin Sans (Google Fonts, variable wght 300-700) for the wordmark, header, menu, headings, buttons and labels
   - Petrona (Google Fonts, variable wght 400-600) for body text, garment notes and every figure, set with tabular-nums lining-nums
 js: Opens and closes the full-screen menu as one reversible timeline with a pinked clip-path edge (Lenis stopped, page inert, focus in and back, Escape; a chosen item jumps the page under the lining before it lifts), moves a chalk marker to the current, hovered or focused item, hides the header while reading down (never during a glide you started), marks the section in view, eases in-page anchors and moves focus, runs the load sequence and the row-rule draw, presets the fitting form's garment from a row, and validates the fitting form with an in-place confirmation behind a curtain. Nothing posts to a server.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText), Lenis 1.3.26]
-tags: [nav, header, full-screen-menu, fashion, apparel, hide-on-scroll, section-spy, gsap, lenis, form]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText)", "Lenis 1.3.26"]
+tags: [header, full-screen-menu, fashion, apparel, hide-on-scroll, section-spy, form]
 use_when:
   - A small fashion, tailoring or textile brand whose site is one long page and whose menu can carry a moment of brand theatre.
   - The product has a hidden inside that matters (a lining, a reverse side, a back room), so the menu can turn the page inside out.
@@ -53,6 +54,40 @@ avoid_when:
 - **Progressive enhancement:** with no JavaScript, `@media (scripting: none)` turns the menu into a static lining-coloured block of links under a paper header and hides the toggle. If the CDN fails, the `js` class is never added, nothing waits to be revealed, and the same menu toggles instantly with the same inert, focus, chalk and colour handling. Hidden load states exist only under `html.js` and only with `prefers-reduced-motion: no-preference`.
 - **No dead ends:** every in-page link targets an existing id and moves focus there. Rows and Book a repair preset the Garment select. Map and mailto links open in a new tab with `rel="noopener"`, and each says so to screen readers ('opens map in a new tab', 'opens your email app').
 
+## Motion
+
+Everything runs inside one `gsap.matchMedia` with three conditions: motion `(prefers-reduced-motion: no-preference)`, reduce, and fine `(hover: hover) and (pointer: fine)`. Lenis and ScrollTrigger share the GSAP ticker (`autoRaf: false`, `lagSmoothing(0)`). Motion listeners use one `AbortController`. The cleanup aborts it, removes the tick, restores `lagSmoothing(500, 33)`, destroys Lenis and kills the menu timeline. SplitText and ScrollTriggers revert through matchMedia, and the load sequence runs once (`html.loaded`). Only transform, opacity, clip-path and filter animate. The native cursor is never hidden. Technique ids refer to `research/motion-techniques.md`.
+
+Deliberate departures from the plan: the section spy uses an IntersectionObserver (`-45% 0px -55% 0px`) instead of one ScrollTrigger per section, and the header reads native scroll events in every mode (Lenis writes real scroll positions), so both keep working if the CDN fails. The `wide` condition is not used, since nothing needs it after the hero scrub was cut. Menu items start at `yPercent: 130` and H1 lines at 125 rather than 105 and 110, because Josefin's glyphs overflow their line box upward and would show as slivers at the mask edge.
+
+| Moment | Technique | Trigger | Timing | Reduced motion |
+|---|---|---|---|---|
+| Wordmark letters rise in their masks | LD8 + TX1 (chars) | `document.fonts.ready` (Josefin's latin file preloaded), capped at 0.4 s, +0.1 s | 0.7 s expo.out, stagger .035 | Visible, not split |
+| Header links, Book a fitting and Menu settle from 6 px (clickable throughout) | LD8 | Load, +0.3 s | 0.5 s expo.out, stagger .06 | Static |
+| Hero H1 rises line by line in masks padded 0.1 em; lead and CTAs never wait | TX1 (lines) | Load, +0.25 s | 1.0 s expo.out, stagger .08 | Plain text |
+| The pattern piece is laid down: drops 14 px with a 2.5° turn and settles flat while its drop shadow closes | Opacity, transform and filter | Load, +1.0 s (sequence ends at 1.8 s) | 0.8 s expo.out | Visible |
+| Header hides reading down and returns on the first scroll up; flannel layer and rule past 40 px | NV5 | Scroll direction past 2x header height | 0.45 s `--ease-out`; layer 0.3 s, none when the lining uncovers it | Same states, instant |
+| Section in view gets `aria-current`: a static ink line on desktop, the chalk marker in the menu | NV6 spy | Section crosses 45% of the viewport | Instant | Same |
+| Collection rules (seven, between and around the six rows) draw from the left; row text is never hidden | SC16 | List top at 85%, once | 0.9 s expo.out, stagger .07 | Static |
+| In-page anchors glide, then focus moves to the section; the header stays during the glide | NV6 | Click on any `#` link outside the menu | min(1.3, .65 + distance/4000) s | Native jump plus focus |
+| **Menu: pinked edge falls with a drop-shadow lip, header turns to paper as it passes, items rise with a 4° tilt, chalk draws in with a clip, side column settles; reverse at 1.5x. A menu item jumps the page under the lining, then the lining lifts to reveal it** | NV1 + lenis.stop | Menu or Close, Escape, menu item | Edge 0.8 s expo.inOut; items from .45 s, 0.7 s expo.out, stagger .06; chalk .6 s, 0.4 s; side .65 s, stagger .05; destination reached in about 0.9 s | Instant show and hide, no shadow, same jump, inert, focus, chalk and colours |
+| Chalk marker is wiped off the old item and drawn in at the hovered or focused one, and returns to the current one | Clip draw (inside the menu only) | Pointer over, focus in; pointer leave, focus out | 0.18 s out, 0.35 s in, expo | Jumps |
+| Toggle label swaps Menu and Close in one cell; bars spread 3 px on hover, cross into an X when open | MI2 + MI1 | Click; hover or focus; `:active` | 0.45 s `--ease-inout`; bars 0.3 s | Instant |
+| Header links, menu items and Try on roll character by character | HV1 (per-character wave) | Hover (fine pointers), focus | 0.45 s, 14 ms step; menu 0.5 s, 16 ms step | Underline (header, Try on) or dimming (menu), no roll |
+| Menu items, collection rows and stockist rows dim their siblings | HV7 | Hover, `:focus-visible` | 0.35 s to .78 opacity (chips .5 more) | Kept |
+| The lining catches the light where the pointer is | HV12 (pointer-driven sheen) | Pointer move over the open menu, fine pointers only | quickTo 0.9 s expo.out | Off; also off on touch, where nothing would move it |
+| Hero link, map, repair, side, stockist and footer links: underline sweeps in from the left and out to the right (chalk on the lining) | HV2 | Hover, focus | 0.4 s `--ease-out` | Persistent underline |
+| Buttons swap ink and paper, then press and release | Instant colour swap + MI1 | Hover, focus; `:active` | Instant; 0.12 s press, 0.4 s release | Swap, no press |
+| Wordmark changes colour; presses on touch | Colour + MI1 | Hover, focus; `:active` | 0.25 s; 0.12 s / 0.4 s | Instant |
+| Rows: an ink line sweeps along the bottom rule from the side the pointer entered, the chip scales to 1.15 | Direction-aware sweep | Hover, focus; `:active` tints the row and presses | 0.5 s `--ease-out` | Dimming kept, instant |
+| Garment select: an ink band wipes across after a row or Book a repair presets it | Clip wipe | After the anchor glide, or when the lining has lifted | 0.45 s in, 0.45 s out, expo.inOut | Value set, no wipe |
+| Fields: ink layer on hover, ink rule draws from the left on focus, errors reveal on a reserved line | MI4 | Hover, focus, invalid submit | 0.25 s, 0.4 s, 0.3 s | Instant |
+| Day chips: ink fill scales from the centre, label turns paper | MI3-style + MI1 | Checked; `:active` | 0.3 s | Instant fill |
+| Request fitting swaps to Requested, an ink curtain covers the sheet, the confirmation is swapped in and uncovered; Request another fitting runs it back | MI2 + NV7 curtain | Valid submit; button | 0.45 s swap, then 0.6 s + 0.6 s expo.inOut | Instant swap, focus moves |
+| Skip link slides in | | Focus | 0.3 s `--ease-out` | Instant |
+
+Effects that need a hover run only for fine pointers. On touch, `:active` press states and persistent underlines carry the response, the always-visible chips carry the cloth, and the menu is the same timeline.
+
 ## Adapting
 
 Map the brand onto the `:root` tokens first. Keep the inside-outside logic: one mid or light outer colour for the page (`--flannel`), and one strong inner colour (`--lining`) used only by the menu, with one accent (`--chalk`) that lives only on that inner colour. If the inner colour already appears across the page, the menu loses its surprise. Recheck contrast: `--ink` and `--ink-soft` on `--flannel`, `--paper` and `--chalk` on `--lining`.
@@ -90,37 +125,3 @@ The collection rows use the page's 12-column grid: name in columns 1 to 4, cloth
 | `--dur-press` / `--dur-release` | MI1 press 0.12 s and release 0.4 s |
 | `--dur-roll` / `--step-roll`, `--dur-roll-m` / `--step-roll-m` | HV1 roll 0.45 s with a 14 ms step per character (header, Try on); 0.5 s with 16 ms in the menu |
 | `--dur-hover` / `--dur-dim` / `--dur-sweep` / `--dur-row` / `--dur-swap` / `--dur-header` | 0.25 s field and wordmark hover, 0.35 s dimming, 0.4 s underline, 0.5 s row sweep, 0.45 s label swap, 0.45 s header hide |
-
-## Motion
-
-Everything runs inside one `gsap.matchMedia` with three conditions: motion `(prefers-reduced-motion: no-preference)`, reduce, and fine `(hover: hover) and (pointer: fine)`. Lenis and ScrollTrigger share the GSAP ticker (`autoRaf: false`, `lagSmoothing(0)`). Motion listeners use one `AbortController`. The cleanup aborts it, removes the tick, restores `lagSmoothing(500, 33)`, destroys Lenis and kills the menu timeline. SplitText and ScrollTriggers revert through matchMedia, and the load sequence runs once (`html.loaded`). Only transform, opacity, clip-path and filter animate. The native cursor is never hidden. Technique ids refer to `research/motion-techniques.md`.
-
-Deliberate departures from the plan: the section spy uses an IntersectionObserver (`-45% 0px -55% 0px`) instead of one ScrollTrigger per section, and the header reads native scroll events in every mode (Lenis writes real scroll positions), so both keep working if the CDN fails. The `wide` condition is not used, since nothing needs it after the hero scrub was cut. Menu items start at `yPercent: 130` and H1 lines at 125 rather than 105 and 110, because Josefin's glyphs overflow their line box upward and would show as slivers at the mask edge.
-
-| Moment | Technique | Trigger | Timing | Reduced motion |
-|---|---|---|---|---|
-| Wordmark letters rise in their masks | LD8 + TX1 (chars) | `document.fonts.ready` (Josefin's latin file preloaded), capped at 0.4 s, +0.1 s | 0.7 s expo.out, stagger .035 | Visible, not split |
-| Header links, Book a fitting and Menu settle from 6 px (clickable throughout) | LD8 | Load, +0.3 s | 0.5 s expo.out, stagger .06 | Static |
-| Hero H1 rises line by line in masks padded 0.1 em; lead and CTAs never wait | TX1 (lines) | Load, +0.25 s | 1.0 s expo.out, stagger .08 | Plain text |
-| The pattern piece is laid down: drops 14 px with a 2.5° turn and settles flat while its drop shadow closes | Opacity, transform and filter | Load, +1.0 s (sequence ends at 1.8 s) | 0.8 s expo.out | Visible |
-| Header hides reading down and returns on the first scroll up; flannel layer and rule past 40 px | NV5 | Scroll direction past 2x header height | 0.45 s `--ease-out`; layer 0.3 s, none when the lining uncovers it | Same states, instant |
-| Section in view gets `aria-current`: a static ink line on desktop, the chalk marker in the menu | NV6 spy | Section crosses 45% of the viewport | Instant | Same |
-| Collection rules (seven, between and around the six rows) draw from the left; row text is never hidden | SC16 | List top at 85%, once | 0.9 s expo.out, stagger .07 | Static |
-| In-page anchors glide, then focus moves to the section; the header stays during the glide | NV6 | Click on any `#` link outside the menu | min(1.3, .65 + distance/4000) s | Native jump plus focus |
-| **Menu: pinked edge falls with a drop-shadow lip, header turns to paper as it passes, items rise with a 4° tilt, chalk draws in with a clip, side column settles; reverse at 1.5x. A menu item jumps the page under the lining, then the lining lifts to reveal it** | NV1 + lenis.stop | Menu or Close, Escape, menu item | Edge 0.8 s expo.inOut; items from .45 s, 0.7 s expo.out, stagger .06; chalk .6 s, 0.4 s; side .65 s, stagger .05; destination reached in about 0.9 s | Instant show and hide, no shadow, same jump, inert, focus, chalk and colours |
-| Chalk marker is wiped off the old item and drawn in at the hovered or focused one, and returns to the current one | Clip draw (inside the menu only) | Pointer over, focus in; pointer leave, focus out | 0.18 s out, 0.35 s in, expo | Jumps |
-| Toggle label swaps Menu and Close in one cell; bars spread 3 px on hover, cross into an X when open | MI2 + MI1 | Click; hover or focus; `:active` | 0.45 s `--ease-inout`; bars 0.3 s | Instant |
-| Header links, menu items and Try on roll character by character | HV1 (per-character wave) | Hover (fine pointers), focus | 0.45 s, 14 ms step; menu 0.5 s, 16 ms step | Underline (header, Try on) or dimming (menu), no roll |
-| Menu items, collection rows and stockist rows dim their siblings | HV7 | Hover, `:focus-visible` | 0.35 s to .78 opacity (chips .5 more) | Kept |
-| The lining catches the light where the pointer is | HV12 (pointer-driven sheen) | Pointer move over the open menu, fine pointers only | quickTo 0.9 s expo.out | Off; also off on touch, where nothing would move it |
-| Hero link, map, repair, side, stockist and footer links: underline sweeps in from the left and out to the right (chalk on the lining) | HV2 | Hover, focus | 0.4 s `--ease-out` | Persistent underline |
-| Buttons swap ink and paper, then press and release | Instant colour swap + MI1 | Hover, focus; `:active` | Instant; 0.12 s press, 0.4 s release | Swap, no press |
-| Wordmark changes colour; presses on touch | Colour + MI1 | Hover, focus; `:active` | 0.25 s; 0.12 s / 0.4 s | Instant |
-| Rows: an ink line sweeps along the bottom rule from the side the pointer entered, the chip scales to 1.15 | Direction-aware sweep | Hover, focus; `:active` tints the row and presses | 0.5 s `--ease-out` | Dimming kept, instant |
-| Garment select: an ink band wipes across after a row or Book a repair presets it | Clip wipe | After the anchor glide, or when the lining has lifted | 0.45 s in, 0.45 s out, expo.inOut | Value set, no wipe |
-| Fields: ink layer on hover, ink rule draws from the left on focus, errors reveal on a reserved line | MI4 | Hover, focus, invalid submit | 0.25 s, 0.4 s, 0.3 s | Instant |
-| Day chips: ink fill scales from the centre, label turns paper | MI3-style + MI1 | Checked; `:active` | 0.3 s | Instant fill |
-| Request fitting swaps to Requested, an ink curtain covers the sheet, the confirmation is swapped in and uncovered; Request another fitting runs it back | MI2 + NV7 curtain | Valid submit; button | 0.45 s swap, then 0.6 s + 0.6 s expo.inOut | Instant swap, focus moves |
-| Skip link slides in | | Focus | 0.3 s `--ease-out` | Instant |
-
-Effects that need a hover run only for fine pointers. On touch, `:active` press states and persistent underlines carry the response, the always-visible chips carry the cloth, and the menu is the same timeline.

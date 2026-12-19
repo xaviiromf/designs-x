@@ -4,12 +4,13 @@ section: testimonials
 subject: Testimonials for Ola Mansa, a fictional surf school on La Puntilla, the beginner beach in Pichilemu, Chile, collected from beginners, families and surfers coming back after years away.
 aesthetic: Boards waiting for a set under the morning camanchaca. Salt-white cards carry heat-press lycra numerals and sit on one drawn swell line over a cool fog ground. Condensed Teko is used for the numbers and Latinotype's Sanchez slab for the voices.
 mode: light
+style: bold
 fonts:
   - Teko 600, 700 (Google Fonts)
   - Sanchez 400, 400 italic (Google Fonts; Latinotype, Chile)
 js: Drifts an endless line-up of notes over a drawn swell (a slow drift with a mouse, one card every 6s on touch) that you can drag, throw or step through, sets each card's height and tilt from that swell, opens full notes in a dialog, adds submitted notes to the line-up, and runs the load, scroll and hover choreography.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText), Lenis 1.3.26]
-tags: [testimonials, detailed, gsap, lenis, infinite-strip, drag, svg, wave, dialog, form, surf, sport, condensed-sans, slab-serif, light]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText)", "Lenis 1.3.26"]
+tags: [infinite-strip, drag, svg, wave, dialog, form, surf, sport, condensed-sans, slab-serif]
 use_when:
   - Testimonials come from a few distinct groups, and something real and visible tells the groups apart, such as a lesson level, a ticket class, a team colour or a membership tier.
   - The subject has a motion people already know (a swell, wind, a queue) that can carry the cards instead of decorating them.
@@ -68,6 +69,39 @@ avoid_when:
 - During L4 only cards at or right of the gutter take the entrance offset, so the card resting off screen left never slides in from the left.
 - The TX2 start offset is `yPercent: 135`, not 100, because Teko's ink overflows its .84em line box and the tops of tall letters would peek over the mask.
 
+## Motion
+
+Technique ids refer to `research/motion-techniques.md`.
+
+| Animation | Technique | Trigger | Timing | Reduced motion |
+|---|---|---|---|---|
+| L1. The swell line draws flat from the left | SC16 idea (`pathLength="1"`, stroke-dashoffset, `autoRound: false`) | Load, t=0 | 1.0s power2.inOut | Drawn and straight |
+| L2. Heading words rise and straighten | TX2 | Load, t=0.15 | 0.7s back.out(1.2), stagger amount 0.45 | Shown |
+| L3. Intro fades in | LD8 (opacity only) | Load, t=0.55 | 0.5s power2.out | Shown |
+| L4. The cards ride in from the right through the swell | Signature (`S.ex` on cards at or right of the gutter, read by `layout`) | Load, t=0.7 | 60vw to 0 over 1.4s expo.out; track opacity 0.25s | Static |
+| L4. The swell rises under them | Signature (`S.load`) | Load, t=0.8 | 1.2s power2.out | Straight line |
+| L5. Previous, Next and Pause arrive | LD8 | Load, t=1.4 | opacity and y 8 to 0, 0.5s power3.out, stagger 0.06 | Shown |
+| L6. The line-up starts drifting | Signature (CD3 drift) | Load, t=1.9 | Mouse: timeScale 0 to 1 over 1s, 16px/s. Touch: one step every 6s, 1.4s power2.inOut | No drift |
+| Cards rise, fall and tilt as they travel | Signature (one sine, `ride()` under the corners) | Every frame the row is on screen | One ticker function; tilt ≤ 3deg | Flat native row |
+| Drag, throw, lean | CD3 (pointer events, wrap, no clones) | Drag on the row (mouse, pen, touch); sideways wheel | Follows the pointer; lean = speed × 0.004, ≤ 6deg; release glides 0.9s power3.out to a step; lean settles in about 0.8s; drift resumes after 1.5s | Native scroll |
+| Drift eases to a stop | Signature | Pointer over the row, a touch on it (held 6s after the last), focus in the row, drag, open note, Pause | 0.4s to stop, 1s to start | n/a |
+| Pause the line-up / Start the line-up | MI2 label swap + HV4 + MI1 | Click | 0.35s swap | Hidden (no drift) |
+| Sleep | ScrollTrigger toggle + `document.hidden` | Row off screen, tab hidden | Ticker work skipped | n/a |
+| S2. A passing set: scroll speed lifts the swell | Lenis velocity on the amplitude (water never moves) | Page scroll while the row is on screen | Up to +60% amplitude, eases in fast, back over about 1.2s | None |
+| S1. The swell builds as the line-up scrolls in | Scrubbed ScrollTrigger on a JS value (SC11 idea) | Row top from 85% to 35% of the viewport | scrub, ease none | None |
+| S3. Form heading words rise, intro fades, field baselines draw | TX2 + SC16 | `#add-words` top 60px above the viewport bottom, once (after the load if already in view) | Heading as L2; intro 0.5s after 0.35s; rules 0.8s expo.out, stagger 0.08, after 0.2s | Static |
+| Previous and Next, arrow keys on the row, keyboard focus on a card | Tween of `P.off`, lean from its speed | Click, key, focus | 0.7s power3.inOut to a whole step; repeated clicks add up | Native `scrollTo`, instant |
+| Card goes level | Signature (calm factor) | Hover (fine pointer), keyboard focus | Tilt and lean to 0 over 0.6s power3.out, back over 0.6s power2.inOut; 2px outline at once on keyboard focus only | Outline on keyboard focus |
+| Read buttons, "Write another note", mailto link | HV2 + MI1 | Hover, focus, press | Sweep in 0.4s from the left, out 0.3s to the right; press 0.12s, release 0.4s with overshoot | Static underline that thickens |
+| Previous, Next, Pause, Submit, See, Close | HV4 + MI1 | Hover (fill from the entry edge), focus, press | In 0.35s, out 0.25s toward the exit edge; arrows nudge 4px | Colour swap; no fill at an end of the native row |
+| Field focus rule grows from the left | MI4 | Focus | 0.35s power3.out | Instant |
+| Error reveals | MI4 (grid-template-rows) | Invalid submit; live after the first try | 0.25s | Instant |
+| Lesson swatch fills, check badge pops, tick draws | Swatch fill + MI3 | Hover, focus, choice | Fill 0.3s; badge 0.25s back-out; tick 0.3s after 0.1s | No pop |
+| Submit label "Adding your note", then the form and result crossfade | MI2 + crossfade | Valid submit | Label 0.35s, held 0.4s; out 0.25s power2.in, in 0.4s expo.out | Instant swap |
+| Note dialog | CD7 + TX2 on the name | Read button | Backdrop 0.3s; panel 0.45s expo.out from 12px and .98; out 0.3s. Bottom sheet under 600px from y 100% | Instant |
+| Reprise: back to the line-up, the newcomer drops onto the swell | Signature + TX2 | "See my note in the line-up" | Lenis scroll 1.2s to a composed frame (section top when within 140px); the row glides to the front 0.5s, then one step right 0.8s power3.inOut to open the gap; at about 0.8s the card drops 56px, 0.9s back.out(1.4), fades in 0.3s; quote TX2 after 0.25s; focus on its Read button. Already landed: glides to the front, TX2 only | Jump, card shown, focus moved |
+| Skip link reveal | clip-path | Focus | 0.25s | Instant |
+
 ## Adapting
 
 Start with the colour tokens and the three groups. A group is a `[data-group]` value with a `--band` colour in CSS, an entry in `GROUPS` at the top of the script (number range, band label, lesson name) and a radio option in the form. Keep the band label a full sentence, and keep ink contrast on each band at 4.5:1 or better.
@@ -121,36 +155,3 @@ Retiming and removing motion:
 | `--r-card`, `--r-option`, `--r-btn` | 4px, 8px, 6px. Unequal on purpose. Inputs are square. |
 | `--d-press`, `--d-out`, `--d-in`, `--d-sweep`, `--d-release` | 0.12, 0.25, 0.35, 0.4, 0.4s: press, leave, enter, underline sweep, spring release |
 | `--ease-out`, `--ease-sweep`, `--ease-swap`, `--ease-spring`, `--ease-pop` | power3.out, the underline sweep curve, the label-swap curve, the press release overshoot, the badge pop |
-
-## Motion
-
-Technique ids refer to `research/motion-techniques.md`.
-
-| Animation | Technique | Trigger | Timing | Reduced motion |
-|---|---|---|---|---|
-| L1. The swell line draws flat from the left | SC16 idea (`pathLength="1"`, stroke-dashoffset, `autoRound: false`) | Load, t=0 | 1.0s power2.inOut | Drawn and straight |
-| L2. Heading words rise and straighten | TX2 | Load, t=0.15 | 0.7s back.out(1.2), stagger amount 0.45 | Shown |
-| L3. Intro fades in | LD8 (opacity only) | Load, t=0.55 | 0.5s power2.out | Shown |
-| L4. The cards ride in from the right through the swell | Signature (`S.ex` on cards at or right of the gutter, read by `layout`) | Load, t=0.7 | 60vw to 0 over 1.4s expo.out; track opacity 0.25s | Static |
-| L4. The swell rises under them | Signature (`S.load`) | Load, t=0.8 | 1.2s power2.out | Straight line |
-| L5. Previous, Next and Pause arrive | LD8 | Load, t=1.4 | opacity and y 8 to 0, 0.5s power3.out, stagger 0.06 | Shown |
-| L6. The line-up starts drifting | Signature (CD3 drift) | Load, t=1.9 | Mouse: timeScale 0 to 1 over 1s, 16px/s. Touch: one step every 6s, 1.4s power2.inOut | No drift |
-| Cards rise, fall and tilt as they travel | Signature (one sine, `ride()` under the corners) | Every frame the row is on screen | One ticker function; tilt ≤ 3deg | Flat native row |
-| Drag, throw, lean | CD3 (pointer events, wrap, no clones) | Drag on the row (mouse, pen, touch); sideways wheel | Follows the pointer; lean = speed × 0.004, ≤ 6deg; release glides 0.9s power3.out to a step; lean settles in about 0.8s; drift resumes after 1.5s | Native scroll |
-| Drift eases to a stop | Signature | Pointer over the row, a touch on it (held 6s after the last), focus in the row, drag, open note, Pause | 0.4s to stop, 1s to start | n/a |
-| Pause the line-up / Start the line-up | MI2 label swap + HV4 + MI1 | Click | 0.35s swap | Hidden (no drift) |
-| Sleep | ScrollTrigger toggle + `document.hidden` | Row off screen, tab hidden | Ticker work skipped | n/a |
-| S2. A passing set: scroll speed lifts the swell | Lenis velocity on the amplitude (water never moves) | Page scroll while the row is on screen | Up to +60% amplitude, eases in fast, back over about 1.2s | None |
-| S1. The swell builds as the line-up scrolls in | Scrubbed ScrollTrigger on a JS value (SC11 idea) | Row top from 85% to 35% of the viewport | scrub, ease none | None |
-| S3. Form heading words rise, intro fades, field baselines draw | TX2 + SC16 | `#add-words` top 60px above the viewport bottom, once (after the load if already in view) | Heading as L2; intro 0.5s after 0.35s; rules 0.8s expo.out, stagger 0.08, after 0.2s | Static |
-| Previous and Next, arrow keys on the row, keyboard focus on a card | Tween of `P.off`, lean from its speed | Click, key, focus | 0.7s power3.inOut to a whole step; repeated clicks add up | Native `scrollTo`, instant |
-| Card goes level | Signature (calm factor) | Hover (fine pointer), keyboard focus | Tilt and lean to 0 over 0.6s power3.out, back over 0.6s power2.inOut; 2px outline at once on keyboard focus only | Outline on keyboard focus |
-| Read buttons, "Write another note", mailto link | HV2 + MI1 | Hover, focus, press | Sweep in 0.4s from the left, out 0.3s to the right; press 0.12s, release 0.4s with overshoot | Static underline that thickens |
-| Previous, Next, Pause, Submit, See, Close | HV4 + MI1 | Hover (fill from the entry edge), focus, press | In 0.35s, out 0.25s toward the exit edge; arrows nudge 4px | Colour swap; no fill at an end of the native row |
-| Field focus rule grows from the left | MI4 | Focus | 0.35s power3.out | Instant |
-| Error reveals | MI4 (grid-template-rows) | Invalid submit; live after the first try | 0.25s | Instant |
-| Lesson swatch fills, check badge pops, tick draws | Swatch fill + MI3 | Hover, focus, choice | Fill 0.3s; badge 0.25s back-out; tick 0.3s after 0.1s | No pop |
-| Submit label "Adding your note", then the form and result crossfade | MI2 + crossfade | Valid submit | Label 0.35s, held 0.4s; out 0.25s power2.in, in 0.4s expo.out | Instant swap |
-| Note dialog | CD7 + TX2 on the name | Read button | Backdrop 0.3s; panel 0.45s expo.out from 12px and .98; out 0.3s. Bottom sheet under 600px from y 100% | Instant |
-| Reprise: back to the line-up, the newcomer drops onto the swell | Signature + TX2 | "See my note in the line-up" | Lenis scroll 1.2s to a composed frame (section top when within 140px); the row glides to the front 0.5s, then one step right 0.8s power3.inOut to open the gap; at about 0.8s the card drops 56px, 0.9s back.out(1.4), fades in 0.3s; quote TX2 after 0.25s; focus on its Read button. Already landed: glides to the front, TX2 only | Jump, card shown, focus moved |
-| Skip link reveal | clip-path | Focus | 0.25s | Instant |

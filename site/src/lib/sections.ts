@@ -18,3 +18,17 @@ export const SECTION_NAMES: Record<Section, string> = {
   team: 'Team',
   about: 'About me',
 };
+
+// Visual style of a design; definitions live in PRINCIPLES.md (Styles).
+export const STYLES = ['clean', 'professional', 'technical', 'editorial', 'handmade', 'bold', 'atmospheric', 'retro'] as const;
+export type Style = (typeof STYLES)[number];
+export const STYLE_NAMES: Record<Style, string> = {
+  clean: 'Clean',
+  professional: 'Professional',
+  technical: 'Technical',
+  editorial: 'Editorial',
+  handmade: 'Handmade',
+  bold: 'Bold',
+  atmospheric: 'Atmospheric',
+  retro: 'Retro gamer',
+};

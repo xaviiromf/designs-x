@@ -4,12 +4,13 @@ section: nav
 subject: Season-site header for Sala Nabrzeże (fictional), a 1,480-seat shoebox concert hall on the Gdynia waterfront that opened in 1926, the year the town got its charter, now in its hundredth season (2026-27, 41 of 64 concerts still to play), with two mega-menus, a season ruler and a reservation form below.
 aesthetic: The hall by day. Cool lime-plaster walls for the page, lit platform floor for the panels, ink for the type, dusty seat-velvet rose as the one colour, and the stage manager's platform plan as the drawing. Opening a menu dims the house.
 mode: light
+style: editorial
 fonts:
   - Brygada 1918 (Google Fonts, variable wght 400-700 with italics), for the wordmark, hero H1, section and month headings, and composer and work titles; italics only for named works
   - Afacad (Google Fonts, variable wght 400-700 with italics), for nav labels, buttons, body, captions, the plan legend and the form; dates and times at 600 with tabular figures
 js: Opens two hover-intent mega-menus (a phone sheet with accordions below 992px), walks one pool of 168 player dots between the 216 chairs of a platform plan for whichever concert is pointed at, focused or tapped (leavers exit by the stage door, newcomers enter from it, the chorus from the choir-row ends), labels the section under the pointer with a label that follows it, hides the header bar while reading down but keeps the season ruler pinned, moves a season-ruler marker to the month in view, draws month rules in, marks the section in view, eases in-page links and moves focus, and validates a seat reservation with an in-page confirmation.
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [nav, header, mega-menu, hover-intent, hide-on-scroll, section-spy, svg, data-driven, concert-hall, music, venue, booking, form, light, gsap, lenis, detailed]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [header, mega-menu, hover-intent, hide-on-scroll, section-spy, svg, data-driven, concert-hall, music, venue, booking, form]
 use_when:
   - A venue or ensemble selling a season, where each date puts a different number of people on stage (concert halls, orchestras, opera and dance companies, theatres with a cast list).
   - The site needs a mega-menu that previews something real for each item, not decoration, and a header that stays out of the way on long listing pages.
@@ -37,6 +38,20 @@ avoid_when:
 - **Type from a Polish programme book.** Brygada 1918 is a revival of a Polish typeface from 1918, and it sets the hall's own name, Sala Nabrzeże, with its native ż. Composers in 600, works in 400, italics only for named works (*A German Requiem*, *The Rite of Spring*), never for generic titles (Symphony No. 6). Afacad is narrow and plain enough to work as the listings register: dates are 600 with tabular figures, and in headless Chromium "1111" and "0000" measure the same width, so the date column aligns without a monospace face. No other design in the collection uses Afacad.
 - **Palette checked.** Plaster `#E4E8E8` (cool, not cream), sheet `#F7F8F7`, ink `#24203A`, programme `#5A5670`, velvet `#A64B62`. Contrast: ink on plaster 12.67 and on sheet 14.69; programme on plaster 5.67 and on sheet 6.58; white on velvet 5.52 and on the hover velvet 7.03. Velvet on plaster is 4.47, so velvet is never text: it is the button fill, the row bar, the ruler marker, the nav underline, brass marks and invalid-field rules. Sibling dimming in the menus is done with colour (programme), not opacity, so dimmed rows stay AA.
 - **Cut at critique:** the earlier build's night palette and font, the scrubbed ruler, the hero line split and tilted nav labels, the fill-from-edge button hover and masked Menu/Close swap, and last, a "Reserve seats" link in the What's on panel footer that repeated the header button sitting just above the open panel.
+
+## Do not touch
+
+- One fixed grid of chairs, always drawn, and one pool of 168 players that keeps its identity. Moving chairs, drawing a different plan per concert, or replacing the walk with a cross-fade loses the comparison that is the whole idea.
+- Players stay in their section between concerts (matched by section, k-th chair to k-th chair); matching across sections would send violinists to the trombones.
+- Players move by transform only, and each owns one tween that the next change kills.
+- `setActive(i)` is the only way the active concert changes, with the 70ms intent. Driving the plan from hover and the caption from focus separately makes them disagree.
+- The caption must keep every family count and the legend. Without it the plan becomes hover-only content.
+- Both panels keep one fixed height and one backing layer. Animating height between them causes layout thrash and a jumping scrim edge.
+- `lock()` is the only place that stops and starts Lenis; every open and close path goes through it.
+- The reading line at 30%: moving it makes the ruler mark the wrong month after a jump.
+- Dimming by colour, not opacity, in both panels; velvet never as text.
+- The choir-seats rule for choral concerts, and the `#selftest` assertions that cover it.
+- Hidden start states only under `html.js:not(.loaded)`.
 
 ## Motion
 
@@ -71,20 +86,6 @@ Detailed tier: GSAP 3.15 with ScrollTrigger, and Lenis 1.3.26 on GSAP's ticker (
 | Confirmation | NV1-style clip wipe | valid submit; Reserve more seats | clip-path inset(100% 0 0 0) to inset(0) 0.6s expo.inOut, content fades in 0.25s; reverse 0.45s | instant, focus still moves |
 
 Checked at build in Chromium (with `CDP_FINE_POINTER=1` for the hover paths): `check-flows` passes, including `#selftest`; the load sheet shows the wordmark, nav and ruler arriving within 0.8s; the scroll sheets show the header bar hidden while reading down with the ruler pinned and its marker moving, and month rules mid-draw; the panel opens on hover with Mahler walking on from the door; Mahler to the Requiem frames show the extra winds leaving through the door while the chorus files in from the row ends; the Requiem to the quartet sends 164 players off; the readout follows the pointer with "First violins, 16"; Tab after scrolling down reveals the header; the phone sheet's sticky plan keeps one height across all eight concerts at 360, 390 and 768; ArrowDown focuses the first row and Escape returns focus with Lenis restarted; the phone sheet keeps the plan sticky above the rows; under reduced motion and with the CDN blocked, menus, plan, spy, anchors and the form still work, with no console errors; no horizontal scroll from 360 to 1600px. `scripts/motion.mjs`'s hover sheet shows the page bottom because its `scrollTo(0, 0)` lands while Lenis is still easing the last wheel step.
-
-## Do not touch
-
-- One fixed grid of chairs, always drawn, and one pool of 168 players that keeps its identity. Moving chairs, drawing a different plan per concert, or replacing the walk with a cross-fade loses the comparison that is the whole idea.
-- Players stay in their section between concerts (matched by section, k-th chair to k-th chair); matching across sections would send violinists to the trombones.
-- Players move by transform only, and each owns one tween that the next change kills.
-- `setActive(i)` is the only way the active concert changes, with the 70ms intent. Driving the plan from hover and the caption from focus separately makes them disagree.
-- The caption must keep every family count and the legend. Without it the plan becomes hover-only content.
-- Both panels keep one fixed height and one backing layer. Animating height between them causes layout thrash and a jumping scrim edge.
-- `lock()` is the only place that stops and starts Lenis; every open and close path goes through it.
-- The reading line at 30%: moving it makes the ruler mark the wrong month after a jump.
-- Dimming by colour, not opacity, in both panels; velvet never as text.
-- The choir-seats rule for choral concerts, and the `#selftest` assertions that cover it.
-- Hidden start states only under `html.js:not(.loaded)`.
 
 ## Adapting
 

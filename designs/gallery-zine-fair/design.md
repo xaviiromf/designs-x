@@ -4,11 +4,12 @@ section: gallery
 subject: The exhibitors' cover gallery for the Saddle Stitch Zine Fair 2026, a fictional zine fair at the Old Wash House, Partick, Glasgow, where 24 of the 64 tables sent in their covers.
 aesthetic: A Riso print run. Two-ink covers on whiter cover stock, laid out at their real relative sizes on an orchid copier-bond ground, with the second ink plate printed slightly off register until a cover is hovered or focused.
 mode: light
+style: bold
 fonts:
   - Darker Grotesque 300-900 (Google Fonts, variable wght)
 js: Draws each cover as two-ink Riso art from the COVERS array at the top of the script, fills the topic filter counts, filters the grid, and runs a native dialog lightbox with Previous and Next buttons and arrow, Home and End keys within the current filter, without navigating away.
 libraries: []
-tags: [gallery, zine, riso, print, lightbox, dialog, filter, inline-svg, generative, light, variable-font]
+tags: [zine, riso, print, lightbox, dialog, filter, inline-svg, generative, variable-font]
 use_when:
   - A gallery of printed or physical objects whose real sizes differ and are worth comparing (zines, posters, records, books, packaging).
   - Visitors browse before an event and need one or two facts per item (where it is, what it costs) without opening anything.
@@ -41,6 +42,17 @@ avoid_when:
 - **Revision (art direction):** the font moved from Bricolage Grotesque to Darker Grotesque, because Bricolage is already used by hero-doc-festival, process-brewery, footer-record-label, crud-vet-clinic and gallery-street-food-market (with the same H2 setting). Every width role was removed. The ground moved from #EDEFEA copier white to #DCD5E8 orchid bond, because about 35 light plans sit on cool grey-green off-whites; a coloured ground also keeps the pink/yellow/blue trio clear of testimonials-surf-school. No lilac light enough to keep steel above 3:1 still read as lilac, so the steel token was darkened instead.
 - **Revisions at build:** the title is printed on both plates, because at grid size the snap moved 1-3px with nothing to register against and could not be seen. A trial range of 1.5-3.5 units was reverted to the brief's 0.8-2.4: the larger drift turned light titles into double vision, and the real cause was hairline weights, now dropped. Bigtype covers keep their type on one plate, sized to fit the longest word inside the trim; the second ink is a solid band plus a halftone field below the last line, never across it, so nothing reads as a redaction bar. The removed accessory was a seeded letter-spacing variation on cover titles, which nobody could see.
 
+## Do not touch
+
+- One motion idea. Do not animate the H2 plate, the filter reflow or the captions.
+- Real relative sizes: width = format width / 160, bottom-left alignment in two-row subgrid items.
+- Titles printed on both plates of drawn covers; without a shared element the register snap is invisible.
+- The seeded generator (`mulberry32(hash(title))`): art and offsets must be stable between reloads.
+- Staples only for `binding: 'saddle'`, on the spine fold, lightbox only.
+- The visible radio mark in each chip: yellow alone does not separate checked from unchecked on the orchid ground.
+- Captions always visible; the cover buttons are named by them, and the grid SVG is `aria-hidden`. The dialog SVG has `role="img"` and names both inks; every ink is also named in text.
+- The `console.assert` self-check after the look-up maps.
+
 ## Motion
 
 Tier: simple. CSS transitions plus class toggles. Only transform and opacity animate.
@@ -57,17 +69,6 @@ Tier: simple. CSS transitions plus class toggles. Only transform and opacity ani
 | Lightbox close | CD7 out | Close, Escape, backdrop click | opacity and scale out .25s with `allow-discrete` on display and overlay | Opacity .2s |
 
 No page-load sequence, no scroll effects, no ambient motion, native cursor. While the dialog is open `html:has(dialog[open])` hides page overflow and `scrollbar-gutter: stable` stops the shift. Keyboard focus on a cover draws a 3px blue ring around the cover itself (the object that snaps), plus the caption underline. Under reduced motion grid covers stay at their printed offset until hovered or focused, while the lightbox cover is drawn in register; this is deliberate (the lightbox is where the cover is read). Focus moves to Close on open and returns to the grid button of whichever cover is showing on close, scrolled into view with `block: "nearest"`. Under 640px the dialog is a full-screen sheet with Close sticky at the top right and a sticky bottom bar of 48px buttons padded by `env(safe-area-inset-bottom)` (the page sets `viewport-fit=cover`).
-
-## Do not touch
-
-- One motion idea. Do not animate the H2 plate, the filter reflow or the captions.
-- Real relative sizes: width = format width / 160, bottom-left alignment in two-row subgrid items.
-- Titles printed on both plates of drawn covers; without a shared element the register snap is invisible.
-- The seeded generator (`mulberry32(hash(title))`): art and offsets must be stable between reloads.
-- Staples only for `binding: 'saddle'`, on the spine fold, lightbox only.
-- The visible radio mark in each chip: yellow alone does not separate checked from unchecked on the orchid ground.
-- Captions always visible; the cover buttons are named by them, and the grid SVG is `aria-hidden`. The dialog SVG has `role="img"` and names both inks; every ink is also named in text.
-- The `console.assert` self-check after the look-up maps.
 
 ## Adapting
 

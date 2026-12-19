@@ -4,12 +4,13 @@ section: features
 subject: Tolva Roasters, a fictional specialty coffee roaster in Bristol, explaining what its £16-a-month two-coffee subscription includes to filter and espresso drinkers deciding whether it is worth it.
 aesthetic: The green-coffee warehouse meets roast-logging software. Jute-sack paint stencils on a khaki unroasted-bean ground, roast-brown ink, and the blue BT and red ET curves roasters read on their logs.
 mode: light
+style: handmade
 fonts:
   - Stick No Bills 700/800 (Google Fonts), stencil display only. H2, closing H3 and the sack plate at 800 or 700 in capitals; panel H3s at 700 in sentence case
   - Rethink Sans 400-600 variable (Google Fonts). Body 400, buttons, labels, index and readout keys 600, readout values 500 with tabular figures
 js: Sprays the stencil H2 and sack plate in on six stepped strokes; on wide windows pins the box and slides its six panels on one scrubbed timeline that roasts batch 26-10-A along the roast log and lets go at the drop; on touch, narrow or short windows lets the page scroll, then the native snap row, roast it; then lets the reader scrub the log by pointer, drag, tap or keys while a bean sample, readouts and event ticks follow one time value; runs the box index with a sliding indicator, Previous/Next and counter, the copper sheen on the bags, the cupping hold, both dialogs and the validated subscription form. Without the CDN libraries everything except the motion still works.
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [coffee, subscription, roast-log, chart, scrubber, slider, stencil, pinned-track, snap-row, dialog, form, detailed-motion]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [coffee, subscription, roast-log, chart, scrubber, slider, stencil, pinned-track, snap-row, dialog, form]
 use_when:
   - A product with a real process curve that customers find meaningful (a roast, a bake, a kiln firing, a brew, a ferment) next to a short list of what a box, kit or subscription contains.
   - You want one interactive data moment that is also content, with quieter supporting rows around it.

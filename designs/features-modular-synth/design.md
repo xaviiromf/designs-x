@@ -4,12 +4,14 @@ section: features
 subject: Halde Instruments, a two-person Eurorack maker, presenting Crease, a 10 HP analogue wavefolding oscillator, on its product page.
 aesthetic: A module on a warm case dark. A true-proportion PCB front panel in green soldermask with ENIG gold jack rings and silkscreen legends, patched to the feature list with colour-coded cables that sag under gravity.
 mode: dark
+style: technical
 fonts:
   - Sofia Sans 400/500 (Google Fonts), body, specs, link
   - Sofia Sans Condensed 600-700 variable range (Google Fonts), feature titles and in-text panel names 600, jack labels 650, panel silkscreen 700
   - Sofia Sans Extra Condensed 800 (Google Fonts), section headline
-js: Measures each patched panel jack and each feature socket at every width, then draws an SVG patch cable between them (a hanging cable from 760px up, nested lanes on phones); redraws on resize and after fonts load. A second small script opens and closes the quick-reference dialog.
-tags: [hardware, synthesizer, eurorack, diagram, svg, cables, dark, product, connections]
+js: Measures each patched panel jack and each feature socket at every width, then draws an SVG patch cable between them (a hanging cable from 760px up, nested lanes on phones); redraws on resize and after fonts load. The same script opens and closes the quick-reference dialog.
+libraries: []
+tags: [hardware, synthesizer, eurorack, diagram, svg, cables, product, connections]
 use_when:
   - A hardware product whose features map one-to-one onto physical inputs, ports, controls or connectors (synth modules, audio interfaces, pedals, dev boards, network gear).
   - Three to five features, each of which can be named by the exact label printed on the device.
@@ -87,4 +89,4 @@ Geometry constants are literal on purpose and live next to what they measure: th
 | `--cable` / `--cable-on` | Cable width at rest and when its feature is hovered or focused |
 | `--rule` / `--focus` / `--swatch-w` | Ruler and underline weight (1.5px), focus ring width (2px), key swatch length (28px) |
 
-To link a real manual instead, replace the button with an `<a href="https://…" target="_blank" rel="noopener">` to a hosted PDF and delete the dialog and its script. Never point it at a relative file that is not served.
+To link a real manual instead, replace the button with an `<a href="https://…" target="_blank" rel="noopener">` to a hosted PDF and delete the dialog and its first block in the script. Never point it at a relative file that is not served.

@@ -4,12 +4,13 @@ section: portfolio
 subject: Lucía Ferrón (fictional), a freelance 3D and motion designer in Montevideo who joins studio and agency teams for product films, title sequences, idents and social loops, and wants producers to book her.
 aesthetic: The clay render. A neutral studio cyclorama, untextured clay-grey material, a 3D package's graph editor, and the red, green and blue of the X/Y/Z gizmo as the only colours.
 mode: light
+style: technical
 fonts:
   - Science Gothic, variable wdth 50-200 and wght 100-900 (Google Fonts), H1, H2, wordmark and nav
   - Rethink Sans, variable wght 400-800 (Google Fonts), body, buttons, form, captions, dialog text, readouts, chart ticks and the cubic-bezier string, with tabular figures
 js: "Runs a working graph editor whose bezier handles, presets and ranges rewrite the page's one easing curve (the --ease token and a GSAP CustomEase), renders a hand-rolled projected clay cube and five generated canvas loops on gsap.ticker, builds two accessible SVG charts and the work cards from one data array, validates the booking form into a mailto or WhatsApp draft, and drives the load sequence, scroll moments, menu, dialog and eased anchors with GSAP and Lenis."
-libraries: [GSAP 3.15.0 (ScrollTrigger, SplitText, Flip, CustomEase, DrawSVGPlugin), Lenis 1.3.26]
-tags: [portfolio, motion-design, 3d, graph-editor, bezier, easing, canvas, charts, booking-form, gsap, lenis, light]
+libraries: ["GSAP 3.15.0 (ScrollTrigger, SplitText, Flip, CustomEase, DrawSVGPlugin)", "Lenis 1.3.26"]
+tags: [motion-design, 3d, graph-editor, bezier, easing, canvas, chart, booking-form]
 use_when:
   - A motion, animation or 3D person whose craft is timing, where letting the visitor change the timing is the most honest demo.
   - "A portfolio for buyers who decide by schedule and cost (producers, studios): it shows how long jobs take, not only how they look."
@@ -43,34 +44,6 @@ Review decisions, for the record: the background is a cool cyclorama grey, darke
 - **The cube honours the curve.** It moves once when the graph is first 60% in view (at 0.6s on wide screens; on phones it waits until the visitor scrolls to it), once after each curve change (250ms after release) and loops only after Play. Only Play and Pause change the button label. Under reduced motion, and while a handle or range is held, onion-skin ghosts at t = 0.2, 0.4, 0.6 and 0.8, matched by dots on the curve, show the same timing still.
 - **No content behind hover.** Card titles, clients, years and runtimes are always visible; chart values are in the readout and the tables.
 - Hidden first-paint states live only under `html.js:not(.booted)` (and the headline under `html.js:not(.split)`) inside a no-preference media query; if the CDN fails, `html.js` is removed and the page is complete and static, with a working editor, charts at their final state and frame 0 of every loop.
-
-## Adapting
-
-Change the `:root` tokens first. Keep the three accent hues distinct for colour-blind readers (run a palette validator; the adjacent stages need a deuteranopia ΔE of at least 8) and keep `--ink` at AA on both `--cyc` and `--clay`. For a different discipline, the editor can stay if the work is about timing (animation, UI motion, sound design); otherwise replace the hero with that discipline's own working tool rather than decorating this one.
-
-Content: edit `CONTACT` (remove a key to hide a row; keep at least one of `email` or `whatsapp`, because they are how the drafted request is sent. With neither, the result offers "Copy the request" instead, and with no keys at all the "Or reach me directly" column hides; add a network as one line in `NETWORKS` with a label, a URL builder and a glyph) and `PROJECTS` (title, client, year, kind, runtime, seconds, render hours, an optional `sim`, days per stage, and for featured items a brief, part, studio, director and scene). If you change the data, update the two claims in the timing copy or the assertions will fail. A new card loop is a function in `SCENES` taking `(context, width, height, seconds)`; frame 0 is the poster, so make it a readable still.
-
-Layout: the reel takes any number of cards; with fewer than three at 1440 it no longer overflows, the ruler fills and both buttons disable, so switch to a grid at that point. Long titles wrap under the frame. The charts take up to about eight rows before they need scrolling or grouping.
-
-Motion: durations for CSS live in the `--d-*` tokens; GSAP durations are inline in `intro()`, the chart `play*` functions and the menu and dialog functions, each next to its technique. To remove a scroll moment, delete its `ScrollTrigger.create` or `fromTo` line in the `matchMedia` callback; everything renders at its final state without it. To remove the load sequence, delete the call to `intro()` and the `html.js:not(.booted)` rules. To retime the whole page, change the default curve in `C` and the `--ease` token together.
-
-| Token | Role |
-|---|---|
-| `--cyc` | Page background, the cyclorama; text on ink fills |
-| `--clay` | Clay material: viewport floor, card frames, result panel, mobile menu, primary button hover fill, range tracks |
-| `--ink` | Text, primary button fill at rest, outline button fill on hover, keyframes, onion dots |
-| `--ink-2` | Secondary text (on `--cyc` only) |
-| `--axis-x` | Look development stage, error markers |
-| `--axis-y` | Animation stage, the f-curve (graphics only) |
-| `--axis-z` | Render and comp stage, focus ring, selection, handles, playhead, underlines |
-| `--edge`, `--edge-2`, `--edge-3`, `--grid`, `--scrim` | Panel edges, rules, input borders, chart grid, dialog backdrop |
-| `--f-display`, `--f-text` | Science Gothic (H1, H2, wordmark, nav), Rethink Sans (everything else) |
-| `--w-display`, `--w-h2`, `--w-ui` | Science Gothic width axis: 118 (100 under 600px), 108, 100 |
-| `--t-xs` to `--t-2xl`, `--t-display` | Type scale, major third from 17px; display clamps to keep the H1 on two lines at 1440 |
-| `--s-1` to `--s-10`, `--gutter`, `--max`, `--col-gap`, `--hdr-h` | Spacing, 16/32/48px gutters, 1440px content, 12 columns, header height |
-| `--r-panel`, `--r-card`, `--r-input`, `--r-btn`, `--r-ind`, `--r-bar` | Radii by hierarchy: editor and dialog 14px, card frames 10px, inputs and radio cards 6px, buttons 6px, the preset control 999px, bars 2px |
-| `--ease`, `--ease-lo` | The live house curve and its clamped twin (rewritten by the editor) |
-| `--d-press` to `--d-in` | CSS durations: press, thumb, halo, out, swap, underline, in |
 
 ## Motion
 
@@ -137,3 +110,31 @@ Builder checks, run in Chromium on 2026-10-24:
 - **The houseLo clamp under Anticipate.** With Anticipate, `house(0.1)` is -0.043 and `houseLo(0.1)` is 0.000, so no scale, inset or opacity goes negative.
 - **Type.** Rethink Sans figures with `tabular-nums` measure the same for "1111" and "0000" (96.00px at 40px). Science Gothic renders at wdth 118 with the accents in "Lucía Ferrón". The SplitText line masks on Science Gothic clipped its tall glyph tops and descenders, so each mask gets .14em of padding (given back with negative margins) and the lines start at yPercent 130; checked at 390px after autoSplit.
 - **Reel and Lenis.** The row carries `data-lenis-prevent-horizontal`, so horizontal swipes and trackpad gestures scroll it natively while a vertical wheel over it still scrolls the page through Lenis.
+
+## Adapting
+
+Change the `:root` tokens first. Keep the three accent hues distinct for colour-blind readers (run a palette validator; the adjacent stages need a deuteranopia ΔE of at least 8) and keep `--ink` at AA on both `--cyc` and `--clay`. For a different discipline, the editor can stay if the work is about timing (animation, UI motion, sound design); otherwise replace the hero with that discipline's own working tool rather than decorating this one.
+
+Content: edit `CONTACT` (remove a key to hide a row; keep at least one of `email` or `whatsapp`, because they are how the drafted request is sent. With neither, the result offers "Copy the request" instead, and with no keys at all the "Or reach me directly" column hides; add a network as one line in `NETWORKS` with a label, a URL builder and a glyph) and `PROJECTS` (title, client, year, kind, runtime, seconds, render hours, an optional `sim`, days per stage, and for featured items a brief, part, studio, director and scene). If you change the data, update the two claims in the timing copy or the assertions will fail. A new card loop is a function in `SCENES` taking `(context, width, height, seconds)`; frame 0 is the poster, so make it a readable still.
+
+Layout: the reel takes any number of cards; with fewer than three at 1440 it no longer overflows, the ruler fills and both buttons disable, so switch to a grid at that point. Long titles wrap under the frame. The charts take up to about eight rows before they need scrolling or grouping.
+
+Motion: durations for CSS live in the `--d-*` tokens; GSAP durations are inline in `intro()`, the chart `play*` functions and the menu and dialog functions, each next to its technique. To remove a scroll moment, delete its `ScrollTrigger.create` or `fromTo` line in the `matchMedia` callback; everything renders at its final state without it. To remove the load sequence, delete the call to `intro()` and the `html.js:not(.booted)` rules. To retime the whole page, change the default curve in `C` and the `--ease` token together.
+
+| Token | Role |
+|---|---|
+| `--cyc` | Page background, the cyclorama; text on ink fills |
+| `--clay` | Clay material: viewport floor, card frames, result panel, mobile menu, primary button hover fill, range tracks |
+| `--ink` | Text, primary button fill at rest, outline button fill on hover, keyframes, onion dots |
+| `--ink-2` | Secondary text (on `--cyc` only) |
+| `--axis-x` | Look development stage, error markers |
+| `--axis-y` | Animation stage, the f-curve (graphics only) |
+| `--axis-z` | Render and comp stage, focus ring, selection, handles, playhead, underlines |
+| `--edge`, `--edge-2`, `--edge-3`, `--grid`, `--scrim` | Panel edges, rules, input borders, chart grid, dialog backdrop |
+| `--f-display`, `--f-text` | Science Gothic (H1, H2, wordmark, nav), Rethink Sans (everything else) |
+| `--w-display`, `--w-h2`, `--w-ui` | Science Gothic width axis: 118 (100 under 600px), 108, 100 |
+| `--t-xs` to `--t-2xl`, `--t-display` | Type scale, major third from 17px; display clamps to keep the H1 on two lines at 1440 |
+| `--s-1` to `--s-10`, `--gutter`, `--max`, `--col-gap`, `--hdr-h` | Spacing, 16/32/48px gutters, 1440px content, 12 columns, header height |
+| `--r-panel`, `--r-card`, `--r-input`, `--r-btn`, `--r-ind`, `--r-bar` | Radii by hierarchy: editor and dialog 14px, card frames 10px, inputs and radio cards 6px, buttons 6px, the preset control 999px, bars 2px |
+| `--ease`, `--ease-lo` | The live house curve and its clamped twin (rewritten by the editor) |
+| `--d-press` to `--d-in` | CSS durations: press, thumb, halo, out, swap, underline, in |

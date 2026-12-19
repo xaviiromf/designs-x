@@ -4,11 +4,12 @@ section: cta
 subject: The fictional Merriton Marathon opening entries for its race on Sunday 18 April 2027 (16,000 places, first come first served, entries close Monday 30 November 2026).
 aesthetic: Race-day kit. Tyvek bib white, asphalt ink, the painted blue racing line that marks the shortest route on a marathon road, and hi-vis vest yellow-green kept for the wave you pick. One condensed grotesque used at bib-number weight.
 mode: light
+style: bold
 fonts:
   - Pathway Extreme (Google Fonts, variable opsz 8-12, wdth 75-100, wght 100-900), the only family
 js: Fits the MERRITON wordmark to the measure and runs a stride bulge through its letters (load sprint, scroll position, scroll speed and pointer), draws the course line as you scroll, counts the days to the closing date, validates the entry form with inline errors, swaps the price for club members, opens the entry rules dialog and swaps the form for a bib-card confirmation with a way back. No request is sent anywhere.
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [cta, sign-up, sport, running, marathon, event, form, validation, dialog, gsap, lenis, variable-font, light, kinetic-type]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [sign-up, sport, running, marathon, event, form, validation, dialog, variable-font, kinetic-type]
 use_when:
   - A dated mass-participation event opening registration (marathons, sportives, open-water swims, obstacle races) where the event name can carry the page.
   - The sign-up needs a short form with one meaningful choice (a start wave, a distance, a category) and a confirmation that feels like the real artefact.

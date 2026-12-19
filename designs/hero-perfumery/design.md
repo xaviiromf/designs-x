@@ -4,11 +4,12 @@ section: hero
 subject: Aske Perfumery, a two-person perfume studio in Leeds (fictional), launching Forcing Shed, an eau de parfum about Yorkshire forced rhubarb, with a 2 ml sample by post for £4.
 aesthetic: A candlelit forcing shed bled off the edge of a page the yellow of forced rhubarb leaves, read through a circle of the perfumer's blotter paper; one flared variable sans used as material.
 mode: light
+style: bold
 fonts:
   - Commissioner (Google Fonts, variable wght 100-900 with the FLAR and VOLM axes)
 js: Lights the candle and forces the stalks up on load, opens a formula lens on the rhubarb accord, moves the lens with the pointer, to the material picked in the list or to the row being read as the list scrolls, grows it over the whole frame on request, scrubs time on skin (0 min to 8 h) through the drydown so each stalk shrinks to its residue while the lens follows what is left, pours the formula into the sample vial band by band as you scroll towards the form, eases anchor jumps, validates the sample form with a computed post day and discount code, and opens the allergen dialog; nothing posts to a server.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText), Lenis 1.3.26]
-tags: [hero, perfume, fragrance, launch, sample-offer, data-as-visual, scroll-scrub, svg, sticky, form, dialog, detailed]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText)", "Lenis 1.3.26"]
+tags: [perfume, fragrance, launch, sample-offer, data-as-visual, scroll-scrub, svg, sticky, form, dialog]
 use_when:
   - A product whose composition is a measured list (a perfume formula, a blend, a recipe, a mix of grains or fibres) and that list changes over time in a way people care about.
   - A launch hero that sells a low-commitment trial (a sample, a tester, a trial pack) and has room for a short form.
@@ -53,6 +54,35 @@ avoid_when:
 - **No dead ends:** every anchor targets an existing id and moves focus there (`#top`, the sticky header, scrolls to 0); the form handles `submit` in script and swaps in a confirmation with "Change my request" (values kept); the mailto opens with `target="_blank" rel="noopener"`.
 - **Progressive enhancement:** without JavaScript, or if the CDN fails, everything is visible, the toggle and readout are hidden, and the list carries the formula. Hidden start states (headline lines, the flame and glow, stalks below the soil, the closed lens, the bars, the readout, the vial liquid) are set by the script only. Switching reduced motion on or off mid-visit clears the once-only end states and keeps the scroll position in both directions (each branch's cleanup restores `scrollY`).
 
+## Motion
+
+Everything runs inside one `gsap.matchMedia` (motion, reduce, fine, wide). Lenis and ScrollTrigger share the GSAP ticker (`autoRaf: false`, `lagSmoothing(0)`); cleanup removes the tick, restores lag smoothing and destroys Lenis. GSAP animates only transform, opacity and clip-path. Accepted CSS exceptions, all small state changes rather than motion: the catalogue's `grid-template-rows` error reveal; the lit row's name weight (560 to 640, which can rewrap a long name); and colour or paint transitions on the lit bar fill, the current step label, floating labels, option and toggle borders, the checked option's background, the tick (`stroke-dashoffset`) and the resting link underline colour. The native cursor is never hidden. Technique ids refer to `research/motion-techniques.md`.
+
+| Moment | Technique | Trigger | Timing | Reduced motion |
+|---|---|---|---|---|
+| The candle catches, then the stalks are forced up with an uneven push, shortest share first, each crown unfurling as it lands. Header, lede and buttons do not move | Load sequence on the object (LD-style, no media zoom) | `document.fonts.ready` (600 ms cap) | Flame and glow opacity keyframes 0, .55, .35, .85, .7, 1 over 0.9s linear, flame scaleY .6, 1.05, .95, 1; stalks from 0.3s, scaleY keyframes 0, .6, .56, 1 over 1.2s power3.out each, stagger .05 by parts; crowns scale .4 to 1 and rotate ±14° to 0, 0.5s back.out(1.6) | Static |
+| Headline lines are forced up out of their masks by the stalks' push, opening the sequence with the candle; split reverted after | TX1 (the only text effect) | Load, +0.05s | yPercent keyframes 110, 40, 46, 0, power3.out each, 1.2s, stagger .1 | Visible, not split |
+| **The lens opens on the rhubarb accord**, tag fades in above it | CU4 (the signature) | Load, +1.5s | 0.8s expo.out | Open and parked |
+| Scrolling the formula: the row at the reading line lights its stalk and the lens glides there; leaving the list returns it to the rhubarb | CU4 driven by ScrollTrigger (one per row) | Row crosses 55% of the viewport (phones: sticky shed height + 24px fade + one row) | Lens 0.6s expo.out | Same, lens jumps |
+| Lens follows the pointer, leaning 60% towards the hovered bar's reading spot; over empty shed it shrinks to a loupe (0.45r); glow leans 30% towards it | CU4 | Pointer over the shed, fine pointers only | quickTo 0.5s power3.out; radius 0.5s expo.out; back to the pinned or parked stalk 0.6s expo.out on leave | Off; the lens jumps to a hovered stalk and never roams empty shed |
+| Row or stalk lights: other bodies quiet, the lit crown lifts, lens and tag glide to it, bar fills carmine and thickens, name gains weight | HV7 with the lens as the response | Hover, focus, tap; click pins | Dim .25s; crown .3s; lens .6s expo.out; bar .4s; weight .3s | Instant |
+| "Show the formula" grows the lens over the whole frame, and back | CU4 radius to the frame diagonal | Toggle click | 0.7s in, 0.6s out, expo.inOut | Instant |
+| Parts bars draw from the left | SC16 | Formula list at 85% of the viewport, once | 0.9s expo.out, stagger .04 | Static |
+| The shed burns down: stalks and sheet residue shrink to their 8 h floor at each material's evaporation time, glow sinks, readout counts, time axis fills, current step turns carmine and lights its material, the lens follows the residue and the tag counts what is left. The readout wipes in (clip-path, 0.45s) when the drydown starts and fades out above it | Scrubbed timeline (SC11 family) with SC16 axis | Steps list 60% to last step 60% (70% narrow), `scrub: true` | Mapped to time on skin, power1.out per material, none for the glow and axis; lens 0.35s power3.out | Cuts: at each step the stalks, readout, axis and lens jump to that time |
+| The formula is poured into the vial: 14 bands in list order (musk at the bottom, green leaf on top), each to its parts of 1000, in two alternating blush tints with a carmine hairline round the rhubarb accord, fill one after another from the bottom as you scroll towards the form | MD1 family (scrubbed fill instead of a frame wipe) | `#sample` top from 85% to 35% of the viewport | `scrub: 0.6`, ease none, each band's duration its share, .012 beat between bands | Full vial, static |
+| Anchors glide, then focus moves; nav marks the section in view | NV6 | Click on any in-page link | min(1.3, .65 + distance/4000) s | Native jump plus focus |
+| Toggle label swaps in a masked slot, width reserved | MI2 | Toggle click | 0.35s | Instant |
+| Buttons: carmine fill enters and leaves by the edge the pointer crossed | HV4 | Pointer enter and leave; full on focus | 0.4s in, 0.28s out | Colour change |
+| Press and release on buttons, toggle, rows, options | MI1 | `:active` | 0.12s press, 0.4s spring release | No scale |
+| Hero button vial fills | MI-style clip | Hover, focus, `:active` | 0.5s expo.out | Full vial, static |
+| Perfumer's underline: a 1px carmine rule grows from the centre | HV2 variant | Hover, focus, `:active`, `aria-current` | 0.6s expo.out | Static on hover |
+| Radio tick draws, border turns carmine | MI3 / MI4 | Checked | 0.3s | Instant |
+| Floating labels, rule sweep on focus, rule thickens on hover, errors reveal | MI4 | Focus, value, submit | 0.22s labels, 0.45s rule, 0.25s errors | Instant |
+| Confirmation wipes down in place; "Change my request" wipes it back | Clip wipe | Valid submit; button | 0.7s expo.out in, 0.5s out | Instant swap, focus moves |
+| Allergen dialog rises from 12px and .98 | CD7 | Button | 0.45s in, 0.3s out; Lenis stopped while open | Cut, no tween |
+
+Hover effects apply everywhere except devices whose primary pointer is coarse (touch), where the `:active` state carries the response.
+
 ## Adapting
 
 Map the brand onto the `:root` tokens first. The dark frame colour (`--shed`) doubles as ink, so pick a dark that reads as both. Keep the five-colour discipline: one light ground, one dark, one accent, one tint for light and liquid, one paper white.
@@ -87,32 +117,3 @@ To change the offer, edit the radio values, the confirmation sentence and the pr
 **Retiming or removing motion.** Durations and eases live in the tokens (`--dur-*`, `--ease-*`) for CSS and inline in the script for GSAP; the script uses `expo.out` for arrivals, `expo.inOut` for wipes and `none` for the scrub. To drop a moment, delete its block inside `mm.add(...)`: the load timeline, the bars (`.pbar i`), the row reading line (one ScrollTrigger per row), the drydown (`dd` and its ScrollTrigger; the timeline is shared with the reduced-motion cuts), the vial pour, or the pointer-carried lens (`if (fine)`). The page stays complete without any of them. Never remove the reduced-motion branch or the `html.js` guard.
 
 The vial tag's type uses `--fs-s` and `--fs-m` as SVG user units, so it scales with the vial drawing rather than staying at 15 and 17px.
-
-## Motion
-
-Everything runs inside one `gsap.matchMedia` (motion, reduce, fine, wide). Lenis and ScrollTrigger share the GSAP ticker (`autoRaf: false`, `lagSmoothing(0)`); cleanup removes the tick, restores lag smoothing and destroys Lenis. GSAP animates only transform, opacity and clip-path. Accepted CSS exceptions, all small state changes rather than motion: the catalogue's `grid-template-rows` error reveal; the lit row's name weight (560 to 640, which can rewrap a long name); and colour or paint transitions on the lit bar fill, the current step label, floating labels, option and toggle borders, the checked option's background, the tick (`stroke-dashoffset`) and the resting link underline colour. The native cursor is never hidden. Technique ids refer to `research/motion-techniques.md`.
-
-| Moment | Technique | Trigger | Timing | Reduced motion |
-|---|---|---|---|---|
-| The candle catches, then the stalks are forced up with an uneven push, shortest share first, each crown unfurling as it lands. Header, lede and buttons do not move | Load sequence on the object (LD-style, no media zoom) | `document.fonts.ready` (600 ms cap) | Flame and glow opacity keyframes 0, .55, .35, .85, .7, 1 over 0.9s linear, flame scaleY .6, 1.05, .95, 1; stalks from 0.3s, scaleY keyframes 0, .6, .56, 1 over 1.2s power3.out each, stagger .05 by parts; crowns scale .4 to 1 and rotate ±14° to 0, 0.5s back.out(1.6) | Static |
-| Headline lines are forced up out of their masks by the stalks' push, opening the sequence with the candle; split reverted after | TX1 (the only text effect) | Load, +0.05s | yPercent keyframes 110, 40, 46, 0, power3.out each, 1.2s, stagger .1 | Visible, not split |
-| **The lens opens on the rhubarb accord**, tag fades in above it | CU4 (the signature) | Load, +1.5s | 0.8s expo.out | Open and parked |
-| Scrolling the formula: the row at the reading line lights its stalk and the lens glides there; leaving the list returns it to the rhubarb | CU4 driven by ScrollTrigger (one per row) | Row crosses 55% of the viewport (phones: sticky shed height + 24px fade + one row) | Lens 0.6s expo.out | Same, lens jumps |
-| Lens follows the pointer, leaning 60% towards the hovered bar's reading spot; over empty shed it shrinks to a loupe (0.45r); glow leans 30% towards it | CU4 | Pointer over the shed, fine pointers only | quickTo 0.5s power3.out; radius 0.5s expo.out; back to the pinned or parked stalk 0.6s expo.out on leave | Off; the lens jumps to a hovered stalk and never roams empty shed |
-| Row or stalk lights: other bodies quiet, the lit crown lifts, lens and tag glide to it, bar fills carmine and thickens, name gains weight | HV7 with the lens as the response | Hover, focus, tap; click pins | Dim .25s; crown .3s; lens .6s expo.out; bar .4s; weight .3s | Instant |
-| "Show the formula" grows the lens over the whole frame, and back | CU4 radius to the frame diagonal | Toggle click | 0.7s in, 0.6s out, expo.inOut | Instant |
-| Parts bars draw from the left | SC16 | Formula list at 85% of the viewport, once | 0.9s expo.out, stagger .04 | Static |
-| The shed burns down: stalks and sheet residue shrink to their 8 h floor at each material's evaporation time, glow sinks, readout counts, time axis fills, current step turns carmine and lights its material, the lens follows the residue and the tag counts what is left. The readout wipes in (clip-path, 0.45s) when the drydown starts and fades out above it | Scrubbed timeline (SC11 family) with SC16 axis | Steps list 60% to last step 60% (70% narrow), `scrub: true` | Mapped to time on skin, power1.out per material, none for the glow and axis; lens 0.35s power3.out | Cuts: at each step the stalks, readout, axis and lens jump to that time |
-| The formula is poured into the vial: 14 bands in list order (musk at the bottom, green leaf on top), each to its parts of 1000, in two alternating blush tints with a carmine hairline round the rhubarb accord, fill one after another from the bottom as you scroll towards the form | MD1 family (scrubbed fill instead of a frame wipe) | `#sample` top from 85% to 35% of the viewport | `scrub: 0.6`, ease none, each band's duration its share, .012 beat between bands | Full vial, static |
-| Anchors glide, then focus moves; nav marks the section in view | NV6 | Click on any in-page link | min(1.3, .65 + distance/4000) s | Native jump plus focus |
-| Toggle label swaps in a masked slot, width reserved | MI2 | Toggle click | 0.35s | Instant |
-| Buttons: carmine fill enters and leaves by the edge the pointer crossed | HV4 | Pointer enter and leave; full on focus | 0.4s in, 0.28s out | Colour change |
-| Press and release on buttons, toggle, rows, options | MI1 | `:active` | 0.12s press, 0.4s spring release | No scale |
-| Hero button vial fills | MI-style clip | Hover, focus, `:active` | 0.5s expo.out | Full vial, static |
-| Perfumer's underline: a 1px carmine rule grows from the centre | HV2 variant | Hover, focus, `:active`, `aria-current` | 0.6s expo.out | Static on hover |
-| Radio tick draws, border turns carmine | MI3 / MI4 | Checked | 0.3s | Instant |
-| Floating labels, rule sweep on focus, rule thickens on hover, errors reveal | MI4 | Focus, value, submit | 0.22s labels, 0.45s rule, 0.25s errors | Instant |
-| Confirmation wipes down in place; "Change my request" wipes it back | Clip wipe | Valid submit; button | 0.7s expo.out in, 0.5s out | Instant swap, focus moves |
-| Allergen dialog rises from 12px and .98 | CD7 | Button | 0.45s in, 0.3s out; Lenis stopped while open | Cut, no tween |
-
-Hover effects apply everywhere except devices whose primary pointer is coarse (touch), where the `:active` state carries the response.

@@ -4,12 +4,13 @@ section: team
 subject: The kitchen brigade of Sotobosque, a fictional seasonal restaurant in Valdivia, Chile, that rewrites its menu four times a year; spring service runs Wednesday to Sunday.
 aesthetic: The ticket rail over the pass at the start of service. Dot-matrix kitchen tickets on bond paper hang from the steel balls of an aluminium ticket grabber over a mid-tone stainless ground, printed with a red-and-black impact ribbon and lit from above by amber heat lamps.
 mode: light
+style: handmade
 fonts:
   - Doto (Google Fonts, variable wght 100-900 and ROND 0-100). Printed matter only, at 900. ROND 100 (round pins) for the h1 and the dialog name, ROND 45 on tickets so the pins merge into strokes at small sizes, as overlapping impact pins do.
   - Alegreya Sans 400, 500, 700 and italic 400 (Google Fonts; Huerta Tipográfica, Argentina). The restaurant's own voice. Lining tabular figures for the clock, the hour axis and shift hours.
 js: Prints nine tickets down from the balls of a double ticket rail on load (the second rail as you reach it) and swings each one as a pendulum from page scroll, the narrow rail's sideways scroll, a mouse drag of the rail, the pointer brushing past and keyboard focus. Plays a station glyph loop and turns up the heat lamp on hover, focus or the centred ticket on touch. Opens a cook dialog with Previous and Next, moves a Friday clock through the shift chart from scroll or a slider, and validates a stage request that becomes a mailto. runSelfTest() runs at #selftest.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText), Lenis 1.3.26]
-tags: [team, detailed, gsap, lenis, splittext, drag, dot-matrix, kitchen, restaurant, tickets, pendulum, scroll-snap, dialog, form, chart, light]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText)", "Lenis 1.3.26"]
+tags: [drag, dot-matrix, kitchen, restaurant, tickets, pendulum, scroll-snap, dialog, form, chart]
 use_when:
   - A team whose work leaves a physical trace people recognise (tickets, dockets, tags, labels), so each person can be shown as that object rather than a photo.
   - About 6 to 12 people, each with one specific thing they own and one rule they hold to.
@@ -54,6 +55,40 @@ avoid_when:
 - Hidden start states (h1, chrome, channels, unprinted tickets, lamps, hint) are set in JS inside the motion branch only. Do not move them into CSS.
 - The h1's SplitText lines are clipped with negative top and bottom insets so Doto's descenders show while printing, and the split is reverted once printed so lines reflow on resize.
 - `form.parentElement.style.minHeight` before the result panel replaces the form, so the page does not jump.
+
+## Motion
+
+Technique ids refer to `research/motion-techniques.md`.
+
+| Animation | Technique | Trigger | Timing | Reduced motion |
+|---|---|---|---|---|
+| Brand line and nav links rise in | LD8 | Load, t=0.1 | y 6 to 0, 0.5s expo.out, stagger 0.08 | Shown |
+| h1 lines print left to right | TX2 (as print) | Load, t=0.15, after fonts (1.5s cap) | clip-path inset right 100% to 0, steps(12), 0.45s per line, stagger 0.18; split reverted after | Shown |
+| Grabber channels draw from the printer end (right) | SC16 | Load, t=0.45 | scaleX 0 to 1, 0.9s expo.out, stagger 0.1 per rail | Static |
+| Visible tickets print downward from their balls in 14 line steps, kick once and settle | Signature | Load, from t=0.8 | clip-path inset bottom 100% to 0, steps(14), 0.7s, stagger 0.12; then 4deg × lean in 0.18s power2.out and elastic.out(1,.3) for 1.2s × sqrt(h/20rem) | Fully shown, hanging still |
+| Tickets below the fold print as you reach them | Signature + ScrollTrigger | Each slot's top at 85% of the viewport, once | Same print, stagger 0.12 within a rail | Fully shown |
+| Each ticket's heat lamp comes on once printed | Signature | When its print ends | Pool opacity 0 to rest, 0.5s power1.out | Lamps on |
+| Hint line | LD8 | Load, t=1.6 | 0.4s fade | Shown |
+| Paper swings from page scroll and the narrow rail's scroll | Signature + SC10 | Any change in `scrollY`, or the rail's `scrollLeft`, while the rail is in view | Eased per frame (0.15 at 60fps), capped at ±7deg (page part ±4deg); settles 90ms after input stops | Off |
+| The pointer brushing the rail swings the paper | Signature (pointer input) | Mouse moving over a ticket, fine pointers | -velocity × 0.006 × k on that ticket, half on its rail neighbours, ±7deg cap; decays when the pointer stops, then the elastic settle | Off |
+| Drag the rail | CD3 | Mouse drag on the rail or channel (grab cursor on the channel) | Scroll row: scrolls 1:1, snap off while dragging, smooth landing on the nearest ticket. Desktop: virtual offset read as rail velocity. Touch keeps native scroll | Scroll row drags without swing; desktop drag off |
+| Ticket swings when keyboard focus arrives | Signature (keyboard input) | `:focus-visible` on a ticket | ±2deg in 0.18s power2.out, then the elastic settle | Off |
+| Clock moves through the day | SC11 (progress to data) | Scroll through `#shifts`, top 70% to bottom 60%, at every width | Scrub, 15-minute steps, no easing | Rests at 18:30; slider only |
+| Lit shift fill | Opacity layer | Clock time inside a shift | 0.2s | Instant |
+| Nav marks the section in view | NV6 | IntersectionObserver, rootMargin -40% 0 -55% 0 | Underline sweep 0.45s | Static underline |
+| Nav and skip links glide and land focus on the h2 (on the first ticket for "The rail", whose h2 is visually hidden) | NV6 | Click | Lenis, min(1.3, 0.65 + distance / 4000)s | Native jump |
+| Skip the rail | Translate reveal | Focus | 0.35s expo.out | Instant |
+| Station loop plays and the heat lamp brightens | HV10 (generated) | Hover or keyboard focus; on touch, the most-centred ticket of the scroll row | Lamp 0.3s; loops 1.2 to 2s, repeat with a 0.25s gap; leave rewinds to time 0 in 0.25s | Poster frame, lamp brightens instantly |
+| Ticket press | MI1 | Press | scale .975 in 0.12s, release 0.45s power3.out | Instant |
+| Cook dialog prints open and is torn off | CD7 (as print) | Ticket click, Enter or Space; Close, Escape, backdrop | In: clip-path from the top edge, steps(18), 0.55s; out: y -16, -2deg and fade, 0.25s power2.in; backdrop 0.3s; Lenis stopped while open | Instant |
+| Previous and next cook | TR1 | Button click | Content and its two headings out 0.25s power2.in, stagger 0.03; in 0.55s expo.out, stagger 0.07; killed on rapid input | Instant swap |
+| Buttons (Request, Email it, Previous, Next) | HV4 + MI1 | Hover fill from the entry edge; focus; press | Fill in 0.4s, out 0.3s toward the exit edge; press 0.12s | Colour swap |
+| Text links and buttons (nav, Close, Change the request, footer) | HV2 + MI1 | Hover, focus | Underline in from the left, out to the right, 0.45s | Static underline |
+| Field focus rule draws from the left | MI4 | Focus | 0.35s expo.out | Instant |
+| Error reveals | MI4 (grid-template-rows) | Invalid submit, then live | 0.25s | Instant |
+| Chip chosen: docket fill and printed "1 ×" badge | MI3 | Radio change | Badge 0.25s back.out(2) from .6 | No pop |
+| Slider thumb grows | Hover and focus | Hover or focus | 0.2s expo.out to 1.25 | Instant |
+| Form out, result in (and back) | Crossfade and rise | Valid submit; Change the request | Out 0.25s power2.in; in 0.5s expo.out from y 16 | Instant swap |
 
 ## Adapting
 
@@ -104,37 +139,3 @@ Retiming and removing motion:
 | `--r-btn` | 2px on buttons, chips and fields. Tickets and the dialog are square. The thumb and balls are round. |
 | `--d-press`, `--d-quick`, `--d-lamp`, `--d-fill-out`, `--d-ui`, `--d-fill-in`, `--d-release`, `--d-sweep` | 0.12, 0.2, 0.3, 0.3, 0.35, 0.4, 0.45, 0.45s |
 | `--ease-out`, `--ease-release`, `--ease-pop` | expo.out, power3.out, back.out(2) as cubic-beziers |
-
-## Motion
-
-Technique ids refer to `research/motion-techniques.md`.
-
-| Animation | Technique | Trigger | Timing | Reduced motion |
-|---|---|---|---|---|
-| Brand line and nav links rise in | LD8 | Load, t=0.1 | y 6 to 0, 0.5s expo.out, stagger 0.08 | Shown |
-| h1 lines print left to right | TX2 (as print) | Load, t=0.15, after fonts (1.5s cap) | clip-path inset right 100% to 0, steps(12), 0.45s per line, stagger 0.18; split reverted after | Shown |
-| Grabber channels draw from the printer end (right) | SC16 | Load, t=0.45 | scaleX 0 to 1, 0.9s expo.out, stagger 0.1 per rail | Static |
-| Visible tickets print downward from their balls in 14 line steps, kick once and settle | Signature | Load, from t=0.8 | clip-path inset bottom 100% to 0, steps(14), 0.7s, stagger 0.12; then 4deg × lean in 0.18s power2.out and elastic.out(1,.3) for 1.2s × sqrt(h/20rem) | Fully shown, hanging still |
-| Tickets below the fold print as you reach them | Signature + ScrollTrigger | Each slot's top at 85% of the viewport, once | Same print, stagger 0.12 within a rail | Fully shown |
-| Each ticket's heat lamp comes on once printed | Signature | When its print ends | Pool opacity 0 to rest, 0.5s power1.out | Lamps on |
-| Hint line | LD8 | Load, t=1.6 | 0.4s fade | Shown |
-| Paper swings from page scroll and the narrow rail's scroll | Signature + SC10 | Any change in `scrollY`, or the rail's `scrollLeft`, while the rail is in view | Eased per frame (0.15 at 60fps), capped at ±7deg (page part ±4deg); settles 90ms after input stops | Off |
-| The pointer brushing the rail swings the paper | Signature (pointer input) | Mouse moving over a ticket, fine pointers | -velocity × 0.006 × k on that ticket, half on its rail neighbours, ±7deg cap; decays when the pointer stops, then the elastic settle | Off |
-| Drag the rail | CD3 | Mouse drag on the rail or channel (grab cursor on the channel) | Scroll row: scrolls 1:1, snap off while dragging, smooth landing on the nearest ticket. Desktop: virtual offset read as rail velocity. Touch keeps native scroll | Scroll row drags without swing; desktop drag off |
-| Ticket swings when keyboard focus arrives | Signature (keyboard input) | `:focus-visible` on a ticket | ±2deg in 0.18s power2.out, then the elastic settle | Off |
-| Clock moves through the day | SC11 (progress to data) | Scroll through `#shifts`, top 70% to bottom 60%, at every width | Scrub, 15-minute steps, no easing | Rests at 18:30; slider only |
-| Lit shift fill | Opacity layer | Clock time inside a shift | 0.2s | Instant |
-| Nav marks the section in view | NV6 | IntersectionObserver, rootMargin -40% 0 -55% 0 | Underline sweep 0.45s | Static underline |
-| Nav and skip links glide and land focus on the h2 (on the first ticket for "The rail", whose h2 is visually hidden) | NV6 | Click | Lenis, min(1.3, 0.65 + distance / 4000)s | Native jump |
-| Skip the rail | Translate reveal | Focus | 0.35s expo.out | Instant |
-| Station loop plays and the heat lamp brightens | HV10 (generated) | Hover or keyboard focus; on touch, the most-centred ticket of the scroll row | Lamp 0.3s; loops 1.2 to 2s, repeat with a 0.25s gap; leave rewinds to time 0 in 0.25s | Poster frame, lamp brightens instantly |
-| Ticket press | MI1 | Press | scale .975 in 0.12s, release 0.45s power3.out | Instant |
-| Cook dialog prints open and is torn off | CD7 (as print) | Ticket click, Enter or Space; Close, Escape, backdrop | In: clip-path from the top edge, steps(18), 0.55s; out: y -16, -2deg and fade, 0.25s power2.in; backdrop 0.3s; Lenis stopped while open | Instant |
-| Previous and next cook | TR1 | Button click | Content and its two headings out 0.25s power2.in, stagger 0.03; in 0.55s expo.out, stagger 0.07; killed on rapid input | Instant swap |
-| Buttons (Request, Email it, Previous, Next) | HV4 + MI1 | Hover fill from the entry edge; focus; press | Fill in 0.4s, out 0.3s toward the exit edge; press 0.12s | Colour swap |
-| Text links and buttons (nav, Close, Change the request, footer) | HV2 + MI1 | Hover, focus | Underline in from the left, out to the right, 0.45s | Static underline |
-| Field focus rule draws from the left | MI4 | Focus | 0.35s expo.out | Instant |
-| Error reveals | MI4 (grid-template-rows) | Invalid submit, then live | 0.25s | Instant |
-| Chip chosen: docket fill and printed "1 ×" badge | MI3 | Radio change | Badge 0.25s back.out(2) from .6 | No pop |
-| Slider thumb grows | Hover and focus | Hover or focus | 0.2s expo.out to 1.25 | Instant |
-| Form out, result in (and back) | Crossfade and rise | Valid submit; Change the request | Out 0.25s power2.in; in 0.5s expo.out from y 16 | Instant swap |

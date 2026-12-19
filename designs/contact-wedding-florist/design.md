@@ -4,12 +4,13 @@ section: contact
 subject: The wedding enquiry section of Ashgrove Flower Farm, a fictional two-acre grower-florist in the Usk valley, Monmouthshire, where Nia Pritchard grows, cuts and arranges every stem for about twenty weddings a year.
 aesthetic: Grower-florist's cutting list. Fresh-stem yellow-green paper, one foliage-green panel, cornflower blue for actions, and botanical Latin in italic as on a grower's label.
 mode: light
+style: editorial
 fonts:
   - Young Serif 400 (Google Fonts), the section heading, panel heading and result heading only
   - Figtree variable 300 to 900 with true italic (Google Fonts), body, labels and controls at 400, 500 and 600, italic 400 only for Latin binomials
 js: Validates the enquiry form field by field, shows a labelled mid-June example in the panel until a date is picked, fills the 'In the field' panel from the chosen date and colour leaning (echoing the count under the colour chips where the panel is out of view), and shows the finished enquiry in place with a prefilled email link. runSelfTest() runs on #selftest.
 libraries: []
-tags: [contact, form, validation, enquiry, wedding, florist, seasonal, in-page-result, mailto, light, serif]
+tags: [form, validation, enquiry, wedding, florist, seasonal, in-page-result, mailto, serif]
 use_when:
   - A service whose availability depends on the date (seasonal produce, tides, events, a growing calendar) and showing what that date means is the persuasion.
   - The business wants a useful first enquiry (date, place, needs, budget) rather than a booking.

@@ -4,11 +4,12 @@ section: contact
 subject: The booking enquiry section of Kelham Tape Rooms (fictional), an analogue recording studio with a 24-track 2-inch tape machine in a former cutlery works in Kelham Island, Sheffield, for bands and solo artists who need dates and a quote.
 aesthetic: Control room at the end of a session. Olive hessian acoustic walls, a VU meter and console push-button caps, an amber Rec lamp, and one cream tape-box label as the only warm paper surface. The lettering is one grotesque in three widths, like the legends on a tape machine.
 mode: dark
+style: atmospheric
 fonts:
   - Zalando Sans variable, wdth 75 to 125, wght 400 to 700 (Google Fonts), the only family. Width 125 at 500 for the studio name, the H2 and the label title. Width 100 for body and inputs. Width 85 at 600 for field labels, legends and captions.
 js: Validates the enquiry field by field and handles it in place; runs the hold-to-send tape transport (the reel winds on, the spokes come up to speed and the header VU needle rises to 0 VU), then swaps the form for a printed tape-box label with the estimate and a reply time worked out from the local clock. The day-rate rows fill in the room. GSAP and Lenis choreograph load, scroll and hover. runSelfTest() runs on #selftest.
-libraries: [GSAP 3.15 (ScrollTrigger, SplitText), Lenis 1.3.26]
-tags: [contact, form, validation, hold-to-confirm, tape-reel, vu-meter, in-page-result, studio, music, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger, SplitText)", "Lenis 1.3.26"]
+tags: [form, validation, hold-to-confirm, tape-reel, vu-meter, in-page-result, studio, music]
 use_when:
   - A booking or quote enquiry for a service sold by the day or session (a studio, a workshop, a hire space, a darkroom), where the person picks a room or package and a start date and you can show an estimate straight away.
   - The subject has a physical object that fills up or winds on (a reel, a spool, a kiln, a tank), so a hold-to-send control can be that object rather than a generic ring.
@@ -48,6 +49,36 @@ avoid_when:
 - **Hidden starting states only under `html.js`** (added only when GSAP, ScrollTrigger, SplitText and Lenis all loaded), and only with motion allowed. Each group (`in-load`, `in-well`, `in-rules`, `in-rates`, `in-send`) is released by its own class. A 3s failsafe releases the heading and the well even if SplitText fails. Without the CDN, the whole form, hold, meter, label and rate rows work, with CSS transitions only.
 - **Contrast.** HV7 dims by switching to `--grille`, never by opacity (chalk at .45 fell to 3.6:1). Chalk is 11.9:1 on hessian and 9.8:1 on baffle; grille 6.2:1 and 5.1:1; rec 5.9:1 and 4.8:1; lamp 8.3:1 on hessian (graphics). Ink is 11.6:1 and ink-soft 5.5:1 on the label. Tape (3.6:1 on hessian) is graphics only.
 
+## Motion
+
+House easing: expo.out for entrances and reveals, power3 for follows, the label closing and the well's height, a back-out curve only for LED pops, and elastic only for the needle settling on its peg. Everything is built inside `gsap.matchMedia` with `motion`, `reduce`, `fine` and `wide` conditions. Lenis (lerp .1, `autoRaf: false`, `anchors: false`) runs on `gsap.ticker` with `lagSmoothing(0)`. The hold's fill, spin and needle are short `requestAnimationFrame` loops in the plain layer, so they work without the CDN, and nothing runs between holds. GSAP takes the needle only for the load kick and the hover twitch, and a hold kills those tweens. The section has no menu or dialog, so Lenis never stops; the hook is commented where an adapter would add `lenis.stop()` and `lenis.start()`. The load score plays once. The cleanup removes listeners and the ticker callback, destroys Lenis, kills the tweens, clears inline styles and releases every hidden state.
+
+| What | Technique | Trigger | Timing | Reduced motion |
+|---|---|---|---|---|
+| Studio name and VU meter | LD8 | Load, t=0 | opacity 0 to 1, y 6 to 0, .4s expo.out, stagger .08 | Static |
+| Form well | Panel clip | Load, t=.3 | clip-path inset(0 0 100% 0) to inset(0), .9s expo.out | Static |
+| H2, masked lines after the font loads (1s cap) | TX1 | Load, t=.15 | yPercent 110 to 0, 1s expo.out, stagger .08; masks padded .12em | Not split, visible |
+| Intro, masked lines running on from the H2 | TX1 | Load, t=.4 | yPercent 110 to 0, .8s expo.out, stagger .04 | Not split, visible |
+| Channels: each label and value in its own clip | Masked rise | Load, t=.55 | yPercent 100 to 0 inside clip-path inset(-100% 0 100% 0) to inset(0), .6s expo.out, stagger .03 | Static |
+| Meter calibration | Needle kick | Load, t=1.05 | To −3 VU .35s power2.out, back to the peg .9s elastic.out(1, .5) | Needle at rest |
+| Field rules | SC16 | ScrollTrigger batch `top 94%`, once (not before t=.75) | scaleX 0 to 1 from the left, .7s expo.out, stagger .05 | Static |
+| Send key, record ready | Flange draw, LED blink | ScrollTrigger `.send-row` `top 85%`, once | Flange stroke dashoffset 1 to 0, .8s expo.out; Rec LED blinks once to .35, .7s | Static |
+| Day rates | SC16 plus masked rise | ScrollTrigger `top 85%`, once | Rules scaleX 0 to 1, .9s expo.out, stagger .1; rows y 101% to 0 in their masks, .8s expo.out, .15s after their rule | Static |
+| Sticky aside | CSS sticky | 992px wide and 740px tall | top 48px | Same |
+| Hold to send (signature) | CD8 as a tape transport | Press and hold the send key on a valid form | Key sinks to .985 in .12s. Pack dashoffset C to 0 over 1s, ease none. Spokes and flange 540° × p² (power1.in). Header needle rest to 0 VU with the fill, and it stays there while sent. Label MI2 to "Keep holding" .35s | Hold, fill and needle kept; no spin, no sink |
+| Reel full | CD8 commit | Fill reaches 1 | Rec LED pops amber .25s; label MI2 "Keep holding" to "Recorded" .35s; form fades .25s; the tape-box label opens at the bottom of the well with clip-path inset(0 0 100% 0) to inset(0), .7s expo.out; its rules draw .6s, the column rule .5s, values rise .5s with .05s steps, format ticks draw .3s from .6s; focus moves to "Enquiry sent"; then the well's height tweens to the label's, .6s power3.inOut, while the page scrolls by the same curve | Instant swap, focus and scroll |
+| Released early | CD8 rewind | pointerup or pointercancel before full | Pack drains .25s power2.out; spokes run back to 0 on their own .4s power2.out; needle drops to rest .4s power2.out; label back to "Hold to send enquiry" | Pack drains; needle snaps to rest |
+| Invalid press | Validate first | pointerdown on an invalid form | Messages open .25s; the tap's click is swallowed; focus goes to the first bad field on release, and the page scrolls to it (Lenis 1.1s expo-out) | Instant |
+| Keyboard and submit path | CD8 keyboard | Enter, Space, Enter in a field, `.click()`, synthetic clicks | Fill, spin and needle in .35s, then the same commit | Fill kept, instant result |
+| Edit enquiry, Start a new enquiry | Reverse reveal plus HV4 and MI1 | Click | The well grows under the label .6s power3.inOut, the label's clip closes .45s power3.in, the form fades in .25s, the reel resets, the needle returns to rest .4s, focus to "Your name"; the fill enters from the pointer's side, .35s in and .25s out; press scale .96 | Instant swap; colour only |
+| Send key hover and focus | Flange, LED, meter twitch | Fine-pointer hover; focus-visible | Flange and rim brighten grille to chalk .2s; Rec LED arms at .35; edge to chalk; needle twitches to −18 VU .12s and settles .28s; focus adds the 3px ring | Flange, LED and ring kept; no twitch |
+| Text, date, number and textarea fields | MI4 armed rule (static labels) | Hover; focus | Hover: base rule grille to chalk .2s. Focus: a 3px chalk rule draws over it from the left, .3s power3.out, and the label turns chalk | Instant |
+| Field errors | MI4 | Press on an invalid form, submit, then blur and input once touched | Rule and message turn rec; message opens with grid rows 0fr to 1fr, .25s expo.out; never shakes; status line names every field | Instant |
+| Push-button caps (radios) | MI3 LED pop, MI1 | Hover; change; press; focus-visible | Hover previews the unlit LED at .35; checked: LED scale .6 to 1 with a back-out curve, .25s, edge chalk, label 600 (width reserved); press scale .96 .12s, release .4s overshoot; focus ring on the cap | No pop, no press scale |
+| Tape checkbox | MI4 tick | Change, hover, focus-visible | Tick path dashoffset 1 to 0, .3s power3.out; box edge chalk on hover and when checked; focus ring on the box; scroll-margin 96px so Tab brings it fully into view | Instant |
+| Rate rows | HV7 as a colour switch, MI2, SC16 rule, MI1 | Hover (fine), focus-visible; click | Other rows to grille .35s; this row's detail to chalk, a 2px chalk rule draws from the left .4s, price swaps to "Choose" .35s with the width reserved; on touch the detail ends "Tap to choose."; click sets the room, Lenis scrolls to "Which room?" 1.1s expo.out and focuses the checked cap; press scale .985 | Colour switch kept, instant swap, native scroll |
+| Email, phone and map links | HV2 | Hover, focus-visible | .07em underline in from the left, out to the right, .45s; resting 1px hairline; 3px ring on focus | Underline always shown; on touch always shown |
+
 ## Adapting
 
 1. **Data.** Change `RATES`, `TAPE_DAY`, `ROOMS` and `SESSIONS` at the top of the script, and the matching radios and rate rows in the HTML (each row's `data-room` must match a room radio's `value`). `replyText()` holds the opening-hours rule (Monday to Saturday, cut-off 17:00); change it with the phone hours in the channels. The label's tape-format boxes are `li[data-tape]` in the HTML.
@@ -82,33 +113,3 @@ avoid_when:
 | `--ease-out`, `--ease-in`, `--ease-follow`, `--ease-inout`, `--ease-swap`, `--ease-sweep`, `--ease-pop`, `--ease-release` | expo.out (entrances, label open), power3.in (label close), power3.out (follows, ticks), power3.inOut (the well's height), the MI2 swap, the HV2 sweep, about back.out(2) for LED pops, and the MI1 release overshoot. |
 | `--dur-press`, `--dur-release`, `--dur-hover`, `--dur-arm`, `--dur-swap`, `--dur-sweep`, `--dur-msg`, `--dur-fade`, `--dur-open`, `--dur-close`, `--dur-fit` | .12s press, .4s release, .2s hover, .3s armed rule, .35s swap, .45s sweep, .25s message, .25s form fade, .7s label open, .45s label close, .6s well height. |
 | `--t-hold`, `--t-key`, `--t-rewind`, `--t-spinback` | 1s pointer fill, .35s keyboard fill, .25s pack drain, .4s spokes back. |
-
-## Motion
-
-House easing: expo.out for entrances and reveals, power3 for follows, the label closing and the well's height, a back-out curve only for LED pops, and elastic only for the needle settling on its peg. Everything is built inside `gsap.matchMedia` with `motion`, `reduce`, `fine` and `wide` conditions. Lenis (lerp .1, `autoRaf: false`, `anchors: false`) runs on `gsap.ticker` with `lagSmoothing(0)`. The hold's fill, spin and needle are short `requestAnimationFrame` loops in the plain layer, so they work without the CDN, and nothing runs between holds. GSAP takes the needle only for the load kick and the hover twitch, and a hold kills those tweens. The section has no menu or dialog, so Lenis never stops; the hook is commented where an adapter would add `lenis.stop()` and `lenis.start()`. The load score plays once. The cleanup removes listeners and the ticker callback, destroys Lenis, kills the tweens, clears inline styles and releases every hidden state.
-
-| What | Technique | Trigger | Timing | Reduced motion |
-|---|---|---|---|---|
-| Studio name and VU meter | LD8 | Load, t=0 | opacity 0 to 1, y 6 to 0, .4s expo.out, stagger .08 | Static |
-| Form well | Panel clip | Load, t=.3 | clip-path inset(0 0 100% 0) to inset(0), .9s expo.out | Static |
-| H2, masked lines after the font loads (1s cap) | TX1 | Load, t=.15 | yPercent 110 to 0, 1s expo.out, stagger .08; masks padded .12em | Not split, visible |
-| Intro, masked lines running on from the H2 | TX1 | Load, t=.4 | yPercent 110 to 0, .8s expo.out, stagger .04 | Not split, visible |
-| Channels: each label and value in its own clip | Masked rise | Load, t=.55 | yPercent 100 to 0 inside clip-path inset(-100% 0 100% 0) to inset(0), .6s expo.out, stagger .03 | Static |
-| Meter calibration | Needle kick | Load, t=1.05 | To −3 VU .35s power2.out, back to the peg .9s elastic.out(1, .5) | Needle at rest |
-| Field rules | SC16 | ScrollTrigger batch `top 94%`, once (not before t=.75) | scaleX 0 to 1 from the left, .7s expo.out, stagger .05 | Static |
-| Send key, record ready | Flange draw, LED blink | ScrollTrigger `.send-row` `top 85%`, once | Flange stroke dashoffset 1 to 0, .8s expo.out; Rec LED blinks once to .35, .7s | Static |
-| Day rates | SC16 plus masked rise | ScrollTrigger `top 85%`, once | Rules scaleX 0 to 1, .9s expo.out, stagger .1; rows y 101% to 0 in their masks, .8s expo.out, .15s after their rule | Static |
-| Sticky aside | CSS sticky | 992px wide and 740px tall | top 48px | Same |
-| Hold to send (signature) | CD8 as a tape transport | Press and hold the send key on a valid form | Key sinks to .985 in .12s. Pack dashoffset C to 0 over 1s, ease none. Spokes and flange 540° × p² (power1.in). Header needle rest to 0 VU with the fill, and it stays there while sent. Label MI2 to "Keep holding" .35s | Hold, fill and needle kept; no spin, no sink |
-| Reel full | CD8 commit | Fill reaches 1 | Rec LED pops amber .25s; label MI2 "Keep holding" to "Recorded" .35s; form fades .25s; the tape-box label opens at the bottom of the well with clip-path inset(0 0 100% 0) to inset(0), .7s expo.out; its rules draw .6s, the column rule .5s, values rise .5s with .05s steps, format ticks draw .3s from .6s; focus moves to "Enquiry sent"; then the well's height tweens to the label's, .6s power3.inOut, while the page scrolls by the same curve | Instant swap, focus and scroll |
-| Released early | CD8 rewind | pointerup or pointercancel before full | Pack drains .25s power2.out; spokes run back to 0 on their own .4s power2.out; needle drops to rest .4s power2.out; label back to "Hold to send enquiry" | Pack drains; needle snaps to rest |
-| Invalid press | Validate first | pointerdown on an invalid form | Messages open .25s; the tap's click is swallowed; focus goes to the first bad field on release, and the page scrolls to it (Lenis 1.1s expo-out) | Instant |
-| Keyboard and submit path | CD8 keyboard | Enter, Space, Enter in a field, `.click()`, synthetic clicks | Fill, spin and needle in .35s, then the same commit | Fill kept, instant result |
-| Edit enquiry, Start a new enquiry | Reverse reveal plus HV4 and MI1 | Click | The well grows under the label .6s power3.inOut, the label's clip closes .45s power3.in, the form fades in .25s, the reel resets, the needle returns to rest .4s, focus to "Your name"; the fill enters from the pointer's side, .35s in and .25s out; press scale .96 | Instant swap; colour only |
-| Send key hover and focus | Flange, LED, meter twitch | Fine-pointer hover; focus-visible | Flange and rim brighten grille to chalk .2s; Rec LED arms at .35; edge to chalk; needle twitches to −18 VU .12s and settles .28s; focus adds the 3px ring | Flange, LED and ring kept; no twitch |
-| Text, date, number and textarea fields | MI4 armed rule (static labels) | Hover; focus | Hover: base rule grille to chalk .2s. Focus: a 3px chalk rule draws over it from the left, .3s power3.out, and the label turns chalk | Instant |
-| Field errors | MI4 | Press on an invalid form, submit, then blur and input once touched | Rule and message turn rec; message opens with grid rows 0fr to 1fr, .25s expo.out; never shakes; status line names every field | Instant |
-| Push-button caps (radios) | MI3 LED pop, MI1 | Hover; change; press; focus-visible | Hover previews the unlit LED at .35; checked: LED scale .6 to 1 with a back-out curve, .25s, edge chalk, label 600 (width reserved); press scale .96 .12s, release .4s overshoot; focus ring on the cap | No pop, no press scale |
-| Tape checkbox | MI4 tick | Change, hover, focus-visible | Tick path dashoffset 1 to 0, .3s power3.out; box edge chalk on hover and when checked; focus ring on the box; scroll-margin 96px so Tab brings it fully into view | Instant |
-| Rate rows | HV7 as a colour switch, MI2, SC16 rule, MI1 | Hover (fine), focus-visible; click | Other rows to grille .35s; this row's detail to chalk, a 2px chalk rule draws from the left .4s, price swaps to "Choose" .35s with the width reserved; on touch the detail ends "Tap to choose."; click sets the room, Lenis scrolls to "Which room?" 1.1s expo.out and focuses the checked cap; press scale .985 | Colour switch kept, instant swap, native scroll |
-| Email, phone and map links | HV2 | Hover, focus-visible | .07em underline in from the left, out to the right, .45s; resting 1px hairline; 3px ring on focus | Underline always shown; on touch always shown |

@@ -2,6 +2,8 @@
 
 The source of truth against recycling for the retro gamer / cyberpunk family: the Arcade series, series two, the four background-field designs and the About me series. Within this family every effect is used exactly once (the rule comes from [designs-x-personal-taste](https://github.com/xaviiromf/designs-x-personal-taste), where these designs were built; designs-x holds all of them). Before a design in this family is briefed, its effects are checked against this file; after it is accepted, its effects are added here.
 
+**Removed 2026-12-19:** `contact-privacy-helpdesk`, `crud-memory-card`, `faq-handheld-clinic`, `portfolio-security-researcher`, `features-magnet-keyboards`, `gallery-polycount-jam`, `about-vj-visualist` and `about-game-translator` were taken out of the collection. Their blocks stay below as history, but their grounds and effects are free to use again.
+
 How to read it: one block per design, one line per slot. The slots are the same for every design: **signature**, **pointer**, **scroll**, **load**, **button** (hover and press), **link**, **field**, **dialog**, **success**, and **other** for anything else the design owns. An effect is taken as an idea, not as a line of code: "cells that light under the pointer" is taken whether it is drawn in canvas, DOM or SVG, at any cell size.
 
 ## Grounds already used

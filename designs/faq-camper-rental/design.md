@@ -4,11 +4,12 @@ section: faq
 subject: The FAQ for Ripio Campers (fictional; "ripio" is Chilean for road gravel), a camper-van rental desk in Puerto Montt whose customers drive the Carretera Austral (Ruta 7) south to Villa O'Higgins.
 aesthetic: The desk's route card for Ruta 7. Overcast lichen grey, southern-beech ink, glacial-lake turquoise kept for water and ferries, and wild-fuchsia chilco for you and your van; one map-lettering sans with italic reserved for water.
 mode: light
+style: technical
 fonts:
   - Asap, variable ital 0-1, wdth 75-125, wght 400-800 (Google Fonts). The only family. H2 at wdth 118 / 780; group headings wdth 112 / 700; questions wdth 100 / 600; body and answers wdth 100 / 400; map labels, place lines and the stage button at wdth 87.5 / 600; italic 500 only for water (ferry legs, Lago General Carrera); trip-meter drums wdth 87.5 / 700 with tabular figures.
 js: Upgrades 22 plain question headings into independent APG disclosures with an Open all / Close all toggle; reads one reading position along a drawn Ruta 7 that inks the travelled road, marks the current stage and drives a van that chases it, with a four-drum trip meter read off the van's position; sends a labelled ghost pin to the place each answer is about on hover or focus and parks a quieter one on the last opened answer; glides stage links, sheet items and in-answer links to their target and moves focus, opens the phone stage sheet, copies the depot address with a fallback, and plays the GSAP and Lenis choreography with final states under reduced motion.
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [faq, accordion, disclosure, map, route, road-trip, camper-van, rental, travel, chile, patagonia, trip-meter, section-spy, sticky-rail, light, gsap, lenis, detailed]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [accordion, disclosure, map, route, road-trip, camper-van, rental, travel, chile, patagonia, trip-meter, section-spy, sticky-rail]
 use_when:
   - An FAQ for anything that happens along a route or a sequence of places (road trips, rail passes, ferries, hiking trails, cycling tours, delivery or moving routes), where each answer belongs somewhere on the way.
   - Questions fall into 4 to 8 stages with a natural order, and readers want to know where they are in the trip as well as what the rule is.
@@ -49,31 +50,6 @@ Further reasons it holds together:
 - **Disclosure semantics.** Headings upgraded to buttons by the script, `aria-expanded`, `aria-controls`, `inert` on closed panels, real-height `grid-template-rows` (no measuring), close faster than open, and focus moved by every anchor.
 - **Map proportions.** The map box keeps the 240 by 900 viewBox aspect; stop and label positions are percentages of that box, set from the same coordinates the road uses (`data-stops`). Change the road and the stops together.
 
-## Adapting
-
-1. **Another route.** Redraw `#road-map` in the 240 by 900 viewBox, keep the left `--lane` free for the pin label, keep `pathLength="1"`, and list the seven stop coordinates in `data-stops` (the stub start, the six stages' stops and the end of the road). Update `STOP_KM` in the script, the ferry or water `g.m-ferry` segments, the lake path, the map labels (`--x`, `--y` in viewBox units) and the strip's `data-sx` ferry positions (percent of the strip). Five to seven stages fit; the strip spaces stages evenly, so it needs no real distances.
-2. **Questions.** Give each question a `data-km`, a short `data-place` for the pin label (about 20 characters) and a full place line (`.ans-place`) that names a real point. Questions in the first group (before you leave) always sit on the stub. Keep answers at 50 to 110 words; the band and the 62ch column are built for that.
-3. **Groups.** Each group needs a `data-km-start` (the meter's reading for that stage), a `data-km-end`, an h3 id that matches its stage link, and a sentence-case place line. Each stage link needs a `data-short` label for the phone button; the button reserves the width of every short label.
-4. **Palette.** Change the six colour tokens; keep one colour for water, one for "you", and an untravelled/travelled pair with at least 3:1 against the ground.
-5. **Facts.** The km positions along Ruta 7 and the ferry durations are approximate and written with "about"; the company, prices, deposit, permit and policies are fictional. Verify before real use. The email uses the reserved `.example` domain on purpose.
-
-| Token | Role |
-|---|---|
-| `--lichen` | Page ground, strip background, gaps behind ferry dashes, halos round dots and van |
-| `--paper` | Open-answer band, sheet, drum numerals, text on dark fills |
-| `--lenga` | Text, travelled road, drum faces, primary button, group rules, icon fill |
-| `--moss` | Secondary text, untravelled road, stop dots, row rules, meter bezel |
-| `--lake` | Water only: ferry legs, the lake, italic water labels, in-answer links |
-| `--chilco` | You: van, current stage, ghost pin, row sweep, focus ring |
-| `--shade` | Drum curvature and bezel recess |
-| `--font` | Asap, the only family |
-| `--t-xs` to `--t-xl`, `--t-odo` | xs 14px (km lines, land labels, pin label), sm 15px (stage names, water labels, place lines), base 17px, md 21px (questions), lg 26.4px (stage headings), xl fluid 40px to 64px (H2); drum 20px, 32px from 992px |
-| `--lh-body`, `--lh-q`, `--lh-h2`, `--measure` | Leading for answers, questions and the H2; 62ch answer measure |
-| `--s-1` to `--s-9`, `--gutter` | 4-based spacing; gutter 16px, 32px from 768px |
-| `--r-pill`, `--r-sheet`, `--r-band`, `--r-drum` | Radii by hierarchy: buttons, phone sheet, open band, drums |
-| `--rail-w`, `--lane`, `--map-h`, `--strip-h`, `--dot` | Rail column (344px), the lane left of the road for the pin label (104px), map height (clamp 520px to 760px, 70svh), phone strip height, stop dot size |
-| `--ease-*`, `--dur-*` | CSS-driven motion: accordion, sweeps, fills, press and release, label swaps |
-
 ## Motion
 
 Lenis runs on GSAP's ticker (`autoRaf: false`, `lagSmoothing(0)`) and feeds `ScrollTrigger.update`, inside a `gsap.matchMedia` branch for `prefers-reduced-motion: no-preference` whose cleanup removes the tick, restores `lagSmoothing(500, 33)` and destroys Lenis. The same branch, in both modes, creates the one ScrollTrigger (start 0, end max) that feeds the reading position. A second `matchMedia` branch on the 992px breakpoint drops any sheet state when the nav moves between map and sheet. The disclosures, reading position, van, meter, pin and anchors are bound once outside those branches because they work in both motion modes; they read `prefers-reduced-motion` and `(hover: hover) and (pointer: fine)` at event time. Hidden starting states exist only under `html.js` and only for what the load timeline animates; questions are readable from first paint. Lenis is stopped while the phone sheet is open. Only transform, opacity, clip-path, stroke dashes and the catalogue's `grid-template-rows` accordion animate; the native cursor is never hidden. Technique ids refer to `research/motion-techniques.md`.
@@ -108,3 +84,28 @@ Lenis runs on GSAP's ticker (`autoRaf: false`, `lagSmoothing(0)`) and feeds `Scr
 Touch keeps native scrolling (Lenis `syncTouch` off). Every hover has a keyboard and touch equivalent: focus-visible shows the row sweep and moves the ghost pin, a tap opens the answer (which moves the pin), buttons fill on `:active`, and every group heading and open answer prints its place in text.
 
 **Retiming or removing.** CSS-driven timings are the `--dur-*` and `--ease-*` tokens. The load timeline lives in `intro()` (`T0` and `DRAW` for the road, the title at .15, the meter at .8, the van at 1.1). The van drive and chase are `driveTo()`; the meter follows from `drawVan()`; the reading position is `readR()` and `update()`; the ghost pin is `renderGhost()`. To remove the load sequence, delete the `intro()` call (the page then starts in its final state). To make the van jump but keep it, give `driveTo()` its reduced-motion branch unconditionally. To stop the ink scrub, make `update()` use `cur` instead of `r` in both modes; the ink, van and meter then rest on the current stop. Without the CDN the page falls back to every answer open.
+
+## Adapting
+
+1. **Another route.** Redraw `#road-map` in the 240 by 900 viewBox, keep the left `--lane` free for the pin label, keep `pathLength="1"`, and list the seven stop coordinates in `data-stops` (the stub start, the six stages' stops and the end of the road). Update `STOP_KM` in the script, the ferry or water `g.m-ferry` segments, the lake path, the map labels (`--x`, `--y` in viewBox units) and the strip's `data-sx` ferry positions (percent of the strip). Five to seven stages fit; the strip spaces stages evenly, so it needs no real distances.
+2. **Questions.** Give each question a `data-km`, a short `data-place` for the pin label (about 20 characters) and a full place line (`.ans-place`) that names a real point. Questions in the first group (before you leave) always sit on the stub. Keep answers at 50 to 110 words; the band and the 62ch column are built for that.
+3. **Groups.** Each group needs a `data-km-start` (the meter's reading for that stage), a `data-km-end`, an h3 id that matches its stage link, and a sentence-case place line. Each stage link needs a `data-short` label for the phone button; the button reserves the width of every short label.
+4. **Palette.** Change the six colour tokens; keep one colour for water, one for "you", and an untravelled/travelled pair with at least 3:1 against the ground.
+5. **Facts.** The km positions along Ruta 7 and the ferry durations are approximate and written with "about"; the company, prices, deposit, permit and policies are fictional. Verify before real use. The email uses the reserved `.example` domain on purpose.
+
+| Token | Role |
+|---|---|
+| `--lichen` | Page ground, strip background, gaps behind ferry dashes, halos round dots and van |
+| `--paper` | Open-answer band, sheet, drum numerals, text on dark fills |
+| `--lenga` | Text, travelled road, drum faces, primary button, group rules, icon fill |
+| `--moss` | Secondary text, untravelled road, stop dots, row rules, meter bezel |
+| `--lake` | Water only: ferry legs, the lake, italic water labels, in-answer links |
+| `--chilco` | You: van, current stage, ghost pin, row sweep, focus ring |
+| `--shade` | Drum curvature and bezel recess |
+| `--font` | Asap, the only family |
+| `--t-xs` to `--t-xl`, `--t-odo` | xs 14px (km lines, land labels, pin label), sm 15px (stage names, water labels, place lines), base 17px, md 21px (questions), lg 26.4px (stage headings), xl fluid 40px to 64px (H2); drum 20px, 32px from 992px |
+| `--lh-body`, `--lh-q`, `--lh-h2`, `--measure` | Leading for answers, questions and the H2; 62ch answer measure |
+| `--s-1` to `--s-9`, `--gutter` | 4-based spacing; gutter 16px, 32px from 768px |
+| `--r-pill`, `--r-sheet`, `--r-band`, `--r-drum` | Radii by hierarchy: buttons, phone sheet, open band, drums |
+| `--rail-w`, `--lane`, `--map-h`, `--strip-h`, `--dot` | Rail column (344px), the lane left of the road for the pin label (104px), map height (clamp 520px to 760px, 70svh), phone strip height, stop dot size |
+| `--ease-*`, `--dur-*` | CSS-driven motion: accordion, sweeps, fills, press and release, label swaps |

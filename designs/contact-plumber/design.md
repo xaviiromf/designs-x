@@ -4,11 +4,12 @@ section: contact
 subject: The contact block of Brunton & Hay, a fictional two-van plumbing and heating firm in Leith, Edinburgh, covering EH1 to EH17.
 aesthetic: Van-door signwriting on porcelain. White Gabarito lettered on one solid cold-tap blue panel, a plain white form beside it, and hot-tap red kept only for "act now". The colours follow the trade's hot and cold tap code.
 mode: light
+style: bold
 fonts:
   - Gabarito 400, 500, 700, 800 (Google Fonts), the only family
 js: Validates the call-out form per field (on blur once touched, live once in error, all on submit), swaps the under-sink joint drawing to the chosen urgency, opens the emergency panel for "Now" (CSS :has with a class fallback), and replaces the form in place with a call-back confirmation whose time is computed from the local clock. Nothing is sent. runSelfTest() runs on #selftest.
 libraries: []
-tags: [contact, form, validation, call-back, plumbing, local-business, joint, inline-svg, emergency, light]
+tags: [form, validation, call-back, plumbing, local-business, joint, inline-svg, emergency]
 use_when:
   - A local trade or emergency service (plumber, electrician, locksmith, glazier, boiler engineer) where some people need the phone right now and others can wait for a call-back.
   - The enquiry has a real severity scale and the answer changes what the person should do next.

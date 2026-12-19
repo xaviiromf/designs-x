@@ -4,11 +4,12 @@ section: nav
 subject: The site header and section navigation for Tarrant & Hope, a fictional builder of three strip-planked cedar sailing yachts a year on North Quay, Penryn, Cornwall, shown over a one-page site with the boats, the build stages, refit, the yard and a commission form.
 aesthetic: The mould-loft floor where a hull is first drawn full size. Pale painted floor, loftsman's pencil, a spruce fairing batten and lead "ducks" that hold it, with one lofting ink for everything you can act on. Set in Spline Sans only.
 mode: light
+style: technical
 fonts:
   - Spline Sans, variable wght 300-700 (Google Fonts). The only family. H1 600 at -0.03em and 1.02 leading (the heaviest level), H2 and H3 600, nav and buttons 500 at 15px with +0.01em, body 400 at 17px/1.55, spec values 500 with tabular figures (the font has tnum).
 js: Keeps one current section from an IntersectionObserver and moves a lead duck along the header's spruce batten to that link (or to a hovered or focused one), bending the batten under it with a transform-only affine matrix, holding the move while the header is hidden and playing it when the bar comes back; lets a mouse in the header (but not over a link) bow the batten by up to 3px; scrubs the bar into a centred pill over the first 200px; hides the header on downward scroll below the hero and brings it back on scroll up, focus or a mouse at the top edge; grows the pill into a mobile menu panel with a vertical batten, stopping Lenis while it is open; glides in-page links with Lenis and moves focus to the target heading; validates the commission form in place and shows an honest result with a way back. A self-check runs at #selftest.
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [nav, header, sticky, hide-on-scroll, pill, section-spy, sliding-indicator, mobile-menu, boatbuilder, yacht, lofting, light, gsap, lenis, form]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [header, sticky, hide-on-scroll, pill, section-spy, sliding-indicator, mobile-menu, boatbuilder, yacht, lofting, form]
 use_when:
   - A one-page or long-scroll site with four to six real sections, where showing which section you are in helps (a maker, a yard, a studio, a venue).
   - The brand has a physical tool that marks a position along a line (a batten and weights, a slide rule cursor, a bookmark ribbon, a tide gauge), so the current-section indicator can be that tool.

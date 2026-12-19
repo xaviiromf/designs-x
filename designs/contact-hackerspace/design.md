@@ -4,13 +4,13 @@ section: contact
 subject: Molo 4, a member-run hackerspace in the former pilot station at the end of Pier 4 in Trieste, open to visitors every Tuesday from 19:00 and hard to find. People come here to find the door, to see how to reach the members (email, Matrix, Mastodon, a phone that is sometimes answered) and to write ahead about what they are bringing.
 aesthetic: A night watch on a pier. Everything sits in the oxblood of a red working light. On the right a round pixel radar of the harbour, 161 chart pixels across, pings instead of sweeping. Thin amber rings step outward and the door, the tram stop, the bike racks and the visitor light up as the ring crosses them, each in its own hue, then fade in three steps.
 mode: dark
-family: retro
+style: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, always at ELSH 2 and ELGR 1 so the modules are square. Used for the H2 at 700, the range numeral and the north mark on the chart, and the five step numerals in the directions dialog.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body, 600 for buttons, h3, labels and links, 700 for names on the chart, with tabular-nums wherever distances, bearings and dates appear.
 js: Draws three low-resolution charts of one harbour from a single set of coordinates in metres, sends stepped ping rings from the pointer, a tap, a focused blip or the door, switches the chart's range as the copy scrolls, uncovers the chart with the first ping at load, validates the message form and puts the visitor on the chart as a blip (nothing is sent).
-libraries: [GSAP 3.15 (ScrollTrigger), Lenis 1.3.26]
-tags: [contact, hackerspace, map, radar, canvas, pixel, directions, form, dialog, sticky, scroll, dark, gsap, lenis]
+libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
+tags: [hackerspace, map, radar, canvas, pixel, directions, form, dialog, sticky, scroll]
 use_when:
   - A place that is hard to find, where the way to the door matters as much as the address and can be told at two or three scales (the town, the block, the last 100 metres).
   - A contact section with several real channels that are answered at different times, plus a short message form, for a club, studio, workshop or venue.
