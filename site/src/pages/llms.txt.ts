@@ -24,7 +24,7 @@ export const GET: APIRoute = async () => {
     out.push('', `## ${SECTION_NAMES[s]}`, '');
     for (const d of items) {
       const u = urls(d);
-      out.push(`- [${d.data.title}](${u.html}): ${sentence(d.data.subject)} ${cap(sentence(d.data.aesthetic))} ${cap(d.data.mode)} mode. ${RUNTIME[runtime(d)](d.data.libraries)} Notes: ${u.notes}`);
+      out.push(`- [${d.data.title}](${u.html}): ${sentence(d.data.subject)} ${cap(sentence(d.data.aesthetic))} ${cap(d.data.mode)} mode.${d.data.family ? ` Family: ${d.data.family}.` : ''} ${RUNTIME[runtime(d)](d.data.libraries)} Notes: ${u.notes}`);
     }
   }
   return new Response(out.join('\n') + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

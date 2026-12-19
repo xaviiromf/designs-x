@@ -4,6 +4,7 @@ section: testimonials
 subject: Capsule Club, a fictional monthly subscription from a three-person studio in Nagoya that posts one capsule a month (a small pixel-creature figure by an independent artist, a sticker and the artist's card), in three series named Pond, Attic and Rooftop. Nine subscribers say what they did with the figures, what went wrong and how it was fixed, and who they give it to.
 aesthetic: "A generic coin-operated capsule machine drawn in whole pixels on electric violet: a glass dome holding a staggered pile of 24 two-tone capsules, a brass crank with four detents, a chute and a tray. Every quote is a milk paper slip printed in violet ink between the two stepped halves of its capsule, from the card at the top to the list and the form."
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable). Display only, at ELSH 2 and ELGR 1 so its modules are square tiles. Used for the H2 at weight 700 and nothing else.
   - Host Grotesk (Google Fonts, variable 300-800). Everything else, 17px body, 13px minimum, with tabular figures in the facts, the counter and the meta lines.

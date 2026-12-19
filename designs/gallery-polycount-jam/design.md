@@ -4,6 +4,7 @@ section: gallery
 subject: Kolmio Jam 2026, a 72-hour online game jam on the theme Low tide, hosted by Kantti, the game-dev meetup at Metso library in Tampere, where every model had to stay under 300 triangles; the gallery shows its twelve finished entries with a genre filter, three orders, a title or maker search, a detail dialog per entry and a play-later list.
 aesthetic: An untextured PS1-era scene drawn at a quarter of the screen's resolution. A chartreuse triangle mesh flat-shaded in exactly four tones, stepped edges with no anti-aliasing, each entry's genre hue tinting the facets under its card, budget yellow for triangle counts and a display face built from square modules.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, at ELSH 2 and ELGR 1 so its modules are square tiles. The H2 at 800, card titles and the dialog title at 700 to 800, the rank chips at 700.
   - Host Grotesk (Google Fonts, variable 300-800). Everything else, body at 400, labels, buttons and genre tags at 600 to 650, tabular figures for triangle counts.

@@ -4,6 +4,7 @@ section: contact
 subject: Molo 4, a member-run hackerspace in the former pilot station at the end of Pier 4 in Trieste, open to visitors every Tuesday from 19:00 and hard to find. People come here to find the door, to see how to reach the members (email, Matrix, Mastodon, a phone that is sometimes answered) and to write ahead about what they are bringing.
 aesthetic: A night watch on a pier. Everything sits in the oxblood of a red working light. On the right a round pixel radar of the harbour, 161 chart pixels across, pings instead of sweeping. Thin amber rings step outward and the door, the tram stop, the bike racks and the visitor light up as the ring crosses them, each in its own hue, then fade in three steps.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, always at ELSH 2 and ELGR 1 so the modules are square. Used for the H2 at 700, the range numeral and the north mark on the chart, and the five step numerals in the directions dialog.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body, 600 for buttons, h3, labels and links, 700 for names on the chart, with tabular-nums wherever distances, bearings and dates appear.

@@ -4,6 +4,7 @@ section: portfolio
 subject: The portfolio of Mirela Dvořák, a fictional chiptune composer and sound designer in Brno who releases music as bitlark. She writes four-channel tracker music (two pulse channels, a triangle bass, a noise channel) for indie games, and game developers come to hear the range, see how much she has shipped and commission a soundtrack.
 aesthetic: A music tracker on an aubergine screen. A dark well of 32 rows by four channel columns, beat rows a tone lighter, a white-hot pink playhead bar under which the notes become blocks of their channel's hue (yellow, cyan, mint, coral), stepped level meters, buttons whose top edge is a pulse wave, and a form laid out as a short pattern.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, always at ELSH 2 and ELGR 1 so the modules are square. Used at 700 for the H2, the track sheet's title, the row number in the pattern's readout and the year total in the output chart.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body, 500 for pattern cells and links, 600 for buttons, labels and h3, with tabular-nums in the pattern, the tables, the charts and the form's row numbers.

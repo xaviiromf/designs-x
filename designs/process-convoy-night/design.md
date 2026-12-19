@@ -4,6 +4,7 @@ section: process
 subject: Halfway Station, a fictional flight club of about sixty pilots who fly a cargo convoy together every Friday at 21:00 CET in the space-trading simulator Longhaul, explaining the night in five steps (Muster, Plot, Jump, Dock, Debrief) to someone thinking of joining, with a sign-up for the next Friday.
 aesthetic: Deep space as a chosen petrol blue. A low-resolution viewport of pixel stars and nine small ships in three wing colours sits beside five numbered steps; changing step stretches every star into a thin streak and cuts to another star system. Stepped corners, hard cuts, one signal green for "go".
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, always at ELSH 2 and ELGR 1 so the modules are square. Used at 700 for the H2, the five step numerals, the dialog title and the rule numbers.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body, 500 for route labels and errors, 600 for step titles, chips, buttons, links, labels and the HUD, with tabular-nums on times, the HUD and the confirmation.

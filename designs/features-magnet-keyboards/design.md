@@ -4,6 +4,7 @@ section: features
 subject: Nordpol Keyworks, a two-person workshop on Skansen quay in Tromsø that hand-builds Hall-effect (magnetic-switch) keyboards for retro computers and arcade play, forty at a time. The Needle 64 (NOK 2,890) and the Lodestone Pad (NOK 1,640), six features, a spec sheet and a reservation for batch 7.
 aesthetic: Iron filings combed on a sheet of fjord-cyan card. Thousands of 7px pixel needles that can point only in eight directions, barely visible at rest; a north-pole coral and a south-pole lilac that appear only on needles a magnet is holding; six feature cards that are bar magnets bending the field around themselves.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable). Display only, at ELSH 2 and ELGR 1 so its modules are square. The H2 at 700, the card figures, the spec sheet title and the dialog titles.
   - Host Grotesk (Google Fonts, variable 300-800). Everything else, body at 400, h3 at 650, buttons, labels and table headers at 600; tabular figures in the figures, table and prices.

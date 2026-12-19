@@ -4,6 +4,7 @@ section: features
 subject: Moth-1, an open-hardware cyberdeck kit (a pocket Linux computer you solder yourself) by Dusklight Labs, a two-person workshop in Tallinn, sold as six modules for EUR 289 with a reservation form.
 aesthetic: A solder-masked circuit board seen through a falling-block game. Solder-mask green ground, a seeded network of copper traces, silkscreen-white text, gold for everything you touch, and five module hues that appear only as pixel blocks, chips and LEDs.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, set at ELSH 2 and ELGR 1 so the modules are square. Used for the H2 at 700, the well's status line and the deck's display at 600, and the build numbers in the chips at 700.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything you read, at 400 for body, 600 for buttons, h3, chips and dl terms, tabular-nums for specs, facts and the bill of materials.

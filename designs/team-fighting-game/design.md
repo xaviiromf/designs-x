@@ -4,6 +4,7 @@ section: team
 subject: Kestrel Row, a fighting-game team from Valparaíso with six players, one coach and one analyst, introducing its eight people, showing five sets from 2026 and taking requests for a coaching set.
 aesthetic: An arcade character-select screen on a wine-dark cabinet. Eight procedural pixel portraits in a 4x2 grid, a red player-one cursor, a red-against-blue versus band, lime health bars and yellow round calls, set in a display face built from square modules.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, set at ELSH 2 and ELGR 1 so the modules are square. Used for the H2 at 700, the selected handle, the set scores and "Set requested" at 800, and the diegetic calls (SET 1, GO, VS, the versus names) at 800 to 900.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything you read, at 400 for body and 600 for buttons, h3, slot names, links and definition values, with tabular-nums for scores, years and dates.

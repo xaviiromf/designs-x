@@ -4,6 +4,7 @@ section: hero
 subject: "Rodel, a downhill toboggan game by Hangwind, a three-person studio in a former ski-rental shop in Innsbruck: out Thursday 4 February 2027 on Windows, Linux and Steam Deck for EUR 12, asking players to wishlist it on Steam and watch the 1:32 trailer, with one release-day email as the fallback."
 aesthetic: "A contour map printed the wrong way round: the paper is the ochre of contour ink. Stepped 2px isolines in five muted altitude bands, one glacier-cyan line for the run and nothing else, the name standing on a terrace as nested contour rings, and the copy on frozen tarns where no line crosses."
 mode: dark
+family: retro
 fonts:
   - "Handjet (Google Fonts, variable). Display only, at ELSH 2 and ELGR 1 so its modules are square tiles. The name at 800 (sampled by the canvas into the height field) and the dialog heading at 700."
   - "Host Grotesk (Google Fonts, variable 300-800). Everything else: tagline at 500, body at 400, buttons and labels at 600, h3 at 650, tabular figures in the facts, the readout and the shot list."

@@ -4,6 +4,7 @@ section: hero            # hero | features | pricing | testimonials | process | 
 subject: One sentence naming the concrete product or organisation this was designed for.
 aesthetic: A few words naming the visual direction and where it comes from.
 mode: light              # light | dark
+family: retro            # optional; only for a design in a shared aesthetic family (retro: the retro gamer / cyberpunk family in research/effects-ledger.md). Omit otherwise.
 fonts:
   - Family name (source, e.g. Google Fonts)
 js: none                 # none, or one sentence saying what the script does

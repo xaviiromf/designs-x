@@ -4,6 +4,7 @@ section: gallery
 subject: Rasterline, a demoparty held every Easter in Bergen, showing the twelve podium entries of its 2026 competitions (64k intro, 4k intro, Oldschool demo, Pixel graphics, Tracked music, Wild) with a filter by competition, a detail dialog for each entry and the entry rules for 2027.
 aesthetic: An 8-bit home-computer display. A thick blue-violet border area around an opaque screen, copper bars that live in the border and show through the letters of the headline, seven bright hues that each mean a competition, a display face built from square modules and stills drawn as indexed pixels.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, set at ELSH 2 and ELGR 1 so the modules are square. The H2 at 800, the greetings scroller and the dialog's entry title at 700, the place numeral on each tile at 700.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything you read, at 400 for body and 600 for buttons, chips, links, h3, tile titles, tags and dl terms, with tabular-nums for byte sizes, counts and rule figures.

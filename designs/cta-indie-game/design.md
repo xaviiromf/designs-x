@@ -4,6 +4,7 @@ section: cta
 subject: Noctiluca, a night-harbour puzzle game by Lowwater, a two-person studio in Hobart, asking players to wishlist it on Steam and play the free demo (Bay One) tonight, with a launch-day email as the fallback.
 aesthetic: A harbour at night drawn on the game's own board. Deep harbour-navy water dotted with a 12px lattice of dormant plankton, blue sparks that exist only where something moves, one boat-lamp yellow for the wishlist button, and a display face whose letters are built from square modules.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, set at ELSH 2 and ELGR 1 so the modules are square tiles. Used for the H2 at 700 and as the source for the dormant NOCTILUCA wordmark at 800.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body, 600 for buttons, h3 and dl terms, tabular-nums so the figures in the demo facts and store sizes line up.

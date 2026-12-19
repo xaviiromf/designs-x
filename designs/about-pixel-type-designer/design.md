@@ -4,6 +4,7 @@ section: about
 subject: Ansel Okafor, a fictional type designer in Ghent who draws bitmap typefaces for games, handheld devices and small displays; his page lets the visitor edit his letters, test his three typefaces, read how one letter changed over five chapters of his working life, and commission a typeface.
 aesthetic: "A drafting table at night: deep navy paper with a darker well and a raised plate, bone text, and ten print colours with one job each: brass for what you press, burgundy for ink, royal green for guides, five muted chapter hues, three chart hues. Everything sits on an 11px character grid."
 mode: dark
+family: retro
 fonts:
   - "Departure Mono (pinned npm package @proj-airi/font-departure-mono@0.17.0 on jsDelivr, SIL Open Font License). The only family: display at 44, 66 or 88px, h3 at 33px, lede 22px, body 16.5px, small 13.75px, always weight 400. Emphasis is colour, inversion, size and position. Its measured metrics (cap 0.73, x-height 0.55, descender 0.19, ascent 1.0, descent 0.27 em) place every guide line on the page."
 js: "Runs a glyph editor that resets Ansel's own bitmap letters and re-sets a specimen with them, three bitmap typefaces drawn from data in canvas, a calendar chart, a type tester with a character map, a commission form with an in-page proof, a colophon dialog, a pushable pixel wordmark and a page-position size scale, plus the proofing load sequence and a pinned five-draft scene."

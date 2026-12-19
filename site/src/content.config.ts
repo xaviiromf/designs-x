@@ -16,6 +16,7 @@ const designs = defineCollection({
     subject: z.string(),
     aesthetic: z.string(),
     mode: z.enum(['light', 'dark']),
+    family: z.enum(['retro']).optional(),
     fonts: z.array(z.string()),
     js: z.string(),
     libraries: z.array(z.string()).default([]),

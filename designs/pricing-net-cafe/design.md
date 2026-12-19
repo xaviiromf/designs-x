@@ -4,6 +4,7 @@ section: pricing
 subject: Afterimage, a 24-hour net cafe (PC bang) with 96 seats in Seomyeon, Busan, showing three ways to pay (by the hour, the night pack, the 30-hour card) across three booth types, with a dialog that holds a seat.
 aesthetic: A smoked room full of tubes. A brown-black ground, three plan panels drawn as monitors with stepped corners and a faint scanline mask, amber phosphor prices in a square-module pixel face, and pink and cyan colour ghosts that separate from the text only while something moves.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, set at ELSH 2 and ELGR 1 so the modules are square. Used for the H2 at 700, the plan names at 600, the prices at 700 and the seat code on the receipt at 700.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything you read, at 400 for body and 600 for buttons, segments, units and terms, with tabular figures.

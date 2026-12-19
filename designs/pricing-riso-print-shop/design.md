@@ -4,6 +4,7 @@ section: pricing
 subject: Doppeltrommel, a two-drum risograph print shop in Leipzig-Plagwitz that prints fanzines, instruction manuals, maps and box inserts for homebrew cartridges, pricing runs by the number of colours (one, two, or three with overprint) and the size of the run (50 to 500 copies), with a dialog that books a run.
 aesthetic: A raspberry wall printed over with a 45-degree halftone screen of pixel-round dots. Two riso inks, aqua and yellow, and the flat green they make where one is printed over the other; three dark plates for the runs; Handjet numerals and prices, Host Grotesk for the rest.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, at ELSH 2 and ELGR 1 so the modules are square. The H2 at 700, the run numerals at 800, the prices and the job number at 700.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, 400 for body, 600 to 650 for headings, buttons and labels, tabular figures in the price ladders and the total.

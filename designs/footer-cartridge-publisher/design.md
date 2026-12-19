@@ -4,6 +4,7 @@ section: footer
 subject: "The site footer of Dust Jacket, a four-person publisher in Porto that makes and sells new games on cartridge for old consoles: nine titles on three hardware lines (8-bit, 16-bit, handheld), a makers' programme, a shop that ships worldwide, a signup for release emails, socials and the legal row."
 aesthetic: "Dust on a shelf at dusk. A dusty-mauve ground, a darker well for the name, the name itself made of about 4,500 flat dust specks that a breath blows away and that walk home in whole pixels, column titles stuck on like paper labels, buttons that are cartridges seated in a slot with gold contact fingers, and three hardware-line hues used only where a line is named."
 mode: dark
+family: retro
 fonts:
   - "Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, at ELSH 2 and ELGR 1 so its modules are square: the stub's h2 at 700, and the source the DUST JACKET wordmark is sampled from at 800 (also its text fallback)."
   - "Host Grotesk (Google Fonts, variable wght 300-800). Everything else: body at 400, links and titles at 500, labels, chips, buttons and column plates at 600-700, tabular figures in prices, dates and the shipping table."

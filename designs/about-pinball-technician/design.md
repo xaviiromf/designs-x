@@ -4,6 +4,7 @@ section: about
 subject: "The personal front end of Marisol Vega, a fictional pinball and arcade technician in Guadalajara who repairs electromechanical and early solid-state machines for collectors, bars and one museum, travels with a tool roll and a multimeter, and runs a monthly repair night for beginners."
 aesthetic: "A backglass painted hot magenta. Wells of darker magenta hold a low-resolution playfield, amber score displays and a chart of lamps; eleven lamp hues each light one kind of thing; everything is set in one pixel monospace and moves in hard cuts on a clock."
 mode: dark
+family: retro
 fonts:
   - "Departure Mono (pinned jsDelivr package @proj-airi/font-departure-mono@0.17.0, SIL Open Font License). The only family, one weight, on its 11px grid: 13.75px small, 16.5px body, 22px lede, 33px headings and score displays, 44/55/66px for the headline and the five-digit display, 88px (110px from 1024px) for the initial on the spinner. Falls back to the system monospace."
 js: "Runs a fixed 30 fps pinball simulation the pointer leans and a click flips, rolls a ball along a fixed path through five drop targets as a pinned scene is scrolled, draws a lamp chart from DATA and contact links from CONTACT, drives a spinner toy, a lamp-matrix wordmark, bonus lamps, the enquiry form with its match-number confirmation and the tool-roll dialog; every flow also works with the libraries blocked."

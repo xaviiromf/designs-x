@@ -4,6 +4,7 @@ section: crud
 subject: "Continue?, a retro game bar in Kazimierz, Kraków, keeps its regulars' saved games on one 15-block house memory card. Bar staff use this screen to see what is on the card, add a save for a new regular, update one after a session, and delete saves when the card is full."
 aesthetic: A memory card drawn as a physical object in gunmetal slate plastic. A paper label strip with the bar's name in square Handjet modules, a red access light, and a 5x3 map of chunky blocks, each in its game's hue with an 8x8 identicon generated from the player tag. Hard stepped corners, raster-row writing, two-frame sprites.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, always ELSH 2 and ELGR 1 so the modules are square tiles. Used for the h2 at 700 and for the "Continue?" wordmark on the card's paper label and on the card back.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body and 600 for buttons, headings, terms and figures, with tabular-nums in the table, the totals, the block numbers, the status line and the form.

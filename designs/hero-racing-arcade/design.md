@@ -4,6 +4,7 @@ section: hero
 subject: "Late Apex, a racing arcade in Turin with eight linked sit-down cabinets, asking visitors to book a seat for Thursday league night (heats of eight every 20 minutes from 19:00 to 23:00, EUR 6 a heat) and letting them see last week's standings."
 aesthetic: "Retro arcade racer at dusk. A night-highway blue ground, a low-resolution raster road with tangerine rumble strips and a yellow centre line, a banded magenta and tangerine sun behind a city skyline, cyan roadside lamps, and a display face built from square modules."
 mode: dark
+family: retro
 fonts:
   - "Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, at ELSH 2 and ELGR 1 so the modules are square: the H2 at 700, the HUD at 500 and 700, the GO call at 800, the position numerals on the pit board."
   - "Host Grotesk (Google Fonts, variable wght 300-800). Everything you read: 400 for body, 600 for buttons, h3, terms and links, tabular-nums for lap times and heat times."

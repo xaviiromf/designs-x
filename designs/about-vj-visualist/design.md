@@ -4,6 +4,7 @@ section: about
 subject: "Nia Adeyemi-Koch, a fictional VJ born in Lagos and based in Leipzig, who plays generative pixel visuals at club nights and festivals from two laptops, a video mixer and a pad bank. The page is her whole personal front end: who she is, what she plays this season, how she got here, her nights by year, her pad bank, her kit, a booking form with a rider, and a wordmark visitors paint."
 aesthetic: "A vivid ultramarine wall, the colour of a projector beam on an empty club wall, with ten saturated layer hues from her rig. Everything is set in one pixel monospace on an 11px grid: stepped rectangles, LED cells, step grids, 1-bit patterns, hard cuts."
 mode: dark
+family: retro
 fonts:
   - "Departure Mono (pinned npm package @proj-airi/font-departure-mono@0.17.0 on jsDelivr, SIL Open Font License). The only family, Regular only: the 44, 55 or 66px headline, the 33px part headings, 22px ledes and h4s, 16.5px body, 13.75px labels, 11px decorative marks. Emphasis comes from colour, inversion, size and position, never weight."
 js: "Runs a low-resolution feedback tunnel aimed by the pointer, a test-card load and a registration headline, a pinned 16-step set list scrubbed by scroll, a page-wide crossfader, an LED meter with a peak-hold cap, a 16-pad bank that layers dithered 1-bit patterns, a paintable NIA wordmark, a validated booking form with an encore, and a rider dialog that switches on as a video wall."

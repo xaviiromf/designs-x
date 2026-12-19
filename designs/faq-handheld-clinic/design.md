@@ -4,6 +4,7 @@ section: faq
 subject: The FAQ of Greyscale, a fictional mail-in repair clinic in Leeds run by two technicians, who diagnose, quote, repair and post back handheld consoles from the 1990s and 2000s. Fourteen questions grouped by fault (screen, buttons, power, sound), a search, fault filters, a packing checklist and an ask-the-bench form.
 aesthetic: "An unlit reflective LCD on a workbench: olive-drab ground, four tones of one olive hue for every surface, a 96 x 86 pixel test screen in a plain bezel with a ridged contrast wheel, and one ordered-dither threshold through which everything appears."
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, set at ELSH 2 and ELGR 1 so its modules are square like the screen's pixels. Used for the H2 at 700 and the step numerals of the packing list.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body and answers, 600 for questions, keys, labels and headings, with tabular figures in the counts, prices and readout.

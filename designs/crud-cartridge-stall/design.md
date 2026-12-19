@@ -4,6 +4,7 @@ section: crud
 subject: "Lot 14, a two-person second-hand video game stall at the Sunday flea market in Bologna: the stock book where Ilaria and Teo add an item when they buy it, update it when they test or reprice it, and delete it when it sells."
 aesthetic: A rust awning in the afternoon. A crate seen from above, ten compartments wide, packed with flat pixel tiles in four kind hues; paper price tags on twine; price-sticker yellow for money and only money; Handjet for the headline and the totals.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable). Display only, at ELSH 2 and ELGR 1 so its modules are square tiles. The H2 at 700 and the four totals figures at 700.
   - Host Grotesk (Google Fonts, variable 300-800). Everything else, body at 400, labels and buttons at 600 to 650, tabular figures in the table, tags, badges, readings and the status line.

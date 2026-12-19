@@ -4,6 +4,7 @@ section: nav
 subject: "Static Harbour 87.9, a community radio station in Marseille that began in 1987 as a pirate transmitter on a trawler and now broadcasts chiptune, city pop and late-night talk from a shipping container. The site navigation is its tuner: six destinations sit at frequencies on the dial."
 aesthetic: "The back-lit scale of an old receiver, switched off: tarnished brass ground, a darker brass window, a lighter brass scale plate with ivory numerals and ticks, one hot-orange needle, a red on-air lamp, and three programme hues used only for programme kinds."
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable). Display only, always at ELSH 2 and ELGR 1 so the modules are square. The station's name (the first h2), section h2s, the scale numerals, the frequency readout, phone frequencies and the dialog titles.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, 400 for body, 600 for station names, buttons, labels and terms; tabular-nums on times, frequencies and figures.

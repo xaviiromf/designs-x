@@ -25,6 +25,28 @@ const groups = SECTIONS.map((s) => ({ section: s, name: SECTION_NAMES[s], items:
           {groups.map((g) => (
             <a href={`#${g.section}`} data-filter={g.section}>{g.name} <span class="n">{g.items.length}</span></a>
           ))}
+          <details class="facets" hidden>
+            <summary>Filter <span class="n"></span></summary>
+            <form class="panel" aria-label="Filter designs">
+              <fieldset><legend>Family</legend>
+                <label><input type="radio" name="family" value="" checked /> Any</label>
+                <label><input type="radio" name="family" value="retro" /> Retro gamer</label>
+                <label><input type="radio" name="family" value="none" /> Everything else</label>
+              </fieldset>
+              <fieldset><legend>Mode</legend>
+                <label><input type="radio" name="mode" value="" checked /> Any</label>
+                <label><input type="radio" name="mode" value="light" /> Light</label>
+                <label><input type="radio" name="mode" value="dark" /> Dark</label>
+              </fieldset>
+              <fieldset><legend>JavaScript</legend>
+                <label><input type="radio" name="runtime" value="" checked /> Any</label>
+                <label><input type="radio" name="runtime" value="none" /> None</label>
+                <label><input type="radio" name="runtime" value="vanilla" /> Plain JS</label>
+                <label><input type="radio" name="runtime" value="library" /> GSAP, Lenis or other libraries</label>
+              </fieldset>
+              <button type="reset">Clear filters</button>
+            </form>
+          </details>
           <p class="legend"><span class="js js-vanilla">uses javascript</span> plain JS <span class="js js-library">uses javascript</span> GSAP, Lenis or other libraries</p>
         </nav>
         {groups.map((g) => (
@@ -32,7 +54,7 @@ const groups = SECTIONS.map((s) => ({ section: s, name: SECTION_NAMES[s], items:
             <h3 id={`${g.section}-h`}>{g.name}</h3>
             <ul class="grid" role="list">
               {g.items.map((d) => (
-                <li class="item">
+                <li class="item" data-family={d.data.family ?? 'none'} data-mode={d.data.mode} data-runtime={runtime(d)}>
                   <a class="card" href={href(`d/${d.id}/`)}>
                     <span class="proof">
                       {hasPreview(d)
@@ -51,6 +73,7 @@ const groups = SECTIONS.map((s) => ({ section: s, name: SECTION_NAMES[s], items:
             </ul>
           </section>
         ))}
+        <p class="empty" id="no-match" hidden>No designs match these filters.</p>
       </>
     )}
   </section>
@@ -60,11 +83,32 @@ const groups = SECTIONS.map((s) => ({ section: s, name: SECTION_NAMES[s], items:
   // Progressive enhancement: without JS the section links jump to each group.
   const links = [...document.querySelectorAll<HTMLAnchorElement>('.filter a')];
   const groups = [...document.querySelectorAll<HTMLElement>('.group')];
-  const apply = (f: string) => {
+  const items = [...document.querySelectorAll<HTMLElement>('.group .item')];
+  const facets = document.querySelector<HTMLDetailsElement>('.facets')!;
+  const form = facets.querySelector('form')!;
+  const noMatch = document.getElementById('no-match')!;
+  let section = 'all';
+  const apply = (f = section) => {
     if (f !== 'all' && !groups.some((g) => g.dataset.section === f)) f = 'all';
-    groups.forEach((g) => (g.hidden = f !== 'all' && g.dataset.section !== f));
-    links.forEach((a) => a.toggleAttribute('aria-current', a.dataset.filter === f));
+    section = f;
+    // Facets (family, mode, runtime) narrow the cards; the section links pick the group.
+    const want = [...new FormData(form)].filter(([, v]) => v) as [string, string][];
+    items.forEach((it) => (it.hidden = !want.every(([k, v]) => it.dataset[k] === v)));
+    const shown = (g: HTMLElement) => g.querySelectorAll('.item:not([hidden])').length;
+    groups.forEach((g) => (g.hidden = (f !== 'all' && g.dataset.section !== f) || !shown(g)));
+    links.forEach((a) => {
+      a.toggleAttribute('aria-current', a.dataset.filter === f);
+      const n = a.dataset.filter === 'all' ? groups.reduce((t, g) => t + shown(g), 0) : shown(groups.find((g) => g.dataset.section === a.dataset.filter)!);
+      a.querySelector('.n')!.textContent = String(n);
+    });
+    noMatch.hidden = groups.some((g) => !g.hidden);
+    facets.querySelector('summary .n')!.textContent = want.length ? String(want.length) : '';
   };
+  facets.hidden = false;
+  form.addEventListener('change', () => apply());
+  form.addEventListener('reset', () => setTimeout(apply));
+  facets.addEventListener('keydown', (e) => { if (e.key === 'Escape' && facets.open) { facets.open = false; facets.querySelector('summary')!.focus(); } });
+  document.addEventListener('click', (e) => { if (!facets.contains(e.target as Node)) facets.open = false; });
   links.forEach((a) =>
     a.addEventListener('click', (e) => {
       e.preventDefault();
@@ -114,7 +158,20 @@ const groups = SECTIONS.map((s) => ({ section: s, name: SECTION_NAMES[s], items:
   .dot.dark { background: var(--ink); }
   .mode .js { margin-left: 0.6em; }
   .libs { color: var(--muted); }
-  .legend { margin: 0 0 0 auto; align-self: center; font-size: var(--s-0); color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.3em 0.5em; align-items: baseline; }
+  .facets { margin-left: auto; position: relative; align-self: center; }
+  .facets summary { list-style: none; cursor: pointer; padding: 0.35em 0.8em; border: 1px solid var(--rule); border-radius: 999px; font-size: var(--s-0); }
+  .facets summary::-webkit-details-marker { display: none; }
+  .facets summary .n { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .facets[open] summary, .facets summary:hover { border-color: var(--ink); }
+  .facets .panel { position: absolute; right: 0; top: calc(100% + var(--sp-1)); z-index: 3; width: max-content; max-width: min(22rem, 90vw); display: grid; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); background: var(--paper); border: 1px solid var(--ink); font-size: var(--s-0); }
+  .facets fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 0.3em; }
+  .facets legend { font-weight: 600; padding: 0; margin-bottom: 0.2em; }
+  .facets label { display: flex; gap: 0.5em; align-items: center; cursor: pointer; }
+  .facets input { accent-color: var(--accent); margin: 0; }
+  .facets button { justify-self: start; font: inherit; color: inherit; background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 0.3em 0.8em; cursor: pointer; }
+  .facets button:hover { border-color: var(--ink); }
+  .item[hidden] { display: none; }
+  .legend { margin: 0 0 0 var(--sp-2); align-self: center; font-size: var(--s-0); color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.3em 0.5em; align-items: baseline; }
   .legend .js { color: var(--ink); }
   .legend .js-library { margin-left: 0.6em; }
   .empty { padding-block: var(--sp-4); border-top: 1px solid var(--rule); color: var(--muted); }

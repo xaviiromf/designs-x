@@ -4,6 +4,7 @@ section: nav
 subject: The site navigation of The Coin Door, a fictional museum of arcade and home video games in the 1911 Gerland tram depot in Lyon, with six rooms on one floor. Visitors use it to find a room, check today's hours, search the collection and hold tickets.
 aesthetic: A bronze museum plaque gone green. Verdigris ground, plaque-white wall lines and text, a grey-green patina for everything at rest, and six room hues that only ever mean their room. The menu is the building's tile floor plan, and an 8x8 pixel visitor walks it.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, always at ELSH 2 and ELGR 1 so its modules are square tiles. The wordmark at 700, the h2s (welcome, rooms, dialogs) at 700, the big room numerals and the ticket count on the pass at 800.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body, 600 for links, room names and map labels, 700 for tickets, tabular figures for hours, prices, counts and the booking number. The stamp's day is drawn from Host Grotesk 800 into canvas pixels.

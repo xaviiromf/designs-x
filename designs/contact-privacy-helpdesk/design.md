@@ -4,6 +4,7 @@ section: contact
 subject: "The contact section of Kerckhoffs Desk, a fictional volunteer digital-security helpdesk in Lisbon for journalists, organisers and small newsrooms: three routes (Signal, encrypted email with a checkable key fingerprint, an open evening in person) and a short first-message form that sends nothing."
 aesthetic: A deep teal ground with three darker wells of pale aqua glyph rain behind the three routes. The rain never runs on its own; it is the desk's traffic, moved one cell at a time by scroll, pointing, typing and sealing. Yellow is key material, pink is urgency, and square Handjet modules build every glyph.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, at ELSH 2 and ELGR 1. The H2 at 700, the dialog's step numerals at 700, and the rain atlas, rasterised once in canvas (500 for rain glyphs, 700 for typed plaintext glyphs).
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body and 600 to 700 for headings, links, buttons and labels; tabular-nums on the fingerprints, the counter and the hours.

@@ -4,6 +4,7 @@ section: story
 subject: Softlock Week, a seven-day charity speedrun marathon in Gothenburg that raises money for the city's children's hospital fund, told through one run (Lanternfall any% by mossgiant, estimate 11:40, four splits) and ending in a submission form for 2027 and Saturday's schedule.
 aesthetic: Retro platformer broadcast. A plum night ground, a low-resolution side-scrolling stage scaled up in hard pixels, a split timer beside it, brick-tile buttons and gems, with six hues that each mean one thing on the timer or the stage.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, at ELSH 2 and ELGR 1 so the modules are square. Used at 700 for the H2, the main timer, the calls over the stage, the dialog title, the +1 and the A and B on the controller.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything you read, at 400 for body and 600 for buttons, h3, split names and labels, with tabular figures for every time.

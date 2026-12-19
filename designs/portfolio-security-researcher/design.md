@@ -4,6 +4,7 @@ section: portfolio
 subject: "The portfolio of Inés Kowalczyk, a fictional independent security researcher in Valencia who has reported 124 vulnerabilities since 2019 through coordinated disclosure and bug-bounty programmes, and who takes one-to-four-week contracts testing web applications and payment terminals."
 aesthetic: A network diagram on moss. A 16px grid of faint lines and lichen nodes lies behind everything; the visitor's path is drawn on it as one white-hot lime line that only runs along grid lines and turns at right angles. Four severity hues appear only for severity, and the text blocks sit on the ground like hosts the line runs under.
 mode: dark
+family: retro
 fonts:
   - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, at ELSH 2 and ELGR 1 so its modules are square tiles like the grid. Used at 700 for the h2 and for the two endpoint labels (You, Inés) in the handshake.
   - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body, 600 for buttons, h3, h4 and labels, 700 for chips and readout names; tabular-nums in the charts, tables, dates, readouts and the key fingerprint.

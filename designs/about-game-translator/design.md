@@ -4,6 +4,7 @@ section: about
 subject: Haruka Lindner, a fictional game translator in Düsseldorf who translates Japanese role-playing and adventure games into German and English and edits other translators' scripts; her daily problem is fitting a sentence into a text box of fixed width.
 aesthetic: "Muted and bookish: a burgundy ground with a darker well and a lighter plate, dyed-cloth ink hues (navy, royal green, ochre, dusty rose, slate, sage, plum, brick, teal-grey) and one vermilion seal, all set in a single pixel monospace whose character cells are the layout grid."
 mode: dark
+family: retro
 fonts:
   - "Departure Mono (the pinned jsDelivr package @proj-airi/font-departure-mono@0.17.0, SIL Open Font License), one weight, for everything: display h2 at 44, 55, 66 or 88px, h3 at 33px, lede 22px, body 16.5px, small 13.75px, sign-off tiles at 66, 88, 110 or 176px. Character width is 0.636em, so 1ch is the unit of the box, the budgets and the tables."
 js: Runs a dialogue-box layout engine in character cells (greedy word wrap, overflow cells, three language tabs, a slider), a pinned five-stage string table, a block chart, a choice menu, a gloss on text links, a budgeted enquiry form with a stamped seal, a page-like dialog, a sorted wordmark and a 40-block progress strip, all working without the libraries; GSAP adds the load sequence, scroll scrubbing and Lenis.
