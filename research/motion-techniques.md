@@ -154,6 +154,8 @@ If a response repeats, use the lower band. Longer than 800 ms only for the signa
 
 **Interruptibility.** Every animation can be interrupted, and it reverses from its current value instead of jumping to an end state: play and reverse one timeline (`tl.play()` / `tl.reverse()`), tween with `overwrite: 'auto'`, or drive followers with `quickTo`. Input is never locked: no `isAnimating` flag that drops clicks or keys. An overlay stops catching pointer events (`pointer-events: none`) as soon as it starts closing, and Escape mid-animation still closes it and returns focus. The only accepted lock is the trailing wheel or trackpad inertia of one gesture in a stepped control (SC15, CD2); clicks, keys and buttons still go through.
 
+**Panels never grow from nothing.** A panel, card, menu or dialog enters from a visible size (scale about .95 to .98, or a clip-path opening) plus opacity, never from `scale(0)`, which reads as a pop and hides where the element came from. Scaling from zero suits small marks only: a dot, a tick, a badge, a logo letter.
+
 **Exits** are faster than entrances (roughly two thirds of the time) and happen together, not staggered: a closing menu takes its links with it in one move.
 
 **Choreography.**

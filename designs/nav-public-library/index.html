@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linden Falls Public Library: header with today's hours</title>
+<script>document.documentElement.classList.add('js', 'ui')</script>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Colour */
+  --ground: #F2F3F1;        /* cool reading-room grey, the page */
+  --paper: #FCFCFB;         /* header, panels, fields */
+  --ink: #1D2327;           /* slate ink: text, buttons, the now line */
+  --ink-2: #4E575D;         /* secondary text, 6.4:1 on ground */
+  --rule: #D6DADB;          /* hairlines between rows and regions */
+  --grid: #E6E8E8;          /* hour lines in the hours ruler */
+  --closed: #BCC2C5;        /* the closed part of a day on the ruler */
+  --field: #7F888D;         /* search field borders, 3.5:1 on paper */
+  --buckram: #8E2F25;       /* binding-cloth red: open hours, focus, current state */
+  --buckram-ink: #7A271F;   /* text in red on paper, 7.6:1 */
+  --buckram-tint: #F3E4E1;  /* selection, chosen day */
+  --on-ink: #FCFCFB;
+
+  /* Type */
+  --font: 'Public Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: 0.8125rem;       /* 13px: ruler times, axis */
+  --fs-s: 0.9375rem;        /* 15px: nav, labels, panel rows */
+  --fs-m: 1.0625rem;        /* 17px: body */
+  --fs-l: 1.3125rem;        /* 21px: panel and section headings */
+  --fs-xl: clamp(2rem, 1.3rem + 2.2vw, 3.25rem); /* the page heading */
+  --lh-body: 1.55;
+
+  /* Space */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+  --gutter: 20px;
+  --max: 1360px;
+
+  /* The hours ruler: one grid for the header row and the panel rows */
+  --label-w: 8.75rem;
+  --bar-h: 56px;
+  --row-h: 40px;
+  --seg-h: 8px;
+  --radius: 3px;
+  --open-hour: 8;           /* left edge of the ruler, 8 am (the script's AXIS must match) */
+  --close-hour: 21;         /* right edge, 9 pm */
+}
+@media (min-width: 768px) { :root { --gutter: 32px; --label-w: 14rem; --bar-h: 64px; --row-h: 44px; } }
+
+/* Lenis rules, inlined from lenis@1.3.26/dist/lenis.css */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--ground); color: var(--ink);
+  font: 400 var(--fs-m)/var(--lh-body) var(--font);
+  font-feature-settings: 'kern';
+}
+::selection { background: var(--buckram-tint); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--buckram); outline-offset: 2px; border-radius: 2px; }
+[hidden] { display: none !important; }
+h1, h2, h3 { margin: 0; line-height: 1.2; font-weight: 650; }
+p { margin: 0; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums lining-nums; }
+.wrap { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
+
+.skip {
+  position: absolute; left: var(--s-2); top: var(--s-2); z-index: 60;
+  background: var(--ink); color: var(--on-ink); padding: var(--s-2) var(--s-4); border-radius: var(--radius);
+  text-decoration: none; font-size: var(--fs-s); transform: translateY(-160%);
+}
+.skip:focus { transform: none; }
+
+/* ---------- Header ---------- */
+.masthead {
+  position: sticky; top: 0; z-index: 40;
+  background: var(--paper); border-bottom: 1px solid var(--rule);
+}
+.bar { display: flex; align-items: center; gap: var(--s-4); height: var(--bar-h); }
+.brand {
+  display: flex; align-items: center; gap: var(--s-3); text-decoration: none; flex: none;
+  font-weight: 700; font-size: 1.0625rem; letter-spacing: -0.01em; line-height: 1.1; margin-right: auto;
+}
+.brand svg { flex: none; }
+.brand small { display: block; font-weight: 400; font-size: var(--fs-xs); color: var(--ink-2); letter-spacing: 0; }
+.brand .long { display: none; }
+@media (min-width: 480px) { .brand .long { display: inline; } }
+@media (max-width: 479.98px) { .brand small { display: none; } .brand svg { width: 26px; height: 26px; } }
+
+/* Primary nav: a row on wide screens, the Menu list below 1200px */
+.primary ul { list-style: none; margin: 0; padding: 0; }
+.nav-btn {
+  position: relative; display: inline-flex; align-items: center; gap: var(--s-2);
+  min-height: 44px; padding: 0 var(--s-3); background: none; border: 0; border-radius: var(--radius);
+  font-size: var(--fs-s); font-weight: 550; color: var(--ink); text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.nav-btn::after { /* hover and open underline, drawn as a transform so it never reflows */
+  content: ''; position: absolute; left: var(--s-3); right: var(--s-3); bottom: 8px; height: 2px;
+  background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform .18s cubic-bezier(.2,.7,.2,1);
+}
+.nav-btn[aria-expanded="true"] { color: var(--buckram-ink); }
+.nav-btn[aria-expanded="true"]::after { transform: scaleX(1); }
+@media (hover: hover) { .nav-btn:hover::after { transform: scaleX(1); } }
+.nav-btn:active { transform: scale(.97); }
+.count {
+  display: inline-grid; place-items: center; min-width: 1.5rem; height: 1.375rem; padding: 0 6px;
+  border-radius: 999px; background: var(--ink); color: var(--on-ink); font-size: var(--fs-xs); font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.search { display: flex; align-items: stretch; gap: 0; flex: 1 1 22rem; max-width: 30rem; min-width: 0; }
+.search select, .search input {
+  height: 44px; border: 1px solid var(--field); background: var(--paper); min-width: 0;
+}
+.search select {
+  flex: none; width: 7.75rem; padding: 0 var(--s-6) 0 var(--s-3); border-radius: var(--radius) 0 0 var(--radius); border-right: 0;
+  font-size: var(--fs-s); appearance: none; cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(-45deg, transparent 50%, var(--ink) 50%);
+  background-position: right 16px top 20px, right 11px top 20px; background-size: 5px 5px; background-repeat: no-repeat;
+}
+.search input { flex: 1; padding: 0 var(--s-3); font-size: var(--fs-s); }
+.search input::placeholder { color: var(--ink-2); opacity: 1; }
+.search select:focus-visible, .search input:focus-visible { outline-offset: -2px; position: relative; z-index: 1; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+  min-height: 44px; padding: 0 var(--s-4); border: 1px solid var(--ink); border-radius: var(--radius);
+  background: var(--ink); color: var(--on-ink); font-size: var(--fs-s); font-weight: 600; cursor: pointer; text-decoration: none;
+  transition: background-color .15s, color .15s;
+}
+.btn:active { transform: scale(.97); }
+@media (hover: hover) { .btn:hover { background: var(--buckram); border-color: var(--buckram); } }
+.btn--quiet { background: transparent; color: var(--ink); border-color: var(--closed); }
+@media (hover: hover) { .btn--quiet:hover { background: var(--ground); color: var(--ink); border-color: var(--ink); } }
+.btn--text { background: none; border-color: transparent; color: var(--ink); padding: 0 var(--s-2); text-decoration: underline; text-underline-offset: 3px; font-weight: 550; }
+@media (hover: hover) { .btn--text:hover { background: none; border-color: transparent; color: var(--buckram-ink); } }
+.btn[disabled] { cursor: default; background: var(--ground); color: var(--ink-2); border-color: var(--rule); transform: none; }
+.search .btn { border-radius: 0 var(--radius) var(--radius) 0; }
+
+.toggle {
+  display: inline-flex; align-items: center; gap: var(--s-2); min-height: 44px; padding: 0 var(--s-3);
+  background: none; border: 1px solid var(--closed); border-radius: var(--radius); font-size: var(--fs-s); font-weight: 600; cursor: pointer;
+}
+.toggle[aria-expanded="true"] { border-color: var(--ink); background: var(--ground); }
+.toggle:active { transform: scale(.97); }
+.toggle .when-open { display: none; }
+.toggle[aria-expanded="true"] .when-open { display: inline; }
+.toggle[aria-expanded="true"] .when-closed { display: none; }
+
+/* Under 768px the search is a row of its own, opened from the Search button */
+@media (max-width: 767.98px) {
+  .bar { flex-wrap: wrap; height: auto; min-height: var(--bar-h); column-gap: var(--s-2); }
+  .bar .search { display: none; }
+  .masthead[data-search="open"] .search { display: flex; order: 10; flex: 1 0 100%; max-width: none; padding-bottom: var(--s-3); }
+  .search select { width: 7.75rem; padding-right: var(--s-5); }
+}
+@media (min-width: 768px) { .search-toggle { display: none; } }
+
+/* 768 to 1279: the four nav items move into the Menu list */
+@media (max-width: 1279.98px) {
+  .primary {
+    position: absolute; left: 0; right: 0; top: 100%; background: var(--paper);
+    border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  }
+  .primary:not(.is-open) { display: none; }
+  .primary ul { max-width: var(--max); margin: 0 auto; padding: var(--s-2) var(--gutter) var(--s-4); }
+  .primary li + li { border-top: 1px solid var(--rule); }
+  .nav-btn { width: 100%; justify-content: space-between; min-height: 52px; padding: 0; font-size: var(--fs-m); }
+  .nav-btn::after { left: 0; right: auto; width: 4rem; bottom: 10px; }
+}
+@media (min-width: 1280px) {
+  .menu-toggle { display: none; }
+  .primary { order: 2; }
+  .primary ul { display: flex; gap: var(--s-1); }
+  .bar .search { order: 3; }
+  .brand { margin-right: var(--s-4); }
+  .primary { margin-right: auto; }
+}
+
+/* Without the script: no toggles, the nav and the search sit in the bar as plain rows */
+html:not(.ui) .search-toggle, html:not(.ui) .menu-toggle { display: none; }
+@media (max-width: 1279.98px) {
+  html:not(.ui) .bar { flex-wrap: wrap; height: auto; }
+  html:not(.ui) .primary { display: block; position: static; order: 20; flex: 1 0 100%; border-bottom: 0; }
+  html:not(.ui) .primary ul { padding: 0 0 var(--s-2); }
+}
+@media (max-width: 767.98px) {
+  html:not(.ui) .bar .search { display: flex; order: 10; flex: 1 0 100%; max-width: none; padding-bottom: var(--s-3); }
+}
+
+/* ---------- The hours ruler (the bold idea) ---------- */
+.rrow { display: grid; grid-template-columns: var(--label-w) 1fr; column-gap: var(--s-4); align-items: stretch; }
+@media (min-width: 768px) { .rrow { column-gap: var(--s-5); } }
+.rlabel { display: flex; flex-direction: column; justify-content: center; min-width: 0; font-size: var(--fs-s); line-height: 1.25; padding: var(--s-1) 0; }
+.rlabel b { font-weight: 650; overflow-wrap: anywhere; }
+.status { color: var(--ink-2); font-size: var(--fs-xs); }
+.status.is-open { color: var(--buckram-ink); font-weight: 600; }
+.track { position: relative; min-height: var(--row-h); }
+.track .line { position: absolute; left: 0; right: 0; bottom: 7px; height: 2px; background: var(--closed); transform-origin: left; }
+.seg {
+  position: absolute; bottom: 4px; height: var(--seg-h); background: var(--buckram); border-radius: 1px; transform-origin: left;
+}
+.when {
+  position: absolute; bottom: calc(var(--seg-h) + 8px); white-space: nowrap;
+  font-size: var(--fs-xs); line-height: 1; color: var(--ink-2); font-variant-numeric: tabular-nums lining-nums;
+}
+.when.end { transform: translateX(-100%); }
+.when em { font-style: normal; color: var(--ink); font-weight: 550; }
+.now {
+  position: absolute; top: 6px; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); pointer-events: none;
+}
+.now::before { /* a pointer head, like the index on a scale */
+  content: ''; position: absolute; top: -1px; left: -4px; border: 5px solid transparent; border-top: 6px solid var(--ink); border-bottom: 0;
+}
+
+.today { border-top: 1px solid var(--rule); }
+.today .rlabel { gap: 0; }
+.today .rlabel .who { font-size: var(--fs-xs); color: var(--ink-2); }
+.today .rlabel b { font-size: var(--fs-s); }
+.today .track { min-height: 60px; }
+.today .when { bottom: auto; top: 9px; }
+.today .seg { bottom: 25px; }
+.today .line { bottom: 28px; }
+.today .ticks { /* an hour mark under the line for every hour on the ruler */
+  position: absolute; left: 0; right: 0; bottom: 21px; height: 5px;
+  background: linear-gradient(to right, var(--closed) 1px, transparent 1px) 0 0 / calc(100% / 13) 100% repeat-x;
+  box-shadow: inset -1px 0 var(--closed);
+}
+.today .now { top: 8px; bottom: 19px; }
+.nowtime {
+  position: absolute; bottom: 3px; transform: translateX(-50%); white-space: nowrap;
+  font-size: var(--fs-xs); line-height: 1; font-weight: 650; font-variant-numeric: tabular-nums lining-nums;
+}
+.nowtime.start { transform: none; } .nowtime.end { transform: translateX(-100%); }
+@media (min-width: 768px) { .today .rlabel .who + span { display: flex; gap: var(--s-2); align-items: baseline; flex-wrap: wrap; } }
+
+/* ---------- Panels (hours, events, borrow, results) ---------- */
+.panel {
+  position: absolute; left: 0; right: 0; top: 100%;
+  background: var(--paper); border-bottom: 1px solid var(--rule);
+  box-shadow: 0 18px 32px -24px rgba(29, 35, 39, .45);
+  max-height: calc(100vh - 140px); max-height: calc(100dvh - 140px); overflow: auto; overscroll-behavior: contain;
+}
+.panel.is-closing { pointer-events: none; }
+.panel-inner { padding-top: var(--s-5); padding-bottom: var(--s-6); }
+#p-hours .panel-inner { padding-top: 0; }
+.rwrap { position: relative; }
+.rhead .rlabel { padding: var(--s-4) 0 var(--s-3); }
+.rhead h2 { font-size: var(--fs-l); }
+.rhead h2:focus { outline: none; }
+.rhead h2:focus-visible { outline: 2px solid var(--buckram); outline-offset: 4px; }
+.rhead .track { display: flex; align-items: center; justify-content: flex-end; }
+.nowcol { position: absolute; left: 0; right: 0; top: 0; bottom: 37px; pointer-events: none; }
+.nowcol > span:last-child { position: relative; }
+.nowcol .now { top: 0; }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4); margin-bottom: var(--s-4); }
+.panel-head h2 { font-size: var(--fs-l); }
+.panel-head h2:focus { outline: none; }
+.panel-head h2:focus-visible { outline: 2px solid var(--buckram); outline-offset: 4px; }
+.close { flex: none; }
+
+/* hours panel */
+.ruler { position: relative; list-style: none; margin: 0; padding: 0; }
+.ruler > li { border-top: 1px solid var(--rule); }
+.ruler .bars { position: absolute; inset: 0; }
+.ruler .track { background: linear-gradient(to right, var(--grid) 1px, transparent 1px) 0 0 / calc(100% / 13) 100% repeat-x; box-shadow: inset -1px 0 var(--grid); }
+.ruler .rlabel { padding: var(--s-2) 0; }
+.ruler > li { position: relative; }
+.mine-btn {
+  align-self: flex-start; padding: 0; min-height: 32px; background: var(--paper); border: 0; border-radius: var(--radius);
+  font-size: var(--fs-xs); color: var(--ink-2); text-decoration: underline; text-underline-offset: 2px; cursor: pointer;
+}
+.mine-btn .lg { display: none; }
+@media (min-width: 768px) {
+  .mine-btn { position: absolute; right: 0; top: 2px; z-index: 1; min-height: 28px; padding: 0 var(--s-2); }
+  .mine-btn .lg { display: inline; } .mine-btn .sm { display: none; }
+}
+@media (max-width: 767.98px) {
+  .tickl.minor { display: none; }
+}
+.foot span:empty { display: none; }
+@media (hover: hover) { .mine-btn:hover { color: var(--buckram-ink); } }
+.axis { border-top: 1px solid var(--rule); }
+.axis .track { min-height: 36px; }
+.tickl { position: absolute; top: 6px; font-size: var(--fs-xs); color: var(--ink-2); transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tickl:first-child { transform: none; }
+.axis .rlabel { color: var(--ink-2); font-size: var(--fs-xs); justify-content: flex-start; padding-top: 6px; }
+.days { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: var(--s-3) 0 0; padding: 0; border: 0; }
+.days legend { float: left; padding: 0; margin-right: var(--s-3); font-size: var(--fs-s); font-weight: 600; }
+@media (min-width: 768px) { .days legend { width: calc(var(--label-w) + var(--s-5) - var(--s-3) - var(--s-2)); margin-right: 0; } }
+.days label { position: relative; }
+.days input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.days span {
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 3.75rem; min-height: 44px; padding: 2px var(--s-3);
+  border: 1px solid var(--closed); border-radius: var(--radius); font-size: var(--fs-xs); line-height: 1.2; font-variant-numeric: tabular-nums;
+}
+.days span b { font-size: var(--fs-s); font-weight: 600; }
+.days input:checked + span { border-color: var(--buckram); background: var(--buckram-tint); color: var(--buckram-ink); }
+.days input:focus-visible + span { outline: 2px solid var(--buckram); outline-offset: 2px; }
+@media (hover: hover) { .days label:hover span { border-color: var(--ink); } }
+.foot { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); align-items: center; margin-top: var(--s-4); font-size: var(--fs-s); color: var(--ink-2); }
+.foot a { color: var(--ink); text-underline-offset: 3px; }
+@media (max-width: 767.98px) {
+  .days { display: grid; grid-column: 1 / -1; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-1); }
+  .days legend { float: none; width: 100%; margin-bottom: var(--s-2); }
+  .days span { min-width: 0; padding: 2px 0; font-size: 0.75rem; }
+  .days span b { font-size: var(--fs-xs); }
+  .days label, .days span { width: 100%; }
+}
+
+/* event, loan and result lists: one ruled list style */
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.list > li { display: grid; gap: var(--s-1) var(--s-5); padding: var(--s-4) 0; border-top: 1px solid var(--rule); }
+.list h3 { font-size: var(--fs-m); font-weight: 650; }
+.meta { font-size: var(--fs-s); color: var(--ink-2); }
+.callno { font-variant-numeric: tabular-nums lining-nums; color: var(--ink); font-weight: 550; }
+@media (min-width: 768px) {
+  .list.events > li { grid-template-columns: 11rem 1fr; }
+  .list.loans > li, .list.results > li { grid-template-columns: 1fr 14rem; align-items: center; }
+  .act { justify-self: end; text-align: right; }
+}
+.act { display: grid; gap: var(--s-1); justify-items: start; }
+@media (min-width: 768px) { .act { justify-items: end; } }
+.note { font-size: var(--fs-s); color: var(--ink-2); }
+.done { font-size: var(--fs-s); color: var(--buckram-ink); font-weight: 600; }
+.panel-cols { display: grid; gap: var(--s-6); }
+@media (min-width: 1024px) { .panel-cols { grid-template-columns: 1fr 20rem; } }
+.aside { font-size: var(--fs-s); color: var(--ink-2); display: grid; gap: var(--s-3); align-content: start; }
+.aside h3 { font-size: var(--fs-s); color: var(--ink); }
+
+/* ---------- Page below the header (context for the nav) ---------- */
+main { padding-bottom: var(--s-9); }
+.intro { display: grid; gap: var(--s-6); padding-top: var(--s-8); padding-bottom: 0; }
+@media (min-width: 1024px) { .intro { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); column-gap: var(--s-8); align-items: end; } }
+.facts { margin: 0; display: grid; font-size: var(--fs-s); }
+.facts > div { display: grid; grid-template-columns: 6.5rem 1fr; gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--rule); }
+.facts dt { font-weight: 650; }
+.facts dd { margin: 0; color: var(--ink-2); }
+.intro h1 { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.02em; line-height: 1.06; text-wrap: balance; }
+.intro p { margin-top: var(--s-4); max-width: 38rem; color: var(--ink-2); font-size: 1.1875rem; }
+.sec { padding-top: var(--s-8); }
+.sec > h2 { font-size: var(--fs-l); margin-bottom: var(--s-2); }
+.sec > h2:focus { outline: none; }
+.sec > p { max-width: 40rem; color: var(--ink-2); }
+.grid { display: grid; gap: 0 var(--s-6); margin-top: var(--s-5); }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+.cell { position: relative; padding: var(--s-4) 0 var(--s-5); }
+.cell { background: linear-gradient(var(--rule), var(--rule)) left top / calc(var(--rx, 1) * 100%) 1px no-repeat; } /* the rule is drawn by the element's own background, so --rx never has to inherit (SC11) */
+.cell h3 { font-size: var(--fs-m); }
+.cell p, .cell dl { font-size: var(--fs-s); color: var(--ink-2); margin-top: var(--s-1); }
+.week { display: grid; grid-template-columns: 3.5rem 1fr; gap: 0 var(--s-3); margin: var(--s-3) 0 0; }
+.week dt { color: var(--ink); }
+.week dd { margin: 0; font-variant-numeric: tabular-nums lining-nums; }
+.cell a { text-underline-offset: 3px; }
+.rules { display: grid; gap: 0 var(--s-6); margin: var(--s-5) 0 0; }
+@media (min-width: 768px) { .rules { grid-template-columns: repeat(2, 1fr); } }
+.rules > div { position: relative; padding: var(--s-4) 0; }
+.rules > div { background: linear-gradient(var(--rule), var(--rule)) left top / calc(var(--rx, 1) * 100%) 1px no-repeat; }
+.rules dt { font-weight: 650; }
+.rules dd { margin: var(--s-1) 0 0; color: var(--ink-2); max-width: 34rem; }
+.bring { margin: var(--s-4) 0 0; padding-left: 1.25rem; max-width: 40rem; }
+.bring li + li { margin-top: var(--s-2); }
+.contact { margin-top: var(--s-5); display: flex; flex-wrap: wrap; gap: var(--s-3); }
+footer { border-top: 1px solid var(--rule); padding: var(--s-5) 0; font-size: var(--fs-s); color: var(--ink-2); }
+
+@property --rx { syntax: '<number>'; inherits: false; initial-value: 1; }
+/* the hidden start of the signature exists only when the motion stack runs */
+html.js:not(.ready) .today .line, html.js:not(.ready) .today .seg { transform: scaleX(0); }
+html.js:not(.ready) .today .now, html.js:not(.ready) .today .nowtime { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  html.js:not(.ready) .today .line, html.js:not(.ready) .today .seg { transform: none; }
+  html.js:not(.ready) .today .now, html.js:not(.ready) .today .nowtime { opacity: 1; }
+  *, *::before, *::after { transition-duration: 0s !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead" id="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="#main" aria-label="Linden Falls Public Library, home">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+        <rect x="3" y="6" width="5" height="21" fill="#1D2327"/>
+        <rect x="10" y="3" width="5" height="24" fill="#1D2327"/>
+        <rect x="17.5" y="7" width="5" height="20.5" fill="#8E2F25" transform="rotate(-12 20 27)"/>
+        <rect x="2" y="27" width="26" height="2" fill="#1D2327"/>
+      </svg>
+      <span>Linden Falls<span class="long"> Public Library</span><small>Five branches and a bookmobile</small></span>
+    </a>
+
+    <nav class="primary" id="menu" aria-label="Library">
+      <ul>
+        <li><a class="nav-btn" href="#branches" data-panel="p-hours">Branches and hours</a></li>
+        <li><a class="nav-btn" href="#events" data-panel="p-events">Events</a></li>
+        <li><a class="nav-btn" href="#borrow" data-panel="p-borrow">Borrow and renew <span class="count" aria-hidden="true">3</span><span class="vh" id="loan-count">, 3 loans</span></a></li>
+        <li><a class="nav-btn" href="#card">Get a card</a></li>
+      </ul>
+    </nav>
+
+    <form class="search" id="search" role="search" novalidate>
+      <label class="vh" for="scope">Search in</label>
+      <select id="scope" name="scope">
+        <option value="all">Everything</option>
+        <option value="book">Books</option>
+        <option value="ebook">eBooks and eAudio</option>
+        <option value="movie">Movies</option>
+        <option value="music">Music</option>
+      </select>
+      <label class="vh" for="q">Search the catalog</label>
+      <input id="q" name="q" type="search" placeholder="Title, author or subject" autocomplete="off" required>
+      <button class="btn" type="submit">Search</button>
+    </form>
+
+    <button class="toggle search-toggle" type="button" aria-expanded="false" aria-controls="search"><span class="when-closed">Search</span><span class="when-open">Close search</span></button>
+    <button class="toggle menu-toggle" type="button" aria-expanded="false" aria-controls="menu"><span class="when-closed">Menu</span><span class="when-open">Close</span></button>
+  </div>
+
+  <!-- Your branch today: the first row of the hours ruler, always in the header -->
+  <div class="today">
+    <div class="wrap rrow" id="mine-row">
+      <p class="rlabel"><span class="who">Your branch</span> <span><b id="mine-name">Central Library</b> <span class="status" id="mine-status"><a href="#branches">Hours for every branch</a></span></span></p>
+      <div class="track" id="mine-track" aria-hidden="true"><span class="ticks"></span><span class="line"></span><span class="seg" style="left:7.69231%;width:84.6154%"></span><span class="when" style="left:7.69231%">Mon to Thu, 9 am–8 pm</span></div>
+    </div>
+  </div>
+
+  <!-- Branches and hours -->
+  <section class="panel" data-lenis-prevent id="p-hours" aria-labelledby="h-hours" hidden>
+    <div class="wrap panel-inner">
+      <div class="rwrap">
+        <div class="rrow rhead">
+          <div class="rlabel"><h2 id="h-hours" tabindex="-1">Every branch, <span id="day-name">today</span></h2></div>
+          <div class="track"><button class="btn btn--quiet close" type="button" data-close>Close</button></div>
+        </div>
+        <ol class="ruler" id="ruler"></ol>
+        <div class="rrow axis" aria-hidden="true">
+          <p class="rlabel">Hours in Linden Falls (CT)</p>
+          <div class="track" id="axis"></div>
+        </div>
+        <div class="rrow nowcol" id="nowcol" aria-hidden="true"><span></span><span></span></div>
+      </div>
+      <fieldset class="days" id="days">
+        <legend>Show hours for</legend>
+      </fieldset>
+      <p class="foot"><span id="holiday"></span><a href="#branches" data-jump>Addresses and phone numbers</a></p>
+    </div>
+  </section>
+
+  <!-- Events -->
+  <section class="panel" data-lenis-prevent id="p-events" aria-labelledby="h-events" hidden>
+    <div class="wrap panel-inner">
+      <div class="panel-head">
+        <h2 id="h-events" tabindex="-1">Every week at the library</h2>
+        <button class="btn btn--quiet close" type="button" data-close>Close</button>
+      </div>
+      <div class="panel-cols">
+        <ul class="list events">
+          <li><p class="meta num">Tuesdays, 10:30 am</p><div><h3>Baby and toddler story time</h3><p class="meta">Riverside. Songs, two short books and a play mat. Drop in, no sign-up.</p></div></li>
+          <li><p class="meta num">Wednesdays, 2 to 4 pm</p><div><h3>Tech help, one to one</h3><p class="meta">Central. Bring your phone or laptop. Ask at the desk for a 30-minute slot.</p></div></li>
+          <li><p class="meta num">Thursdays, 4:30 pm</p><div><h3>Teen manga and anime club</h3><p class="meta">North Hill, ages 12 to 18. Snacks from the Friends of the Library.</p></div></li>
+          <li><p class="meta num">Saturdays, 11 am</p><div><h3>English conversation circle</h3><p class="meta">Eastgate. Practice with neighbors at any level. Free, no registration.</p></div></li>
+        </ul>
+        <div class="aside">
+          <h3>Rooms you can book</h3>
+          <p>Study rooms at Central and Eastgate seat 4 and can be held for two hours a day with your card.</p>
+          <p><a href="#events" data-jump>See this week at every branch</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Borrow and renew -->
+  <section class="panel" data-lenis-prevent id="p-borrow" aria-labelledby="h-borrow" hidden>
+    <div class="wrap panel-inner">
+      <div class="panel-head">
+        <h2 id="h-borrow" tabindex="-1">Your loans, card ending 4471</h2>
+        <button class="btn btn--quiet close" type="button" data-close>Close</button>
+      </div>
+      <div class="panel-cols">
+        <div>
+          <ul class="list loans" id="loans"></ul>
+          <p class="note" id="borrow-msg" role="status"></p>
+        </div>
+        <div class="aside">
+          <h3>Ready for pickup</h3>
+          <p><b style="color:var(--ink);font-weight:600">Tomorrow, and Tomorrow, and Tomorrow</b> by Gabrielle Zevin is on the holds shelf at <span id="pickup">Central Library</span> until <span class="num" id="pickup-by">Dec 23</span>.</p>
+          <h3>Late returns</h3>
+          <p>We stopped charging late fines in 2021. Something 30 days overdue is billed as lost, and the bill is cancelled when it comes back.</p>
+          <p><a href="#borrow" data-jump>Loan periods and renewals</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search results -->
+  <section class="panel" data-lenis-prevent id="p-results" aria-labelledby="h-results" hidden>
+    <div class="wrap panel-inner">
+      <div class="panel-head">
+        <h2 id="h-results" tabindex="-1">Results</h2>
+        <button class="btn btn--quiet close" type="button" data-close>Close</button>
+      </div>
+      <ul class="list results" id="results"></ul>
+      <p class="note" id="results-note"></p>
+    </div>
+  </section>
+</header>
+
+<main id="main" tabindex="-1">
+  <div class="wrap">
+    <section class="intro" aria-labelledby="h-intro">
+      <div>
+        <h1 id="h-intro">One card for five branches, a bookmobile and 410,000 things to borrow</h1>
+        <p>Search the catalog from any page, renew in two taps, and see today's hours for your branch under the menu before you leave home.</p>
+      </div>
+      <dl class="facts">
+        <div><dt>Wi-Fi</dt><dd>LFPL-Public at every branch and around the bookmobile. No password.</dd></div>
+        <div><dt>Printing</dt><dd>10¢ a page in black and white, 50¢ in color. Send from your phone and collect at the desk.</dd></div>
+        <div><dt>Book drops</dt><dd>Central and Eastgate, open 24 hours. Returns are checked in by 10 am the next day.</dd></div>
+      </dl>
+    </section>
+
+    <section class="sec" id="branches" aria-labelledby="h-branches">
+      <h2 id="h-branches" tabindex="-1">Branches</h2>
+      <p>Return anything at any branch. The book drops at Central and Eastgate are open around the clock.</p>
+      <div class="grid" id="branch-grid">
+        <div class="cell"><h3>Central Library</h3><p>400 Main Street. <a href="tel:+15075550140" target="_blank" rel="noopener">507-555-0140</a></p><dl class="week"><dt>Mon</dt><dd>9 am–8 pm</dd><dt>Tue</dt><dd>9 am–8 pm</dd><dt>Wed</dt><dd>9 am–8 pm</dd><dt>Thu</dt><dd>9 am–8 pm</dd><dt>Fri</dt><dd>9 am–6 pm</dd><dt>Sat</dt><dd>9 am–6 pm</dd><dt>Sun</dt><dd>noon–5 pm</dd></dl></div>
+        <div class="cell"><h3>Riverside</h3><p>12 Mill Road. <a href="tel:+15075550151" target="_blank" rel="noopener">507-555-0151</a></p><dl class="week"><dt>Mon</dt><dd>10 am–8 pm</dd><dt>Tue</dt><dd>10 am–6 pm</dd><dt>Wed</dt><dd>10 am–8 pm</dd><dt>Thu</dt><dd>10 am–6 pm</dd><dt>Fri</dt><dd>10 am–6 pm</dd><dt>Sat</dt><dd>10 am–5 pm</dd><dt>Sun</dt><dd>Closed</dd></dl></div>
+        <div class="cell"><h3>North Hill</h3><p>2210 Summit Avenue. <a href="tel:+15075550162" target="_blank" rel="noopener">507-555-0162</a></p><dl class="week"><dt>Mon</dt><dd>Closed</dd><dt>Tue</dt><dd>noon–8 pm</dd><dt>Wed</dt><dd>noon–8 pm</dd><dt>Thu</dt><dd>noon–8 pm</dd><dt>Fri</dt><dd>10 am–5 pm</dd><dt>Sat</dt><dd>10 am–5 pm</dd><dt>Sun</dt><dd>Closed</dd></dl></div>
+        <div class="cell"><h3>Eastgate</h3><p>85 Eastgate Plaza. <a href="tel:+15075550173" target="_blank" rel="noopener">507-555-0173</a></p><dl class="week"><dt>Mon</dt><dd>10 am–6 pm</dd><dt>Tue</dt><dd>10 am–6 pm</dd><dt>Wed</dt><dd>10 am–6 pm</dd><dt>Thu</dt><dd>10 am–6 pm</dd><dt>Fri</dt><dd>10 am–6 pm</dd><dt>Sat</dt><dd>10 am–6 pm</dd><dt>Sun</dt><dd>1–5 pm</dd></dl></div>
+        <div class="cell"><h3>Maple Park</h3><p>9 Linden Court. <a href="tel:+15075550184" target="_blank" rel="noopener">507-555-0184</a></p><dl class="week"><dt>Mon</dt><dd>Closed</dd><dt>Tue</dt><dd>10 am–1 pm; 2–6 pm</dd><dt>Wed</dt><dd>1–7 pm</dd><dt>Thu</dt><dd>10 am–1 pm; 2–6 pm</dd><dt>Fri</dt><dd>Closed</dd><dt>Sat</dt><dd>10 am–2 pm</dd><dt>Sun</dt><dd>Closed</dd></dl></div>
+        <div class="cell"><h3>Bookmobile</h3><p>Stops around the county. <a href="tel:+15075550195" target="_blank" rel="noopener">507-555-0195</a></p><dl class="week"><dt>Mon</dt><dd>Closed</dd><dt>Tue</dt><dd>Cedar Commons, 3–6 pm</dd><dt>Wed</dt><dd>Lakeview Apts, 10 am–noon; Pine St School, 1–3 pm</dd><dt>Thu</dt><dd>Oak Grove Senior Center, 10 am–1 pm</dd><dt>Fri</dt><dd>Closed</dd><dt>Sat</dt><dd>Farmers' Market, 8 am–noon</dd><dt>Sun</dt><dd>Closed</dd></dl></div>
+      </div>
+    </section>
+
+    <section class="sec" id="events" aria-labelledby="h-events-sec">
+      <h2 id="h-events-sec" tabindex="-1">This week</h2>
+      <p>Everything is free. Story times and clubs are drop-in; tech help and study rooms are booked at the desk or by phone.</p>
+      <dl class="rules">
+        <div><dt>Story time</dt><dd>Riverside on Tuesdays at 10:30 am, Maple Park on Thursdays at 10:30 am, Central on Saturdays at 10 am.</dd></div>
+        <div><dt>Tech help</dt><dd>Central on Wednesdays from 2 to 4 pm. Email, phones, printing from a laptop, and filling in forms online.</dd></div>
+        <div><dt>Clubs</dt><dd>Teen manga at North Hill on Thursdays, chess at Eastgate on Fridays at 4 pm, a crime-fiction book group at Central on the last Monday of the month.</dd></div>
+        <div><dt>Bookmobile stops</dt><dd>Cedar Commons on Tuesdays, Lakeview Apartments and Pine Street School on Wednesdays, Oak Grove Senior Center on Thursdays, the Farmers' Market on Saturdays.</dd></div>
+      </dl>
+    </section>
+
+    <section class="sec" id="borrow" aria-labelledby="h-borrow-sec">
+      <h2 id="h-borrow-sec" tabindex="-1">Borrowing</h2>
+      <p>Up to 50 items on one card. Renew online, by phone or at any desk, as long as nobody is waiting for the item.</p>
+      <dl class="rules">
+        <div><dt>Books and audiobooks</dt><dd>Three weeks, renewable twice.</dd></div>
+        <div><dt>Movies and music</dt><dd>One week, renewable twice. Five new-release movies at a time.</dd></div>
+        <div><dt>eBooks and eAudio</dt><dd>Two weeks. They return themselves, so there is nothing to renew or bring back.</dd></div>
+        <div><dt>Holds</dt><dd>Up to 25 at once. We text you when one is ready, and it waits on the holds shelf for seven days.</dd></div>
+      </dl>
+    </section>
+
+    <section class="sec" id="card" aria-labelledby="h-card">
+      <h2 id="h-card" tabindex="-1">Get a library card</h2>
+      <p>Cards are free for anyone who lives, works or goes to school in Hollis County. Come to any desk with:</p>
+      <ul class="bring">
+        <li>a photo ID, or a school ID for ages 13 to 17,</li>
+        <li>something with your current address on it: a lease, a utility bill or a letter from the county,</li>
+        <li>a parent or guardian if you are under 13. Children's cards have no limit on picture books.</li>
+      </ul>
+      <p class="contact">
+        <a class="btn" href="tel:+15075550140" target="_blank" rel="noopener">Call Central, 507-555-0140</a>
+        <a class="btn btn--quiet" href="mailto:cards@lindenfallslibrary.example" target="_blank" rel="noopener">Email the card desk</a>
+      </p>
+    </section>
+  </div>
+</main>
+<footer><div class="wrap">Linden Falls Public Library, 400 Main Street, Linden Falls, Minnesota. A fictional library for a design study.</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
+<script>
+(() => {
+  'use strict';
+  const root = document.documentElement;
+  const libs = !!(window.gsap && window.ScrollTrigger && window.Lenis);
+  if (!libs) root.classList.remove('js');    // CDN blocked: everything shows, every change is instant
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+  // Without the script the three panel items are links to the sections below; with it they become panel buttons.
+  $$('a.nav-btn[data-panel]').forEach(l => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = l.className; b.innerHTML = l.innerHTML;
+    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', l.dataset.panel);
+    l.replaceWith(b);
+  });
+  const M = { on: false };   // true while the motion branch runs
+  let lenis = null;
+
+  /* ================= Data ================= */
+  const AXIS = [8, 21];   // 8 am to 9 pm; must match --open-hour and --close-hour
+  const ZONE = 'America/Chicago';
+  // Weekly hours, Sunday first. Each day is a list of [open, close] in hours, with an optional stop name.
+  const BRANCHES = [
+    { id: 'central', name: 'Central Library', short: 'Central', addr: '400 Main Street', tel: '507-555-0140',
+      week: [[[12, 17]], [[9, 20]], [[9, 20]], [[9, 20]], [[9, 20]], [[9, 18]], [[9, 18]]] },
+    { id: 'riverside', name: 'Riverside', short: 'Riverside', addr: '12 Mill Road', tel: '507-555-0151',
+      week: [[], [[10, 20]], [[10, 18]], [[10, 20]], [[10, 18]], [[10, 18]], [[10, 17]]] },
+    { id: 'northhill', name: 'North Hill', short: 'North Hill', addr: '2210 Summit Avenue', tel: '507-555-0162',
+      week: [[], [], [[12, 20]], [[12, 20]], [[12, 20]], [[10, 17]], [[10, 17]]] },
+    { id: 'eastgate', name: 'Eastgate', short: 'Eastgate', addr: '85 Eastgate Plaza', tel: '507-555-0173',
+      week: [[[13, 17]], [[10, 18]], [[10, 18]], [[10, 18]], [[10, 18]], [[10, 18]], [[10, 18]]] },
+    { id: 'maple', name: 'Maple Park', short: 'Maple Park', addr: '9 Linden Court', tel: '507-555-0184',
+      week: [[], [], [[10, 13], [14, 18]], [[13, 19]], [[10, 13], [14, 18]], [], [[10, 14]]] },
+    { id: 'bookmobile', name: 'Bookmobile', short: 'Bookmobile', addr: 'Stops around the county', tel: '507-555-0195',
+      week: [[], [], [[15, 18, 'Cedar Commons']], [[10, 12, 'Lakeview Apts'], [13, 15, 'Pine St School']],
+             [[10, 13, 'Oak Grove Senior Center']], [], [[8, 12, "Farmers' Market"]]] }
+  ];
+  // Holidays by month-day: every branch closes, or closes early.
+  const HOLIDAYS = {
+    '12-24': { until: 15, note: 'Christmas Eve: every branch closes at 3 pm.' },
+    '12-25': { closed: true, note: 'Christmas Day: every branch is closed.' },
+    '12-31': { until: 17, note: "New Year's Eve: every branch closes at 5 pm." },
+    '01-01': { closed: true, note: "New Year's Day: every branch is closed." },
+    '07-04': { closed: true, note: 'Independence Day: every branch is closed.' }
+  };
+  const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const DOW_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  /* ================= Time in Linden Falls ================= */
+  // ?at=2026-12-19T14:40 pins the clock (for screenshots and tests); otherwise the city's own time.
+  function cityNow() {
+    const q = new URLSearchParams(location.search).get('at');
+    if (q && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(q)) {
+      const [d, t] = q.split('T'), [y, m, dd] = d.split('-').map(Number), [h, mi] = t.split(':').map(Number);
+      return { y, m, d: dd, h, mi };
+    }
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: ZONE, year: 'numeric', month: 'numeric',
+      day: 'numeric', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+    return { y: +p.year, m: +p.month, d: +p.day, h: +p.hour % 24, mi: +p.minute };
+  }
+  let NOW = cityNow();
+  const dayAt = off => new Date(Date.UTC(NOW.y, NOW.m - 1, NOW.d + off));
+  const mdKey = dt => String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0');
+  const nowHours = () => NOW.h + NOW.mi / 60;
+
+  function hoursFor(b, off) {
+    const dt = dayAt(off), hol = HOLIDAYS[mdKey(dt)];
+    let segs = b.week[dt.getUTCDay()].map(([a, z, stop]) => ({ a, z, stop }));
+    if (hol?.closed) segs = [];
+    else if (hol?.until) segs = segs.filter(s => s.a < hol.until).map(s => ({ ...s, z: Math.min(s.z, hol.until) }));
+    return segs;
+  }
+
+  // 9 am, noon, 1:30 pm. Ranges share a suffix: 1 to 3 pm reads "1–3 pm".
+  const part = h => { const hh = Math.floor(h), mm = Math.round((h - hh) * 60), n = hh % 12 || 12; return mm ? `${n}:${String(mm).padStart(2, '0')}` : `${n}`; };
+  const fmt = h => (h === 12 ? 'noon' : `${part(h)} ${h < 12 ? 'am' : 'pm'}`);
+  const range = (a, z) => {
+    const same = a !== 12 && z !== 12 && (a < 12) === (z < 12);
+    return same ? `${part(a)}–${fmt(z)}` : `${fmt(a)}–${fmt(z)}`;
+  };
+  const clock = () => { const n = NOW.h % 12 || 12; return `${n}:${String(NOW.mi).padStart(2, '0')} ${NOW.h < 12 ? 'am' : 'pm'}`; };
+
+  // Status in words for a branch on a day (today gets "open until", other days the plain hours).
+  function status(b, off) {
+    const segs = hoursFor(b, off);
+    if (off !== 0) return { text: segs.length ? segs.map(s => (s.stop ? `${s.stop} ` : '') + range(s.a, s.z)).join(', ') : 'Closed', open: false };
+    const t = nowHours();
+    const cur = segs.find(s => t >= s.a && t < s.z);
+    if (cur) {
+      const next = segs.find(s => s.a >= cur.z);
+      const lead = cur.stop ? `At ${cur.stop} until` : 'Open until';
+      return { text: `${lead} ${fmt(cur.z)}${next ? `, back at ${fmt(next.a)}` : ''}`, open: true };
+    }
+    const later = segs.find(s => s.a > t);
+    if (later) return { text: later.stop ? `Next stop ${fmt(later.a)}, ${later.stop}` : segs.some(s => s.z <= t) ? `Closed now, back at ${fmt(later.a)}` : `Opens at ${fmt(later.a)}`, open: false };
+    for (let k = 1; k <= 7; k++) {
+      const s = hoursFor(b, k)[0], when = k === 1 ? 'tomorrow' : DOW[dayAt(k).getUTCDay()];
+      if (s) return { text: s.stop ? `Next stop ${when} at ${fmt(s.a)}, ${s.stop}` : `Closed now. Opens ${when} at ${fmt(s.a)}`, open: false };
+    }
+    return { text: 'Closed this week', open: false };
+  }
+
+  /* ================= State ================= */
+  const KEY = 'lfpl-nav';
+  const store = (() => {
+    let mem = null, ok = true;
+    try { sessionStorage.setItem(KEY + '-t', '1'); sessionStorage.removeItem(KEY + '-t'); } catch { ok = false; }
+    return {
+      load() { try { return JSON.parse(ok ? sessionStorage.getItem(KEY) : mem); } catch { return null; } },
+      save(v) { const s = JSON.stringify(v); mem = s; if (ok) try { sessionStorage.setItem(KEY, s); } catch {} }
+    };
+  })();
+  const saved = store.load();
+  const state = { mine: saved?.mine || 'central', day: 0, holds: saved?.holds || [] };
+  const save = () => store.save({ mine: state.mine, holds: state.holds, loans: LOANS.map(l => ({ id: l.id, due: l.due, used: l.used })) });
+
+  /* ================= The ruler ================= */
+  const hoursText = (b, off) => { const g = hoursFor(b, off); return g.length ? g.map(s => (s.stop ? `${s.stop}, ` : '') + range(s.a, s.z)).join('; ') : 'closed all day'; };
+  const x = h => ((Math.min(Math.max(h, AXIS[0]), AXIS[1]) - AXIS[0]) / (AXIS[1] - AXIS[0])) * 100;
+
+  function drawTrack(track, b, off, withNow) {
+    $$('.seg, .when, .now', track).forEach(n => n.remove());
+    if (!$('.line', track)) track.insertAdjacentHTML('afterbegin', '<span class="line"></span>');
+    hoursFor(b, off).forEach(s => {
+      const seg = document.createElement('span');
+      seg.className = 'seg';
+      seg.style.left = x(s.a) + '%'; seg.style.width = (x(s.z) - x(s.a)) + '%';
+      const w = document.createElement('span');
+      const late = x(s.a) > 72;
+      w.className = 'when' + (late ? ' end' : '');
+      w.style.left = (late ? x(s.z) : x(s.a)) + '%';
+      w.innerHTML = s.stop ? `<em>${s.stop}</em> ${range(s.a, s.z)}` : range(s.a, s.z);
+      track.append(seg, w);
+    });
+    $$('.nowtime', track).forEach(n => n.remove());
+    if (withNow && off === 0) {
+      const t = nowHours();
+      if (t >= AXIS[0] && t <= AXIS[1]) {
+        const n = document.createElement('span');
+        n.className = 'now'; n.style.left = x(t) + '%';
+        const l = document.createElement('span');
+        l.className = 'nowtime' + (x(t) < 6 ? ' start' : x(t) > 94 ? ' end' : '');
+        l.style.left = x(t) + '%'; l.textContent = clock();
+        track.append(n, l);
+      }
+    }
+  }
+
+  const mineRow = $('#mine-row'), mineTrack = $('#mine-track');
+  function renderMine() {
+    const b = BRANCHES.find(v => v.id === state.mine), st = status(b, state.day);
+    $('#mine-name').textContent = b.name;
+    const s = $('#mine-status');
+    s.textContent = state.day === 0 ? st.text : `${DOW[dayAt(state.day).getUTCDay()]}: ${st.text}`;
+    s.classList.toggle('is-open', st.open);
+    if (state.day === 0) s.insertAdjacentHTML('beforeend', `<span class="vh">. Hours today: ${hoursText(b, 0)}.</span>`);
+    drawTrack(mineTrack, b, state.day, true);
+    $('#pickup').textContent = b.name;
+  }
+
+  const ruler = $('#ruler');
+  function renderRuler() {
+    const off = state.day;
+    ruler.innerHTML = '';
+    BRANCHES.filter(b => b.id !== state.mine).forEach(b => {
+      const st = status(b, off), li = document.createElement('li');
+      li.className = 'rrow';
+      li.innerHTML = `<div class="rlabel"><b>${b.name}</b><span class="status${st.open ? ' is-open' : ''}">${off === 0 ? st.text : (st.text === 'Closed' ? 'Closed' : 'Open')}<span class="vh">. Hours: ${hoursText(b, off)}.</span></span>
+        <button class="mine-btn" type="button" data-mine="${b.id}"><span class="lg">Make ${b.short} my branch</span><span class="sm">Make my branch</span></button></div><div class="track"><div class="bars" aria-hidden="true"></div></div>`;
+      drawTrack($('.bars', li), b, off, false);
+      ruler.append(li);
+    });
+    // the now line runs from the header row down through the heading and every branch
+    const t = nowHours(), inDay = off === 0 && t >= AXIS[0] && t <= AXIS[1];
+    $('#nowcol').lastElementChild.innerHTML = inDay ? `<span class="now" style="left:${x(t)}%"></span>` : '';
+    const axis = $('#axis');
+    axis.innerHTML = '';
+    for (let h = AXIS[0]; h <= AXIS[1]; h += 2) {
+      const l = document.createElement('span');
+      l.className = 'tickl' + (h % 4 ? ' minor' : '');
+      l.style.left = x(h) + '%';
+      l.textContent = h === 12 ? 'noon' : [AXIS[0], 14, 20].includes(h) ? fmt(h) : part(h);
+      axis.append(l);
+    }
+    const dt = dayAt(off);
+    $('#day-name').textContent = off === 0 ? 'today' : off === 1 ? 'tomorrow' : `${DOW_LONG[dt.getUTCDay()]} ${MON[dt.getUTCMonth()]} ${dt.getUTCDate()}`;
+    const hol = HOLIDAYS[mdKey(dt)];
+    $('#holiday').textContent = hol ? hol.note : '';
+  }
+
+  function renderDays() {
+    const fs = $('#days');
+    $$('label', fs).forEach(l => l.remove());
+    for (let k = 0; k < 7; k++) {
+      const dt = dayAt(k), lab = document.createElement('label');
+      const name = k === 0 ? 'Today' : DOW[dt.getUTCDay()];
+      lab.innerHTML = `<input type="radio" name="day" value="${k}"${k === state.day ? ' checked' : ''}><span><b>${name}</b>${MON[dt.getUTCMonth()]} ${dt.getUTCDate()}</span>`;
+      fs.append(lab);
+    }
+  }
+
+  function renderBranchGrid() {
+    const g = $('#branch-grid');
+    g.innerHTML = BRANCHES.map(b => {
+      const rows = [1, 2, 3, 4, 5, 6, 0].map(d => {
+        const segs = b.week[d];
+        return `<dt>${DOW[d]}</dt><dd>${segs.length ? segs.map(s => (s[2] ? s[2] + ', ' : '') + range(s[0], s[1])).join('; ') : 'Closed'}</dd>`;
+      }).join('');
+      return `<div class="cell"><h3>${b.name}</h3><p>${b.addr}. <a href="tel:+1${b.tel.replace(/-/g, '')}" target="_blank" rel="noopener">${b.tel}</a></p><dl class="week">${rows}</dl></div>`;
+    }).join('');
+  }
+
+  /* ================= Loans ================= */
+  const LOANS = [
+    { id: 'overstory', title: 'The Overstory', by: 'Richard Powers, book', due: 3, used: 1, holds: 0, period: 21 },
+    { id: 'paddington', title: 'Paddington', by: 'DVD', due: 2, used: 0, holds: 3, period: 7 },
+    { id: 'saltfat', title: 'Salt Fat Acid Heat', by: 'Samin Nosrat, book', due: 10, used: 0, holds: 0, period: 21 }
+  ];
+  (saved?.loans || []).forEach(s => { const l = LOANS.find(v => v.id === s.id); if (l) Object.assign(l, { due: s.due, used: s.used }); });
+  const dueText = off => { const dt = dayAt(off); return `${DOW[dt.getUTCDay()]} ${MON[dt.getUTCMonth()]} ${dt.getUTCDate()}`; };
+
+  function renderLoans() {
+    const ul = $('#loans');
+    ul.innerHTML = LOANS.map(l => {
+      let act;
+      if (l.holds) act = `<p class="note">Can't renew: ${l.holds} people are waiting for it.</p>`;
+      else if (l.used >= 2) act = `<p class="note">Renewed twice, the most we allow.</p>`;
+      else act = `<button class="btn btn--quiet" type="button" data-renew="${l.id}">Renew for ${l.period / 7} weeks</button>`;
+      return `<li><div><h3>${l.title}</h3><p class="meta">${l.by}. <span class="num">Due ${dueText(l.due)}</span>${l.used ? `, renewed ${l.used === 1 ? 'once' : 'twice'}` : ''}</p></div><div class="act">${act}</div></li>`;
+    }).join('');
+    const soon = LOANS.filter(l => l.due <= 3).length;
+    $('#loan-count').textContent = `, ${LOANS.length} loans, ${soon} due within three days`;
+  }
+
+  /* ================= Catalog ================= */
+  const CATALOGUE = [
+    { t: 'The Overstory', a: 'Richard Powers', y: 2018, f: 'book', fl: 'Book', call: 'FIC POWERS', s: 'trees novel fiction', on: ['Riverside'], wait: 0 },
+    { t: 'Braiding Sweetgrass', a: 'Robin Wall Kimmerer', y: 2013, f: 'book', fl: 'Book', call: '581.6 KIM', s: 'plants botany indigenous nature essays', on: ['North Hill', 'Eastgate'], wait: 0 },
+    { t: 'Braiding Sweetgrass', a: 'Robin Wall Kimmerer, read by the author', y: 2016, f: 'ebook', fl: 'eAudiobook', call: 'Online', s: 'plants botany indigenous nature essays audiobook', on: [], copies: [1, 4], wait: 0 },
+    { t: 'Salt Fat Acid Heat', a: 'Samin Nosrat', y: 2017, f: 'book', fl: 'Book', call: '641.5 NOS', s: 'cooking cookbook food', on: ['Central', 'Maple Park'], wait: 0 },
+    { t: 'Tomorrow, and Tomorrow, and Tomorrow', a: 'Gabrielle Zevin', y: 2022, f: 'book', fl: 'Book', call: 'FIC ZEVIN', s: 'games friendship novel fiction', on: [], wait: 7 },
+    { t: 'Birds of Minnesota Field Guide', a: 'Stan Tekiela', y: 2020, f: 'book', fl: 'Book', call: '598.09776 TEK', s: 'birds birding nature minnesota field guide', on: ['Central', 'Riverside', 'North Hill'], wait: 0 },
+    { t: 'Hidden Figures', a: 'Margot Lee Shetterly', y: 2016, f: 'book', fl: 'Book', call: '510.92 SHE', s: 'nasa mathematics history biography space', on: ['Eastgate'], wait: 0 },
+    { t: 'Hidden Figures', a: 'Directed by Theodore Melfi', y: 2016, f: 'movie', fl: 'DVD', call: 'DVD HID', s: 'nasa space history film movie', on: ['Central'], wait: 0 },
+    { t: 'Paddington', a: 'Directed by Paul King', y: 2014, f: 'movie', fl: 'DVD', call: 'DVD PAD', s: 'family bear children film movie', on: [], wait: 3 },
+    { t: 'Kind of Blue', a: 'Miles Davis', y: 1959, f: 'music', fl: 'CD', call: 'CD JAZZ DAV', s: 'jazz trumpet music', on: ['Central'], wait: 0 },
+    { t: 'The Very Hungry Caterpillar', a: 'Eric Carle', y: 1969, f: 'book', fl: 'Board book', call: 'E CAR', s: 'children picture book caterpillar', on: ['Riverside', 'Maple Park', 'Eastgate'], wait: 0 },
+    { t: 'Python Crash Course', a: 'Eric Matthes', y: 2023, f: 'book', fl: 'Book, 3rd edition', call: '005.133 MAT', s: 'programming python computers code', on: ['Central'], wait: 0 },
+    { t: 'Python Crash Course', a: 'Eric Matthes', y: 2023, f: 'ebook', fl: 'eBook', call: 'Online', s: 'programming python computers code', on: [], copies: [0, 3], wait: 2 }
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let lastQuery = '';
+
+  function availability(it) {
+    if (it.f === 'ebook') {
+      const [free, all] = it.copies;
+      return free ? `${free} of ${all} copies free to borrow now` : `All ${all} copies out, ${it.wait} ${it.wait === 1 ? 'person' : 'people'} waiting`;
+    }
+    if (it.on.length) return `On the shelf at ${it.on.join(', ').replace(/, ([^,]*)$/, ' and $1')}`;
+    return `All copies out, ${it.wait} ${it.wait === 1 ? 'hold' : 'holds'} ahead of you`;
+  }
+  const keyOf = it => it.t + '|' + it.fl;
+
+  function renderResults() {
+    const q = lastQuery.trim().toLowerCase(), scope = $('#scope').value;
+    const words = q.split(/\s+/).filter(Boolean);
+    const hits = CATALOGUE.filter(it => (scope === 'all' || it.f === scope) &&
+      words.every(w => (it.t + ' ' + it.a + ' ' + it.s + ' ' + it.call).toLowerCase().includes(w)));
+    const scopeName = $('#scope').selectedOptions[0].textContent.toLowerCase();
+    $('#h-results').textContent = hits.length
+      ? `${hits.length} ${hits.length === 1 ? 'result' : 'results'} for “${lastQuery.trim()}”${scope === 'all' ? '' : ` in ${scopeName}`}`
+      : `Nothing found for “${lastQuery.trim()}”`;
+    const mineShort = BRANCHES.find(b => b.id === state.mine).short;
+    $('#results').innerHTML = hits.map(it => {
+      const k = keyOf(it), held = state.holds.includes(k);
+      let act;
+      if (it.f === 'ebook' && it.copies[0]) act = held ? `<p class="done">Borrowed for 14 days. It is in your reading app.</p>` : `<button class="btn btn--quiet" type="button" data-hold="${esc(k)}">Borrow now</button>`;
+      else if (it.f === 'ebook') act = held ? `<p class="done">On the waitlist. We'll email you when it's your turn.</p><button class="btn btn--text" type="button" data-unhold="${esc(k)}">Leave the waitlist</button>`
+        : `<button class="btn btn--quiet" type="button" data-hold="${esc(k)}">Join the waitlist</button>`;
+      else act = held ? `<p class="done">Hold placed. We'll text you when it's at ${esc(mineShort)}.</p><button class="btn btn--text" type="button" data-unhold="${esc(k)}">Cancel hold</button>`
+        : `<button class="btn btn--quiet" type="button" data-hold="${esc(k)}">Place hold at ${esc(mineShort)}</button>`;
+      return `<li><div><h3>${esc(it.t)}</h3><p class="meta">${esc(it.a)}. ${esc(it.fl)}, ${it.y}. <span class="callno">${esc(it.call)}</span></p><p class="meta">${availability(it)}</p></div><div class="act">${act}</div></li>`;
+    }).join('');
+    $('#results-note').textContent = hits.length
+      ? 'Holds go to your branch. Change it from Branches and hours.'
+      : 'Check the spelling, try fewer words, or search Everything. A librarian can also find it for you: 507-555-0140.';
+  }
+
+  /* ================= Panels ================= */
+  const head = $('#masthead');
+  const menu = $('#menu'), menuBtn = $('.menu-toggle'), searchBtn = $('.search-toggle');
+  const wideNav = matchMedia('(min-width: 1280px)');
+  let openPanel = null, opener = null;
+  const fx = { open: null, close: null };   // motion hooks; without them every change is instant
+
+  function setExpanded(id, on) { $$(`[aria-controls="${id}"]`).forEach(b => b.setAttribute('aria-expanded', String(on))); }
+
+  function closePanel(instant) {
+    const p = openPanel;
+    if (!p) return;
+    openPanel = null;
+    setExpanded(p.id, false);
+    if (fx.close && !instant) fx.close(p); else { fx.stop?.(p); p.hidden = true; p.classList.remove('is-closing'); }
+    if (p.id === 'p-hours' && state.day !== 0) { state.day = 0; renderMine(); }
+    lenis?.start();
+  }
+
+  function showPanel(id, from, kb) {
+    const p = document.getElementById(id);
+    if (openPanel === p) return;
+    const swap = !!openPanel;
+    if (openPanel) closePanel(true);
+    closeMenu(true);
+    if (id === 'p-hours') { renderDays(); renderRuler(); }
+    if (id === 'p-borrow') renderLoans();
+    openPanel = p; opener = from || null;
+    setExpanded(id, true);
+    p.classList.remove('is-closing');
+    p.hidden = false;
+    fx.open?.(p, swap, kb);
+    lenis?.stop();
+    $('h2', p).focus({ preventScroll: true });
+  }
+
+  function returnFocus() {
+    const o = opener;
+    opener = null;
+    if (!o) return;
+    // a nav button inside a closed Menu list cannot take focus: give it to the Menu button
+    if (o.closest('#menu') && !wideNav.matches && !menuOpen()) menuBtn.focus();
+    else o.focus();
+  }
+
+  const menuOpen = () => menuBtn.getAttribute('aria-expanded') === 'true';
+  function openMenu(kb) {
+    closePanel(true);
+    menu.classList.add('is-open');
+    menuBtn.setAttribute('aria-expanded', 'true');
+    fx.open?.(menu, false, kb);
+    lenis?.stop();
+    $('.nav-btn', menu).focus();
+  }
+  function closeMenu(instant) {
+    if (!menuOpen()) return;
+    menuBtn.setAttribute('aria-expanded', 'false');
+    if (fx.close && !instant) fx.close(menu, () => { if (!menuOpen()) menu.classList.remove('is-open'); });
+    else { fx.stop?.(menu); menu.classList.remove('is-open'); }
+    if (!openPanel) lenis?.start();
+  }
+
+  head.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const kb = e.detail === 0;
+    if (b.matches('.nav-btn[aria-controls]')) {
+      const id = b.getAttribute('aria-controls');
+      if (openPanel?.id === id) { closePanel(kb); returnFocus(); }
+      else showPanel(id, b, kb);
+    } else if (b === menuBtn) {
+      menuOpen() ? closeMenu(kb) : openMenu(kb);
+    } else if (b === searchBtn) {
+      const on = head.dataset.search !== 'open';
+      head.dataset.search = on ? 'open' : '';
+      searchBtn.setAttribute('aria-expanded', String(on));
+      if (on) { closeMenu(true); $('#q').focus(); }
+    } else if (b.hasAttribute('data-close')) {
+      closePanel(kb); returnFocus();
+    } else if (b.dataset.mine) {
+      state.mine = b.dataset.mine; save();
+      renderMine(); renderRuler();
+      const name = BRANCHES.find(v => v.id === state.mine).name;
+      $('#h-hours').focus({ preventScroll: true });
+      $('#holiday').textContent = `${name} is now your branch. Holds will go there.`;
+      if (M.on) gsap.fromTo($$('.seg', mineTrack), { opacity: .2 }, { opacity: 1, duration: .2, ease: 'power2.out', overwrite: 'auto' });
+    } else if (b.dataset.renew) {
+      const l = LOANS.find(v => v.id === b.dataset.renew);
+      l.used += 1; l.due = l.period; save();
+      renderLoans();
+      $('#borrow-msg').textContent = `Renewed ${l.title}. It is now due ${dueText(l.due)}.`;
+      ($(`[data-renew="${l.id}"]`) || $('#h-borrow')).focus();
+    } else if (b.dataset.hold || b.dataset.unhold) {
+      const k = b.dataset.hold || b.dataset.unhold;
+      state.holds = b.dataset.hold ? [...state.holds, k] : state.holds.filter(v => v !== k);
+      save();
+      const idx = [...$('#results').children].indexOf(b.closest('li'));
+      renderResults();
+      const li = $('#results').children[idx];
+      ($('button', li) || $('#h-results')).focus();
+    }
+  });
+
+  $('#days').addEventListener('change', e => {
+    state.day = +e.target.value;
+    renderRuler(); renderMine();
+    if (M.on && !e.target.matches(':focus-visible')) gsap.fromTo($$('#p-hours .seg, #mine-track .seg'), { opacity: 0 }, { opacity: 1, duration: .16, ease: 'power2.out', overwrite: 'auto' });
+  });
+  // arrow keys move the day at once: a keyboard-focused radio skips the fade
+
+  $('#search').addEventListener('submit', e => {
+    e.preventDefault();
+    const q = $('#q');
+    if (!q.value.trim()) { q.setCustomValidity('Type a title, author or subject.'); q.reportValidity(); q.setCustomValidity(''); return; }
+    lastQuery = q.value;
+    renderResults();
+    if (openPanel?.id === 'p-results') { $('#h-results').focus(); return; }
+    showPanel('p-results', q, enterKey);
+  });
+  // Enter in the field submits from the keyboard: the results then show at once
+  let enterKey = false;
+  $('#search').addEventListener('keydown', e => { if (e.key === 'Enter') enterKey = true; });
+  $('#search').addEventListener('pointerdown', () => { enterKey = false; });
+
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (openPanel) { closePanel(true); returnFocus(); }
+    else if (menuOpen()) { closeMenu(true); menuBtn.focus(); }
+    else if (head.dataset.search === 'open') { head.dataset.search = ''; searchBtn.setAttribute('aria-expanded', 'false'); searchBtn.focus(); }
+  });
+  document.addEventListener('pointerdown', e => {
+    if (head.contains(e.target)) return;
+    if (openPanel) closePanel(false);
+    closeMenu(false);
+  });
+  head.addEventListener('focusout', e => {
+    if (e.relatedTarget && !head.contains(e.relatedTarget)) { if (openPanel) closePanel(true); closeMenu(true); }
+  });
+  wideNav.addEventListener('change', () => closeMenu(true));
+
+  // In-page links glide (with Lenis) or jump, then focus the section heading
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute('href').slice(1), t = document.getElementById(id);
+    if (!t) return;
+    e.preventDefault();
+    if (openPanel) closePanel(true);
+    closeMenu(true);
+    const focusEl = t.matches('main') ? t : ($('h2[tabindex]', t) || t);
+    const off = -(head.offsetHeight + 16);
+    const done = () => focusEl.focus({ preventScroll: true });
+    if (lenis && e.detail === 0) {          // from the keyboard: jump at once
+      lenis.start();
+      lenis.scrollTo(id === 'main' ? 0 : t, { offset: off, immediate: true, force: true });
+      done();
+    } else if (lenis) {
+      lenis.start();
+      const dist = Math.abs(t.getBoundingClientRect().top + off);
+      lenis.scrollTo(id === 'main' ? 0 : t, { offset: off, duration: Math.min(1.2, .6 + dist / 4000), easing: v => 1 - Math.pow(1 - v, 4), onComplete: done });
+    } else {
+      window.scrollTo({ top: id === 'main' ? 0 : t.getBoundingClientRect().top + scrollY + off });
+      done();
+    }
+    history.replaceState(null, '', '#' + id);
+  });
+
+  // Keep the clock honest: re-read the city time every minute (no animation, no pulse)
+  setInterval(() => {
+    const before = NOW.mi;
+    NOW = cityNow();
+    if (NOW.mi === before) return;
+    renderMine();
+    if (openPanel?.id === 'p-hours') renderRuler();
+  }, 20000);
+
+  renderMine(); renderBranchGrid(); renderLoans();
+
+  /* ================= Motion ================= */
+  if (!libs) return;
+  gsap.registerPlugin(ScrollTrigger);
+  const mm = gsap.matchMedia();
+  mm.add({ motion: '(prefers-reduced-motion: no-preference)', reduce: '(prefers-reduced-motion: reduce)' }, ctx => {
+    if (!ctx.conditions.motion) { root.classList.add('ready'); return; }
+    M.on = true;
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true, autoRaf: false, anchors: false });
+    lenis.on('scroll', ScrollTrigger.update);
+    const tick = t => lenis.raf(t * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    // Signature: the day draws on the header ruler. The closed day as a grey line, then the open hours
+    // grow from their opening time, then the now tick travels from 8 am to the city clock.
+    const line = $('.line', mineTrack), segs = $$('.seg', mineTrack), now = $('.now', mineTrack), nowT = $('.nowtime', mineTrack);
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    tl.fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: .6 }, .1)
+      .fromTo(segs, { scaleX: 0 }, { scaleX: 1, duration: .55, stagger: { amount: .12 } }, .3);
+    if (now) {
+      const dx = now.offsetLeft;
+      tl.fromTo(now, { x: -dx, opacity: 1 }, { x: 0, opacity: 1, duration: .8, ease: 'power3.out' }, .45);
+      // the time label appears at its own place as the tick arrives, so the time is never read in the wrong spot
+      tl.fromTo(nowT, { opacity: 0 }, { opacity: 1, duration: .2, ease: 'power1.out' }, 1.05);
+    }
+    tl.eventCallback('onComplete', () => gsap.set([line, ...segs, now, nowT].filter(Boolean), { clearProps: 'transform,opacity' }));
+    root.classList.add('ready');   // from here the start states are inline, so rows drawn later show at once
+
+    // Panels: clip open from the header edge (0.2s), close in one move (0.14s). Keyboard opens are instant.
+    fx.open = (p, swap, kb) => {
+      gsap.killTweensOf(p);
+      p.classList.remove('is-closing');
+      if (kb) { gsap.set(p, { clipPath: 'inset(0 0 0% 0)', opacity: 1 }); return; }
+      if (swap) { gsap.fromTo(p, { opacity: 0, clipPath: 'inset(0 0 0% 0)' }, { opacity: 1, duration: .16, ease: 'power2.out' }); return; }
+      const from = p._closing ? {} : { clipPath: 'inset(0 0 100% 0)', opacity: 0 };
+      p._closing = false;
+      gsap.fromTo(p, from, { clipPath: 'inset(0 0 0% 0)', opacity: 1, duration: .22, ease: 'power3.out' });
+    };
+    fx.stop = p => { gsap.killTweensOf(p); p._closing = false; gsap.set(p, { clearProps: 'clipPath,opacity' }); };
+    fx.close = (p, after) => {
+      gsap.killTweensOf(p);
+      p.classList.add('is-closing'); p._closing = true;
+      gsap.to(p, { clipPath: 'inset(0 0 100% 0)', opacity: 0, duration: .14, ease: 'power2.in', onComplete() {
+        p._closing = false; p.classList.remove('is-closing');
+        if (after) after(); else if (openPanel !== p) p.hidden = true;
+        gsap.set(p, { clearProps: 'clipPath,opacity' });
+      } });
+    };
+
+    // Scroll: the hairlines over each branch and rule draw in as their block arrives (SC16)
+    gsap.set('.cell, .rules > div', { '--rx': 0 });
+    ScrollTrigger.batch('.grid, .rules', {
+      start: 'top 88%', once: true,
+      onEnter: els => els.forEach(g => gsap.to(g.children, { '--rx': 1, duration: .7, ease: 'expo.out', stagger: { amount: .25 } }))
+    });
+
+    return () => {
+      gsap.ticker.remove(tick);
+      gsap.ticker.lagSmoothing(500, 33);
+      lenis.destroy(); lenis = null;
+      fx.open = fx.close = fx.stop = null;
+      M.on = false;
+      $$('.panel, #menu').forEach(p => gsap.set(p, { clearProps: 'clipPath,opacity' }));
+    };
+  });
+})();
+</script>
+</body>
+</html>

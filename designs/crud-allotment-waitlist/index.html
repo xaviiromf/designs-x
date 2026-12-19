@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plot waiting list, Hollins Brook Allotment Association</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400..800&display=swap">
+<style>
+:root {
+  /* colour */
+  --paper: #F5F5F1;        /* page */
+  --sheet: #FFFFFF;        /* list, form, plots */
+  --ink: #1D231E;          /* text, shed squares, year lines */
+  --ink-2: #4D564E;        /* secondary text */
+  --rule: #DCDFD7;         /* hairlines */
+  --field: #7D867C;        /* field and plot outlines, 3.6:1 on white */
+  --path: #E4E8DE;         /* the plan's ground: grass paths between plots */
+  --moss: #46672A;         /* actions, focus, plots due within a year when selected */
+  --moss-dark: #33501C;    /* hover on actions */
+  --moss-tint: #D7E3C8;    /* plots likely offered within a year */
+  --moss-wash: #EEF3E7;    /* highlighted row, just-saved row */
+  --alarm: #A3302A;        /* errors and remove */
+
+  /* type */
+  --font: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-xs: 0.8125rem;      /* 13px plot numbers, legend */
+  --fs-s: 0.9375rem;       /* 15px table, hints */
+  --fs-m: 1.0625rem;       /* 17px body */
+  --fs-l: 1.375rem;        /* 22px form heading */
+  --fs-xl: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+
+  /* space */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+  --gutter: 20px;
+  --max: 1320px;
+  --radius: 6px;
+
+  /* the plan: one metre of ground in pixels */
+  --m: 3px;
+}
+@media (min-width: 560px) { :root { --m: 4.5px; --gutter: 32px; } }
+@media (min-width: 1100px) { :root { --m: 7px; --gutter: 48px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 var(--fs-m)/1.55 var(--font); font-variant-numeric: tabular-nums lining-nums; }
+h2, h3, p, figure, fieldset, dl, dd { margin: 0; }
+button, input { font: inherit; color: inherit; }
+::selection { background: var(--moss-tint); }
+:focus-visible { outline: 3px solid var(--moss); outline-offset: 2px; border-radius: 2px; }
+[hidden] { display: none !important; }
+.vh { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+.wl { max-width: var(--max); margin: 0 auto; padding: var(--s-7) var(--gutter) var(--s-8); }
+
+/* ---------- head ---------- */
+.top { display: grid; gap: var(--s-3); max-width: 62ch; }
+@media (min-width: 1100px) {
+  .top { max-width: none; grid-template-columns: 5fr 7fr; column-gap: var(--s-7); align-items: end; }
+  .top .org, .top h2 { grid-column: 1; }
+  .top .org { grid-row: 1; align-self: end; }
+  .top h2 { grid-row: 2 / span 2; align-self: start; }
+  .top .lede { grid-column: 2; grid-row: 1 / span 2; max-width: 62ch; }
+  .top .totals { grid-column: 2; grid-row: 3; }
+}
+.org { color: var(--ink-2); font-size: var(--fs-s); }
+h2 { font-size: var(--fs-xl); line-height: 1.08; font-weight: 800; letter-spacing: -0.02em; }
+h2:focus { outline: none; }
+.lede { color: var(--ink-2); }
+.totals { font-weight: 650; }
+
+/* ---------- the plan ---------- */
+.plan { margin-top: var(--s-6); }
+.plan-key { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); align-items: center; font-size: var(--fs-xs); color: var(--ink-2); margin-bottom: var(--s-3); }
+.plan-key > span { display: inline-flex; align-items: center; gap: var(--s-2); }
+.sw { display: inline-block; width: 18px; height: 12px; border: 1px solid var(--field); background: var(--sheet); }
+.sw.y1 { background: var(--moss-tint); }
+.sw.shed { width: 10px; height: 10px; border: 0; background: var(--ink); }
+.sw.yr { width: 0; height: 16px; border: 0; border-left: 2px dashed var(--ink); }
+.scale { display: inline-flex; align-items: center; gap: var(--s-2); }
+.scale i { display: inline-block; width: calc(var(--m) * 10); height: 6px; border: 1.5px solid var(--ink); border-top: 0; }
+
+.land {
+  display: flex; flex-wrap: wrap; align-content: flex-start; gap: 26px 6px;
+  padding: 30px var(--s-3) var(--s-3); background: var(--path); border-radius: var(--radius);
+}
+.land:empty { display: none; }
+.plot {
+  position: relative; flex: none; width: calc(var(--m) * var(--len)); height: calc(var(--m) * 10);
+  background: var(--sheet); border: 1px solid var(--field); cursor: pointer;
+  transition: background-color .12s ease-out, opacity .12s ease-out, border-color .12s ease-out;
+}
+.plot.y1 { background: var(--moss-tint); }
+.plot .no { position: absolute; left: 3px; top: 1px; font-size: 11px; font-weight: 700; line-height: 1.2; color: var(--ink); }
+.plot .nm { display: none; }
+@media (min-width: 1100px) {
+  .plot .no { left: 6px; top: 4px; font-size: var(--fs-xs); }
+  .plot .nm { display: block; position: absolute; left: 6px; right: 6px; top: 24px; font-size: 12px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
+  .plot.q .nm { display: none; }
+  .plot:has(.shd) .nm { right: calc(var(--m) * 2 + 8px); }
+  .plot.hl .nm, .plot.fresh .nm { color: #FFFFFF; }
+}
+.plot .shd { position: absolute; right: 2px; top: 2px; width: calc(var(--m) * 2); height: calc(var(--m) * 2.5); background: var(--ink); }
+.plot.dim { opacity: .28; }
+.plot.hl, .plot.fresh { background: var(--moss); border-color: var(--moss); opacity: 1; }
+.plot.hl .no, .plot.fresh .no { color: #FFFFFF; }
+.plot.hl .shd, .plot.fresh .shd { background: #FFFFFF; }
+.yr { position: relative; flex: none; width: 2px; height: calc(var(--m) * 10); border-left: 2px dashed var(--ink); margin: 0 1px; }
+.yr span { position: absolute; left: -2px; bottom: calc(100% + 3px); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
+.readout { margin-top: var(--s-3); font-size: var(--fs-s); color: var(--ink-2); min-height: 1.55em; }
+.readout b { color: var(--ink); font-weight: 700; }
+@media (max-width: 559.98px) { .plot .no { left: 2px; font-size: 10px; } .land { gap: 24px 4px; } }
+
+/* ---------- work area ---------- */
+.work { margin-top: var(--s-7); display: grid; gap: var(--s-6); }
+.work > * { min-width: 0; }
+@media (min-width: 1100px) {
+  .work { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; gap: var(--s-6); }
+  #add-btn { display: none; }   /* the form is always beside the list here */
+}
+/* the form stays in view only where all of it fits, errors included */
+@media (min-width: 1100px) and (min-height: 960px) { .editor { position: sticky; top: var(--s-5); } }
+
+.tools { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-4); align-items: end; justify-content: space-between; margin-bottom: var(--s-4); }
+.sizes { border: 0; padding: 0; min-width: 0; }
+.sizes legend { padding: 0; font-size: var(--fs-s); color: var(--ink-2); margin-bottom: var(--s-1); }
+.seg { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--field); border-radius: var(--radius); background: var(--sheet); width: max-content; max-width: 100%; }
+.seg label { position: relative; }
+.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.seg span { display: block; padding: 9px 14px; font-size: var(--fs-s); font-weight: 600; cursor: pointer; border-right: 1px solid var(--rule); }
+.seg label:last-child span { border-right: 0; }
+.seg input:checked + span { background: var(--ink); color: #FFFFFF; }
+.seg label:first-child input:checked + span { border-radius: 5px 0 0 5px; }
+.seg label:last-child input:checked + span { border-radius: 0 5px 5px 0; }
+.seg input:focus-visible + span { outline: 3px solid var(--moss); outline-offset: 2px; position: relative; z-index: 1; }
+.find { display: grid; gap: var(--s-1); font-size: var(--fs-s); color: var(--ink-2); }
+.find input { width: 220px; max-width: 100%; }
+.tools-end { display: flex; gap: var(--s-3); align-items: end; flex-wrap: wrap; }
+
+input[type=text], input[type=search], input[type=date] {
+  min-height: 46px; padding: 0 var(--s-3); border: 1px solid var(--field); border-radius: var(--radius); background: var(--sheet); color: var(--ink); width: 100%;
+}
+input[aria-invalid=true] { border-color: var(--alarm); box-shadow: inset 0 0 0 1px var(--alarm); }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 var(--s-4);
+  border: 1px solid var(--moss); border-radius: var(--radius); background: var(--moss); color: #FFFFFF; font-weight: 700; font-size: var(--fs-s);
+  cursor: pointer; transition: background-color .15s ease-out, border-color .15s ease-out; text-decoration: none; white-space: nowrap;
+}
+.btn.quiet { background: var(--sheet); color: var(--moss); border-color: var(--field); }
+.btn.danger { background: var(--alarm); border-color: var(--alarm); }
+.btn.small { min-height: 36px; padding: 0 var(--s-3); }
+.link { background: none; border: 0; padding: 0; color: var(--moss); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (hover: hover) {
+  .btn:hover { background: var(--moss-dark); border-color: var(--moss-dark); }
+  .btn.quiet:hover { background: var(--moss-wash); }
+  .btn.danger:hover { background: #82241F; border-color: #82241F; }
+  .link:hover { color: var(--moss-dark); }
+}
+.btn:active, .link:active { transform: translateY(1px); }
+
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-3) var(--s-4); margin-bottom: var(--s-4); background: var(--sheet); border: 1px solid var(--ink); border-radius: var(--radius); font-size: var(--fs-s); }
+.notice[hidden] { display: none; }
+.notice p { flex: 1 1 240px; }
+
+/* ---------- the list ---------- */
+.sheet { background: var(--sheet); border-radius: 10px; border: 1px solid var(--rule); overflow: hidden; }
+table { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
+th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+thead th { font-weight: 700; color: var(--ink-2); font-size: var(--fs-xs); padding-top: 14px; padding-bottom: 10px; white-space: nowrap; }
+tbody tr:last-child > * { border-bottom: 0; }
+th:first-child, td:first-child { padding-left: var(--s-4); }
+th:last-child, td:last-child { padding-right: var(--s-4); }
+.num { text-align: right; }
+tbody th { font-weight: 700; }
+tbody th small { display: block; font-weight: 400; color: var(--ink-2); font-size: var(--fs-xs); }
+.pos { font-weight: 700; width: 3.5ch; }
+.likely { white-space: nowrap; }
+.likely.y1 { font-weight: 700; color: var(--moss); }
+tbody tr { transition: background-color .12s ease-out; }
+tbody tr.hl { background: var(--moss-wash); }
+tbody tr.fresh { background: var(--moss-wash); }
+.acts { white-space: nowrap; text-align: right; }
+.acts .link + .link { margin-left: var(--s-4); }
+.acts .link.rm { color: var(--alarm); }
+.ask { display: inline-flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; justify-content: flex-end; white-space: normal; }
+.ask span { font-weight: 700; margin-right: var(--s-1); }
+.empty td { text-align: center; padding: var(--s-6) var(--s-4); color: var(--ink-2); }
+.foot { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); align-items: center; justify-content: space-between; margin-top: var(--s-3); font-size: var(--fs-s); color: var(--ink-2); }
+
+.unit { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 759.98px) {
+  table, tbody, th, td { display: block; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  tbody tr { position: relative; display: flex; flex-wrap: wrap; column-gap: 0.35em; padding: var(--s-4) var(--s-4) var(--s-4) calc(var(--s-4) + 3ch + var(--s-2)); border-bottom: 1px solid var(--rule); }
+  tbody tr:last-child { border-bottom: 0; }
+  tbody tr > * { border: 0; padding: 0 !important; }
+  tbody td.pos { position: absolute; left: var(--s-4); top: var(--s-4); width: 3ch; }
+  tbody th { flex: 0 0 100%; }
+  .facts { color: var(--ink-2); }
+  .facts:not(.deposit)::after { content: ','; }
+  td.num { text-align: left; }
+  td[data-label]::before { content: attr(data-label) ' '; }
+  .unit { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .likely { flex: 0 0 100%; margin-top: var(--s-1); }
+  .acts { flex: 0 0 100%; text-align: left; margin-top: var(--s-2); }
+  .ask { justify-content: flex-start; }
+  .empty { padding-left: var(--s-4) !important; }
+  .empty td { flex: 0 0 100%; text-align: left; }
+}
+
+/* ---------- the form ---------- */
+.editor { background: var(--sheet); border: 1px solid var(--rule); border-radius: 10px; padding: var(--s-5); }
+.editor h3 { font-size: var(--fs-l); line-height: 1.2; font-weight: 800; letter-spacing: -0.01em; }
+.editor h3:focus { outline: none; }
+.editor .sub { margin-top: var(--s-1); font-size: var(--fs-s); color: var(--ink-2); }
+form { display: grid; gap: var(--s-4); margin-top: var(--s-4); }
+.f { display: grid; gap: var(--s-1); }
+.f > label, .f legend { font-weight: 700; font-size: var(--fs-s); padding: 0; }
+.hint { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.4; }
+.err { font-size: var(--fs-s); color: var(--alarm); font-weight: 650; }
+.err:empty { display: none; }
+fieldset.f { border: 0; padding: 0; margin: 0; min-width: 0; }
+.choices { display: grid; gap: var(--s-1); margin-top: var(--s-1); }
+.choice { display: grid; grid-template-columns: 22px 1fr auto; gap: var(--s-2); align-items: center; padding: 8px var(--s-3); border: 1px solid var(--rule); border-radius: var(--radius); cursor: pointer; font-size: var(--fs-s); }
+.choice small { color: var(--ink-2); font-size: var(--fs-xs); }
+.choice:has(input:checked) { border-color: var(--moss); background: var(--moss-wash); }
+.choices[aria-invalid=true] .choice { border-color: var(--alarm); }
+input[type=radio], input[type=checkbox] { width: 18px; height: 18px; margin: 0; accent-color: var(--moss); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+.pair .f { align-content: start; }
+.check { display: flex; gap: var(--s-2); align-items: center; font-weight: 600; font-size: var(--fs-s); cursor: pointer; }
+.form-acts { display: flex; flex-wrap: wrap; gap: var(--s-3); align-items: center; }
+.form-msg { font-size: var(--fs-s); }
+.form-msg:empty { display: none; }
+.form-msg.bad { color: var(--alarm); font-weight: 650; }
+@media (min-width: 760px) and (max-width: 1099.98px) {
+  form { grid-template-columns: 1fr 1fr; column-gap: var(--s-5); }
+  form > .wide { grid-column: 1 / -1; }
+}
+@media (max-width: 380px) { .pair { grid-template-columns: 1fr; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<main>
+<section class="wl" aria-labelledby="wl-title">
+  <header class="top">
+    <p class="org">Hollins Brook Allotment Association, Tanyard Lane site, 64 plots</p>
+    <h2 id="wl-title" tabindex="-1">Plot waiting list</h2>
+    <p class="lede">When a plot comes free it goes to the person highest on the list who asked for that size: most years on the list first, then whoever joined earliest. Last year 1,000 m² came free, four full plots' worth, so the plan below is drawn in years. It is a guide, not a promise: sizes come free unevenly and people sometimes turn an offer down.</p>
+    <p class="totals" id="totals">21 people are waiting for 3,000 m² of plots, about 3 years at last year's rate. Deposits held: £287.50.</p>
+  </header>
+
+  <figure class="plan" aria-labelledby="plan-title">
+    <figcaption>
+      <h3 class="vh" id="plan-title">The list as land</h3>
+      <div class="plan-key">
+        <span><i class="sw"></i>Each plot asked for, in list order from top left</span>
+        <span><i class="sw y1"></i>Likely offered within a year</span>
+        <span><i class="sw shed"></i>Wants a shed</span>
+        <span><i class="sw yr"></i>One year of plots coming free</span>
+        <span class="scale"><i></i>10 m, all to scale</span>
+      </div>
+    </figcaption>
+    <div class="land" id="land" aria-hidden="true"></div>
+    <p class="readout" id="readout"></p>
+  </figure>
+
+  <div class="work">
+    <div class="listcol">
+      <div class="tools">
+        <fieldset class="sizes">
+          <legend>Show</legend>
+          <div class="seg" id="sizes">
+            <label><input type="radio" name="show" value="all" checked><span>All sizes</span></label>
+            <label><input type="radio" name="show" value="full"><span>Full</span></label>
+            <label><input type="radio" name="show" value="half"><span>Half</span></label>
+            <label><input type="radio" name="show" value="quarter"><span>Quarter</span></label>
+          </div>
+        </fieldset>
+        <div class="tools-end">
+          <label class="find">Find a name <input type="search" id="find" autocomplete="off" spellcheck="false"></label>
+          <button type="button" class="btn" id="add-btn">Add someone</button>
+        </div>
+      </div>
+
+      <div class="notice" id="notice" hidden>
+        <p id="notice-text" tabindex="-1"></p>
+        <button type="button" class="btn small quiet" id="undo">Undo</button>
+      </div>
+
+      <noscript><p class="notice">The waiting list needs JavaScript to show and edit records. Nothing on this page is sent anywhere.</p></noscript>
+      <div class="sheet">
+        <table id="list">
+          <caption class="vh" id="list-caption">Waiting list in queue order</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="pos">No.</th>
+              <th scope="col">Name</th>
+              <th scope="col">Plot asked for</th>
+              <th scope="col">Joined</th>
+              <th scope="col" class="num">Years on list</th>
+              <th scope="col" class="num">Deposit</th>
+              <th scope="col">Likely offer</th>
+              <th scope="col"><span class="vh">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"><tr class="empty"><td colspan="8">The waiting list appears here.</td></tr></tbody>
+        </table>
+      </div>
+      <div class="foot">
+        <p id="count">Showing all 21 people.</p>
+        <p>This list lives in this browser tab only. <button type="button" class="link" id="reset">Restore the sample list</button></p>
+      </div>
+    </div>
+
+    <aside class="editor" aria-labelledby="f-title">
+      <h3 id="f-title" tabindex="-1">Add someone to the list</h3>
+      <p class="sub" id="f-sub">Their place is worked out from their years on the list.</p>
+      <form id="form" novalidate>
+        <div class="f wide">
+          <label for="f-name">Name</label>
+          <input type="text" id="f-name" name="name" maxlength="40" autocomplete="off" aria-describedby="e-name">
+          <p class="err" id="e-name"></p>
+        </div>
+        <fieldset class="f wide">
+          <legend>Plot size asked for</legend>
+          <div class="choices" id="f-size" aria-describedby="e-size">
+            <label class="choice"><input type="radio" name="size" value="full"><span>Full plot <small>10 rods</small></span><small>250 m²</small></label>
+            <label class="choice"><input type="radio" name="size" value="half"><span>Half plot <small>5 rods</small></span><small>125 m²</small></label>
+            <label class="choice"><input type="radio" name="size" value="quarter"><span>Quarter plot <small>2½ rods</small></span><small>about 63 m²</small></label>
+          </div>
+          <p class="err" id="e-size"></p>
+        </fieldset>
+        <div class="pair wide">
+          <div class="f">
+            <label for="f-joined">Joined the list</label>
+            <input type="date" id="f-joined" name="joined" min="2005-01-01" aria-describedby="e-joined">
+            <p class="err" id="e-joined"></p>
+          </div>
+          <div class="f">
+            <label for="f-years">Years on the list</label>
+            <input type="text" id="f-years" name="years" inputmode="numeric" autocomplete="off" maxlength="2" aria-describedby="h-years e-years">
+            <p class="err" id="e-years"></p>
+          </div>
+        </div>
+        <p class="hint wide" id="h-years">Include years carried over from another council site's list. This sets their place.</p>
+        <div class="f">
+          <label for="f-deposit">Deposit paid, £</label>
+          <input type="text" id="f-deposit" name="deposit" inputmode="decimal" autocomplete="off" maxlength="8" aria-describedby="h-deposit e-deposit">
+          <p class="hint" id="h-deposit">Refundable. £25 since April 2024 (£12.50 concession), £10 before.</p>
+          <p class="err" id="e-deposit"></p>
+        </div>
+        <label class="check"><input type="checkbox" id="f-shed" name="shed"> Wants a plot with a shed</label>
+        <div class="form-acts wide">
+          <button type="submit" class="btn" id="f-submit">Add to the list</button>
+          <button type="button" class="btn quiet" id="f-cancel" hidden>Cancel</button>
+        </div>
+        <p class="form-msg wide" id="f-msg"></p>
+      </form>
+    </aside>
+  </div>
+  <p class="vh" aria-live="polite" id="live"></p>
+</section>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ---------- Rules of the list ---------- */
+  const KEY = 'hollins-brook-waitlist-v1';
+  const SIZES = {
+    full: { label: 'Full plot', short: 'Full', rods: '10 rods', area: 250, len: 25 },
+    half: { label: 'Half plot', short: 'Half', rods: '5 rods', area: 125, len: 12.5 },
+    quarter: { label: 'Quarter plot', short: 'Quarter', rods: '2½ rods', area: 62.5, len: 6.25 }
+  };
+  const FREED = 1000;            // m² that came free last year
+  const MAX_DEPOSIT = 5000;      // pence
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const TODAY = iso(new Date());
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  function validISO(s) {
+    if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
+    const [y, m, d] = s.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d));
+    return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+  }
+  const fmtDate = s => { const [y, m, d] = s.split('-').map(Number); return `${d} ${MON[m - 1]} ${y}`; };
+  function wholeYears(from, to = TODAY) {
+    const [fy, fm, fd] = from.split('-').map(Number), [ty, tm, td] = to.split('-').map(Number);
+    return Math.max(0, ty - fy - ((tm < fm || (tm === fm && td < fd)) ? 1 : 0));
+  }
+  function parseYears(s) {
+    const v = String(s).trim();
+    return /^\d{1,2}$/.test(v) ? Number(v) : null;
+  }
+  // Pounds and pence to integer pence; null if it is not money.
+  function parseDeposit(s) {
+    const v = String(s).trim().replace(/^£\s*/, '');
+    const m = /^(\d{1,3})?(?:\.(\d{1,2}))?$/.exec(v);
+    if (!v || !m || (m[1] === undefined && m[2] === undefined) || v === '.') return null;
+    return Number(m[1] || 0) * 100 + Number((m[2] || '0').padEnd(2, '0'));
+  }
+  const money = p => '£' + Math.floor(p / 100).toLocaleString('en-GB') + '.' + String(p % 100).padStart(2, '0');
+  const plain = p => Math.floor(p / 100) + '.' + String(p % 100).padStart(2, '0');
+  const area = a => Math.round(a).toLocaleString('en-GB');
+  function ordinal(n) {
+    const t = n % 100, u = n % 10;
+    return n + (t >= 11 && t <= 13 ? 'th' : u === 1 ? 'st' : u === 2 ? 'nd' : u === 3 ? 'rd' : 'th');
+  }
+  const likely = band => band === 0 ? 'Within a year' : `In ${band} to ${band + 1} years`;
+  const likelyLow = band => band === 0 ? 'within a year' : `in ${band} to ${band + 1} years`;
+
+  function validate(f) {
+    const errors = {};
+    const name = String(f.name ?? '').trim().replace(/\s+/g, ' ');
+    if (!name) errors.name = 'Enter their name.';
+    else if (name.length < 2) errors.name = 'Enter at least 2 characters.';
+    else if (name.length > 40) errors.name = 'Keep the name to 40 characters.';
+    if (!SIZES[f.size]) errors.size = 'Choose the plot size they asked for.';
+    const joined = String(f.joined ?? '');
+    if (!joined) errors.joined = 'Enter the date they joined the list.';
+    else if (!validISO(joined)) errors.joined = 'Enter a real date, for example 14 April 2019.';
+    else if (joined > TODAY) errors.joined = "The date can't be later than today.";
+    else if (joined < '2005-01-01') errors.joined = 'The list starts in 2005. Check the year.';
+    const yRaw = String(f.years ?? '').trim(), years = parseYears(yRaw);
+    if (!yRaw) errors.years = 'Enter their years on the list, 0 if under a year.';
+    else if (years === null) errors.years = 'Enter whole years, for example 4.';
+    else if (years > 40) errors.years = "That's more than 40 years. Check the number.";
+    else if (!errors.joined && joined && years < wholeYears(joined)) {
+      const n = wholeYears(joined);
+      errors.years = `Joined ${fmtDate(joined)}, so at least ${n} year${n === 1 ? '' : 's'}.`;
+    }
+    const dRaw = String(f.deposit ?? '').trim(), deposit = parseDeposit(dRaw);
+    if (!dRaw) errors.deposit = 'Enter the deposit paid, 0 if it was waived.';
+    else if (deposit === null) errors.deposit = 'Enter pounds and pence, for example 25 or 12.50.';
+    else if (deposit > MAX_DEPOSIT) errors.deposit = 'Deposits are at most £50.00.';
+    return { errors, value: { name, size: f.size, joined, years, deposit, shed: !!f.shed } };
+  }
+
+  // Queue order: most years first, then earliest joined, then whoever was entered first.
+  function queue(records) {
+    const q = [...records].sort((a, b) => b.years - a.years || a.joined.localeCompare(b.joined) || a.seq - b.seq);
+    let start = 0;
+    return q.map((r, i) => {
+      const band = Math.floor(start / FREED);
+      const item = { r, pos: i + 1, band, start };
+      start += SIZES[r.size].area;
+      return item;
+    });
+  }
+  const sumArea = rs => rs.reduce((s, r) => s + SIZES[r.size].area, 0);
+  const sumDeposit = rs => rs.reduce((s, r) => s + r.deposit, 0);
+
+  /* ---------- Sample list ---------- */
+  const SEED = [
+    ['Margaret Oyelaran', 'half', '2014-03-08', 12, 1000, false],
+    ['Dev Raichura', 'full', '2015-01-17', 11, 1000, true],
+    ['Hannah Kowalczyk', 'quarter', '2016-05-02', 13, 1000, false],
+    ['Tom Achterberg', 'half', '2017-09-23', 9, 1000, false],
+    ['Bernadette Quinn', 'full', '2018-02-11', 8, 1000, true],
+    ['Yusuf Hamid', 'half', '2018-06-30', 8, 1000, false],
+    ['Siân Pritchard', 'quarter', '2019-04-14', 7, 1000, false],
+    ['Kofi Mensah', 'full', '2019-11-02', 7, 1000, false],
+    ['Lena Fischer', 'half', '2020-03-21', 6, 1000, true],
+    ['Ravi Subramanian', 'half', '2021-01-09', 5, 1000, false],
+    ['Agnieszka Nowak', 'full', '2021-08-15', 5, 1000, false],
+    ['Callum Reid', 'quarter', '2022-04-03', 4, 1000, false],
+    ['Imogen Hale', 'half', '2022-10-28', 4, 1000, true],
+    ['Abdi Warsame', 'full', '2023-05-06', 3, 1000, false],
+    ['Ewa Lindqvist', 'quarter', '2023-09-17', 5, 1000, false],
+    ['Priya Nair', 'half', '2024-05-11', 2, 2500, false],
+    ['Gareth Lloyd', 'full', '2024-09-01', 2, 2500, true],
+    ['Mei Lin Zhao', 'quarter', '2025-03-29', 1, 2500, false],
+    ['Olu Adeyemi', 'half', '2025-11-08', 1, 2500, false],
+    ['Rosa Delgado', 'half', '2026-07-19', 0, 2500, false],
+    ['Jack Thornton', 'quarter', '2026-10-04', 0, 1250, false]
+  ];
+  const seed = () => ({
+    seq: SEED.length,
+    records: SEED.map(([name, size, joined, years, deposit, shed], i) => ({ id: 'r' + (i + 1), seq: i + 1, name, size, joined, years, deposit, shed }))
+  });
+
+  /* ---------- Storage: sessionStorage, falling back to memory ---------- */
+  const okRecord = r => r && typeof r.id === 'string' && Number.isInteger(r.seq) && typeof r.name === 'string' && r.name.trim().length >= 2 && r.name.length <= 40 &&
+    SIZES[r.size] && validISO(r.joined) && Number.isInteger(r.years) && r.years >= 0 && r.years <= 40 &&
+    Number.isInteger(r.deposit) && r.deposit >= 0 && r.deposit <= MAX_DEPOSIT && typeof r.shed === 'boolean';
+  function load(store) {
+    try {
+      const d = JSON.parse(store.getItem(KEY));
+      if (d && Array.isArray(d.records) && Number.isInteger(d.seq) && d.records.every(okRecord)) return d;
+    } catch { /* blocked storage or bad JSON: use the sample */ }
+    return seed();
+  }
+  function save(store, data) { try { store.setItem(KEY, JSON.stringify(data)); return true; } catch { return false; /* the in-memory list still works */ } }
+  let store; try { store = window.sessionStorage; } catch { store = null; }
+  const memory = { getItem: () => null, setItem: () => { throw new Error('no storage'); } };
+  if (!store) store = memory;
+
+  /* ---------- Edits on a list object (also used by the self-test) ---------- */
+  function addRecord(data, v) {
+    data.seq += 1;
+    const r = { id: 'r' + data.seq + '-' + Math.random().toString(36).slice(2, 6), seq: data.seq, ...v };
+    data.records.push(r);
+    return r;
+  }
+  function updateRecord(data, id, v) { const r = data.records.find(x => x.id === id); if (r) Object.assign(r, v); return r; }
+  function removeRecord(data, id) {
+    const i = data.records.findIndex(x => x.id === id);
+    return i < 0 ? null : { record: data.records.splice(i, 1)[0], index: i };
+  }
+
+  /* ---------- Self-test (#selftest), on its own copy of the sample ---------- */
+  function runSelfTest() {
+    const ok = (c, msg) => { if (!c) throw new Error('SELFTEST FAIL: ' + msg); };
+    ok(parseDeposit('25') === 2500 && parseDeposit('£12.50') === 1250 && parseDeposit('12.5') === 1250 && parseDeposit('.5') === 50 && parseDeposit('0') === 0, 'deposit parsing');
+    ok(parseDeposit('0.10') + parseDeposit('0.20') === 30, '0.10 + 0.20 in pence');
+    ok([ '1,50', '12.345', 'abc', '.', '1000', '-5', '' ].every(s => parseDeposit(s) === null), 'bad deposits rejected');
+    ok(parseYears('4') === 4 && parseYears(' 12 ') === 12 && parseYears('4.5') === null && parseYears('-1') === null && parseYears('x') === null, 'years parsing');
+    ok(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '103rd'].join() === [1, 2, 3, 4, 11, 12, 13, 21, 22, 103].map(ordinal).join(), 'ordinals');
+    ok(wholeYears('2019-04-14', '2026-04-13') === 6 && wholeYears('2019-04-14', '2026-04-14') === 7, 'whole years');
+    ok(money(28750) === '£287.50' && money(5) === '£0.05' && plain(1250) === '12.50', 'money format');
+    const bad = validate({ name: 'A', size: 'acre', joined: '2019-02-30', years: '4.5', deposit: '1,50', shed: false });
+    ok(Object.keys(bad.errors).length === 5, 'every field flagged');
+    ok(validate({ name: 'Sam Okafor', size: 'half', joined: '2019-04-14', years: '1', deposit: '25' }).errors.years.startsWith('Joined 14 Apr 2019, so at least'), 'years cannot be fewer than time on the list');
+    ok(validate({ name: 'Sam', size: 'half', joined: '2026-01-01', years: '0', deposit: '50.01' }).errors.deposit === 'Deposits are at most £50.00.', 'deposit cap');
+    ok(validate({ name: 'Sam', size: 'half', joined: '2099-01-01', years: '0', deposit: '1' }).errors.joined, 'future date rejected');
+    const good = validate({ name: '  Sam   Okafor ', size: 'quarter', joined: '2026-06-01', years: '3', deposit: '£25', shed: true });
+    ok(!Object.keys(good.errors).length && good.value.name === 'Sam Okafor' && good.value.deposit === 2500 && good.value.years === 3, 'valid record');
+    const d = seed();
+    ok(sumArea(d.records) === 3000 && sumDeposit(d.records) === 28750, 'sample totals');
+    let q = queue(d.records);
+    ok(q[0].r.name === 'Hannah Kowalczyk' && q[4].r.name === 'Bernadette Quinn' && q[5].r.name === 'Yusuf Hamid', 'queue order: years, then joined');
+    const band = n => q.find(x => x.r.name === n).band;
+    ok(band('Siân Pritchard') === 0 && band('Kofi Mensah') === 1 && band('Imogen Hale') === 1 && band('Abdi Warsame') === 2, 'year bands');
+    const r = addRecord(d, good.value);
+    q = queue(d.records);
+    ok(q.find(x => x.r === r).pos === 16 && d.records.length === 22, 'added at its place');
+    updateRecord(d, r.id, { years: 20 });
+    ok(queue(d.records)[0].r === r, 'edit moves to the front');
+    const gone = removeRecord(d, r.id);
+    ok(gone && !d.records.includes(r) && d.records.length === 21, 'removed');
+    d.records.splice(gone.index, 0, gone.record);
+    ok(d.records.includes(r) && queue(d.records)[0].r.id === r.id, 'undo restores');
+    ok(load(memory).records.length === 21 && !save(memory, d), 'memory fallback');
+    const fake = { v: '{"records":[{"id":1}],"seq":1}', getItem() { return this.v; }, setItem(k, v) { this.v = v; } };
+    ok(load(fake).records.length === 21, 'bad stored records ignored');
+    ok(save(fake, d) && load(fake).records.length === 22, 'round trip');
+    console.log('SELFTEST PASS');
+  }
+  window.runSelfTest = runSelfTest;
+
+  /* ---------- State ---------- */
+  let data = load(store);
+  const ui = { show: 'all', find: '', editing: null, asking: null, fresh: null, undo: null };
+  const persist = () => save(store, data);
+
+  const land = $('#land'), rows = $('#rows'), readout = $('#readout'), live = $('#live');
+  const form = $('#form'), fTitle = $('#f-title'), fSub = $('#f-sub'), fMsg = $('#f-msg'), fSubmit = $('#f-submit'), fCancel = $('#f-cancel');
+  const notice = $('#notice'), noticeText = $('#notice-text'), undoBtn = $('#undo');
+  const say = t => { live.textContent = ''; requestAnimationFrame(() => { live.textContent = t; }); };
+  const esc = s => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const matches = r => (ui.show === 'all' || r.size === ui.show) && (!ui.find || r.name.toLowerCase().includes(ui.find.toLowerCase()));
+
+  function summary(q) {
+    const bands = [];
+    q.forEach(x => { bands[x.band] = (bands[x.band] || 0) + 1; });
+    const parts = bands.map((n, b) => `${n} ${b === 0 ? 'likely within a year' : `in ${b} to ${b + 1} years`}`).filter((_, b) => bands[b]);
+    return parts.length ? `In list order: ${parts.join(', ')}.` : 'No one is waiting.';
+  }
+
+  function render() {
+    const q = queue(data.records);
+    const total = sumArea(data.records), n = data.records.length;
+    const yrs = Math.ceil(total / FREED - 1e-9);
+    $('#totals').textContent = n
+      ? `${n} ${n === 1 ? 'person is' : 'people are'} waiting for ${area(total)} m² of plots, about ${yrs} year${yrs === 1 ? '' : 's'} at last year's rate. Deposits held: ${money(sumDeposit(data.records))}.`
+      : 'No one is waiting. The next person to ask gets the next plot that comes free.';
+
+    // the plan
+    const parts = [];
+    let band = 0;
+    q.forEach(x => {
+      if (x.band > band) { band = x.band; parts.push(`<div class="yr"><span>${band} year${band === 1 ? '' : 's'}</span></div>`); }
+      const s = SIZES[x.r.size];
+      const cls = ['plot', x.r.size === 'quarter' ? 'q' : '', x.band === 0 ? 'y1' : '', matches(x.r) ? '' : 'dim', ui.fresh === x.r.id ? 'fresh' : ''].join(' ').trim();
+      parts.push(`<div class="${cls}" data-id="${x.r.id}" style="--len:${s.len}"><span class="no">${x.pos}</span><span class="nm">${esc(x.r.name.split(' ').slice(-1)[0])}</span>${x.r.shed ? '<span class="shd"></span>' : ''}</div>`);
+    });
+    land.innerHTML = parts.join('');
+    readout.textContent = summary(q);
+
+    // the list
+    const shown = q.filter(x => matches(x.r));
+    rows.innerHTML = shown.length ? shown.map(x => rowHTML(x)).join('') : `<tr class="empty"><td colspan="8">${
+      n ? `No one on the list matches${ui.find ? ` “${esc(ui.find)}”` : ''}${ui.show !== 'all' ? ` for a ${SIZES[ui.show].label.toLowerCase()}` : ''}. <button type="button" class="link" id="clear">Show everyone</button>`
+        : 'The list is empty. Add someone with the form.'}</td></tr>`;
+    $('#count').textContent = shown.length === n ? `Showing all ${n} ${n === 1 ? 'person' : 'people'}.` : `Showing ${shown.length} of ${n}.`;
+    $('#list-caption').textContent = `Waiting list in queue order, ${shown.length === n ? 'everyone' : `${shown.length} of ${n} shown`}`;
+  }
+
+  function rowHTML(x) {
+    const r = x.r, s = SIZES[r.size], name = esc(r.name);
+    const acts = ui.asking === r.id
+      ? `<div class="ask" role="group" aria-label="Remove ${name}?"><span>Remove ${name}?</span><button type="button" class="btn small danger" data-act="yes">Remove</button><button type="button" class="btn small quiet" data-act="keep">Keep</button></div>`
+      : `<button type="button" class="link" data-act="edit" aria-label="Edit ${name}">Edit</button><button type="button" class="link rm" data-act="remove" aria-label="Remove ${name}">Remove</button>`;
+    return `<tr data-id="${r.id}"${ui.fresh === r.id ? ' class="fresh"' : ''}>
+      <td class="pos">${x.pos}</td>
+      <th scope="row">${name}${r.shed ? '<small>Wants a shed</small>' : ''}</th>
+      <td class="facts">${s.label}<span class="vh">, ${s.rods}</span></td>
+      <td class="facts" data-label="joined">${fmtDate(r.joined)}</td>
+      <td class="facts num">${r.years}<span class="unit"> year${r.years === 1 ? '' : 's'} on the list</span></td>
+      <td class="facts num deposit" data-label="deposit">${money(r.deposit)}</td>
+      <td class="likely${x.band === 0 ? ' y1' : ''}">${likely(x.band)}</td>
+      <td class="acts">${acts}</td>
+    </tr>`;
+  }
+
+  /* ---------- Plan and list point at each other ---------- */
+  function point(id, on) {
+    // the just-saved mark gives way as soon as you point at someone else
+    if (on && ui.fresh && id !== ui.fresh) { ui.fresh = null; $$('.fresh').forEach(el => el.classList.remove('fresh')); }
+    $$('.plot.hl, tbody tr.hl').forEach(el => el.classList.remove('hl'));
+    if (!on || !id) { readout.textContent = summary(queue(data.records)); return; }
+    const x = queue(data.records).find(i => i.r.id === id);
+    if (!x) return;
+    land.querySelector(`[data-id="${id}"]`)?.classList.add('hl');
+    rows.querySelector(`tr[data-id="${id}"]`)?.classList.add('hl');
+    readout.innerHTML = `<b>${x.pos}. ${esc(x.r.name)}</b>, ${SIZES[x.r.size].label.toLowerCase()}${x.r.shed ? ' with a shed' : ''}, ${x.r.years} year${x.r.years === 1 ? '' : 's'} on the list, likely offered ${likelyLow(x.band)}.`;
+  }
+  land.addEventListener('pointerover', e => { const p = e.target.closest('.plot'); if (p) point(p.dataset.id, true); });
+  land.addEventListener('pointerleave', () => point(null, false));
+  land.addEventListener('click', e => {
+    const p = e.target.closest('.plot'); if (!p) return;
+    let tr = rows.querySelector(`tr[data-id="${p.dataset.id}"]`);
+    if (!tr) { ui.show = 'all'; ui.find = ''; $('#find').value = ''; $('#sizes input[value=all]').checked = true; render(); tr = rows.querySelector(`tr[data-id="${p.dataset.id}"]`); }
+    point(p.dataset.id, true);
+    tr.scrollIntoView({ block: 'center', behavior: reduce.matches ? 'auto' : 'smooth' });
+    $('[data-act=edit]', tr).focus({ preventScroll: true });
+  });
+  rows.addEventListener('pointerover', e => { const tr = e.target.closest('tr[data-id]'); if (tr && !tr.classList.contains('hl')) point(tr.dataset.id, true); });
+  rows.addEventListener('pointerleave', () => { if (!rows.contains(document.activeElement)) point(null, false); });
+  rows.addEventListener('focusin', e => { const tr = e.target.closest('tr[data-id]'); if (tr) point(tr.dataset.id, true); });
+  rows.addEventListener('focusout', e => { if (!rows.contains(e.relatedTarget)) point(null, false); });
+
+  /* ---------- Filters ---------- */
+  $('#sizes').addEventListener('change', e => { ui.show = e.target.value; render(); say($('#count').textContent); });
+  let findTimer;
+  $('#find').addEventListener('input', e => {
+    ui.find = e.target.value.trim(); render();
+    clearTimeout(findTimer); findTimer = setTimeout(() => say($('#count').textContent), 600);
+  });
+  rows.addEventListener('click', e => {
+    if (e.target.id === 'clear') {
+      ui.show = 'all'; ui.find = ''; $('#find').value = ''; $('#sizes input[value=all]').checked = true; render();
+      say($('#count').textContent); $('#find').focus();
+    }
+  });
+
+  /* ---------- Notice with undo ---------- */
+  function tell(text, undo) {
+    ui.undo = undo || null;
+    noticeText.textContent = text;
+    undoBtn.hidden = !undo;
+    notice.hidden = false;
+  }
+  undoBtn.addEventListener('click', () => {
+    const u = ui.undo; if (!u) return;
+    ui.undo = null; u();
+  });
+
+  /* ---------- Remove, with a confirm in the row ---------- */
+  rows.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const id = b.closest('tr').dataset.id, r = data.records.find(x => x.id === id);
+    if (!r) return;
+    const act = b.dataset.act;
+    if (act === 'edit') return startEdit(r);
+    if (act === 'remove') { ui.asking = id; render(); $(`tr[data-id="${id}"] [data-act=keep]`).focus(); return; }
+    if (act === 'keep') { ui.asking = null; render(); $(`tr[data-id="${id}"] [data-act=remove]`).focus(); return; }
+    if (act === 'yes') {
+      const before = queue(data.records), pos = before.find(x => x.r.id === id).pos;
+      const gone = removeRecord(data, id);
+      ui.asking = null; if (ui.fresh === id) ui.fresh = null;
+      if (ui.editing === id) endEdit();
+      persist(); render();
+      tell(`${r.name} is off the list. Refund their ${money(r.deposit)} deposit.`, () => {
+        data.records.splice(gone.index, 0, gone.record); ui.fresh = id; persist(); render();
+        tell(`${r.name} is back on the list, ${ordinal(pos)}.`);
+        say(`${r.name} is back on the list, ${ordinal(pos)}.`);
+        $(`tr[data-id="${id}"] [data-act=edit]`)?.focus();
+      });
+      say(`Removed ${r.name}. Undo is next to the message above the list.`);
+      undoBtn.focus();
+    }
+  });
+  rows.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && ui.asking) {
+      const id = ui.asking; ui.asking = null; render();
+      $(`tr[data-id="${id}"] [data-act=remove]`).focus();
+    }
+  });
+
+  /* ---------- Add and edit ---------- */
+  const fields = { name: $('#f-name'), joined: $('#f-joined'), years: $('#f-years'), deposit: $('#f-deposit'), shed: $('#f-shed') };
+  const LABELS = { name: 'Name', size: 'Plot size', joined: 'Joined the list', years: 'Years on the list', deposit: 'Deposit' };
+  fields.joined.max = TODAY;
+
+  function clearErrors() {
+    $$('.err', form).forEach(p => { p.textContent = ''; });
+    $$('[aria-invalid]', form).forEach(el => el.removeAttribute('aria-invalid'));
+    fMsg.textContent = ''; fMsg.className = 'form-msg wide';
+  }
+  function fill(r) {
+    fields.name.value = r ? r.name : '';
+    $$('input[name=size]', form).forEach(i => { i.checked = !!r && i.value === r.size; });
+    fields.joined.value = r ? r.joined : '';
+    fields.years.value = r ? String(r.years) : '';
+    fields.deposit.value = r ? plain(r.deposit) : '';
+    fields.shed.checked = !!r && r.shed;
+  }
+  function startEdit(r) {
+    ui.editing = r.id; ui.asking = null;
+    clearErrors(); fill(r);
+    fTitle.textContent = `Edit ${r.name}`;
+    fSub.textContent = `On the list since ${fmtDate(r.joined)}.`;
+    fSubmit.textContent = 'Save changes'; fCancel.hidden = false;
+    render(); point(r.id, true);
+    fields.name.focus();
+  }
+  function endEdit() {
+    ui.editing = null; clearErrors(); fill(null);
+    fTitle.textContent = 'Add someone to the list';
+    fSub.textContent = 'Their place is worked out from their years on the list.';
+    fSubmit.textContent = 'Add to the list'; fCancel.hidden = true;
+  }
+  fCancel.addEventListener('click', () => {
+    const id = ui.editing; endEdit();
+    const b = $(`tr[data-id="${id}"] [data-act=edit]`);
+    if (b) b.focus(); else fields.name.focus();
+  });
+  form.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.editing) fCancel.click(); });
+  $('#add-btn').addEventListener('click', () => { if (ui.editing) endEdit(); fields.name.focus(); });
+
+  // Typing the joining date suggests the minimum years when the field is still empty.
+  fields.joined.addEventListener('change', () => {
+    if (!fields.years.value && validISO(fields.joined.value) && fields.joined.value <= TODAY) fields.years.value = String(wholeYears(fields.joined.value));
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    clearErrors();
+    const { errors, value } = validate({
+      name: fields.name.value, size: ($('input[name=size]:checked', form) || {}).value, joined: fields.joined.value,
+      years: fields.years.value, deposit: fields.deposit.value, shed: fields.shed.checked
+    });
+    const bad = Object.keys(errors);
+    if (bad.length) {
+      bad.forEach(k => {
+        $('#e-' + k).textContent = errors[k];
+        (k === 'size' ? $('#f-size') : fields[k]).setAttribute('aria-invalid', 'true');
+      });
+      fMsg.className = 'form-msg wide bad';
+      fMsg.textContent = `${bad.length === 1 ? '1 field needs' : bad.length + ' fields need'} attention: ${bad.map(k => LABELS[k]).join(', ')}.`;
+      say(fMsg.textContent);
+      (bad[0] === 'size' ? $('input[name=size]', form) : fields[bad[0]]).focus();
+      return;
+    }
+    notice.hidden = true; ui.undo = null;
+    if (ui.editing) {
+      const id = ui.editing, r = updateRecord(data, id, value);
+      ui.fresh = id; persist(); endEdit(); render();
+      const x = queue(data.records).find(i => i.r.id === id);
+      const visible = rows.querySelector(`tr[data-id="${id}"]`);
+      say(`Saved ${r.name}: now ${ordinal(x.pos)}, likely offered ${likelyLow(x.band)}.`);
+      tell(`Saved ${r.name}: now ${ordinal(x.pos)}, likely offered ${likelyLow(x.band)}.`);
+      if (visible) { visible.scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'auto' : 'smooth' }); $('[data-act=edit]', visible).focus({ preventScroll: true }); }
+      else noticeText.focus();
+    } else {
+      const r = addRecord(data, value);
+      ui.fresh = r.id; persist(); render();
+      const x = queue(data.records).find(i => i.r.id === r.id);
+      fill(null);
+      fMsg.textContent = `Added ${r.name}, ${ordinal(x.pos)} on the list, likely offered ${likelyLow(x.band)}.`;
+      say(fMsg.textContent + ' The form is ready for the next person.');
+      fields.name.focus();
+    }
+  });
+
+  /* ---------- Restore the sample ---------- */
+  $('#reset').addEventListener('click', () => {
+    const before = JSON.parse(JSON.stringify(data));
+    data = seed(); ui.fresh = null; ui.asking = null; if (ui.editing) endEdit();
+    persist(); render();
+    tell('The sample list is back: 21 people.', () => {
+      data = before; persist(); render();
+      tell(`Your list is back: ${data.records.length} ${data.records.length === 1 ? 'person' : 'people'}.`);
+      say('Your list is back.');
+      $('#wl-title').focus();
+    });
+    say('The sample list is back. Undo is above the list.');
+    undoBtn.focus();
+  });
+
+  render();
+  if (location.hash === '#selftest') runSelfTest();
+})();
+</script>
+</body>
+</html>

@@ -27,6 +27,7 @@ Supporting responses are not extra ideas. A hover, a press, a focus state or a s
 - A deliberate type scale with intentional weights, widths, tracking and leading.
 - Body line length under about 75 characters. Serif body text gets slightly more leading than sans.
 - When type is the visual, treat it as material: size, overlap, rhythm, cropping.
+- Light text on a dark ground reads thinner and tighter than the same text dark on light: give it a little more leading, tracking and weight. Never track text tighter than about -0.04em.
 
 ### Structure is information
 Borders, rules, numbers, labels and dividers must encode something true about the content. Numbered markers only when the content is a real sequence. No eyebrow label above a heading unless it tells the reader something they need.
@@ -71,6 +72,8 @@ These are the current tells of generated design. They are legitimate for some br
 13. An icon in a rounded tile above every heading or card title.
 14. Fake liveness: a pulsing "live" dot, a blinking typing cursor, a marquee that scrolls on its own.
 
+Defaults 9 to 14, several quality-floor items and the review process were adapted, in our own words, from [Impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0); the motion rules from [Emil Kowalski's agent skills](https://github.com/emilkowalski/skills) (MIT). See Credits in the [README](https://github.com/xaviiromf/designs-x#credits).
+
 ## Quality floor
 
 Every design meets this without announcing it:
@@ -100,6 +103,9 @@ Every design declares one `style` in `design.md`: the overall visual character i
 - **handmade**: tactile materials and marks: kraft, cloth, tape, chalk, marker, stencil, handwriting.
 - **bold**: heavy display type and large saturated colour fields, set loud.
 - **atmospheric**: a lit scene at night or in low light, where mood comes first.
+- **playful**: soft, friendly and toy-like: rounded volumes, cheerful colour and squat proportions taken from the subject's real objects (moulded rubber, felt, wooden toys, crayon). It slides most easily into default 4 (one radius everywhere) and default 12 (pastel purple-blue); a press may overshoot, but nothing eases in.
+- **refined**: restraint as luxury: wide margins, fine type, one material and slow, exact motion. With no photographs allowed, it lives on type, material and drawn objects. It slides most easily into default 1 (cream ground, high-contrast serif, terracotta) and default 3 (broadsheet hairlines).
+- **organic**: natural forms and processes (growth, soil, water, leaf venation, tree rings) on earthy grounds. Every curve is a real natural form, never a generic blob; that is what separates it from handmade, where the marks are made by hand on a material. It slides most easily into default 11 (glow washes) and soft decorative blobs.
 - **retro**: the retro gamer / cyberpunk family. Its own rules: every design has its own chosen dark ground, spread around the colour wheel, never pure black and never a tinted near-black; and every effect (signature, pointer, scroll, load, button, link, field, dialog, success) is used once in the whole family. Check a new design against the [effects ledger](https://github.com/xaviiromf/designs-x/blob/main/research/effects-ledger.md) and add its effects there once accepted.
 
 When two fit, pick the one a person would name first on seeing the screenshot.

@@ -86,10 +86,23 @@ function PAGE() {
     for (let e = el; e && e.nodeType === 1; e = e.parentElement) o *= num(getComputedStyle(e).opacity);
     return o;
   };
-  const parseColor = c => { const m = c.match(/[\d.]+/g) || []; return { r: +m[0] || 0, g: +m[1] || 0, b: +m[2] || 0, a: m[3] === undefined ? 1 : +m[3] }; };
+  // Computed colours are rgb()/rgba() for most values, but color-mix() and some colour spaces compute to
+  // color(srgb r g b / a) with 0–1 channels, and others (oklch, lab…) stay in their own space. Read rgb() directly,
+  // scale color(srgb …), and let a 1×1 canvas convert anything else.
+  let colorCtx;
+  const parseColor = c => {
+    const nums = s => (s.match(/-?[\d.]+(?:e-?\d+)?%?/g) || []).map(v => v.endsWith('%') ? parseFloat(v) / 100 : +v);
+    if (/^rgba?\(/.test(c)) { const m = nums(c); return { r: m[0] || 0, g: m[1] || 0, b: m[2] || 0, a: m[3] === undefined ? 1 : m[3] }; }
+    if (/^color\(srgb\s/.test(c)) { const m = nums(c.slice(11)); return { r: (m[0] || 0) * 255, g: (m[1] || 0) * 255, b: (m[2] || 0) * 255, a: m[3] === undefined ? 1 : m[3] }; }
+    if (c === 'transparent' || !c) return { r: 0, g: 0, b: 0, a: 0 };
+    colorCtx ||= Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+    colorCtx.clearRect(0, 0, 1, 1); colorCtx.fillStyle = 'rgba(0,0,0,0)'; colorCtx.fillStyle = c; colorCtx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = colorCtx.getImageData(0, 0, 1, 1).data;
+    return { r, g, b, a: a / 255 };
+  };
   const textColor = el => {
     const cs = getComputedStyle(el), fill = cs.webkitTextFillColor;
-    if (el instanceof SVGElement) { const c = parseColor(cs.fill.startsWith('rgb') ? cs.fill : 'rgba(0,0,0,0)'); c.a *= num(cs.fillOpacity); return c; }
+    if (el instanceof SVGElement) { const c = parseColor(/^(rgb|color\(|oklch|oklab|lab|lch|hsl|hwb|#)/.test(cs.fill) ? cs.fill : 'rgba(0,0,0,0)'); c.a *= num(cs.fillOpacity); return c; }
     return parseColor(fill && fill !== cs.color ? fill : cs.color);
   };
 

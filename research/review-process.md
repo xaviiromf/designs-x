@@ -4,6 +4,8 @@ Every new design passes these steps before it joins the collection. A design tha
 
 The rules being checked live elsewhere: taste, defaults and the quality floor in [PRINCIPLES.md](../PRINCIPLES.md), metadata in [the template](../designs/_template/design.md), motion rules and duration bands in [motion-techniques.md §2.0 "Before you animate"](motion-techniques.md#20-before-you-animate), and the retro family's rule in the [effects ledger](effects-ledger.md). This file only says how to check them.
 
+The blind critique, its P0 to P3 levels and the specificity question are adapted, in our own words, from [Impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0); the Before / After / Why table and the Block or Approve verdict from [Emil Kowalski's agent skills](https://github.com/emilkowalski/skills) (MIT). Nothing is copied from either.
+
 ## Who does what
 
 - **The author** (the agent or person who built the design) prepares the inputs, fixes every finding and asks for re-review.
@@ -94,6 +96,7 @@ Everything else in the table is a suggestion the author weighs. Approve means no
 - `node scripts/check-flows.mjs <slug>` passes: no console errors, dead links or broken flows.
 - `cd site && npm ci && npm run build` passes; it validates `design.md` fields and the folder name.
 - With JavaScript disabled, and with `cdn.jsdelivr.net` blocked for a detailed design, every piece of content is visible (a skip link may stay off screen until focused). DevTools request blocking does this by hand; over CDP, `Emulation.setScriptExecutionDisabled` and `Network.setBlockedURLs`.
+- Every element the script shows and hides with the `hidden` attribute ends with computed `display: none` once hidden. A rule that sets `display` on the element (`.form { display: grid }`) beats the browser's own `[hidden]` rule, so a form stays on screen under its own confirmation. Add `[hidden] { display: none !important; }`, and check each swap over CDP, not by reading the `hidden` property.
 - `preview.png` is a 1440×900 capture of the first screen once the load sequence has settled.
 - Retro designs: the ground is new and spread around the colour wheel, and no effect is already in [effects-ledger.md](effects-ledger.md). Once accepted, add the design's block to the ledger.
 - Other detailed designs: the signature is not already another design's signature in the same section (§2.0, "Check the signature").

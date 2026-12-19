@@ -36,6 +36,17 @@ Copy `designs/_template/design.md`, read `PRINCIPLES.md`, and build to its quali
 
 Checks: `cd site && npm run build` validates every `design.md` (fields, quoted `libraries`, kebab-case tags, `<section>-<subject>` folder names) and runs in CI on every push. `node scripts/check-flows.mjs` (about 25 minutes for the whole collection) is not in CI: run it by hand before a release, or with a slug for one design.
 
+## Credits
+
+The rules and tools in this repository were written for it, but several ideas were taken from four public agent skills that were evaluated in December 2026 (reports in `research/handoff/evaluations/`). None of them is installed or bundled, and no text or code is copied; everything below was restated in our own words.
+
+- [Impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache-2.0): defaults 9 to 14 and several quality-floor items in `PRINCIPLES.md`, the type adjustments for light text on dark grounds, and the blind critique with P0 to P3 findings in `research/review-process.md`.
+- [Emil Kowalski's agent skills](https://github.com/emilkowalski/skills) (MIT): the frequency, interruptibility, easing and choreography rules in `research/motion-techniques.md` §2.0, "panels never grow from nothing", the Before / After / Why motion review, and the reduced-motion, interrupt and layout-shift probes in `scripts/motion.mjs`.
+- [gsap-skills](https://github.com/greensock/gsap-skills/tree/aed9cfd) by GreenSock (MIT), pinned at `aed9cfd`: the GSAP API pitfalls and API reference in `research/motion-techniques.md` §3.
+- scroll-craft: the copy-visibility rules for pinned stages (SC3), the feeling curve and the cold scroll-through for scroll-led designs, and the dead-scroll probe.
+
+GSAP itself is not open source; see the licence note in `PRINCIPLES.md`.
+
 ## License
 
 MIT

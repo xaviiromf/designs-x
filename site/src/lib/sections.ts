@@ -20,7 +20,7 @@ export const SECTION_NAMES: Record<Section, string> = {
 };
 
 // Visual style of a design; definitions live in PRINCIPLES.md (Styles).
-export const STYLES = ['clean', 'professional', 'technical', 'editorial', 'handmade', 'bold', 'atmospheric', 'retro'] as const;
+export const STYLES = ['clean', 'professional', 'technical', 'editorial', 'handmade', 'bold', 'atmospheric', 'playful', 'refined', 'organic', 'retro'] as const;
 export type Style = (typeof STYLES)[number];
 export const STYLE_NAMES: Record<Style, string> = {
   clean: 'Clean',
@@ -30,5 +30,8 @@ export const STYLE_NAMES: Record<Style, string> = {
   handmade: 'Handmade',
   bold: 'Bold',
   atmospheric: 'Atmospheric',
+  playful: 'Playful',
+  refined: 'Refined',
+  organic: 'Organic',
   retro: 'Retro gamer',
 };

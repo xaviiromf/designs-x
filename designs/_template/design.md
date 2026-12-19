@@ -5,7 +5,7 @@ section: hero            # hero | features | pricing | testimonials | process | 
 subject: One sentence naming the concrete product or organisation this was designed for.
 aesthetic: One to three sentences naming the visual direction and where it comes from (palette, type, materials).
 mode: light              # light | dark
-style: clean             # clean | professional | technical | editorial | handmade | bold | atmospheric | retro (see Styles in PRINCIPLES.md)
+style: clean             # clean | professional | technical | editorial | handmade | bold | atmospheric | playful | refined | organic | retro (see Styles in PRINCIPLES.md)
 fonts:
   - Family name (source, e.g. Google Fonts)
 js: none                 # none, or a short paragraph saying what the script does (quote it if it contains a colon)
