@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lagunas Altas Count: the photo wall</title>
+<link rel="icon" href="data:,">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* sampled colour (see design.md, Photographs) */
+    --lagoon: #18222E;       /* lagoon water under the feeding Andean flamingos, taken down to a night value: ground */
+    --lagoon-2: #213042;     /* the same water one step up: viewer panel, chips */
+    --lagoon-3: #2E4058;     /* rules, frame mats, pressed */
+    --salt: #ECE7E2;         /* salt crust on the far shore, lifted: text (13:1) */
+    --water: #A9B9CF;        /* the lagoon's sky reflection: secondary text (8:1) */
+    --flamingo: #EBB3BF;     /* James's flamingo face pink, lifted: flamingo dots, focus, toggle */
+    --bill: #E3C66B;         /* James's flamingo bill yellow, lifted: other waterbird dots */
+    --vicuna: #D3A46F;       /* vicuña coat in the bofedal: mammal dots */
+    --veil: rgb(16 23 31 / .97);
+
+    --font: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+    --t-xs: 0.8125rem;   /* 13 credits */
+    --t-sm: 0.9375rem;   /* 15 captions */
+    --t-base: 1.0625rem; /* 17 body */
+    --t-lede: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+    --t-h2: clamp(2.25rem, 1.4rem + 3.3vw, 4.25rem);
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 72px; --s-9: 112px;
+    --gutter: clamp(16px, 3.5vw, 56px);
+    --gap: clamp(12px, 1.4vw, 20px);
+    --dot: 24px;
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
+    --d-quick: .2s;
+    --d-press: .12s;
+  }
+
+  /* Lenis rules, inlined from lenis@1.3.26/dist/lenis.css */
+  html.lenis, html.lenis body { height: auto; }
+  .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+  .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-smooth iframe { pointer-events: none; }
+
+  [hidden] { display: none !important; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { overflow-x: clip; background: var(--lagoon); }
+  body { margin: 0; background: var(--lagoon); color: var(--salt); font-family: var(--font); font-size: var(--t-base); line-height: 1.6; letter-spacing: 0.005em; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--flamingo); color: var(--lagoon); }
+  :focus-visible { outline: 3px solid var(--flamingo); outline-offset: 3px; }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; transition: text-decoration-color var(--d-quick), color var(--d-quick); }
+  a:hover { color: var(--flamingo); }
+  img { display: block; max-width: 100%; height: auto; }
+  p { margin: 0; }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  .wall-section { max-width: 1520px; margin: 0 auto; padding: var(--s-8) var(--gutter) var(--s-9); }
+  .head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s-5) var(--s-8); align-items: end; margin-bottom: var(--s-7); }
+  .org { font-size: var(--t-sm); color: var(--water); margin-bottom: var(--s-4); }
+  .org b { color: var(--salt); font-weight: 600; }
+  h2 { font-size: var(--t-h2); line-height: 1.02; letter-spacing: -0.025em; font-weight: 600; margin: 0; max-width: 12ch; }
+  .lede { font-size: var(--t-lede); color: var(--salt); max-width: 46ch; line-height: 1.6; }
+  .lede + .lede { margin-top: var(--s-3); color: var(--water); font-size: var(--t-base); }
+
+  /* the count key, which is also the wall's running total */
+  .key { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-6);
+    margin: 0 calc(var(--gutter) * -1) var(--s-6); padding: var(--s-3) var(--gutter); background: var(--lagoon); border-bottom: 1px solid var(--lagoon-3); }
+  .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); font-size: var(--t-sm); }
+  .legend li { display: flex; align-items: center; gap: var(--s-2); }
+  .legend b { font-variant-numeric: tabular-nums; font-weight: 600; }
+  .sw { width: 14px; height: 14px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px var(--lagoon), 0 0 0 3px currentColor; }
+  .f { --c: var(--flamingo); } .w { --c: var(--bill); } .m { --c: var(--vicuna); }
+  .sw { background: var(--c); color: var(--c); }
+  .key-right { display: flex; align-items: center; gap: var(--s-5); font-size: var(--t-sm); }
+  .total { color: var(--water); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .total b { color: var(--salt); font-weight: 600; }
+  .toggle { font: inherit; font-weight: 600; color: var(--salt); background: none; border: 0; padding: var(--s-2) 0; cursor: pointer; display: inline-flex; align-items: center; gap: var(--s-2); white-space: nowrap; }
+  .toggle .track { width: 36px; height: 20px; border-radius: 10px; background: var(--lagoon-3); position: relative; transition: background-color var(--d-quick); }
+  .toggle .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: var(--salt); transition: transform var(--d-quick) var(--ease-out); }
+  .toggle[aria-pressed="true"] .track { background: var(--flamingo); }
+  .toggle[aria-pressed="true"] .track::after { transform: translateX(16px); background: var(--lagoon); }
+  .toggle.instant .track, .toggle.instant .track::after { transition: none; }
+
+  /* the wall: justified rows, every photograph at its own aspect ratio, so the dots stay on the animals */
+  .wall { display: grid; gap: calc(var(--gap) * 2.2); }
+  .row { display: flex; gap: var(--gap); align-items: flex-start; }
+  .shot { margin: 0; flex: var(--r) 1 0%; min-width: 0; }
+  .frame { display: block; position: relative; width: 100%; aspect-ratio: var(--r); padding: 0; border: 0; background: var(--lagoon-2); cursor: zoom-in; border-radius: 3px; overflow: hidden; color: inherit;
+    transition: transform var(--d-press) var(--ease-out); }
+  .frame img { width: 100%; height: 100%; object-fit: cover; transition: filter var(--d-quick); }
+  .frame:active { transform: scale(.992); }
+  .frame:focus-visible { outline-offset: 4px; }
+  .open-hint { position: absolute; right: var(--s-3); bottom: var(--s-3); font-size: var(--t-xs); font-weight: 600; background: var(--lagoon); color: var(--salt); padding: 3px 10px; border-radius: 999px; opacity: 0; transition: opacity var(--d-quick); }
+  @media (hover: hover) { .frame:hover img { filter: brightness(1.07) saturate(1.05); } .frame:hover .open-hint { opacity: 1; } }
+  .frame:focus-visible .open-hint { opacity: 1; }
+
+  .dots { position: absolute; inset: 0; pointer-events: none; transition: opacity var(--d-quick); }
+  .wall[data-dots="off"] .dots { opacity: 0; }
+  .wall[data-dots="off"].instant .dots { transition: none; }
+  .dot { position: absolute; left: var(--x); top: var(--y); width: var(--dot); height: var(--dot); margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2);
+    display: grid; place-items: center; border-radius: 50%; background: var(--c); color: var(--lagoon); font-size: 12px; font-weight: 700; line-height: 1;
+    box-shadow: 0 0 0 2px var(--lagoon); font-variant-numeric: tabular-nums; }
+  /* an animal too small to cover: the dot stands above it on a short stem */
+  .dot.up { margin-top: calc(var(--dot) * -1.6); }
+  /* two such animals side by side: one dot stands below instead, its stem pointing up */
+  .dot.dn { margin-top: calc(var(--dot) * .6); }
+  .dot.dn::after { content: ""; position: absolute; left: calc(50% - 1px); bottom: 100%; width: 2px; height: calc(var(--dot) * .5); background: var(--c); box-shadow: 0 0 0 1px var(--lagoon); }
+  .dot.up::after { content: ""; position: absolute; left: calc(50% - 1px); top: 100%; width: 2px; height: calc(var(--dot) * .5); background: var(--c); box-shadow: 0 0 0 1px var(--lagoon); }
+
+  figcaption { margin-top: var(--s-3); font-size: var(--t-sm); line-height: 1.45; max-width: 52ch; }
+  .tally { font-size: var(--t-base); }
+  .tally .num { display: inline-grid; place-items: center; min-width: 1.75em; height: 1.75em; padding: 0 .35em; margin-right: var(--s-2); border-radius: 999px; background: var(--c); color: var(--lagoon); font-weight: 700; font-variant-numeric: tabular-nums; font-size: var(--t-sm); vertical-align: 1px; }
+  .tally .noun { font-weight: 600; }
+  /* the true count for screen readers; the visible pill counts up with the dots */
+  .sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .note { color: var(--water); }
+  .sp { margin-top: var(--s-2); }
+  .sp i { color: var(--water); }
+  .where { color: var(--water); }
+  .credit { color: var(--water); font-size: var(--t-xs); margin-top: 2px; }
+
+  .join { margin-top: var(--s-9); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s-5) var(--s-8); border-top: 1px solid var(--lagoon-3); padding-top: var(--s-7); scroll-margin-top: var(--s-9); }
+  .join h3 { font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); font-weight: 600; line-height: 1.1; letter-spacing: -0.015em; margin: 0; max-width: 18ch; }
+  .join p { max-width: 50ch; color: var(--water); }
+  .join p + p { margin-top: var(--s-3); }
+  .join .acts { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); align-items: center; margin-top: var(--s-5); }
+  .btn { display: inline-block; font: inherit; font-weight: 600; text-decoration: none; background: var(--flamingo); color: var(--lagoon); padding: 12px 20px; border-radius: 4px; border: 0; cursor: pointer; transition: background-color var(--d-quick), transform var(--d-press) var(--ease-out); }
+  .btn:hover { color: var(--lagoon); background: #F3C9D2; }
+  .btn:active { transform: scale(.97); }
+
+  /* the viewer */
+  dialog.viewer { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: var(--s-5) var(--gutter); border: 0; background: var(--veil); color: var(--salt); }
+  dialog.viewer::backdrop { background: transparent; }
+  dialog.viewer[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s-4); }
+  .v-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); font-size: var(--t-sm); color: var(--water); }
+  .v-stage { display: grid; place-items: center; min-height: 0; }
+  .v-frame { position: relative; aspect-ratio: var(--r); width: min(100%, calc((100dvh - 260px) * var(--r))); border-radius: 3px; overflow: hidden; background: var(--lagoon-2); }
+  .v-frame img { width: 100%; height: 100%; object-fit: cover; }
+  .v-bottom { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-4); align-items: end; max-width: 1200px; width: 100%; margin: 0 auto; }
+  .v-bottom figcaption { margin: 0; }
+  .v-nav { display: flex; gap: var(--s-2); }
+  .ghost { font: inherit; font-weight: 600; color: var(--salt); background: var(--lagoon-2); border: 1px solid var(--lagoon-3); border-radius: 4px; padding: 10px 16px; cursor: pointer; transition: background-color var(--d-quick), transform var(--d-press) var(--ease-out); }
+  .ghost:hover { background: var(--lagoon-3); }
+  .ghost:active { transform: scale(.97); }
+  html.viewer-open { overflow: hidden; }
+
+  /* hidden start states, only while the script runs */
+  html.js .wall .dot { opacity: 0; }
+  html.js .head h2 { visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) {
+    html.js .wall .dot { opacity: 1; }
+    html.js .head h2 { visibility: visible; }
+    .frame, .frame img, .dots, .toggle .track, .toggle .track::after, .open-hint, .btn, .ghost, a { transition: none; }
+  }
+
+  @media (max-width: 1023px) {
+    .head, .join { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 759px) {
+    .row { flex-direction: column; gap: calc(var(--gap) * 2.2); }
+    .shot { flex: none; width: 100%; }
+    .key { position: static; }
+    .total { display: none; }
+    :root { --dot: 22px; }
+    .v-bottom { grid-template-columns: minmax(0, 1fr); }
+    .v-frame { width: min(100%, calc((100dvh - 330px) * var(--r))); }
+    .v-bottom .note { display: none; }
+  }
+</style>
+</head>
+<body>
+<section class="wall-section" aria-labelledby="wall-title">
+  <header class="head">
+    <div>
+      <p class="org"><b>Lagunas Altas Count</b>, volunteer wildlife counts on the high salt lagoons of northern Chile</p>
+      <h2 id="wall-title">Every animal in the frame, counted.</h2>
+    </div>
+    <div>
+      <p class="lede">Twice a year our volunteers walk the shores of the salt lagoons, from the Salar de Atacama up to the altiplano of Arica y Parinacota, and count every flamingo, coot, goose and vicuña in sight.</p>
+      <p class="lede">These field photographs come from the same lagoons, shared under open licences by iNaturalist observers. We mark them the way we check a count from a photo: one dot on each animal, numbered as we go.</p>
+    </div>
+  </header>
+
+  <div class="key">
+    <ul class="legend" aria-label="On this wall">
+      <li class="f"><span class="sw" aria-hidden="true"></span><span><b>16</b> flamingos, three species</span></li>
+      <li class="w"><span class="sw" aria-hidden="true"></span><span><b>6</b> other waterbirds</span></li>
+      <li class="m"><span class="sw" aria-hidden="true"></span><span><b>7</b> mammals</span></li>
+    </ul>
+    <div class="key-right">
+      <p class="total" aria-hidden="true">Counted so far <b id="total">29</b> of 29</p>
+      <button class="toggle" type="button" id="dots-toggle" aria-pressed="true"><span class="track" aria-hidden="true"></span>Count dots</button>
+    </div>
+  </div>
+
+  <div class="wall" id="wall" data-dots="on">
+    <div class="row">
+      <figure class="shot f" style="--r:1.4981" id="shot-1">
+        <button class="frame" type="button" aria-haspopup="dialog" aria-controls="viewer" aria-label="View larger: 8 flamingos, Salar de Atacama, November 2017">
+          <img src="img/andean-flamingos-salar-de-atacama.webp" width="1600" height="1068" alt="Two Andean flamingos feeding head-down in shallow, mirror-still water on a salt lagoon, their reflections below them; six more stand small along the far shore under a blue range of mountains." decoding="async">
+          <span class="dots" aria-hidden="true">
+          <span class="dot up" style="--x:13%;--y:20.5%">1</span>
+          <span class="dot dn" style="--x:24%;--y:19.5%">2</span>
+          <span class="dot up" style="--x:31%;--y:20%">3</span>
+          <span class="dot" style="--x:41%;--y:52%">4</span>
+          <span class="dot up" style="--x:60%;--y:20.5%">5</span>
+          <span class="dot" style="--x:65%;--y:47%">6</span>
+          <span class="dot dn" style="--x:70%;--y:21.5%">7</span>
+          <span class="dot up" style="--x:78%;--y:20.5%">8</span>
+          </span>
+          <span class="open-hint" aria-hidden="true">View larger</span>
+        </button>
+        <figcaption>
+          <p class="tally"><span class="num" aria-hidden="true">8</span><span class="sr">8 </span><span class="noun">flamingos</span><span class="note">, two Andean flamingos feeding close in, six more along the far shore</span></p>
+          <p class="sp">Andean flamingo, <i>Phoenicoparrus andinus</i></p>
+          <p class="where">Salar de Atacama, November 2017</p>
+          <p class="credit">Photo melianie_max_and_asker, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <a href="https://www.inaturalist.org/photos/12498348" target="_blank" rel="noopener">iNaturalist</a></p>
+        </figcaption>
+      </figure>
+      <figure class="shot f" style="--r:0.9808" id="shot-2">
+        <button class="frame" type="button" aria-haspopup="dialog" aria-controls="viewer" aria-label="View larger: 1 flamingo, Altiplano of Arica y Parinacota, March 2022">
+          <img src="img/james-flamingo-wading.webp" width="1177" height="1200" alt="A pale pink James&#x27;s flamingo with a yellow, black-tipped bill wades past dark rocks, one red leg lifted mid-step." decoding="async">
+          <span class="dots" aria-hidden="true">
+          <span class="dot" style="--x:55%;--y:36%">1</span>
+          </span>
+          <span class="open-hint" aria-hidden="true">View larger</span>
+        </button>
+        <figcaption>
+          <p class="tally"><span class="num" aria-hidden="true">1</span><span class="sr">1 </span><span class="noun">flamingo</span><span class="note">, yellow bill tipped black, dark red legs: a James&#x27;s flamingo</span></p>
+          <p class="sp">James&#x27;s flamingo, <i>Phoenicoparrus jamesi</i></p>
+          <p class="where">Altiplano of Arica y Parinacota, March 2022</p>
+          <p class="credit">Photo nmoorhatch, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <a href="https://www.inaturalist.org/photos/186554570" target="_blank" rel="noopener">iNaturalist</a></p>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="row">
+      <figure class="shot f" style="--r:1.7778" id="shot-3">
+        <button class="frame" type="button" aria-haspopup="dialog" aria-controls="viewer" aria-label="View larger: 3 flamingos, Salar de Atacama, November 2008">
+          <img src="img/chilean-flamingos-flight.webp" width="1280" height="720" alt="Three Chilean flamingos flying in a loose line across a plain blue sky, their pink-red wings edged in black." loading="lazy" decoding="async">
+          <span class="dots" aria-hidden="true">
+          <span class="dot" style="--x:22%;--y:66%">1</span>
+          <span class="dot" style="--x:47%;--y:59%">2</span>
+          <span class="dot" style="--x:84%;--y:31%">3</span>
+          </span>
+          <span class="open-hint" aria-hidden="true">View larger</span>
+        </button>
+        <figcaption>
+          <p class="tally"><span class="num" aria-hidden="true">3</span><span class="sr">3 </span><span class="noun">flamingos</span><span class="note">, three in flight, necks and legs stretched out</span></p>
+          <p class="sp">Chilean flamingo, <i>Phoenicopterus chilensis</i></p>
+          <p class="where">Salar de Atacama, November 2008</p>
+          <p class="credit">Photo William Stephens, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <a href="https://www.inaturalist.org/photos/64228633" target="_blank" rel="noopener">iNaturalist</a></p>
+        </figcaption>
+      </figure>
+      <figure class="shot m" style="--r:1.5006" id="shot-4">
+        <button class="frame" type="button" aria-haspopup="dialog" aria-controls="viewer" aria-label="View larger: 6 vicuñas, Altiplano of Arica y Parinacota, December 2019">
+          <img src="img/vicunas-bofedal.webp" width="1280" height="853" alt="Six tawny vicuñas grazing on a green, hummocky high-altitude wetland among clumps of pale grass." loading="lazy" decoding="async">
+          <span class="dots" aria-hidden="true">
+          <span class="dot" style="--x:9%;--y:65%">1</span>
+          <span class="dot" style="--x:36%;--y:30%">2</span>
+          <span class="dot" style="--x:36%;--y:58%">3</span>
+          <span class="dot" style="--x:59%;--y:43%">4</span>
+          <span class="dot" style="--x:61%;--y:63%">5</span>
+          <span class="dot" style="--x:95%;--y:30%">6</span>
+          </span>
+          <span class="open-hint" aria-hidden="true">View larger</span>
+        </button>
+        <figcaption>
+          <p class="tally"><span class="num" aria-hidden="true">6</span><span class="sr">6 </span><span class="noun">vicuñas</span><span class="note">, a family group grazing; one is half hidden behind another</span></p>
+          <p class="sp">Vicuña, <i>Lama vicugna</i></p>
+          <p class="where">Altiplano of Arica y Parinacota, December 2019</p>
+          <p class="credit">Photo Matt Berger, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <a href="https://www.inaturalist.org/photos/57480834" target="_blank" rel="noopener">iNaturalist</a></p>
+        </figcaption>
+      </figure>
+      <figure class="shot f" style="--r:1.7778" id="shot-5">
+        <button class="frame" type="button" aria-haspopup="dialog" aria-controls="viewer" aria-label="View larger: 4 flamingos, Salar de Atacama, November 2008">
+          <img src="img/andean-flamingos-feeding.webp" width="1280" height="720" alt="Four Andean flamingos feeding in blue shallow water below a white salt-crust shore, each with its reflection." loading="lazy" decoding="async">
+          <span class="dots" aria-hidden="true">
+          <span class="dot up" style="--x:7%;--y:37%">1</span>
+          <span class="dot" style="--x:61%;--y:38%">2</span>
+          <span class="dot" style="--x:67%;--y:52%">3</span>
+          <span class="dot up" style="--x:84%;--y:40%">4</span>
+          </span>
+          <span class="open-hint" aria-hidden="true">View larger</span>
+        </button>
+        <figcaption>
+          <p class="tally"><span class="num" aria-hidden="true">4</span><span class="sr">4 </span><span class="noun">flamingos</span><span class="note">, four feeding; the reflections are not counted</span></p>
+          <p class="sp">Andean flamingo, <i>Phoenicoparrus andinus</i></p>
+          <p class="where">Salar de Atacama, November 2008</p>
+          <p class="credit">Photo William Stephens, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <a href="https://www.inaturalist.org/photos/64228577" target="_blank" rel="noopener">iNaturalist</a></p>
+        </figcaption>
+      </figure>
+    </div>
+    <div class="row">
+      <figure class="shot w" style="--r:1.3333" id="shot-6">
+        <button class="frame" type="button" aria-haspopup="dialog" aria-controls="viewer" aria-label="View larger: 3 giant coots, Altiplano north-east of San Pedro de Atacama, July 2019">
+          <img src="img/giant-coots-adult-young.webp" width="1200" height="900" alt="Two downy grey young giant coots stand in clear shallow water in the foreground; a black adult with a yellow and red bill swims behind them." loading="lazy" decoding="async">
+          <span class="dots" aria-hidden="true">
+          <span class="dot" style="--x:24%;--y:63%">1</span>
+          <span class="dot" style="--x:66%;--y:13%">2</span>
+          <span class="dot" style="--x:72%;--y:50%">3</span>
+          </span>
+          <span class="open-hint" aria-hidden="true">View larger</span>
+        </button>
+        <figcaption>
+          <p class="tally"><span class="num" aria-hidden="true">3</span><span class="sr">3 </span><span class="noun">giant coots</span><span class="note">, an adult behind, two grey young in front</span></p>
+          <p class="sp">Giant coot, <i>Fulica gigantea</i></p>
+          <p class="where">Altiplano north-east of San Pedro de Atacama, July 2019</p>
+          <p class="credit">Photo william_hoyer, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <a href="https://www.inaturalist.org/photos/44228840" target="_blank" rel="noopener">iNaturalist</a></p>
+        </figcaption>
+      </figure>
+      <figure class="shot w" style="--r:1.5006" id="shot-7">
+        <button class="frame" type="button" aria-haspopup="dialog" aria-controls="viewer" aria-label="View larger: 3 Andean geese, Altiplano north-east of San Pedro de Atacama, March 2019">
+          <img src="img/andean-geese-grassland.webp" width="1280" height="853" alt="Three white Andean geese with black wings standing on short green grassland." loading="lazy" decoding="async">
+          <span class="dots" aria-hidden="true">
+          <span class="dot up" style="--x:33.5%;--y:45%">1</span>
+          <span class="dot dn" style="--x:38%;--y:48%">2</span>
+          <span class="dot" style="--x:58.5%;--y:50%">3</span>
+          </span>
+          <span class="open-hint" aria-hidden="true">View larger</span>
+        </button>
+        <figcaption>
+          <p class="tally"><span class="num" aria-hidden="true">3</span><span class="sr">3 </span><span class="noun">Andean geese</span><span class="note">, a pair close together and one more a few steps off</span></p>
+          <p class="sp">Andean goose, <i>Oressochen melanopterus</i></p>
+          <p class="where">Altiplano north-east of San Pedro de Atacama, March 2019</p>
+          <p class="credit">Photo Jonas Kraft, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <a href="https://www.inaturalist.org/photos/223002531" target="_blank" rel="noopener">iNaturalist</a></p>
+        </figcaption>
+      </figure>
+      <figure class="shot m" style="--r:1.1928" id="shot-8">
+        <button class="frame" type="button" aria-haspopup="dialog" aria-controls="viewer" aria-label="View larger: 1 mountain viscacha, Near Putre, July 2019">
+          <img src="img/mountain-viscacha-rocks.webp" width="1200" height="1006" alt="A mountain viscacha, grey-brown with long upright ears and long whiskers, peers out from a gap between sunlit pink rocks." loading="lazy" decoding="async">
+          <span class="dots" aria-hidden="true">
+          <span class="dot" style="--x:52%;--y:48%">1</span>
+          </span>
+          <span class="open-hint" aria-hidden="true">View larger</span>
+        </button>
+        <figcaption>
+          <p class="tally"><span class="num" aria-hidden="true">1</span><span class="sr">1 </span><span class="noun">mountain viscacha</span><span class="note">, peering out between the rocks, ears up</span></p>
+          <p class="sp">Mountain viscacha, <i>Lagidium viscacia</i></p>
+          <p class="where">Near Putre, July 2019</p>
+          <p class="credit">Photo Sandy Rae, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, <a href="https://www.inaturalist.org/photos/51007129" target="_blank" rel="noopener">iNaturalist</a></p>
+        </figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section class="join" id="join" aria-labelledby="join-title" tabindex="-1">
+    <h3 id="join-title">Count with us in February.</h3>
+    <div>
+      <p>The summer count runs on Saturday 6 and Sunday 7 February 2027, at first light, when the lagoons are calm and the birds are feeding. You need to be well at over 4,000 metres, warm clothes for a freezing dawn, and binoculars if you have them. We lend telescopes and clickers.</p>
+      <p>Bring your own photographs too: we count them the same way.</p>
+      <div class="acts">
+        <a class="btn" href="mailto:conteo@lagunasaltas.cl?subject=February%202027%20count" target="_blank" rel="noopener">Write to the count coordinators</a>
+        <a href="#wall-title">Back to the top</a>
+      </div>
+    </div>
+  </section>
+</section>
+
+<dialog class="viewer" id="viewer" aria-labelledby="v-title">
+  <div class="v-top">
+    <p id="v-pos">Photograph 1 of 8</p>
+    <button class="ghost" type="button" id="v-close">Close</button>
+  </div>
+  <div class="v-stage">
+    <div class="v-frame" id="v-frame"></div>
+  </div>
+  <div class="v-bottom">
+    <figcaption id="v-cap"></figcaption>
+    <div class="v-nav">
+      <button class="ghost" type="button" id="v-prev">Previous</button>
+      <button class="ghost" type="button" id="v-next">Next</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
+<script>
+(() => {
+  const root = document.documentElement;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const libs = !!(window.gsap && window.ScrollTrigger && window.SplitText && window.Lenis);
+  if (!libs) root.classList.remove('js');
+  const calm = () => !libs || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lenis = null;
+
+  const wall = $('#wall'), shots = $$('.shot', wall);
+
+  /* ---------- count dots on and off: a keyboard press changes at once ---------- */
+  const toggle = $('#dots-toggle');
+  toggle.addEventListener('click', (e) => {
+    const on = toggle.getAttribute('aria-pressed') !== 'true';
+    const instant = e.detail === 0;
+    toggle.classList.toggle('instant', instant); wall.classList.toggle('instant', instant);
+    toggle.setAttribute('aria-pressed', String(on));
+    wall.dataset.dots = on ? 'on' : 'off';
+  });
+
+  /* ---------- the viewer ---------- */
+  const viewer = $('#viewer'), viewerFrame = $('#v-frame'), cap = $('#v-cap'), pos = $('#v-pos');
+  let index = 0, opener = null, closing = null;
+  const fill = (i, fade) => {
+    index = (i + shots.length) % shots.length;
+    const s = shots[index];
+    viewerFrame.style.setProperty('--r', s.style.getPropertyValue('--r'));
+    viewer.classList.remove('f', 'w', 'm'); viewer.classList.add(['f', 'w', 'm'].find((g) => s.classList.contains(g)));
+    viewerFrame.replaceChildren($('img', s).cloneNode(), $('.dots', s).cloneNode(true));
+    const img = $('img', viewerFrame); img.loading = 'eager';
+    $$('.dot', viewerFrame).forEach((d) => { d.style.opacity = ''; d.style.transform = ''; });
+    $('.dots', viewerFrame).style.opacity = wall.dataset.dots === 'off' ? '0' : '';
+    cap.innerHTML = $('figcaption', s).innerHTML;
+    const tally = $('.tally', cap); tally.id = 'v-title';
+    $('.num', tally).textContent = String($$('.dot', s).length);
+    pos.textContent = `Photograph ${index + 1} of ${shots.length}`;
+    if (fade && !calm()) gsap.fromTo(viewerFrame, { opacity: .35 }, { opacity: 1, duration: .15, ease: 'power1.out', overwrite: 'auto' });
+  };
+  const open = (i, e) => {
+    if (closing) { closing.kill(); closing = null; gsap.set(viewer, { clearProps: 'opacity,transform,pointerEvents' }); }
+    opener = e.currentTarget;
+    fill(i, false);
+    if (!viewer.open) viewer.showModal();
+    root.classList.add('viewer-open');
+    lenis?.stop();
+    $('#v-close').focus();
+    if (!calm() && e.detail !== 0) gsap.fromTo(viewer, { opacity: 0, scale: .98 }, { opacity: 1, scale: 1, duration: .3, ease: 'expo.out', overwrite: 'auto', clearProps: 'transform' });
+  };
+  const done = () => {
+    closing = null;
+    if (viewer.open) viewer.close();
+    if (libs) gsap.set(viewer, { clearProps: 'opacity,transform,pointerEvents' });
+    root.classList.remove('viewer-open');
+    lenis?.start();
+    opener?.focus();
+  };
+  const close = (instant) => {
+    if (!viewer.open || closing) { if (closing && instant) { closing.kill(); done(); } return; }
+    if (calm() || instant) { done(); return; }
+    viewer.style.pointerEvents = 'none';
+    closing = gsap.to(viewer, { opacity: 0, scale: .99, duration: .18, ease: 'power2.in', overwrite: 'auto', onComplete: done });
+  };
+  shots.forEach((s, i) => $('.frame', s).addEventListener('click', (e) => open(i, e)));
+  $('#v-close').addEventListener('click', (e) => close(e.detail === 0));
+  $('#v-prev').addEventListener('click', (e) => fill(index - 1, e.detail !== 0));
+  $('#v-next').addEventListener('click', (e) => fill(index + 1, e.detail !== 0));
+  viewer.addEventListener('cancel', (e) => { e.preventDefault(); close(true); });
+  viewer.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); fill(index + 1, false); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); fill(index - 1, false); }
+  });
+  viewer.addEventListener('click', (e) => { if (e.target === viewer || e.target.classList.contains('v-stage')) close(false); });
+
+  /* anchors move focus to their target */
+  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => {
+    const t = document.getElementById(a.getAttribute('href').slice(1));
+    if (!t) return;
+    e.preventDefault();
+    if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+    if (lenis && e.detail !== 0) lenis.scrollTo(t, { offset: -96, onComplete: () => t.focus({ preventScroll: true }) });
+    else { t.scrollIntoView({ block: 'start' }); t.focus({ preventScroll: true }); }
+  }));
+
+  if (!libs) return;
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  const mm = gsap.matchMedia();
+  mm.add('(prefers-reduced-motion: reduce)', () => { gsap.set('.head h2', { visibility: 'visible' }); });
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    lenis = new Lenis({ lerp: 0.1, smoothWheel: true, autoRaf: false });
+    lenis.on('scroll', ScrollTrigger.update);
+    const tick = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    // Heading lines rise (TX1).
+    const h2 = $('.head h2');
+    document.fonts.ready.then(() => {
+      SplitText.create(h2, {
+        type: 'lines', mask: 'lines', autoSplit: true,
+        onSplit: (self) => {
+          gsap.set(h2, { visibility: 'visible' });
+          return gsap.fromTo(self.lines, { yPercent: 110 }, { yPercent: 0, duration: .9, ease: 'expo.out', stagger: .08, delay: .1 });
+        }
+      });
+    });
+    gsap.fromTo('.head .lede', { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: .7, ease: 'expo.out', stagger: .1, delay: .3, clearProps: 'transform' });
+
+    // Signature: as each photograph comes into view, its animals are counted one dot at a time,
+    // in reading order, and its caption tally and the wall total count up with them.
+    const totalEl = $('#total');
+    let total = 0;
+    totalEl.textContent = '0';
+    const tls = shots.map((s) => {
+      const dots = $$('.dot', s), num = $('.tally .num', s), n = dots.length;
+      num.textContent = '0';
+      const each = Math.min(.12, .9 / n);
+      const tl = gsap.timeline({ paused: true });
+      dots.forEach((d, i) => {
+        tl.fromTo(d, { opacity: 0, scale: 0 }, {
+          opacity: 1, scale: 1, duration: .32, ease: 'back.out(2.4)',
+          onStart: () => { num.textContent = String(i + 1); total += 1; totalEl.textContent = String(total); }
+        }, i * each);
+      });
+      tl.eventCallback('onComplete', () => { num.textContent = String(n); });
+      ScrollTrigger.create({ trigger: $('.frame', s), start: 'top 72%', once: true, onEnter: () => tl.play() });
+      return { tl, num, n };
+    });
+
+    // A keyboard visitor gets every count at once.
+    const finish = (e) => {
+      if (e.key !== 'Tab') return;
+      tls.forEach(({ tl, num, n }) => { if (tl.progress() < 1) { tl.progress(1); num.textContent = String(n); } });
+      total = 29; totalEl.textContent = '29';
+    };
+    window.addEventListener('keydown', finish);
+
+    return () => {
+      window.removeEventListener('keydown', finish);
+      tls.forEach(({ num, n }) => { num.textContent = String(n); });
+      totalEl.textContent = '29';
+      gsap.ticker.remove(tick);
+      gsap.ticker.lagSmoothing(500, 33);
+      lenis.destroy(); lenis = null;
+    };
+  });
+})();
+</script>
+</body>
+</html>

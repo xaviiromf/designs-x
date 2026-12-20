@@ -5,7 +5,7 @@ section: hero            # hero | features | pricing | testimonials | process | 
 subject: One sentence naming the concrete product or organisation this was designed for.
 aesthetic: One to three sentences naming the visual direction and where it comes from (palette, type, materials).
 mode: light              # light | dark
-style: clean             # clean | professional | technical | editorial | handmade | bold | atmospheric | playful | refined | organic | retro (see Styles in PRINCIPLES.md)
+style: clean             # clean | professional | technical | editorial | handmade | bold | atmospheric | playful | refined | organic | atacama | matorral | valdivian | patagonian | retro (see Styles in PRINCIPLES.md)
 fonts:
   - Family name (source, e.g. Google Fonts)
 js: none                 # none, or a short paragraph saying what the script does (quote it if it contains a colon)
@@ -36,6 +36,14 @@ A table works well when there are many moments. The Role column is optional: `en
 | Headline lines rise | entrance | TX1 | Load | 0.6s, lines 0.08s apart | Visible |
 | Primary button press | response | MI1 | `pointerdown` (Enter or Space: colour only) | 0.12s | The same |
 | Menu closes | exit | NV1 | Close button, Escape | 0.2s, all items together | Instant |
+
+## Photographs
+
+Only in the four Chilean regional styles (atacama, matorral, valdivian, patagonian); delete this section otherwise. One row per file in `img/`, and say which photograph each main colour token was sampled from. Rules in Photographs in PRINCIPLES.md.
+
+| File | Species | Photographer | Licence | Source |
+|---|---|---|---|---|
+| `img/example.webp` | Common name (*Scientific name*) | Name or iNaturalist login | CC BY 4.0 | https://www.inaturalist.org/observations/123 |
 
 ## Lineage
 

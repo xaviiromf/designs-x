@@ -21,6 +21,7 @@ Point the agent at `llms.txt`, or clone this repo and tell the agent to read `SK
 designs/<slug>/index.html   the design, opens directly in a browser; <slug> is <section>-<subject>
 designs/<slug>/design.md    metadata and design notes
 designs/<slug>/preview.png  1440x900 capture of the top of the section
+designs/<slug>/img/         photographs, only in the four Chilean regional styles (see Photographs in PRINCIPLES.md)
 PRINCIPLES.md               the taste behind the collection
 SKILL.md                    instructions for agents using a local clone
 research/                   motion catalogue (published as motion-techniques.md), review process, effects ledger of the retro family, historical plans
@@ -47,6 +48,8 @@ The rules and tools in this repository were written for it, but several ideas we
 
 GSAP itself is not open source; see the licence note in `PRINCIPLES.md`.
 
+The photographs in the four Chilean regional styles (atacama, matorral, valdivian, patagonian) are by iNaturalist observers and keep their own licences, CC0 or CC BY, not the MIT licence of this repository. Each design credits its photographers on the page and in its `design.md`, with links to the original observations; the files come from the [iNaturalist open data](https://github.com/inaturalist/inaturalist-open-data) on the AWS Open Data programme.
+
 ## License
 
-MIT
+MIT, for the code and text. Photographs keep the licences listed in each design's `design.md`.

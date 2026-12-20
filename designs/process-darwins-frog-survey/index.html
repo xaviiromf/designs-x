@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hojarasca: how a volunteer counts Darwin's frogs</title>
+<link rel="icon" href="data:,">
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400..700;1,400&family=Rokkitt:wght@500..800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Sampled from the photographs (see design.md) */
+    --ground: #ECEFDF;      /* pale tint of the lime leaf under the green frog (darwins-frog-green) */
+    --ground-2: #DEE4C9;    /* deeper leaf tint: record card, fields, rules */
+    --rule: #C5CDAA;        /* hairlines between steps */
+    --field: #F7F8F0;       /* field fill, the ground lifted */
+    --field-line: #7E865C;  /* field boundary, the rule's olive shaded to 3.6:1 on the fill */
+    --mark-bg: rgba(21, 13, 11, .55); /* --litter at 55%: behind the marks and the phone toggle */
+    --ink: #22170F;         /* litter shadow (darwins-frog-leaf-litter) */
+    --ink-soft: #4A4632;    /* secondary text, a shade of the ground's olive */
+    --green: #2E6A4E;       /* the green frog's back, shaded for text and buttons (darwins-frog-green) */
+    --green-deep: #234F3B;  /* pressed and hover */
+    --on-green: #F3F6EA;
+    --litter: #150D0B;      /* darkest litter: photo mat, marks' labels */
+    --sun: #EBCB75;         /* the sunlit frog (darwins-frog-leaf-litter): marks on the photograph */
+    --rust: #B47A51;        /* the brown frog's back (darwins-frog-brown): the current step's tick */
+    --error: #8A2B1A;
+
+    /* type */
+    --display: "Rokkitt", "Rockwell", "Roboto Slab", Georgia, serif;
+    --text: "Albert Sans", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+    --t-xs: 0.8125rem;   /* 13px credits, labels */
+    --t-sm: 0.9375rem;   /* 15px captions, notes */
+    --t-base: 1.0625rem; /* 17px body */
+    --t-md: 1.25rem;     /* 20px lede */
+    --t-lg: 1.75rem;     /* 28px step titles */
+    --t-num: clamp(2.75rem, 2rem + 2.4vw, 4rem); /* step numbers */
+    --t-xl: clamp(2.375rem, 1.5rem + 2.6vw, 3.75rem); /* headline */
+
+    /* space */
+    --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+    --s-6: 32px; --s-7: 48px; --s-8: 72px; --s-9: 120px;
+    --gutter: clamp(18px, 4vw, 56px);
+    --container: 1280px;
+    --radius: 4px;
+    --ease: cubic-bezier(.215, .61, .355, 1); /* power3.out twin */
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+  .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-smooth iframe { pointer-events: none; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 var(--t-base)/1.6 var(--text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  ::selection { background: var(--sun); color: var(--litter); }
+  h2, h3, p, ol, ul, dl, dd, figure, fieldset { margin: 0; }
+  ol, ul { padding: 0; list-style: none; }
+  fieldset { border: 0; padding: 0; min-width: 0; }
+  img { display: block; max-width: 100%; height: auto; }
+  html.js [data-rv] { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { html.js [data-rv] { opacity: 1; } }
+  :focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 2px; }
+  a { color: inherit; text-decoration: none;
+      background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+      transition: background-size .2s var(--ease); }
+  a:hover { background-size: 100% 2px; }
+
+  .survey { max-width: var(--container); margin: 0 auto; padding: var(--s-7) var(--gutter) var(--s-9); }
+
+  /* ---------- intro ---------- */
+  .brand { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-4);
+           padding-bottom: var(--s-4); border-bottom: 1px solid var(--rule); }
+  .brand b { font: 700 1.5rem/1 var(--display); letter-spacing: .01em; }
+  .brand span { font-size: var(--t-sm); color: var(--ink-soft); }
+  .intro { padding-top: var(--s-7); }
+  .intro h2 { font: 700 var(--t-xl)/1 var(--display); letter-spacing: -0.01em; max-width: 15ch; }
+  .lede { font-size: var(--t-md); line-height: 1.55; max-width: 34em; margin-top: var(--s-5); }
+  .lede i { font-style: italic; }
+  .act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); margin-top: var(--s-5); }
+  .act p { font-size: var(--t-sm); color: var(--ink-soft); max-width: 22em; }
+  @media (max-width: 979px) { .lede { font-size: var(--t-base); } }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
+    min-height: 48px; padding: 0 var(--s-5); border: 0; border-radius: var(--radius);
+    background: var(--green); color: var(--on-green);
+    font: 600 var(--t-base)/1 var(--text); cursor: pointer;
+    transition: background-color .18s var(--ease), transform .12s var(--ease);
+  }
+  a.btn { background-image: none; }
+  .btn:hover { background-color: var(--green-deep); }
+  .btn:active { transform: scale(.97); }
+  .btn.quiet { background: transparent; color: var(--green); box-shadow: inset 0 0 0 2px var(--green); }
+  .btn.quiet:hover { background: var(--ground-2); }
+
+  /* ---------- layout: stage + steps ---------- */
+  .walk { display: grid; gap: var(--s-6); }
+  .stage-col { position: sticky; top: 0; z-index: 2; background: var(--ground);
+               margin-inline: calc(var(--gutter) * -1); padding: var(--s-3) var(--gutter) var(--s-3);
+               border-bottom: 1px solid var(--rule); }
+  @media (min-width: 980px) {
+    .walk { grid-template-columns: 5fr 7fr; gap: var(--s-8) var(--s-8); align-items: start; }
+    .intro { grid-column: 1; grid-row: 1; }
+    .stage-col { grid-column: 2; grid-row: 1 / span 2; top: max(24px, calc(50vh - 330px));
+                 margin: var(--s-7) 0 0; padding: 0; background: none; border-bottom: 0; }
+    .steps { grid-column: 1; grid-row: 2; }
+  }
+
+  /* the viewfinder */
+  .stage { display: grid; gap: var(--s-3); }
+  .frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--litter);
+           border-radius: var(--radius); }
+  .frame .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+                  transform-origin: 0 0; }
+  .corner { position: absolute; width: 22px; height: 22px; border: 0 solid var(--sun); pointer-events: none; }
+  .corner.tl { top: 12px; left: 12px; border-width: 2px 0 0 2px; }
+  .corner.tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; }
+  .corner.bl { bottom: 12px; left: 12px; border-width: 0 0 2px 2px; }
+  .corner.br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; }
+  .mark { position: absolute; left: var(--x); top: var(--y); width: 30px; height: 30px; margin: -15px 0 0 -15px;
+          display: grid; place-items: center; border: 2px solid var(--sun); border-radius: 50%;
+          color: var(--sun); background: var(--mark-bg);
+          font: 700 0.9375rem/1 var(--display); pointer-events: none; }
+  .cue { min-height: 2.7em; font: 600 1.25rem/1.35 var(--display); }
+  .gives { display: grid; gap: var(--s-1) var(--s-5); font-size: var(--t-sm); color: var(--ink-soft); }
+  .gives li { display: flex; gap: var(--s-2); align-items: baseline; }
+  .gives li b { display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%;
+                background: var(--litter); color: var(--sun); font: 700 0.8125rem/1 var(--display); transform: translateY(3px); }
+  .credit { font-size: var(--t-xs); color: var(--ink-soft); }
+  .stage-tools { display: flex; flex-wrap: wrap; gap: var(--s-3) var(--s-5); align-items: center; justify-content: space-between; }
+  .stage-tools .cue { flex: 1 1 20em; }
+  .show { min-height: 40px; padding: 0 var(--s-4); font-size: var(--t-sm); }
+  html:not(.js) .show, .static-stage .show { display: none; }
+  .show.spent { visibility: hidden; }
+  @media (min-width: 640px) { .gives { grid-template-columns: repeat(3, 1fr); margin-top: var(--s-2); } }
+  @media (max-width: 979px) {
+    .cue { font-size: 1.0625rem; }
+    .stage-col .credit-long { display: none; }
+    .stage { gap: var(--s-2); position: relative; container-type: inline-size; }
+    /* the key stays, as one compact line */
+    .gives { display: flex; flex-wrap: wrap; gap: 2px var(--s-3); font-size: var(--t-xs); line-height: 1.35; }
+    .gives li { gap: 5px; }
+    .gives li b { width: 18px; height: 18px; font-size: 0.75rem; transform: translateY(2px); }
+    /* the toggle sits on the photograph's lower-left corner, so it takes no row and leaves no gap when spent */
+    .btn.quiet.show { position: absolute; left: 8px; top: calc(56.25cqw - 44px); min-height: 36px; padding: 0 var(--s-3);
+            background: var(--mark-bg); color: var(--sun); box-shadow: inset 0 0 0 2px var(--sun); font-size: var(--t-xs); }
+    .btn.quiet.show:hover { background: var(--litter); }
+    .btn.quiet.show:focus-visible { outline-color: var(--sun); }
+  }
+
+  /* steps */
+  .steps { counter-reset: none; }
+  .step { position: relative; padding: var(--s-7) 0 var(--s-8); border-top: 1px solid var(--rule); }
+  .step:first-child { border-top: 0; padding-top: var(--s-2); }
+  @media (min-width: 980px) { .step { min-height: min(62vh, 600px); } .step:last-child { min-height: 0; } }
+  .step-head { display: flex; align-items: baseline; gap: var(--s-4); margin-bottom: var(--s-3); }
+  .num { font: 800 var(--t-num)/.8 var(--display); color: var(--ink); min-width: 1.1ch;
+         transition: color .2s var(--ease); }
+  .when { font-size: var(--t-sm); color: var(--ink-soft); }
+  .when::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: var(--s-2);
+                  border-radius: 50%; background: var(--rule); transform: translateY(-1px);
+                  transition: background-color .2s var(--ease); }
+  .step.is-current .num { color: var(--green); }
+  .step.is-current .when::before { background: var(--rust); }
+  .step h3 { font: 700 var(--t-lg)/1.1 var(--display); margin-bottom: var(--s-3); max-width: 20ch; }
+  .step p + p { margin-top: var(--s-3); }
+  .step .body { max-width: 34em; }
+  .why { margin-top: var(--s-4); font-size: var(--t-sm); color: var(--ink-soft); max-width: 32em; }
+  .why b { color: var(--ink); }
+
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); margin-top: var(--s-5); }
+  .plate { display: grid; gap: var(--s-2); }
+  .plate img { border-radius: var(--radius); aspect-ratio: 4 / 3; object-fit: cover; width: 100%; background: var(--ground-2); }
+  .plate figcaption { font-size: var(--t-sm); line-height: 1.45; }
+  .plate figcaption b { display: block; font: 700 1.125rem/1.2 var(--display); }
+  .plate figcaption i { font-style: italic; }
+  .plate .credit { margin-top: var(--s-1); }
+  .single { margin-top: var(--s-5); max-width: 26rem; }
+  @media (max-width: 480px) { .pair { gap: var(--s-3); } .plate figcaption { font-size: var(--t-xs); } }
+
+  .record { margin-top: var(--s-5); background: var(--ground-2); border-radius: var(--radius); padding: var(--s-4) var(--s-5);
+            max-width: 30rem; }
+  .record > p { font: 700 1.125rem/1.2 var(--display); margin-bottom: var(--s-3); }
+  .record dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--s-1) var(--s-4); font-size: var(--t-sm); }
+  .record dt { color: var(--ink-soft); }
+  .record dd { font-variant-numeric: tabular-nums; }
+
+  /* ---------- booking ---------- */
+  .book { margin-top: var(--s-8); padding-top: var(--s-7); border-top: 2px solid var(--ink);
+          display: grid; gap: var(--s-6); scroll-margin-top: var(--s-5); }
+  .book:focus { outline: none; }
+  .book h3 { font: 700 clamp(2rem, 1.4rem + 2vw, 3rem)/1.05 var(--display); max-width: 16ch; }
+  .book .lede { font-size: var(--t-base); margin-top: var(--s-3); max-width: 30em; }
+  @media (min-width: 980px) { .book { grid-template-columns: 5fr 7fr; gap: var(--s-8); } }
+  form { display: grid; gap: var(--s-5); }
+  .dates { display: grid; gap: var(--s-2); }
+  .dates legend, .field label, .check { font-weight: 600; }
+  .dates legend { margin-bottom: var(--s-2); }
+  .date { position: relative; display: flex; align-items: center; gap: var(--s-3);
+          padding: var(--s-3) var(--s-4); border-radius: var(--radius); background: var(--ground-2);
+          cursor: pointer; transition: background-color .18s var(--ease), box-shadow .18s var(--ease); }
+  .date:hover { box-shadow: inset 0 0 0 2px var(--rule); }
+  .date input { width: 20px; height: 20px; margin: 0; accent-color: var(--green); flex: none; }
+  .date:has(input:checked) { box-shadow: inset 0 0 0 2px var(--green); }
+  .date:has(input:focus-visible) { outline: 3px solid var(--green); outline-offset: 3px; }
+  .date input:focus-visible { outline: none; }
+  .date span { display: grid; }
+  .date small { font-size: var(--t-sm); color: var(--ink-soft); font-weight: 400; }
+  .row { display: grid; gap: var(--s-4); }
+  @media (min-width: 640px) { .row { grid-template-columns: 1fr 1fr; } }
+  .field { display: grid; gap: var(--s-1); }
+  .field input { min-height: 48px; padding: 0 var(--s-3); border: 2px solid var(--field-line); border-radius: var(--radius);
+                 background: var(--field); color: var(--ink); font: 400 var(--t-base)/1.2 var(--text);
+                 transition: border-color .18s var(--ease); }
+  .field input:hover { border-color: var(--ink-soft); }
+  .field input:focus-visible { border-color: var(--green); outline-offset: 2px; }
+  .field input[aria-invalid="true"] { border-color: var(--error); }
+  .err { font-size: var(--t-sm); color: var(--error); min-height: 0; }
+  .check { display: flex; gap: var(--s-3); align-items: flex-start; font-weight: 400; cursor: pointer; }
+  .check input { width: 20px; height: 20px; margin: 3px 0 0; accent-color: var(--green); flex: none; }
+  .done { display: grid; gap: var(--s-4); align-content: start; background: var(--ground-2); border-radius: var(--radius);
+          padding: var(--s-6); }
+  .done h4 { margin: 0; font: 700 var(--t-lg)/1.1 var(--display); }
+  .done:focus { outline: none; }
+  .done .btn { justify-self: start; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: 0s !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+<section class="survey" aria-labelledby="survey-title">
+  <div class="brand">
+    <b>Hojarasca</b>
+    <span>Volunteer survey of Darwin's frog in the coastal range of Los Ríos</span>
+  </div>
+
+  <div class="walk">
+    <header class="intro">
+      <h2 id="survey-title" data-lines>Six steps to counting a frog that looks like&nbsp;a&nbsp;leaf</h2>
+      <div class="lede-col">
+        <p class="lede" data-rv>Darwin's frog (<i>Rhinoderma darwinii</i>) is about three centimetres long and lives on the floor of the Valdivian rainforest. Each season our volunteers walk the same 18 stream-side lines above Chaihuín and write down every frog they see, and every walk where they see none. This is what you will do.</p>
+        <div class="act">
+          <a class="btn" href="#book">Book a training day</a>
+          <p>Free. Three Saturdays this summer, with transport from Valdivia.</p>
+        </div>
+      </div>
+    </header>
+
+    <div class="stage-col">
+      <figure class="stage" aria-labelledby="cue">
+        <div class="frame">
+          <img class="photo" src="img/darwins-frog-leaf-litter.webp" width="1600" height="900"
+               alt="A pale yellow-brown Darwin's frog sitting still among dead leaves and a dry grass blade, in a patch of sun on the forest floor.">
+          <span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span>
+          <span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span>
+          <span class="mark" style="--x:59.5%;--y:48.3%" aria-hidden="true">1</span>
+          <span class="mark" style="--x:46%;--y:51%" aria-hidden="true">2</span>
+          <span class="mark" style="--x:54%;--y:74%" aria-hidden="true">3</span>
+        </div>
+        <figcaption class="stage-cap">
+          <div class="stage-tools">
+            <p class="cue" id="cue">A Darwin's frog on the leaf litter. The marks show what gives it away.</p>
+            <button class="btn quiet show" type="button" aria-pressed="false">Show me the frog</button>
+          </div>
+          <ol class="gives" aria-label="What gives it away">
+            <li><b>1</b> A fleshy snout point</li>
+            <li><b>2</b> Leaf colour, dead or live</li>
+            <li><b>3</b> Thin legs, long toes</li>
+          </ol>
+          <p class="credit">Photo by Sofía Rojas (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), <a href="https://www.inaturalist.org/photos/254337362" target="_blank" rel="noopener">on iNaturalist</a><span class="credit-long">, coastal range of Los Ríos, January 2023</span>.</p>
+        </figcaption>
+      </figure>
+    </div>
+
+    <ol class="steps">
+      <li class="step" data-step="0">
+        <div class="step-head"><span class="num" aria-hidden="true">1</span><p class="when">One Saturday, 10:00 to 16:00</p></div>
+        <h3>Learn the frog on a training day</h3>
+        <div class="body">
+          <p>Most of the day is outdoors on a practice line behind our field hut. You learn the two frogs you will meet most often on the forest floor, how to walk a line without missing ground, and how to fill in a record sheet.</p>
+        </div>
+        <div class="pair">
+          <figure class="plate">
+            <img src="img/darwins-frog-brown.webp" width="880" height="660" loading="lazy" decoding="async"
+                 alt="A rust-brown Darwin's frog seen from the side on dead leaves, its pointed snout tip clear against the litter.">
+            <figcaption>
+              <b>Darwin's frog</b>
+              <i>Rhinoderma darwinii</i>. A fleshy point on the snout and a head like an arrowhead.
+              <p class="credit">Nicolas Olejnik (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), <a href="https://www.inaturalist.org/photos/61450688" target="_blank" rel="noopener">iNaturalist</a></p>
+            </figcaption>
+          </figure>
+          <figure class="plate">
+            <img src="img/banded-wood-frog.webp" width="880" height="660" loading="lazy" decoding="async"
+                 alt="A banded wood frog floating in brown pond water, with a dark band running back through its eye.">
+            <figcaption>
+              <b>Banded wood frog</b>
+              <i>Batrachyla taeniata</i>. A rounded snout and a dark band through the eye.
+              <p class="credit">Nicolas Olejnik (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), <a href="https://www.inaturalist.org/photos/184083802" target="_blank" rel="noopener">iNaturalist</a></p>
+            </figcaption>
+          </figure>
+        </div>
+      </li>
+
+      <li class="step" data-step="1">
+        <div class="step-head"><span class="num" aria-hidden="true">2</span><p class="when">Ten minutes, at every trailhead</p></div>
+        <h3>Scrub your boots before and after</h3>
+        <div class="body">
+          <p>Each trailhead has a tub of disinfectant and a stiff brush. Scrub the soles, the treads and the gaiters before you step onto the line, and again when you step off it. Never walk two streams in one day without scrubbing in between.</p>
+        </div>
+        <p class="why"><b>Why.</b> Chytrid fungus has killed frogs on every continent that has them, and it has been found in Darwin's frogs in Chile. It travels in wet mud.</p>
+      </li>
+
+      <li class="step" data-step="2">
+        <div class="step-head"><span class="num" aria-hidden="true">3</span><p class="when">About 40 minutes for 100 metres</p></div>
+        <h3>Walk the line slowly, in pairs</h3>
+        <div class="body">
+          <p>Each line is 100 metres of stream bank, flagged with orange tape every ten metres. Write the start time and the weather on your sheet before the first step. Then walk side by side, one of you a metre from the water and one a metre further in, slower than feels natural: a hundred metres should take you most of an hour.</p>
+        </div>
+      </li>
+
+      <li class="step" data-step="3">
+        <div class="step-head"><span class="num" aria-hidden="true">4</span><p class="when">The whole walk</p></div>
+        <h3>Look for the outline, not the colour</h3>
+        <div class="body">
+          <p>Keep your eyes on the strip of litter a metre either side of you. Darwin's frogs can be green, brown, yellow or a mix, so colour will not find them; the pointed snout and the straight-edged, leaf-like body will. Look, don't dig: no turning logs, no moving stones.</p>
+        </div>
+        <figure class="plate single">
+          <img src="img/darwins-frog-green.webp" width="800" height="600" loading="lazy" decoding="async"
+               alt="A bright green Darwin's frog on a wet yellow-green leaf at night, with a flash of black and white belly showing on its side.">
+          <figcaption>
+            <b>The same species, in green</b>
+            Same snout, same outline, different coat.
+            <p class="credit">Edu Vergara (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), <a href="https://www.inaturalist.org/photos/239065743" target="_blank" rel="noopener">iNaturalist</a></p>
+          </figcaption>
+        </figure>
+      </li>
+
+      <li class="step" data-step="4">
+        <div class="step-head"><span class="num" aria-hidden="true">5</span><p class="when">Two minutes, then walk on</p></div>
+        <h3>Found one? Leave it where it is</h3>
+        <div class="body">
+          <p>Stop, call your partner over, and take three photographs without touching it: one from above, one from the side, one with the nearest flag in the frame. Handling is for our licensed staff only; warm, dry hands can harm a frog this small.</p>
+        </div>
+      </li>
+
+      <li class="step" data-step="5">
+        <div class="step-head"><span class="num" aria-hidden="true">6</span><p class="when">The same evening</p></div>
+        <h3>Record it, and record the zeros</h3>
+        <div class="body">
+          <p>Write down the metre mark, the time, its colour, what it sat on and your photo numbers. A walk with no frogs is a result too: write “none seen” and your finish time. Upload the sheet that evening; a coordinator checks every photo before a record counts.</p>
+        </div>
+        <div class="record">
+          <p>An example line from a sheet</p>
+          <dl>
+            <dt>Line</dt><dd>T-07, Chaihuín stream, east bank</dd>
+            <dt>Metre</dt><dd>64</dd>
+            <dt>Time</dt><dd>11:42</dd>
+            <dt>Colour</dt><dd>Yellow-brown</dd>
+            <dt>Sitting on</dt><dd>Dead leaves, in a patch of sun</dd>
+            <dt>Handled</dt><dd>No</dd>
+            <dt>Photos</dt><dd>3 (IMG 2231 to 2233)</dd>
+          </dl>
+        </div>
+      </li>
+    </ol>
+  </div>
+
+  <section class="book" id="book" tabindex="-1" aria-labelledby="book-title">
+    <div>
+      <h3 id="book-title">Your first line starts on a Saturday</h3>
+      <p class="lede">Training is free and includes lunch and the minibus from Valdivia's bus terminal at 08:15. After it, you choose your lines and walk them about once a month until April.</p>
+    </div>
+    <div>
+      <form id="book-form" novalidate>
+        <fieldset class="dates">
+          <legend>Choose a training day</legend>
+          <label class="date"><input type="radio" name="day" value="Saturday 16 January" required checked><span>Saturday 16 January 2027<small>9 places left</small></span></label>
+          <label class="date"><input type="radio" name="day" value="Saturday 6 February"><span>Saturday 6 February 2027<small>14 places left</small></span></label>
+          <label class="date"><input type="radio" name="day" value="Saturday 6 March"><span>Saturday 6 March 2027<small>16 places left</small></span></label>
+        </fieldset>
+        <div class="row">
+          <div class="field">
+            <label for="f-name">Your name</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name">
+            <p class="err" id="e-name" hidden>Tell us your name for the minibus list.</p>
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email">
+            <p class="err" id="e-email" hidden>We need an email that works, for the meeting point and kit list.</p>
+          </div>
+        </div>
+        <div>
+          <label class="check"><input type="checkbox" name="fit" required aria-describedby="e-fit"><span>I can walk 3 km on wet, uneven ground, with a stream crossing.</span></label>
+          <p class="err" id="e-fit" hidden>Please confirm this: every line includes rough ground.</p>
+        </div>
+        <div><button class="btn" type="submit">Book my place</button></div>
+      </form>
+      <div class="done" id="done" tabindex="-1" hidden aria-labelledby="done-title">
+        <h4 id="done-title">You're booked</h4>
+        <p id="done-text"></p>
+        <button class="btn quiet" type="button" id="again">Change the booking</button>
+      </div>
+    </div>
+  </section>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
+<script>
+(() => {
+  const root = document.documentElement;
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+
+  /* ---------- booking form: works with or without the libraries ---------- */
+  const form = $('#book-form'), done = $('#done');
+  const fields = [
+    { el: $('#f-name'), err: $('#e-name'), ok: (el) => el.value.trim().length > 1 },
+    { el: $('#f-email'), err: $('#e-email'), ok: (el) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim()) },
+    { el: form.elements.fit, err: $('#e-fit'), ok: (el) => el.checked }
+  ];
+  const check = (f) => { const good = f.ok(f.el); f.el.setAttribute('aria-invalid', String(!good)); f.err.hidden = good; return good; };
+  fields.forEach((f) => f.el.addEventListener(f.el.type === 'checkbox' ? 'change' : 'blur', () => {
+    if (f.el.getAttribute('aria-invalid') === 'true' || f.el.type === 'checkbox') check(f);
+  }));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const bad = fields.filter((f) => !check(f));
+    if (bad.length) { bad[0].el.focus(); return; }
+    const day = form.elements.day.value, email = form.elements.email.value.trim(), name = form.elements.name.value.trim().split(' ')[0];
+    $('#done-text').textContent = `Thank you, ${name}. You have a place on ${day}. We will write to ${email} with the meeting point at Valdivia's bus terminal and a short kit list. Bring boots that grip and a waterproof; lunch is on us.`;
+    form.hidden = true; done.hidden = false; done.focus();
+    if (window.gsap && !reduce()) gsap.fromTo(done, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: 'power3.out' });
+  });
+  $('#again').addEventListener('click', () => { done.hidden = true; form.hidden = false; form.elements.day[0].focus(); });
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- motion ---------- */
+  if (!window.gsap || !window.ScrollTrigger || !window.SplitText || !window.Lenis) { root.classList.remove('js'); return; }
+  gsap.registerPlugin(ScrollTrigger, SplitText);
+
+  const stage = $('.stage'), photo = $('.photo'), cue = $('#cue'), marks = $$('.mark'), showBtn = $('.show');
+  const steps = $$('.step');
+  const MARKS = [[0.595, 0.483], [0.46, 0.51], [0.54, 0.74]]; // points on the frog, as fractions of the photograph
+  const STATES = [
+    { s: 1,    fx: 0.5,  fy: 0.5,  cue: 'A Darwin\u2019s frog is hiding in this litter. Can you see it?' },
+    { s: 1,    fx: 0.5,  fy: 0.5,  cue: 'Still there. Clean boots first.' },
+    { s: 1.45, fx: 0.3,  fy: 0.42, cue: 'Walking pace: sweep the strip a metre at a time.' },
+    { s: 1.8,  fx: 0.7,  fy: 0.62, cue: 'Look for the outline, not the colour.' },
+    { s: 2.4,  fx: 0.5,  fy: 0.6,  cue: 'Found. Three things give it away.', marks: true },
+    { s: 1.9,  fx: 0.5,  fy: 0.58, cue: 'Write down what it sat on: dead leaves, in sun.', marks: true }
+  ];
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const cam = (st) => ({
+    scale: st.s,
+    xPercent: clamp((0.5 - st.fx * st.s) * 100, (1 - st.s) * 100, 0),
+    yPercent: clamp((0.5 - st.fy * st.s) * 100, (1 - st.s) * 100, 0)
+  });
+  const markAt = (st, [px, py]) => { const c = cam(st); return [px * st.s * 100 + c.xPercent, py * st.s * 100 + c.yPercent]; };
+
+  const lenisOpts = { lerp: 0.1, smoothWheel: true, autoRaf: false };
+  const mm = gsap.matchMedia();
+  mm.add({
+    motion: '(prefers-reduced-motion: no-preference)',
+    reduce: '(prefers-reduced-motion: reduce)',
+    wide: '(min-width: 980px)'
+  }, (ctx) => {
+    const { motion, wide } = ctx.conditions;
+
+    if (!motion) {
+      // Reduced motion: the photograph stays whole with every mark shown, native scroll, no Lenis.
+      stage.classList.add('static-stage');
+      gsap.set(photo, { clearProps: 'transform' });
+      gsap.set(marks, { clearProps: 'opacity,transform' }); // keep the inline --x/--y: the marks stay on the frog
+      MARKS.forEach((p, k) => { marks[k].style.setProperty('--x', p[0] * 100 + '%'); marks[k].style.setProperty('--y', p[1] * 100 + '%'); });
+      gsap.set('[data-rv]', { opacity: 1 });
+      return () => stage.classList.remove('static-stage');
+    }
+
+    const lenis = new Lenis(lenisOpts);
+    lenis.on('scroll', ScrollTrigger.update);
+    const tick = (time) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+
+    /* the viewfinder: one state per step */
+    let current = -1, pressed = false, swap;
+    gsap.set(photo, cam(STATES[0]));
+    gsap.set(marks, { opacity: 0, scale: 0.4 });
+    cue.textContent = STATES[0].cue;
+
+    const go = (i, instant, travel = 0.9) => {
+      const st = STATES[i];
+      if (swap) swap.kill();
+      swap = gsap.timeline();
+      // marks leave together, fast
+      swap.to(marks, { opacity: 0, scale: 0.6, duration: instant ? 0 : 0.12, ease: 'power2.in', overwrite: 'auto' }, 0);
+      swap.to(photo, { ...cam(st), duration: instant ? 0 : travel, ease: 'power3.out', overwrite: 'auto' }, 0);
+      if (cue.textContent !== st.cue) {
+        if (instant) cue.textContent = st.cue;
+        else swap.to(cue, { opacity: 0, duration: 0.1, ease: 'power2.in', onComplete: () => { cue.textContent = st.cue; } }, 0)
+                 .to(cue, { opacity: 1, duration: 0.2, ease: 'power3.out' }, 0.1);
+      }
+      if (st.marks) {
+        // move the marks only once they have faded out, so they never jump while visible
+        swap.call(() => marks.forEach((m, k) => { const [x, y] = markAt(st, MARKS[k]); m.style.setProperty('--x', x + '%'); m.style.setProperty('--y', y + '%'); }), null, instant ? 0 : 0.12);
+        swap.to(marks, { opacity: 1, scale: 1, duration: instant ? 0 : 0.28, ease: 'back.out(2)', stagger: instant ? 0 : 0.06 }, instant ? 0 : travel * 0.8);
+      }
+    };
+    const setStep = (i) => {
+      steps.forEach((s, k) => s.classList.toggle('is-current', k === i));
+      if (i === current) return;
+      current = i;
+      if (pressed) { pressed = false; showBtn.setAttribute('aria-pressed', 'false'); showBtn.textContent = 'Show me the frog'; }
+      showBtn.classList.toggle('spent', i >= 4); // from step 5 on the frog is shown anyway
+      go(i, false);
+    };
+    steps.forEach((li, k) => ScrollTrigger.create({
+      trigger: li, start: wide ? 'top 55%' : 'top 62%', end: wide ? 'bottom 55%' : 'bottom 62%',
+      onToggle: (self) => { if (self.isActive) setStep(k); },
+      onLeaveBack: () => { if (k === 0) setStep(0); }
+    }));
+    setStep(0);
+
+    const onShow = (e) => {
+      const instant = e.detail === 0; // Enter or Space: no travel
+      pressed = !pressed;
+      showBtn.setAttribute('aria-pressed', String(pressed));
+      showBtn.textContent = pressed ? 'Hide it again' : 'Show me the frog';
+      go(pressed ? 4 : current, instant, 0.5); // a press is a response: shorter travel than scrolling
+    };
+    showBtn.addEventListener('click', onShow);
+
+    /* load: headline lines rise, the viewfinder opens, its corners settle */
+    const load = gsap.timeline({ delay: 0.1 });
+    document.fonts.ready.then(() => {
+      const h = $('[data-lines]');
+      SplitText.create(h, {
+        type: 'lines', mask: 'lines', autoSplit: true,
+        onSplit: (self) => gsap.fromTo(self.lines, { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08 })
+      });
+    });
+    load.fromTo('[data-rv]', { opacity: 0 }, { opacity: 1, duration: 0.6, ease: 'power3.out' }, 0.3)
+        .fromTo('.frame', { clipPath: 'inset(7% 7% 7% 7% round 4px)' }, { clipPath: 'inset(0% 0% 0% 0% round 4px)', duration: 0.8, ease: 'expo.out' }, 0.15)
+        .fromTo('.corner', { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.6, ease: 'expo.out', stagger: 0.05 }, 0.45);
+
+    /* in-page anchors go through Lenis and move focus */
+    const onAnchor = (e) => {
+      const a = e.target.closest('a[href^="#"]'); if (!a) return;
+      const t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+      e.preventDefault();
+      lenis.scrollTo(t, { offset: -24, immediate: e.detail === 0, duration: 1.1 });
+      t.focus({ preventScroll: true });
+    };
+    document.addEventListener('click', onAnchor);
+
+    return () => {
+      document.removeEventListener('click', onAnchor);
+      showBtn.removeEventListener('click', onShow);
+      if (swap) swap.kill();
+      gsap.ticker.remove(tick);
+      gsap.ticker.lagSmoothing(500, 33);
+      lenis.destroy();
+      steps.forEach((s) => s.classList.remove('is-current'));
+      MARKS.forEach((p, k) => { marks[k].style.setProperty('--x', p[0] * 100 + '%'); marks[k].style.setProperty('--y', p[1] * 100 + '%'); });
+      cue.textContent = 'A Darwin\u2019s frog on the leaf litter. The marks show what gives it away.';
+      showBtn.setAttribute('aria-pressed', 'false'); showBtn.textContent = 'Show me the frog'; showBtn.classList.remove('spent');
+    };
+  });
+})();
+</script>
+</body>
+</html>
