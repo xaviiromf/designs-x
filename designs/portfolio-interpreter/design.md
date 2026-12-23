@@ -1,14 +1,14 @@
 ---
-title: Decalage stack
+title: Three channels, one phrase
 section: portfolio
 subject: Professional portfolio of Ines Saavedra Lagos, a fictional certified conference interpreter in Santiago de Chile (Spanish A, English B, Portuguese C), hired by event organisers, ministries, mining and health companies, unions and banks.
-aesthetic: A booth window onto a béton-brut conference hall. Board-marked concrete grey, graphite ink and one red mic tally light; a text serif for speech, a semi-condensed sans for console legends.
+aesthetic: "Three full-width colour fields, one per audio channel: tomato for the floor, pink for her own voice, oxblood for the booth that depends on her. One short phrase in black Piazzolla runs across each, and every one starts later."
 mode: light
-style: editorial
+style: bold
 fonts:
   - Piazzolla (Google Fonts)
   - Saira (Google Fonts)
-js: One script reads CONTACT, LANGS, HOURS, YEARS and CALENDAR at its top and builds the contact links, a one-time word-by-word hero sequence, two keyboard-navigable inline-SVG charts with data tables, a pickable availability calendar that fills the enquiry, and a drafted email with mailto and WhatsApp send links, and sends nothing.
+js: One script reads CONTACT, LANGS, HOURS, YEARS and CALENDAR at its top and builds the contact links, a one-time slide of the three phrases, two keyboard-navigable inline-SVG charts with data tables, a pickable availability calendar that fills the enquiry, and a drafted email with mailto and WhatsApp send links, and sends nothing.
 libraries: []
 tags: [professional, interpreter, languages, chart, bar-chart, stacked-columns, inline-svg, calendar, availability, enquiry-form, contact-links, social-links, whatsapp, serif, multilingual]
 use_when:
@@ -23,34 +23,29 @@ avoid_when:
 
 ## Why it works
 
-**The bold idea: the decalage stack.** The section opens on one real conference sentence shown three times, as a delegate's receiver would carry it: the floor speaker in Portuguese, Ines's own Spanish booth on channel 1, and the English booth on channel 2 taking relay from her. Each line is set large in Piazzolla and stepped one `--lag` further right, with a timecode in the gutter (0.0 s, +2.2 s, +4.1 s), so the typography itself draws the lag between speaker and interpreter (the décalage). The floor line is roman and the booth lines italic, because interpreted speech is a different voice. Each `<p>` carries its real `lang`. The red tally dot sits only on channel 1: hers. On load the words arrive one by one, each line starting after its own lag (real lag scaled by 0.22, so the whole sequence ends in about 2.1 s). The text is in the HTML before any script runs; without JS or under reduced motion the stack is simply there.
+**The bold idea: the delay is the layout.** A delegate says "Peço a palavra". Ines says "Pido la palabra" 2.2 seconds later, and the English booth, working from her Spanish, says "I ask for the floor" at 4.1. The same phrase fills the window three times, each one starting further right. On load they slide in at a fifth of the real delays; as the page scrolls they leave out of phase.
 
-- **Every device is interpreting vernacular that encodes something true.** Channel numbers, timecodes, A/B/C language classes, relay, "into Spanish" groupings, booth against remote, booked against held. Nothing is decoration.
-- **Direction is the unit of an interpreter's work.** The hours chart is grouped by the language she works into, labelled in words ("English into Spanish", which reads well aloud, not "EN → ES"), and the missing direction is stated: "Into Portuguese: not offered. Portuguese is a passive language." Buyers who need Portuguese output learn it before they write.
-- **The two charts agree.** 976 days at about 4.5 hours of own microphone time is 4,420 hours, the sum of the hours chart. An adopter who edits one should keep the other consistent.
-- **One hue.** Red is a tally light: the ch 1 dot and booked days, nothing else. Bars are graphite, encoded by position. Remote days are an ink diagonal hatch with an ink outline, held days a dashed ink outline, and 2026 a dashed "to date" frame, so no state depends on colour.
-- **Value labels are always visible; hover and focus add the rest.** Bars end in their hours and columns carry their total, so the charts read without interaction. Hover or keyboard focus draws a 2px outline and shows what is not already on screen, in the chart itself: events and share at the right end of the bar's label row ("212 events, 48% of all hours"), or the on-site/remote split above the columns ("2020: 22 on site, 71 remote (76%)"). The full sentence also goes to a visually hidden live region for screen readers. Bar labels read "From English" under the "Into Spanish" group, so the direction is never said twice. Each chart has a visible "Figures as a table" with a real `<table>`.
-- **The form has a real job.** Picking days in the calendar fills "Event dates" (text the visitor typed there is kept and the day is appended), picking days while the draft is open updates the draft, the enquiry becomes a drafted email shown as To / Subject / Body, and the two send links open the visitor's own email app or WhatsApp with that text. The page never pretends to send anything, and "Edit enquiry" returns to the form with every value kept.
-- **Clear hierarchy.** The name is `--fs-3`, section headings `--fs-2`, and item titles (assignments, the draft) `--fs-1` in weight 620, so the log reads as one section with entries. The role line states the modes and languages once; the figcaption is the only text that explains the stack, and the two buttons follow it directly.
-- **No containers.** Charts, the assignment log and the calendar sit on the concrete, separated by space and a single rule where content changes. White appears only where something is writable: inputs, calendar cells, the drafted email.
-- **Two Argentine families with separate jobs.** Piazzolla (Huerta Tipográfica; opsz 8-30, roman and italic) speaks: the name, the stack lines (opsz 30, wght 420, floor roman, booths italic), headings, body, assignment notes and the drafted email. Saira (Omnibus-Type, Buenos Aires; set at wdth 87.5) labels the console: channel tags, timecodes, chart labels and values, calendar, form and buttons. Tabular lining figures confirmed in Chromium (1111 and 0000 measure the same width).
-- **Concrete, not cream.** The ground is the béton-brut grey of the CEPAL building in Santiago, where a Santiago interpreter actually works. It keeps the page out of the pale grey-green and warm-cream clusters.
+- **Her channel is the page.** The pink of channel 1 continues below as the ground, so the rest of the portfolio happens in her voice.
+- **Roman for the speaker, italic for the interpreters.** Piazzolla at weight 800 has cut, angular joints that hold up at 180px. Saira stays small and only labels charts, calendar and form.
+- **One line of plain fact under each phrase.** Who is speaking, in what language, how late.
+- **Direction is the unit of the work.** Hours are grouped by the language she works into, and "Into Portuguese: not offered" is said outright.
+- **The two charts agree** (976 days at about 4.5 hours of her own microphone time is 4,420 hours), and both have keyboard navigation and a table.
+- **The calendar fills the enquiry.** Picked days go into the form, which becomes a drafted email or WhatsApp message. The page sends nothing itself.
 
-Contrast, measured: graphite `#23262A` on concrete 10.6:1, on white 15.2:1; secondary `#4F5257` on concrete 5.4:1, on white 7.8:1; tally `#B3202E` on concrete 4.6:1, on white 6.6:1; white on graphite 15.2:1. `--rule` `#ADAAA4` (1.6:1) is decorative only and never bounds a control.
-
-Defaults considered and rejected: a "4,420 hours interpreted" big-number hero (the total lives in the chart note); a dark "booth at night" look with one accent; KPI cards, a language donut and a contact sidebar in rounded white cards; three categorical language colours; tracked all-caps channel labels and monospace timecodes; middle-dot meta strings; assignment cards with hover lift; a "Download CV" button (there is no file to point to, so it would be a dead end). The italic on assignment notes was removed late: italic is reserved for interpreted speech.
+Contrast: ink on pink 11.1:1, on tomato 4.6:1; secondary on pink 6.2:1; pink on oxblood 10.4:1; red on pink 4.5:1.
 
 ## Do not touch
 
-- The stack's three lines, their order, their `lang` attributes, roman floor and italic booths, the `--n` step and the timecodes. The tally dot stays on channel 1 only. On phones the tag and timecode move above each line, and the whole block keeps its `--n × --lag` indent so wrapped lines keep the step.
-- From 640px each stack line is sized from the width it really has (`.stack` is a size container; `.say` uses `(100cqi - --tag-w - --sp-5 - --lag) / 22`), so the three lines stay one row each and parallel down to about 768px. 22 is the Spanish line's width in em: with a longer sentence, raise the divisor. The channel tags are `--fs-1` in ink at that width (timecode in `--ink-2`), large enough to read the lag; the relay note is a second line of the ch 2 tag, not a line under the text.
-- One load animation only, under about 2.5 s, opacity only, off under `prefers-reduced-motion`. Word spans are never `aria-hidden` and never split inside a word.
-- Red means live or booked. Do not use it for links, buttons, hover or highlights. Error text is the only other place it appears.
-- The "not offered" sentence for a C-class language with no rows. Do not hide a missing direction.
-- One Tab stop per chart (roving tabindex), arrows and Home/End to move, Escape to leave; calendar arrows move by day and week and skip booked days.
-- No form `action`, no `href="#"`, no relative links. Every external link, including the static no-JS email fallback, opens with `target="_blank" rel="noopener"` and says "opens in a new tab" in its accessible name.
-- If `CONTACT` has neither `email` nor `whatsapp`, the form is replaced by a plain "not taking enquiries" note: a draft with no way to send it would be a dead end.
-- Contact links keep a visible text label at every width (a two-column grid of 44px links on phones).
+- Three bands, this order, their `lang` attributes, and the `--n` step between them.
+- The microphone dot stays on channel 1 only; in the calendar it means booked.
+- On tomato, all text is `--ink`: the secondary colour does not pass there.
+- On phones each phrase breaks in two lines and stays at about a quarter of the width.
+- Reduced motion shows the phrases in place, with no slide and no scroll drift.
+- Calendar states differ by outline and dot as well as colour.
+
+## Lineage
+
+Art direction pass, December 2026.
 
 ## Adapting
 
@@ -62,31 +57,21 @@ Defaults considered and rejected: a "4,420 hours interpreted" big-number hero (t
 
 **Connecting a real backend later.** The submit handler already reads every field (name, email, whatsapp, dates, directions, mode, message) after validation and before building the draft. To send it, gather those values into one object and `fetch` it as JSON to your endpoint (a form service, a serverless function, a CRM) inside the handler, keep `preventDefault`, show the same confirmation on success, and show an inline error with the mailto and WhatsApp links as a fallback on failure. Availability can be loaded the same way: fetch booked and held dates as ISO strings into `CALENDAR` before the calendar renders (for example from a shared calendar's free/busy feed).
 
-**Brand.** Change the colour tokens first, keeping one hue for "live" and everything else in ink. Piazzolla can be replaced by another text serif with an italic and an optical-size axis; Saira by any semi-condensed sans with tabular figures. With a much longer sentence in the stack, reduce `--fs-4` rather than the `--lag` step.
+**Brand.** Change the colour tokens first, keeping one hue for "live" and everything else in ink. Piazzolla can be replaced by another text serif with an italic and an optical-size axis; Saira by any semi-condensed sans with tabular figures. Keep the phrase to three or four short words; with a longer one, reduce `--fs-4` rather than the `--lag` step.
 
 | Token | Role |
 |---|---|
-| `--concrete` | Page ground |
-| `--ink` | Text, bars and columns, remote hatch and outline, buttons, chosen days, focus ring |
-| `--ink-2` | Secondary text, input and free-day borders, chart direct labels |
-| `--tally` | Ch 1 tally dot, booked days, error text |
-| `--white` | Inputs, calendar cells, the drafted email, text on the primary button |
-| `--rule` | Decorative dividers, table rules and the frame of booked calendar days (not controls) |
-| `--font-text` | Piazzolla with serif fallbacks |
-| `--font-ui` | Saira with condensed sans fallbacks |
-| `--ui-width` | 87.5% width for Saira, the console-legend voice |
-| `--root-size` | 106.25%: a 17px base |
-| `--fs-0` | 13.8px: labels, chart text, phone-width channel tags |
-| `--fs-1` | 18px: body, form, item titles, channel tags from 640px |
-| `--fs-2` | 23.4px: section headings |
-| `--fs-3` | 30.8px: the name |
-| `--fs-4` | 25.5 to 44.6px fluid: the decalage lines (capped by the container fit from 640px) |
-| `--lh-body`, `--lh-stack`, `--lh-label` | 1.55, 1.15, 1.3 |
-| `--measure` | 62ch body measure |
-| `--sp-1` to `--sp-9` | 4, 8, 12, 16, 24, 32, 48, 72, 112px |
-| `--lag` | One indent step of the stack, 12 to 56px fluid |
-| `--tag-w` | Gutter for channel tag and timecode from 640px |
-| `--max`, `--side`, `--gap` | 1200px content, 16px side gutter (32px from 640px), 24px column gap |
-| `--target` | 44px minimum for links, buttons, inputs, checkboxes |
-| `--radius` | 2px on inputs, buttons, calendar cells and the drafted email only |
-| `--lag-scale`, `--word-step`, `--word-fade` | Load sequence: real lag × 0.22s, 80ms per word, 320ms fade |
+| `--floor` | Channel 0 and the assignments field: tomato |
+| `--mine` | Channel 1 and the page: pink |
+| `--relay` | Channel 2: oxblood |
+| `--ink` | Text, bars, buttons, chosen days |
+| `--ink-2` | Secondary text and input borders, on pink only |
+| `--tally` | Microphone dot, booked days, errors |
+| `--white` | Inputs, calendar cells, the draft |
+| `--rule` | Dividers |
+| `--fs-4` | The phrases: 12.7vw, 24.5vw on phones |
+| `--fs-2` | Section heads, 38 to 72px |
+| `--fs-3, --fs-1, --fs-0` | 25, 18 and 14.6px |
+| `--lag` | 3.6vw: how much further right each phrase starts |
+| `--lag-scale, --slide` | Load: real delay times 0.2, then a 1.2s slide |
+| `--sp-1 to --sp-9` | 4 to 112px |

@@ -1,12 +1,14 @@
 ---
-title: About me page for a pinball technician, played on a small table
+title: "About me page for a pinball technician, set on the lower half of a playfield"
 section: about
 subject: "The personal front end of Marisol Vega, a fictional pinball and arcade technician in Guadalajara who repairs electromechanical and early solid-state machines for collectors, bars and one museum, travels with a tool roll and a multimeter, and runs a monthly repair night for beginners."
-aesthetic: "A backglass painted hot magenta. Wells of darker magenta hold a low-resolution playfield, amber score displays and a chart of lamps; eleven lamp hues each light one kind of thing; everything is set in one pixel monospace and moves in hard cuts on a clock."
+aesthetic: "A 1970s playfield seen from above, edge to edge: two magentas in rays that meet at the drain, orange and yellow stripes, five pop bumpers cropped by the top of the window, slingshots, wire rails and red-rubbered flippers. The title is painted on the wood in a fat script and the copy sits on two instruction cards on the apron."
 mode: dark
 style: retro
 fonts:
-  - "Departure Mono (pinned jsDelivr package @proj-airi/font-departure-mono@0.17.0, SIL Open Font License). The only family, one weight, on its 11px grid: 13.75px small, 16.5px body, 22px lede, 33px headings and score displays, 44/55/66px for the headline and the five-digit display, 88px (110px from 1024px) for the initial on the spinner. Falls back to the system monospace."
+  - "Shrikhand (Google Fonts): the painted title, bumper figures, section headings and card names."
+  - "Barlow (Google Fonts, 400 to 700): everything that is read, insert and bumper labels, buttons."
+  - "Departure Mono (pinned jsDelivr package @proj-airi/font-departure-mono@0.17.0, SIL OFL): score displays only."
 js: "Runs a fixed 30 fps pinball simulation the pointer leans and a click flips, rolls a ball along a fixed path through five drop targets as a pinned scene is scrolled, draws a lamp chart from DATA and contact links from CONTACT, drives a spinner toy, a lamp-matrix wordmark, bonus lamps, the enquiry form with its match-number confirmation and the tool-roll dialog; every flow also works with the libraries blocked."
 libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
 tags: [personal, pinball, arcade, technician, canvas, simulation, pinned-scroll, chart, form, dialog, monospace, departure-mono, vivid]
@@ -22,40 +24,23 @@ avoid_when:
 
 ## Why it works
 
-**The one bold idea: you meet her by playing one of her machines.** The first screen is a small pinball table, 112 by 152 playfield pixels, with one ball, five bumpers, two slingshots, two flippers and a drain. It runs a real, if tiny, simulation at a fixed 30 frames a second. The pointer does what a player's hip does: it leans the table, so gravity pulls toward the side of the window the pointer is on. A click, a tap or Space fires both flippers. Each bumper is one true figure about her work, and when the ball hits it the bumper lights in its hue for 0.3 s and the amber score display above the table cuts to that figure. The headline says pinball machines should be played, not stored, and the page makes the visitor do it before they have read the lede.
+**The one bold idea: the first screen is the machine she repairs, from the flippers up.** Nothing is boxed. The field fills the window, the bumpers are cut by its top edge, the shooter lane runs down its right side and the apron holds two printed cards, which is where a real machine puts its instructions. Move to lean the table, click to flip; the ball is a steel ball at true proportion to the bumpers.
 
-Everything else on the page is quieter and is made of the same parts: a ball, lamps, drop targets, a score display, a wire.
-
-- **Eleven hues, eleven jobs, and three tones of one ground.** The ground is hot magenta (`--ground` #A3126E), with a darker well (`--well`) for anything recessed (the playfield, displays, the backglass, fields, chapter cards) and a lighter plate (`--plate`) for anything raised (walls, the spinner, the dialog's plates). Text is one neutral (`--white`), with `--blush` for secondary text, outlines and unlit lamps. Then the lamps: yellow `--start` is the primary action, focus and the ball's highlight; cyan, lime, orange, violet and mint (`--bumper-a` to `--bumper-e`) are bumpers 1 to 5 and chapters 1 to 5, the same five hues in the table, the story lane, the index, the chapter cards and the wordmark's columns; red, sky and peach (`--coil`, `--switch`, `--rubber`) are the three kinds of fault in the chart and appear nowhere else; amber `--score` is every character on a score display and nothing else; coral `--fault` is form errors only (machine faults have their own three hues). A hue is never text on the ground, so the page does not turn into confetti: hues are lamps, bars and cells, and they sit on a well wherever they would fall under 3:1 on the ground (red is 3.65:1 on the well and is only ever drawn there).
-- **One typeface as a voice, not a costume.** Departure Mono is drawn on an 11px grid, so every size is a multiple or a clean fraction of 11 and every spacing step is the 11px cell or half of it. There is no bold: emphasis is size, inversion (the picked year, the pressed rollover button), a lamp, or position. There are no prompts, no fake logs and no ASCII art. The score displays are the only place the face plays a part, and they are real figures.
-- **The structure is a game of pinball.** Top: the table. Now: three lines. The story so far: the ball again, this time rolled by scroll along a fixed path, dropping one target per chapter. By the numbers: a backglass of lamps, one lamp per machine. A toy: a spinner. Things I use: six tools. Say hello: a form that ends with a match number, the last thing a pinball machine does before the game is over. Sign-off: her name in lamps, running its attract mode.
-- **A scroll marker that is a bonus ladder.** Five bonus lamps and a "Ball 1 of 3" plate are fixed at the lower left edge (a row along the top on phones). One lamp lights for each part of the page reached (Now, the story, the numbers, the spinner and tools, hello), and the plate counts the three thirds of the page. It works without the libraries.
-- **Data is in two constants.** `DATA` holds machines repaired per year and fault kind; the chart, its year buttons, the five-digit display, the readout and the table are built from it. `CONTACT` holds the links; delete a line to remove one. `FACTS` (the five bumpers) and `SPIN` (the spinner's twelve facts) sit beside them.
-- **Flows.** "Ask about a repair" goes to the form (the press is shown for 0.16 s before the page moves). "See my tool roll" and "Open the whole tool roll" open a native dialog, closable by Close, Escape or a press that starts and ends on the backdrop, with focus returned to the opener and Lenis stopped while it is open. The form validates in JavaScript on submit with messages that say how to fix the problem, reserves two lines for each error so nothing shifts, moves focus to the first bad field and clears an error as soon as the value is valid. Nothing is sent. The confirmation shows a reference, the match number, then "You win a reply." with the entered values, and "Change this" brings the form back with everything kept.
-- **Semantics.** One `section` labelled by the `h2`, nested `section`s with `h3`s, chapter and tool names as `h4`s, a `dl` for Now, an `ol` of chapters, a `footer` for the sign-off. The playfield is a real `button`, so Space and Enter fire the flippers and the arrow keys lean the table. The canvases are `aria-hidden` and each has a text alternative: the five bumper figures are a visually hidden list, the chart has a live readout and a "Read the figures as a table" disclosure, the story is five cards that stay in the accessibility tree while only one is shown, and the wordmark is repeated as text under it. The selector is four radios in a `fieldset`; the rocker is a checkbox with `role="switch"`.
-- **What is different from its relatives.** `testimonials-capsule-club` settles a pile of capsules and `hero-racing-arcade` steers a road; neither has a ball with gravity, collisions and flippers. `story-speedrun-marathon` scrubs a side-scrolling run; this is a top-down path with a loop, a ramp and targets that drop. `contact-hackerspace` lights blips that a ring crosses; here lamps light because a simulated ball hit them.
-
-Deviations from the brief, and why:
-
-- **The table hint is one short line.** At 1280 by 600 a two-line hint under the table was cut by the window edge, so the visible hint is "Move to lean the table. Click to flip." and the keyboard instructions are in the button's accessible name.
-- **A one-way gate and a kicking arch were added to the table.** Without them a ball leaning right fell back into the plunger lane and never reached a bumper. The arch at the top of the lane now throws the ball left, and a gate lets it out of the lane and never back in.
-- **A five-pip tilt bob at the foot of the table shows which way it leans,** so the pointer's effect can be seen even when the ball is in the air.
-- **The ghost of the last pick is an outline in place plus its level carried across** as a dotted line to the picked column, because an outline three columns away was hard to compare by eye. The last pick's year button also keeps a dashed frame.
-- **The rotary selector is four radios,** not a `select`: all four positions are on the rail and the pointer jumps between them. It defaults to "Not sure", so it never needs an error.
-- **On phones the story lane scales by 1, 1.5 or 2** so the pinned frame (title, lane and index, one card with its text at body size) fits the window: `lane.fit()` gives the lane what is left after 396px for the bonus row, the title and the card; under 610px of height, and with reduced motion, the scene is not pinned and all five cards are on the page.
-- **The bonus lamps are neutral white.** The brief gave them no hue, and every hue already has a job.
+- **The bumper caps carry the facts.** 11 seasons, 459 machines, 38 places, 34 classes, 31 on show. A hit lights the cap and the display on the apron says the whole line.
+- **The round inserts are the menu.** Five lamps in front of the flippers link to the five parts of the page.
+- **Lettering of the period.** "Marisol fixes pinball" is Shrikhand with a heavy outline and a hard drop, painted under the ball. The same face heads every section.
+- **One light surface.** The two cards are card stock; everything else is paint, rubber and wire. They hold the only paragraph, her name and the two actions.
+- **Drawn once, moved cheaply.** The field is one SVG built per window size. While the ball rolls only three transforms and a class change; after 20 seconds without input the ball is parked and the loop is removed.
+- **Below the field** the page keeps its own objects: a story told by five drop targets, a chart where one lamp is one machine, a spinner that stops on a fact, the tool roll, the enquiry form and MARISOL in lamps.
 
 ## Do not touch
 
-- **The simulation's clock.** `table.step()` is one frame at 30 per second, run from `gsap.ticker` through an accumulator with three collision sub-steps per frame. Gravity, the lean, speeds and the lit time (`--d-lamp`, 9 frames) are all per frame. Do not tie it to the display's refresh rate, and do not smooth the drawing: positions are rounded to whole playfield pixels.
-- **Whole-number scales.** The three low-resolution canvases are drawn at 112 by 152, 96 by 176 and 154 by 140 pixels and shown at `--S`, `--LS` and `--CS` CSS pixels per pixel with `image-rendering: pixelated`. The script picks those from the window (2 to 4; the lane may use 1, 1.5 or 2 on phones). The chart's scale is also capped by the window's height (`floor((innerHeight - 154) / 140)`), so the whole backglass, its pick and its ghost fit one screen: 4 at 1440 by 900, 3 at 1366 by 650 and 1280 by 600. Free scaling blurs every edge.
-- **The first screen budget.** At 1366 by 650 and 1280 by 600 the display (66px), the table (456px at scale 3) and the one-line hint must fit under `--top-pad`. `table.fit()` subtracts 88px plus the padding; if you add anything above the table, subtract it there too.
-- **Hues keep their jobs.** `--score` only on score displays; `--coil`, `--switch`, `--rubber` only in the chart and its legend, and only on a well; the five bumper hues only for bumper or chapter n; `--start` only for the primary action, focus and the ball's highlight; `--fault` only for form errors. Text is `--white` or `--blush`, and `--blush` never sits on `--plate` (3.29:1).
-- **Stepped corners live on inner spans** (`.nt` on `.sock`, `.face`, `.inner`), never on the `a` or `button`, so the 2px yellow focus outline is never clipped. The start button's lamp ring and bat and the rollover's wire and lamp are inside the button, so the outline wraps them too.
-- **The path and its thresholds.** The lane's path is built once from lines and arcs, one point per pixel of travel; `K` (0.10, 0.28, 0.46, 0.64, 0.82) is the scroll progress at which each target drops and the same numbers place the ball on each target through `MAP`. Change them together or the ball and the cards drift apart.
-- **Sleeping loops.** The table's ticker runs only while the top is on screen and someone has moved, clicked, tapped or typed in the last 20 s; after that the ball is parked on the plunger at its next drain (or lifted off after 29 s) and the ticker is removed. The wordmark's ticker exists only while a lamp is lit. The lane and the chart have no loop at all. There is no CSS loop on the page.
-- **Hidden states exist only under `html.js:not(.go)`** and are undone under reduced motion. With the CDN blocked the `js` class is never added: the table shows a composed still that lights the next bumper on each press, the lane shows the ball home with every target down, the wordmark is lit, and the form, dialog, chart, spinner and bonus lamps all work.
-- **Press holds.** Every `.btn` keeps `.is-down` for at least `--d-press` (0.16 s) from `pointerdown`, and the in-page link waits that long before the page moves, so a tap still shows the face sink and the bat kick.
+- **The proportions.** Cap, skirt, ball and flipper are scaled together from the window (`--u` in CSS, `k` in the script). If one changes, change both.
+- **The geometry belongs to `fit()`.** Rails, slingshots, apron, inserts and flipper pivots are placed from the window's size and the card height (206px from the foot on desktop). Check 1440x900, 1366x650, 768 and 390 after any change.
+- **The title stays under the ball and above the art,** clear of the side bumpers.
+- **Score digits are the only pixel type,** always amber on a well.
+- **Lamp hues keep their jobs:** five for bumpers and chapters, three for fault kinds in the chart, yellow for the primary action and focus.
+- **The ball never plays alone for long.** `--idle` parks it. Keep the sleep.
 
 ## Motion
 
@@ -63,12 +48,8 @@ House rule: hard cuts on a clock. Nothing eases. GSAP is used for timing (`timel
 
 | Animation | Technique | Trigger | Timing | Reduced motion |
 |---|---|---|---|---|
-| The playfield | Canvas simulation: circle against circles and segments, three sub-steps per frame, three-position flippers that throw a ball caught in their sweep | Runs while the top is on screen and there was input in the last 20 s | 30 fps fixed; gravity 0.085 px per frame squared; a bumper stays lit 0.3 s (`--d-lamp`); the ball is re-served 14 frames after a drain | A still: the ball beside bumper 2, lit, its figure on the display. Each press lights the next bumper and shows its figure |
 | Leaning the table (pointer) | The lean is `floor(clientX / innerWidth x 5) - 2`, five steps, added to gravity as 0.02 px per frame squared per step; a five-pip tilt bob shows it | `pointermove` over the top (fine pointers) | Instant | Off |
 | Leaning (touch, keyboard) | Touch: the left, middle or right third of the table. Keyboard: Left and Right arrows with the table focused, Up or Down to level | `touchstart`, `keydown` | Instant | Off |
-| Flippers | Both bats step rest, level, up, hold five frames, and back | Click, tap, Space or Enter on the table | 2 frames up, 5 held, 2 down | The press lights the next bumper instead |
-| Lamp test | `table.test()` lights bumpers 1 to 5 one at a time, then all five twice; the display cuts from blank to her name on the first all-on | Load (font ready, page visible), from 0.15 s | 0.12 s each (`--d-test`), then on 0.2 s, off 0.15 s, on 0.2 s (`--d-test-all`) | None: the still |
-| Headline, score reels | Each wrapped line sits in a one-line window (`overflow: clip`) and steps down from two lines above, `yPercent` -200 to 0 with `steps(6)`; lines one after another | Load, from 0.3 s | 6 steps of 0.07 s (`--d-reel`) per line | Visible |
 | Copy cuts in | `visibility` set on the name line, lede, buttons and hint, one after another | After the last reel | 0.08 s apart (`--d-cut`) | Visible |
 | First ball | The ball is served from the plunger | 0.1 s after the last cut | Launch at 5.15 to 5.55 px per frame | None |
 | The story so far | CSS `position: sticky` frame, 100svh, for 3.2 window heights (`--pin-len`); one ScrollTrigger maps progress to a point on the path (2px steps) and redraws the lane | Scroll, when the window is at least 1024 by 560 or, narrower, 610 tall | Scrubbed; reversible | Not pinned: the ball is home, every target is down, all five cards are listed |
@@ -89,6 +70,8 @@ House rule: hard cuts on a clock. Nothing eases. GSAP is used for timing (`timel
 | Success, the match | The two digits cut through three other values and stop on the reference's last two; the knocker block jumps 22px and lands; the reply cuts in | Valid submit | 0.16 s per value (`--d-match`), knocker up 0.1 s (`--d-knock`) | Final number and reply at once |
 | Wordmark, pointer | Canvas: lamps of the name within three cells of the pointer are set to lit in their column's chapter hue; every third 35 ms step they go one step out (solid, ring, outline, hollow) | `pointermove` (fine), `touchstart` and `touchmove` (drag) | 35 ms steps (`--d-sweep`), one step out per 105 ms | The name is lit and still |
 | Wordmark, attract | One diagonal of lamps is lit per step, left to right, and goes out behind itself | First view (top at 80% of the window), and the "Attract mode" button | 49 steps of 35 ms | The button switches all the lamps on or off |
+| The ball | Position from gravity, circles and segments in 60 fixed steps a second; one transform on the ball, one on each flipper | Load, pointer over the field, click, tap, Space or Enter | Sleeps 20s after the last input | A still: each press lights the next bumper and shows its figure |
+| The title | Each line is switched on after the lamp test, no travel | Load | 0.3s and 0.55s | Visible |
 
 ## Lineage
 
@@ -110,39 +93,14 @@ House rule: hard cuts on a clock. Nothing eases. GSAP is used for timing (`timel
 | Success, the match | Parity pip settling (`portfolio-disk-archivist`); handshake (`portfolio-security-researcher`) | A two-digit number that cuts through three values and stops on the reference's last digits, and a knocker that jumps once |
 | Wordmark, MARISOL in lamps | Dust wordmark blown by the pointer (`footer-cartridge-publisher`); lamps coming on in zones (`crud-cartridge-stall`) | A fixed lamp matrix: nothing is displaced. Lamps near the pointer light in their column's chapter hue and go out in three steps; one diagonal sweep is the attract mode |
 
+Art direction pass, December 2026: the boxed pixel table became the whole first screen, drawn at hand scale, with the copy on apron cards; Shrikhand and Barlow replaced the pixel monospace.
+
 ## Adapting
 
-1. **Find the machine.** The page only works if the person's trade has an object the visitor can operate. Keep the table's parts and rename the five bumpers in `FACTS` (a zero-padded figure and one line each), or replace the table with another small simulation that keeps the same contract: `step()`, `render()`, `still()`, `fit()`, `onHit`, `onDrain`.
-2. **Map the colours, keeping the jobs.** Change `--ground`, then derive `--well` (darker), `--pit` (darker still) and `--plate` (lighter) from the same hue. Recheck `--white` and `--blush` against all three. Keep one hue for the primary action and focus, five for the chapters, three for the chart's categories, one for displays and one for errors, and recompute every ratio in the `:root` comments. Any hue under 3:1 on the ground must only be drawn on a well.
-3. **Replace the copy.** The headline is three lines at 66px in a 772px column (about 18 characters a line); the lede is four lines. Now takes three `dt`/`dd` pairs. The story takes exactly five chapters of about 140 characters (five targets, five hues, five thresholds in `K`). Things I use takes an even number of rows. The spinner takes any number of facts in `SPIN`.
-4. **Replace the data.** Edit `DATA.years` (rows of year and three counts), `DATA.kinds` (three names; their keys are colour tokens) and `DATA.unit`. The chart sizes itself from the largest total, two lamps to a row. Edit `CONTACT`. The match number comes from a hash of the name and email, so it needs nothing.
-5. **Replace the name.** `WORD` in the wordmark module, with a 5 by 7 glyph for each letter in `GLYPH`. The matrix is `letters x 6 - 1` columns wide plus a one-cell margin, and the cell is the content width divided by that, so a long name gets small lamps; above nine letters, stack two rows.
-6. **Retime or remove.** Every duration is a `--d-*` token read by CSS or by the script. To remove the pin, delete the `pinnable` branch and the `.pin` rules: the static list is already complete. To remove the simulation's idle parking, raise `--idle`. To drop the load sequence, add `go` to the root at once and call `begin()`.
-7. **In a framework,** render the markup statically, run the plain-JS half of the script once on mount, and return the `gsap.matchMedia` cleanup from the effect.
-
-| Token | Role |
-|---|---|
-| `--ground`, `--well`, `--pit`, `--plate` | The magenta ground and its three tones: page, recessed surfaces, the inside of a well, raised plates |
-| `--white`, `--blush` | Text, wires and bats (6.82:1 on ground, 10.84:1 on well); secondary text, outlines and hollow lamps (4.69:1, 7.45:1) |
-| `--scrim` | The well at 90% over the page, behind the dialog |
-| `--start` | Yellow: the primary action, focus rings and focus lamps, the ball's highlight (5.64:1 on ground) |
-| `--bumper-a` ... `--bumper-e` | Cyan, lime, orange, violet, mint: bumper n and chapter n, in the table, the lane, the index, the cards and the wordmark |
-| `--coil`, `--switch`, `--rubber` | Red, sky, peach: the three fault kinds in the chart and its legend, on the well only |
-| `--score` | Amber: every character on a score display (6.35:1 on well) |
-| `--fault` | Coral: form errors (4.62:1 on ground) |
-| `--font` | Departure Mono, then the system monospace |
-| `--t-small` ... `--t-display`, `--t-plate` | Type scale on the 11px grid: 13.75 (labels, captions, table heads, hints only), 16.5 (every running paragraph and every figure in the table), 22, 33 (section headings), 44/55/66 (by breakpoint), 88/110 (the spinner's initial, by breakpoint) |
-| `--lh-small` ... `--lh-display` | Line heights in multiples of 5.5px: 22, 27.5, 33, 38.5, display plus 11 |
-| `--cell`, `--s1` ... `--s8` | The 11px cell and the spacing scale, 5.5 to 132 |
-| `--notch`, `--tap`, `--hit` | Stepped corner (4px), button and field height (48px), minimum target (44px) |
-| `--gutter`, `--max-w`, `--top-pad`, `--bar` | Side gutter (16, 22, 88 by breakpoint), content width (1320px), top padding (33 to 66px with the window's height), the bonus row on phones (33px) |
-| `--S`, `--LS`, `--CS` | CSS pixels per canvas pixel for the table, the story lane and the chart; set by the script |
-| `--pin-len` | Scroll length of the pinned story, in window heights (3.2) |
-| `--d-lamp`, `--d-test`, `--d-test-all`, `--d-reel`, `--d-cut` | The table's lit time and the load sequence |
-| `--d-blink`, `--d-press`, `--d-kick` | The start button's ring, the minimum press hold, one frame of the bat |
-| `--d-roll`, `--d-fall` | The ball on a link's wire, and off its end |
-| `--d-drop`, `--d-plate` | A drop target's half-down frame; one step of a dialog plate |
-| `--d-flip`, `--flip-slow` | The spinner's first flip and how much longer each next one is |
-| `--d-match`, `--d-knock` | One value of the match number; the knocker in the air |
-| `--d-sweep` | One step of the wordmark's clock (attract sweep and, every third step, the decay) |
-| `--idle` | Seconds without input before the ball is parked and the table sleeps |
+1. **Title.** Two lines, the first up to about 13 letters. Check it against the side bumpers.
+2. **Figures.** Edit the five `.bump` elements and `FACTS` together: a short number and one word on the cap, the full line on the display.
+3. **Bumpers.** `SPOTS` holds their places in percent for wide, tablet and phone.
+4. **Colours.** `--ground` is the paint, `#8C0C5D` in `fit()` its second ray, `--pit` the apron and every outline. Recheck white on the two magentas.
+5. **Cards.** One paragraph of about 25 words and a hint; a name, a place and two actions.
+6. **Data.** `CONTACT`, `FACTS`, `SPIN` and `DATA` in the script.
+7. **Remove the game.** Delete the motion branch's table block; the field stays as a still with lit bumpers.

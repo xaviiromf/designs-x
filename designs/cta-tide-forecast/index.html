@@ -4,224 +4,176 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Water at the slip</title>
+<script>document.documentElement.classList.add("js")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Spectral:ital,wght@0,400;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <style>
 :root {
-  /* colour: ECDIS night palette. Each colour encodes one thing on the plot. */
-  --night-water: #0F2130; /* ground, night hours, button text */
-  --daylight: #21323C;    /* daylight bands: buff at about 9% over night-water, light rather than water */
-  --drying: #2E4A3A;      /* chart datum up to your depth: too shallow for you */
-  --buff: #DCD9B0;        /* primary ink, tide curve, your depth line, rough-sea outline, focus */
-  --sea-grey: #9FB3C2;    /* secondary text, axis labels, grid */
-  --magenta: #E27BD0;     /* go: sailable windows and the trial button only */
-  --o-drying: 0.35;       /* drying band, so day and night read through it */
-  --o-window: 0.45;       /* sailable windows other than the one the headline names */
-  --o-grid: 0.4;          /* the 2 m gridline */
+  /* colour: the printed chart. Land is yellow, water is blue, what matters is magenta. */
+  --sky: #F4C95D;         /* the day, and lettering under water */
+  --field: #FBE6AE;       /* form fields */
+  --water: #0D4F6B;       /* the tide */
+  --deep: #083A52;        /* below chart datum: the foot of the section */
+  --contour: #3E7F98;     /* lines that follow the surface down */
+  --ink: #06283A;         /* lettering above water, the depth plate */
+  --go: #C4206E;          /* the hours you can launch, and the trial button */
+  --on-go: #FFF1CC;
 
-  /* type: one family. Sloping = water, upright = land and interface (chart lettering) */
-  --font: "Spectral", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --step--1: 0.875rem;
-  --step-0: 1.125rem;
-  --step-1: 1.5rem;
-  --step-3: clamp(2.25rem, 1.2rem + 4vw, 3.75rem);
-  --plot-label: 15px;
-  --lead-head: 1.08;
+  /* type */
+  --display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --font: "Spectral", "Iowan Old Style", Palatino, Georgia, serif;
+  --step-0: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+  --step-1: 1.625rem;
+  --step-3: clamp(1.75rem, 0.9rem + 4.4vw, 3.75rem);
+  --hour: 1rem;
+  --lead-head: 1;
   --lead-ui: 1.3;
-  --lead-body: 1.55;
-  --measure: 60ch;
-  --measure-head: 22ch;
+  --lead-body: 1.45;
+  --measure: 34em;
 
-  /* spacing: about 1.618 steps */
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 20px; --s5: 32px; --s6: 52px; --s7: 84px;
-  --gutter: clamp(16px, 5vw, 64px);
-  --max: 1200px;
-  --hang: 0px;          /* y-axis labels hang into the gutter when there is room */
-  --plot-h: 280px;
+  /* spacing */
+  --s2: 8px; --s3: 12px; --s4: 20px; --s5: 32px;
+  --gutter: clamp(16px, 3.2vw, 56px);
 
   /* controls */
-  --tap: 44px;          /* slider hit height */
-  --track: 2px;
-  --thumb: 22px;
-  --btn-h: 52px;
-  --readout-w: 2.6em;   /* "2.4 m" never shifts the slider */
-  --focus-w: 2px;
-  --focus-off: 3px;
-  --radius: 6px;        /* the button only */
+  --btn-h: 60px;
+  --plate-w: 88px; --plate-h: 72px;
+  --radius: 0;
 }
-/* two breakpoints: 600 (plot height, padding, ask row) and 900 (headline and control share a row, labels hang) */
-@media (min-width: 600px) { :root { --plot-h: 320px; } }
-@media (min-width: 900px) { :root { --hang: 40px; } }
+@media (min-width: 760px) { :root { --plate-w: 200px; --plate-h: 96px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  background: var(--night-water);
-  color: var(--buff);
-  font-family: var(--font);
-  font-size: var(--step-0);
-  line-height: var(--lead-body);
-}
+body { margin: 0; background: var(--sky); color: var(--ink); font-family: var(--font); font-size: var(--step-0); line-height: var(--lead-body); }
+::selection { background: var(--go); color: var(--on-go); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 .cta {
-  max-width: calc(var(--max) + 2 * var(--gutter));
-  margin: 0 auto;
-  padding: var(--s6) var(--gutter);
-  overflow-x: clip;
+  position: relative; isolation: isolate; overflow: clip;
+  display: flex; flex-direction: column; justify-content: space-between;
+  min-height: clamp(710px, 100svh, 1080px);
 }
-@media (min-width: 600px) { .cta { padding-block: var(--s7); } }
+@media (min-width: 760px) { .cta { min-height: clamp(650px, 100svh, 1080px); } }
+.sea { position: absolute; inset: 0; z-index: -1; margin: 0; }
+.sea svg { display: block; width: 100%; height: 100%; }
+.sea .big { font-family: var(--display); font-weight: 800; font-variant-numeric: tabular-nums lining-nums; }
+.sea .hour { font: italic 400 var(--hour) var(--font); font-variant-numeric: lining-nums tabular-nums; fill: var(--sky); }
+.sea noscript p { margin: 0; padding: 30vh var(--gutter) 0; max-width: 42em; }
 
-/* water is sloping */
-.answer, .readout, .plot .water { font-style: italic; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--s3) var(--s5); padding: clamp(16px, 2.6vw, 36px) var(--gutter) 0; }
+.answer { margin: 0; font-size: var(--step-3); font-style: italic; font-weight: 400; line-height: var(--lead-head); letter-spacing: -0.015em; }
+html.js .answer .full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html:not(.js) :is(.answer .short, .days, .staff) { display: none; }
 
-.top { display: grid; gap: var(--s5); }
-@media (min-width: 900px) {
-  .top { grid-template-columns: 7fr 4fr; column-gap: calc(100% / 12); align-items: end; }
+.days { display: flex; gap: clamp(18px, 2.4vw, 36px); margin: 0; padding: 0; border: 0; }
+.days button {
+  min-height: 48px; padding: 0; border: 0; background: none; color: var(--ink);
+  font: inherit; line-height: 1.25; text-align: left; cursor: pointer;
 }
+.days b { display: block; font-weight: 600; }
+.days button[aria-pressed="true"] b { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; }
+.days button:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.days button[aria-pressed="true"]:hover b { text-decoration-thickness: 3px; }
+.days span { font-variant-numeric: lining-nums tabular-nums; }
 
-.answer {
-  margin: 0;
-  max-width: var(--measure-head);
-  font-size: var(--step-3);
-  font-weight: 400;
-  line-height: var(--lead-head);
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums lining-nums;
-  text-wrap: balance;
-}
-
-.control label { display: block; margin-bottom: var(--s2); font-size: var(--step-0); line-height: var(--lead-ui); }
-.control-row { display: flex; align-items: center; gap: var(--s4); }
-.readout {
-  font-size: var(--step-1);
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  min-width: var(--readout-w);
-  text-align: right;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.hint { margin: var(--s2) 0 0; font-size: var(--step-0); line-height: var(--lead-ui); }
-.hint[hidden] { display: none; }
-
-input[type="range"] {
+/* the depth control is a gauge up the right edge; its plate sits on the waterline your boat needs */
+.staff { position: absolute; right: 0; top: 0; width: var(--plate-w); }
+.staff input {
+  writing-mode: vertical-lr; direction: rtl;
   -webkit-appearance: none; appearance: none;
-  width: 100%; height: var(--tap); margin: 0;
-  background: transparent; cursor: pointer;
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; background: transparent; cursor: ns-resize;
 }
-input[type="range"]::-webkit-slider-runnable-track { height: var(--track); background: var(--sea-grey); }
-input[type="range"]::-moz-range-track { height: var(--track); background: var(--sea-grey); }
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none; appearance: none;
-  width: var(--thumb); height: var(--thumb); margin-top: calc((var(--track) - var(--thumb)) / 2);
-  border-radius: 50%; background: var(--buff); border: 0;
+.staff input::-webkit-slider-runnable-track { background: transparent; width: 100%; height: 100%; }
+.staff input::-moz-range-track { background: transparent; width: 100%; height: 100%; }
+.staff input::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: var(--plate-w); height: var(--plate-h); border: 0; background: transparent; }
+.staff input::-moz-range-thumb { width: var(--plate-w); height: var(--plate-h); border: 0; border-radius: 0; background: transparent; }
+.staff input:focus { outline: none; }
+.plate {
+  position: absolute; right: 0; top: 0; width: 100%; height: var(--plate-h);
+  display: flex; flex-direction: column; justify-content: center; padding-left: clamp(12px, 1.6vw, 20px);
+  background: var(--ink); color: var(--sky); pointer-events: none; line-height: 1.1;
 }
-input[type="range"]::-moz-range-thumb { width: var(--thumb); height: var(--thumb); border-radius: 50%; background: var(--buff); border: 0; }
+.plate span { font-size: 1rem; }
+.plate i { font-style: normal; }
+.plate i:first-child { display: none; }
+@media (min-width: 760px) { .plate i:first-child { display: inline; } .plate i:last-child { display: none; } }
+.plate strong { font: 800 clamp(2.25rem, 1.8rem + 1.4vw, 3rem)/1 var(--display); font-variant-numeric: tabular-nums; }
+.staff:has(input:focus-visible) .plate { outline: 3px solid var(--go); outline-offset: 3px; }
 
-/* phones: the plot bleeds to the screen edges so 72 hours get every pixel */
-.plot { margin: var(--s5) calc(-1 * var(--gutter)) 0; }
-@media (min-width: 600px) { .plot { margin-inline: calc(-1 * var(--hang)) 0; } }
-.plot svg { display: block; width: 100%; overflow: visible; }
-.plot text { font-family: var(--font); fill: var(--sea-grey); font-size: var(--step--1); font-variant-numeric: tabular-nums lining-nums; }
-.plot .water { font-size: var(--plot-label); }
-.plot .day, .plot .swell, .plot .tick { font-size: var(--step--1); }
-.plot .depth, .plot .rough { fill: var(--buff); }
-.plot noscript p { margin: 0; padding-inline: var(--gutter); max-width: var(--measure); color: var(--sea-grey); }
-@media (min-width: 600px) { .plot noscript p { padding-inline: var(--hang) 0; } }
-
-.ask {
-  display: grid; gap: var(--s4);
-  margin-top: var(--s5);
-}
+.ask { display: grid; gap: var(--s4); padding: 0 var(--gutter) clamp(20px, 2.6vw, 36px); color: var(--sky); }
 .ask p { margin: 0; max-width: var(--measure); }
-.ask .terms { color: var(--sea-grey); margin-top: var(--s4); }
-@media (min-width: 600px) {
-  .ask { grid-template-columns: 1fr auto; align-items: end; column-gap: var(--s6); margin-top: var(--s6); }
-}
+@media (min-width: 760px) { .ask { grid-template-columns: 1fr auto; align-items: end; column-gap: var(--s5); } }
 
 .trial {
   display: flex; align-items: center; justify-content: center;
   min-height: var(--btn-h); padding: var(--s3) var(--s5);
-  background: var(--magenta); color: var(--night-water);
-  border-radius: var(--radius);
-  font-size: var(--step-0); font-weight: 600; line-height: 1.2;
-  border: 0; font-family: inherit; cursor: pointer;
+  background: var(--go); color: var(--on-go); border: 0; border-radius: var(--radius);
+  font-family: inherit; font-size: var(--step-0); font-weight: 600; line-height: 1.2; cursor: pointer;
 }
-.trial:hover { background: var(--buff); }
-@media (min-width: 600px) { .trial { display: inline-flex; } }
+.trial:hover { background: var(--sky); color: var(--ink); }
+.dlg .trial:hover { background: var(--ink); color: var(--sky); }
 
 /* trial dialog: the only place a visitor can go from the button, and it always closes back to the forecast */
 .dlg {
   width: min(30rem, calc(100% - 2 * var(--gutter)));
   margin: auto; padding: 0; /* padding sits on the children so a click on it is not read as a click on the backdrop */
-  background: var(--daylight); color: var(--buff);
-  border: 1px solid var(--sea-grey); border-radius: 0;
+  background: var(--sky); color: var(--ink);
+  border: 1px solid var(--ink); border-radius: 0;
   font: inherit; line-height: var(--lead-body);
 }
-.dlg::backdrop { background: color-mix(in srgb, var(--night-water) 82%, transparent); }
+.dlg::backdrop { background: color-mix(in srgb, var(--ink) 82%, transparent); }
 .dlg form, .dlg #dlg-done { padding: var(--s5); }
 .dlg h2 { margin: 0 0 var(--s3); font-size: var(--step-1); font-weight: 600; line-height: var(--lead-ui); }
 .dlg h2:focus { outline: none; }
 .dlg p { margin: 0 0 var(--s4); max-width: var(--measure); }
-.dlg .muted { color: var(--sea-grey); }
+.dlg .muted { color: var(--ink); }
 .dlg label { display: block; margin-bottom: var(--s2); line-height: var(--lead-ui); }
 .dlg input[type="email"] {
   display: block; width: 100%; min-height: var(--btn-h); padding: var(--s2) var(--s3);
-  background: var(--night-water); color: var(--buff);
-  border: 1px solid var(--sea-grey); border-radius: var(--radius);
+  background: var(--field); color: var(--ink);
+  border: 1px solid var(--ink); border-radius: var(--radius);
   font: inherit;
 }
-.dlg .err { margin: var(--s2) 0 0; color: var(--buff); }
+.dlg .err { margin: var(--s2) 0 0; color: var(--ink); }
 .dlg .err[hidden] { display: none; }
 .dlg .row { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s4); }
 .dlg .trial { display: inline-flex; }
 .dlg .back {
   min-height: var(--btn-h); padding: var(--s3) var(--s4);
-  background: none; color: var(--buff);
-  border: 1px solid var(--sea-grey); border-radius: var(--radius);
+  background: none; color: var(--ink);
+  border: 1px solid var(--ink); border-radius: var(--radius);
   font: inherit; cursor: pointer;
 }
-.dlg .back:hover { border-color: var(--buff); }
+.dlg .back:hover { border-color: var(--ink); }
 .dlg [hidden] { display: none; }
 
-input[type="range"]:focus-visible, .trial:focus-visible, .dlg :focus-visible {
-  outline: var(--focus-w) solid var(--buff); outline-offset: var(--focus-off);
-}
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; animation: none !important; }
-}
+.trial:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+.days button:focus-visible, .dlg :focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 </style>
 </head>
 <body>
 <main>
-  <section class="cta" aria-labelledby="answer">
-    <div class="top">
-      <h2 class="answer" id="answer"><span id="answer-text">There’s water at Gull&nbsp;Point&nbsp;slip on Saturday from 08:45 to 14:35.</span></h2>
-      <div class="control">
-        <label for="depth">Depth your boat needs at the slip</label>
-        <div class="control-row">
-          <input id="depth" type="range" min="0.4" max="2.4" step="0.1" value="1.2" aria-valuetext="1.2 metres">
-          <span class="readout" id="readout" aria-hidden="true">1.2&nbsp;m</span>
-        </div>
-        <p class="hint" id="hint" hidden>Lower the depth, or check next weekend.</p>
-        <p class="sr-only" id="said" role="status"></p>
-      </div>
-    </div>
-
-    <figure class="plot" id="plot">
-      <svg id="tide" role="img" aria-label="Predicted tide at Gull&nbsp;Point&nbsp;slip, Friday to Sunday, in metres above chart datum. Daylight windows of 90 minutes or more with at least 1.2&nbsp;m of water and swell under 1&nbsp;m are shaded: Saturday 08:45 to 14:35, Sunday 09:20 to 15:20. Outlined, with the water but too much swell: Friday 08:10 to 13:55." hidden></svg>
+  <section class="cta" id="cta" aria-labelledby="answer">
+    <figure class="sea" id="plot">
+      <svg id="tide" role="img" aria-label="" hidden></svg>
       <noscript><p>Predicted tide at Gull&nbsp;Point&nbsp;slip, Friday to Sunday, in metres above chart datum. Daylight windows of 90 minutes or more with at least 1.2&nbsp;m of water and swell under 1&nbsp;m are shaded: Saturday 08:45 to 14:35, Sunday 09:20 to 15:20. Outlined, with the water but too much swell: Friday 08:10 to 13:55.</p></noscript>
     </figure>
 
+    <div class="top">
+      <h2 class="answer" id="answer"><span class="full" id="answer-text">There’s water at Gull&nbsp;Point&nbsp;slip on Saturday from 08:45 to 14:35.</span><span class="short" id="short" aria-hidden="true">Saturday at Gull&nbsp;Point&nbsp;slip</span></h2>
+      <div class="days" id="days" role="group" aria-label="Day"></div>
+    </div>
+
+    <div class="staff" id="staff">
+      <input id="depth" type="range" min="0.4" max="2.4" step="0.1" value="1.2" aria-label="Depth your boat needs at the slip" aria-valuetext="1.2 metres">
+      <div class="plate" id="plate" aria-hidden="true"><span><i>Your boat needs</i><i>You need</i></span><strong id="readout">1.2&nbsp;m</strong></div>
+    </div>
+    <p class="sr-only" id="said" role="status"></p>
+
     <div class="ask">
-      <div>
-        <p>Neap reads the tide, swell and daylight for your slipway and shows only the hours you can launch and get back.</p>
-        <p class="terms">Free for 14 days, then $5 a month. No card to start.</p>
-      </div>
+      <p>Neap reads the tide, swell and daylight at your slipway and shows only the hours you can launch and get back. Free for 14&nbsp;days, then $5 a&nbsp;month.</p>
       <button class="trial" type="button" id="trial" aria-haspopup="dialog">Start 14-day free trial</button>
     </div>
   </section>
@@ -295,131 +247,150 @@ function describe(d) {
 }
 // --- end model
 
-if (typeof document !== "undefined") {
-  const NS = "http://www.w3.org/2000/svg";
-  const Y_MIN = -0.3, Y_MAX = 3;
-  const input = document.getElementById("depth");
-  const answer = document.getElementById("answer-text");
-  const readout = document.getElementById("readout");
-  const hint = document.getElementById("hint");
-  const said = document.getElementById("said");
-  const fig = document.getElementById("plot");
-  const svg = document.getElementById("tide");
-  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+const input = $("depth"), svg = $("tide"), cta = $("cta"), staff = $("staff"), plate = $("plate"), days = $("days");
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+let picked = null;                                      // the day chosen by hand; null follows the next usable window
 
-  // self-check: copy in the HTML must be what the model says, and the finder must behave.
-  const DEFAULT = 1.2;
-  const noscript = fig.querySelector("noscript").textContent.replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").trim();
-  console.assert(answer.textContent === headline(DEFAULT), "static headline differs from model:", headline(DEFAULT));
-  console.assert(svg.getAttribute("aria-label") === describe(DEFAULT), "static aria-label differs from model:", describe(DEFAULT));
-  console.assert(noscript === describe(DEFAULT), "noscript differs from model");
-  console.assert(windows(-1).length === 3 && windows(-1).every((w, i) => w.start === Math.ceil(SUN[i][0] / 5) * 5 && w.end === Math.floor(SUN[i][1] / 5) * 5), "all-day windows wrong");
-  console.assert(windows(9).length === 0 && windows(Number(input.max)).length === 0, "the top of the slider must reach the empty state");
-  console.assert(windows(DEFAULT).every(w => height(w.day * 1440 + w.start) >= DEFAULT && height(w.day * 1440 + w.end) >= DEFAULT), "window edge is too shallow");
-  console.assert(windows(DEFAULT).filter(w => w.rough).map(w => w.day).join() === "0", "only Friday should be too rough");
-  console.assert(SUN.every(([r, s], i) => { for (let m = r; m <= s; m++) if (height(i * 1440 + m) >= 2.5) return false; return true; }), "daylight water reaches 2.5 m");
+// self-check: the sentence in the HTML must be what the model says
+console.assert($("answer-text").textContent === headline(1.2), "static headline differs from model:", headline(1.2));
 
-  const el = (name, attrs, text) => {
-    const n = document.createElementNS(NS, name);
-    for (const k in attrs) n.setAttribute(k, attrs[k]);
-    if (text) n.textContent = text;
-    return n;
-  };
+const el = (name, attrs, text) => {
+  const n = document.createElementNS(NS, name);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (text) n.textContent = text;
+  return n;
+};
 
-  // Plot geometry (margins, label rows, stroke widths, dash) is literal on purpose: it is SVG drawing, not brand.
-  function draw(d) {
-    const hang = parseFloat(css("--hang")) || 0;
-    const W = fig.clientWidth, H = parseFloat(css("--plot-h"));
-    const left = Math.max(hang, 40), w = W - left;   // without a gutter to hang into, the labels take a 40px column
-    const x = t => left + (t / 4320) * w;
-    const y = h => ((Y_MAX - h) / (Y_MAX - Y_MIN)) * H;
-    const ws = windows(d), named = next(ws);
-    svg.setAttribute("viewBox", `0 0 ${W} ${H + 72}`);
-    svg.setAttribute("height", H + 72);
-    svg.replaceChildren();
+DAYS.forEach((name, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.innerHTML = `<b>${name}</b><span></span>`;
+  b.addEventListener("click", () => { picked = i; update(); });
+  days.append(b);
+});
 
-    SUN.forEach(([r, s], i) => svg.append(el("rect", { x: x(i * 1440 + r), y: 0, width: x(i * 1440 + s) - x(i * 1440 + r), height: H, fill: css("--daylight") })));
-    svg.append(el("rect", { x: left, y: y(d), width: w, height: y(0) - y(d), fill: css("--drying"), "fill-opacity": css("--o-drying") }));
+function verdict(day, ws) {
+  const w = ws.find(w => w.day === day);
+  if (!w) return { short: "too shallow", big: ["Too", "shallow"] };
+  if (w.rough) return { w, short: "too rough", big: ["Too", "rough"] };
+  return { w, short: `${clock(w.start)}–${clock(w.end)}`, big: [clock(w.start), clock(w.end)], dash: true };
+}
 
-    for (const win of ws) {
-      const t = m => win.day * 1440 + m;
-      let p = `M${x(t(win.start))},${y(d)}`;
-      for (let m = win.start; m <= win.end; m += 5) p += `L${x(t(m)).toFixed(1)},${y(height(t(m))).toFixed(1)}`;
-      p += `L${x(t(win.end))},${y(d)}Z`;
-      svg.append(win.rough
-        ? el("path", { d: p, fill: "none", stroke: css("--buff"), "stroke-width": 1.5, "stroke-linejoin": "round" })
-        : el("path", { d: p, fill: css("--magenta"), "fill-opacity": win === named ? 1 : css("--o-window") }));
-    }
+// The section is one day: its left edge is sunrise, its right edge sunset. Geometry is drawing, so it is literal here.
+function draw(d) {
+  const ws = windows(d), day = picked ?? (next(ws) ?? { day: 1 }).day, v = verdict(day, ws);
+  const W = cta.clientWidth, H = cta.clientHeight, narrow = W < 760;
+  const [rise, set] = SUN[day], t0 = day * 1440;
+  const head = document.querySelector(".top").offsetHeight, foot = document.querySelector(".ask").offsetHeight;
+  const crest = head + (narrow ? 62 : 12), datum = H - foot - 62;   // y of 2.5 m and of chart datum
+  const x = m => (m - rise) / (set - rise) * W, y = h => datum - h / 2.5 * (datum - crest);
+  const line = y(d);
 
-    svg.append(el("line", { x1: left, x2: W, y1: y(2), y2: y(2), stroke: css("--sea-grey"), "stroke-opacity": css("--o-grid"), "stroke-width": 1 }));
-    svg.append(el("line", { x1: left, x2: W, y1: y(0), y2: y(0), stroke: css("--sea-grey"), "stroke-width": 1 }));
-
-    let curve = "";
-    for (let t = 0; t <= 4320; t += 10) curve += (t ? "L" : "M") + x(t).toFixed(1) + "," + y(height(t)).toFixed(1);
-    svg.append(el("path", { d: curve, fill: "none", stroke: css("--buff"), "stroke-width": 2, "stroke-linejoin": "round" }));
-    svg.append(el("line", { x1: left, x2: W, y1: y(d), y2: y(d), stroke: css("--buff"), "stroke-width": 1.5, "stroke-dasharray": "6 4" }));
-
-    // y labels: your depth wins over a fixed label it would collide with
-    [[2, "2 m"], [0, "CD"]].forEach(([h, label]) => {
-      if (Math.abs(y(h) - y(d)) >= 16) svg.append(el("text", { class: "water", x: left - 6, y: y(h) + 5, "text-anchor": "end" }, label));
-    });
-    svg.append(el("text", { class: "water depth", x: left - 6, y: y(d) + 5, "text-anchor": "end" }, metres(d)));
-
-    // the window the headline names: its edges carry the headline's two times
-    if (named) [[named.start, "end"], [named.end, "start"]].forEach(([m, anchor], i) => {
-      const X = x(named.day * 1440 + m);
-      svg.append(el("line", { x1: X, x2: X, y1: y(0), y2: H + 6, stroke: css("--magenta"), "stroke-width": 1 }));
-      svg.append(el("text", { class: "water tick", x: X + (i ? 4 : -4), y: H + 20, "text-anchor": anchor }, clock(m)));
-    });
-
-    DAYS.forEach((name, i) => {
-      const [h, from] = SWELL[i], rough = h > MAX_SWELL;
-      const swell = w < 750 ? `Swell ${metres(h)}` : `Swell ${metres(h)} from the ${from}${rough ? ", too rough" : ""}`;
-      svg.append(el("text", { class: "day", x: x(i * 1440), y: H + 42 }, w < 500 ? name.slice(0, 3) : name));
-      svg.append(el("text", { class: "water swell" + (rough ? " rough" : ""), x: x(i * 1440), y: H + 62 }, swell));
-    });
+  let top = "";
+  for (let m = rise; m <= set; m += 4) top += `${m === rise ? "M" : "L"}${x(m).toFixed(1)},${y(height(t0 + m)).toFixed(1)}`;
+  top += `L${W},${y(height(t0 + set)).toFixed(1)}`;
+  const sea = `${top}V${H}H0Z`;
+  let slot = "";
+  if (v.w) {
+    slot = `M${x(v.w.start)},${line}`;
+    for (let m = v.w.start; m <= v.w.end; m += 5) slot += `L${x(m).toFixed(1)},${y(height(t0 + m)).toFixed(1)}`;
+    slot += `V${line}Z`;
   }
 
-  function render(d) {
-    readout.textContent = metres(d);
-    input.setAttribute("aria-valuetext", d.toFixed(1) + " metres");
-    answer.textContent = headline(d);
-    svg.setAttribute("aria-label", describe(d));
-    hint.hidden = Boolean(next(windows(d)));
-    draw(d);
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.replaceChildren();
+  const defs = el("defs", {});
+  const cs = el("clipPath", { id: "under" }), cg = el("clipPath", { id: "slot" });
+  cs.append(el("path", { d: sea })); cg.append(el("path", { d: slot || "M0,0Z" }));
+  defs.append(cs, cg); svg.append(defs);
+
+  svg.append(el("path", { d: sea, fill: css("--water") }));
+  const lines = el("g", { "clip-path": "url(#under)", fill: "none", stroke: css("--contour") });
+  [9, 22, 40, 63, 92, 128, 172, 226, 292].forEach((o, i) => lines.append(el("path", { d: top, transform: `translate(0 ${o})`, "stroke-width": (1.8 - i * 0.14).toFixed(2) })));
+  svg.append(lines);
+  const good = v.w && !v.w.rough;
+  if (v.w) svg.append(el("path", { d: slot, fill: good ? css("--go") : css("--water"), stroke: good ? "none" : css("--sky"), "stroke-width": 2 }));
+  svg.append(el("rect", { x: 0, y: datum, width: W, height: H - datum, fill: css("--deep") }));
+
+  // the hours along chart datum
+  const every = narrow ? 180 : 60;
+  for (let m = Math.ceil((rise + 25) / 60) * 60; m < set - 25; m += 60) {
+    svg.append(el("line", { x1: x(m), x2: x(m), y1: datum, y2: datum + (m % 180 ? 6 : 12), stroke: css("--sky"), "stroke-width": 1.5 }));
+    if (m % every === 0 || !narrow) svg.append(el("text", { class: "hour", x: x(m), y: datum + 32, "text-anchor": "middle" }, String(m / 60)));
   }
 
-  let quiet;
-  function update() {
-    const d = Number(input.value);
-    render(d);
-    // speak the answer once the slider rests, not on every 0.1 m step
-    clearTimeout(quiet);
-    quiet = setTimeout(() => { said.textContent = headline(d) + (hint.hidden ? "" : " " + hint.textContent); }, 600);
-  }
+  // the answer, across the whole width. Set three times and clipped: above water, under water, inside the window.
+  const pad = parseFloat(getComputedStyle(document.querySelector(".top")).paddingLeft);
+  const rows = narrow ? v.big : [v.big.join(v.dash ? "–" : " ")];
+  const probe = el("text", { class: "big", "font-size": 100 }); svg.append(probe);
+  const widest = Math.max(...rows.map(r => (probe.textContent = r, probe.getComputedTextLength())));
+  probe.remove();
+  const CAP = 0.8, room = datum - crest, rest = y(1.2) - head - 28;   // rest: how much stands above the default line
+  const size = Math.min((W - 2 * pad) / widest * 101.6, rest / (narrow ? CAP + 0.86 : CAP));
+  const lead = size * 0.86, block = CAP * size + (rows.length - 1) * lead;
+  // the figures stand on your line; when that leaves no room above it, they hang under the plate
+  const above = line - 14 >= head + block + 8;
+  const base = above ? line - 14 : Math.min(line + plate.offsetHeight + block + 18, datum - 16);
+  [["--ink", null], ["--sky", "url(#under)"], ["--on-go", good ? "url(#slot)" : null]].forEach(([c, clip], i) => {
+    if (i && !clip) return;
+    const g = el("g", { fill: css(c), "aria-hidden": "true" });
+    if (clip) g.setAttribute("clip-path", clip);
+    rows.forEach((r, k) => g.append(el("text", { class: "big", x: pad - size * 0.03, y: base - (rows.length - 1 - k) * lead, "font-size": size }, r)));
+    svg.append(g);
+  });
+  svg.append(el("line", { x1: 0, x2: W, y1: line, y2: line, stroke: css("--ink"), "stroke-width": 3 }));
+
+  // the gauge: slider travel matches the metres of the drawing
+  const ph = plate.offsetHeight, hi = y(+input.max), lo = y(+input.min);
+  staff.style.top = `${hi - 1.5}px`; staff.style.height = `${lo - hi + ph}px`;
+  plate.style.transform = `translateY(${line - hi}px)`;
+
+  $("short").textContent = `${DAYS[day]} at ${SITE}`;
+  [...days.children].forEach((b, i) => { b.setAttribute("aria-pressed", i === day); b.lastChild.textContent = verdict(i, ws).short; });
+}
+
+function render() {
+  const d = Number(input.value);
+  $("readout").textContent = metres(d);
+  input.setAttribute("aria-valuetext", d.toFixed(1) + " metres");
+  $("answer-text").textContent = headline(d);
+  svg.setAttribute("aria-label", describe(d));
+  draw(d);
+}
+let quiet, frame;
+function update() {
+  cancelAnimationFrame(frame); frame = requestAnimationFrame(render);
+  clearTimeout(quiet);                                  // speak once the slider rests, not on every step
+  quiet = setTimeout(() => {
+    const ws = windows(Number(input.value)), v = picked === null ? null : verdict(picked, ws);
+    $("said").textContent = v ? `${DAYS[picked]}: ${v.short}.` : headline(Number(input.value));
+  }, 600);
+}
 
   // trial dialog: handled here, nothing is submitted anywhere. Native <dialog> traps focus, closes on Escape and returns focus to the button.
-  const dlg = document.getElementById("dlg"), form = document.getElementById("dlg-form"), done = document.getElementById("dlg-done");
-  const email = document.getElementById("email"), err = document.getElementById("email-err");
-  document.getElementById("trial").addEventListener("click", () => dlg.showModal());
-  dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
-  dlg.addEventListener("close", () => { form.reset(); form.hidden = false; done.hidden = true; err.hidden = true; email.removeAttribute("aria-invalid"); });
-  form.addEventListener("submit", e => {
-    e.preventDefault();
-    const ok = email.checkValidity();
-    err.hidden = ok;
-    if (ok) email.removeAttribute("aria-invalid"); else email.setAttribute("aria-invalid", "true");
-    if (!ok) return email.focus();
-    document.getElementById("sent-to").textContent = email.value.trim();
-    form.hidden = true; done.hidden = false;
-    document.getElementById("dlg-done-title").focus();
-  });
+const dlg = document.getElementById("dlg"), form = document.getElementById("dlg-form"), done = document.getElementById("dlg-done");
+const email = document.getElementById("email"), err = document.getElementById("email-err");
+document.getElementById("trial").addEventListener("click", () => dlg.showModal());
+dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+dlg.addEventListener("close", () => { form.reset(); form.hidden = false; done.hidden = true; err.hidden = true; email.removeAttribute("aria-invalid"); });
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const ok = email.checkValidity();
+  err.hidden = ok;
+  if (ok) email.removeAttribute("aria-invalid"); else email.setAttribute("aria-invalid", "true");
+  if (!ok) return email.focus();
+  document.getElementById("sent-to").textContent = email.value.trim();
+  form.hidden = true; done.hidden = false;
+  document.getElementById("dlg-done-title").focus();
+});
 
-  svg.hidden = false;
-  input.addEventListener("input", update);
-  new ResizeObserver(() => draw(Number(input.value))).observe(fig);
-  render(Number(input.value));   // the browser may restore a slider value other than the default on reload
-}
+
+svg.removeAttribute("hidden");
+input.addEventListener("input", () => { picked = null; update(); });
+new ResizeObserver(render).observe(cta);
+document.fonts?.ready.then(render);
 </script>
 </body>
 </html>

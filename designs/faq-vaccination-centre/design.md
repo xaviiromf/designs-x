@@ -2,11 +2,11 @@
 title: Vaccination centre FAQ with an eligibility chart
 section: faq
 subject: The questions page of the Corn Exchange Vaccination Centre (fictional), a community vaccination centre in a market hall in Calderbridge, England, for flu, COVID-19, shingles, RSV, pneumococcal and children's vaccines.
-aesthetic: A quiet clinic wall in cool white and blue-black, one rounded humanist sans made for easy reading, and a single vial-cap orange used only for the dots on the season's eligibility chart and for focus.
+aesthetic: "The wall of a public hall on clinic day: a warm pink field, aubergine lettering you can read from the door, and a chart filled in with round stickers in five colours."
 mode: light
 style: clean
 fonts:
-  - Lexend, variable wght 300-700 (Google Fonts), the only family. 600 for the headline, chart and group headings, 500 for questions, column heads and the result line, 400 for answers and notes, tabular lining figures for phone numbers and times.
+  - "Lexend (Google Fonts, variable 300-800): the only family; 800 for the question and part titles, 600 for lines and questions, 400 for answers"
 js: Lights the eligibility chart (the ticked rows decide which vaccine columns are underlined and which dots stay full, and one live sentence says what you can book and how), shows an Open all or Close all answers button that stays in step with the questions, and opens the question named in the URL hash with focus on it. Without JavaScript the chart is a plain readable table and every question opens on its own.
 libraries: []
 tags: [health, vaccination, public-service, eligibility, accordion, table, accessibility]
@@ -22,50 +22,43 @@ avoid_when:
 
 ## Why it works
 
-**The bold idea: "Who can book?" is answered by the season's eligibility chart, and you tick yourself into it.** Vaccination programmes are published as exactly this grid: groups of people down the side, vaccines across the top, a mark where they meet. The section opens with that chart for winter 2026 to 2027, set as a strict table with orange dots on a white wall. Each row label is a checkbox. Tick "75 to 79" and "A carer" and the columns you can book get an orange underline, the dots in the other columns fade, your rows turn white, and a sentence under the chart says it in words: "You can book flu, COVID-19, RSV and pneumococcal. Call 01632 960 412, or walk in on a Saturday morning for flu and COVID-19." It answers the hardest question in the subject's own document form, and it works for several people at once (book for yourself and your mum in one call).
+**The one bold idea: the page asks first.** "Who are you booking for?" runs across the window at about 200px, and the chart under it is the way to answer. Most questions to a vaccination centre are really this one, so everything else waits below.
 
-- **The rest follows the visit.** After the chart, the questions are grouped as the day goes: Booking and what to bring (booking for someone else, walking in, what to bring and wear, having a cold), On the day (how long, step-free access and a quiet room, two vaccines at once), Afterwards (why the 15-minute wait, what's normal, when to get help), and Children (nasal spray, consent, the red book).
-- **Answers a nurse would give.** Specific places and times ("Wheelchairs are by the desk", "Saturday queues are longest between 10 and 11"), the real reasons behind the rules ("Serious allergic reactions are very rare, and when they happen it's almost always within minutes"), and the two numbers that matter when something feels wrong, 999 and 111, with their thresholds.
-- **One accent, one meaning.** Orange is the vaccine mark on the chart, the underline on a column you can book, and the focus ring. Buttons and text are blue-black; the wall is a cool clinic white, not cream.
-- **Phones get the same chart, not a scrolling table.** Under 640px each row becomes a block: the checkbox and who it describes, then the vaccines offered as dots with their names ("Flu nasal spray"). Nothing scrolls sideways.
-- **Native and accessible.** The chart is a real `<table>` with a caption, column and row headers; each dot carries hidden text ("offered"); the result sentence is a polite live region. Questions are native `<details>`, so they open with Enter or Space and work without script. The +/− marker changes at once, with no travel.
-- **Simple tier, no ambient motion.** Nothing on the page moves by itself. Every change (ticking a row, opening an answer) is instant, which suits a page people use while anxious and often re-read.
-
-**Defaults, reasoned.** The chart's heavy rule under the column heads and hairlines between rows (close to default 3) are the conventions of a printed eligibility table and mark real rows; the rest of the page has no dense columns, and controls keep a 4px radius.
+- **A chart filled in with stickers.** Each vaccine is a column with its own colour of sticker, each group of people a row. You can read your row from across a room, and the empty cells are as useful as the full ones.
+- **The answer follows you.** Tick a line and it turns white, the other rows fade, and the dark bar at the foot of the window says what to book, on which number, and whether you can walk in. It stays there while the chart is on screen.
+- **Colour with a job.** Pink is the hall, aubergine is the lettering (9:1 on the pink), and the five sticker colours appear only as stickers. Column headings and a sentence carry the same facts, so colour is never the only signal.
+- **One typeface at two volumes.** Lexend was drawn to make reading easier; at 800 and this size it has the weight of painted signage. Type jumps from 200px to 26px with little between.
+- **Then the questions, in the order of the visit.** Before you come, on the day, afterwards, children: large titles on the left, native `details` on the right, short answers at 19px.
 
 ## Do not touch
 
-- Each row's `data-v` lists the vaccines it is offered, in the same words the script's `NAMES` uses, and the dots in that row must match it. Edit both together.
-- The result sentence stays in words and in the live region. Never let the colour change carry the answer alone.
-- Orange (`--sign`) is only the chart's marks, the chosen-column underline and focus. Do not use it on buttons or text.
-- The phone layout of the chart (rows as blocks, empty cells hidden, column names from `data-label`) keeps the page free of sideways scroll; keep `data-label` on every cell.
-- Questions stay native `<details>` with the question as the whole `<summary>`, and the marker `aria-hidden`.
-- The fictional-service note at the end. If you reuse the chart for real, replace it with the programme's source and the date it was checked.
+- **The question's size and its place above the chart.** At heading size this becomes a table with an introduction.
+- **Four lines on a phone, two on a desktop.** The breaks are set by hand in the heading's spans.
+- **`position: sticky` on the result.** On a phone the chart is longer than the screen; without the bar people do not see the answer change.
+- **Real table, real checkboxes.** Row and column headers and the hidden "offered" text let the chart be read without seeing it.
+- **Medical copy.** Groups, ages and when to call 999 or 111 must be checked by a clinician for your country and season.
+
+## Motion
+
+None on load. Stickers fade in 0.15 s when rows are ticked; reduced motion makes it instant.
 
 ## Lineage
 
-Round 2 (December 2026), built to fill the clean gap in research/style-gaps.md (no clean FAQ existed). A first version grouped the questions under numbered floor-sign tiles; it read as a generic step list (and as default 13, icons in tiles above headings), so the bold idea moved to the eligibility chart.
+Round 2 (December 2026), from the eligibility posters and floor signs of public vaccination centres.
+
+Art direction pass, December 2026: a grey page with a small table beside an introduction became one question, a full-width chart and an answer bar.
 
 ## Adapting
 
-1. **Your programme.** Rows are groups of people, columns are what they can book. Change the `<thead>` columns and `NAMES` / `ORDER` in the script together, then each row's `data-v`, its dots and the cell `data-label`s. Keep the small line under each group for the detail that decides eligibility ("RSV from 28 weeks").
-2. **Your contact.** The phone number appears in the intro, the call button and the result sentence in the script.
-3. **Questions.** Keep the visit order: before, on the day, afterwards, then any audience with its own rules (here, children). Keep each answer under about 60 words, and put the one thing to do first.
-4. **Long column names** wrap in two lines at the top; use a soft hyphen (`&shy;`) or a non-breaking hyphen (`&#8209;`) as in Pneumo-coccal and COVID-19.
-5. **Layout.** From 1024px the intro is a column of four and the chart and questions take eight; below, everything stacks. The intro stays in view (sticky) only where the window is tall enough to show all of it (880px from 1280px wide, 1000px below), so "Open all answers" is never cut off on a laptop.
+1. **Write the question.** It must be the one that sorts your visitors: "What are you applying for?", "Where are you flying?". Keep it under about 25 characters and set the breaks.
+2. **Rows and columns.** Each row lists its columns in `data-v`; up to five columns fit at 760px. Names for the sentence live in `NAMES` in the script.
+3. **Colours.** Change `--hall` and `--ink` together and keep 7:1. Sticker colours only need to differ from each other and from the wall.
 
 | Token | Role |
 |---|---|
-| `--wall` | Page background, cool clinic white |
-| `--panel` | Ticked rows and the open marker's minus |
-| `--ink` | Text, heavy table rule, call button, checkbox colour |
-| `--ink-2` | Secondary text: lede, group notes, small print (7:1 on the wall) |
-| `--rule` | Hairlines between rows and questions |
-| `--rule-strong` | Marker ring and the Open all button border |
-| `--sign` | Vial-cap orange: chart dots, chosen-column underline, focus ring |
-| `--on-sign`, `--sign-tint` | Text on orange, text selection |
-| `--font` | Lexend with system fallbacks |
-| `--fs-xs` … `--fs-h2` | 13px notes, 15px meta and table, 17px answers, 18px questions, fluid group and section headings |
-| `--s-1` … `--s-9` | Spacing scale, 4px to 96px |
-| `--gutter`, `--max` | Page gutter (20px, 40px from 768px) and content width (1280px) |
-| `--radius` | Corner radius of buttons (4px) |
+| `--hall`, `--ink`, `--paper` | The field, all lettering and the answer bar, ticked rows and the lower half |
+| `--ink-2` | The closing note |
+| `--flu`, `--covid`, `--shingles`, `--rsv`, `--pneumo` | Sticker colours, by column |
+| `--fs-h2`, `--fs-h3`, `--fs-q`, `--fs-m`, `--fs-s` | Question, part titles, lines and questions, answers, notes |
+| `--dot` | Sticker size (46px, 34px on phones) |
+| `--s-1` to `--s-9`, `--gutter` | Spacing and side margin |
