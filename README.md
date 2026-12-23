@@ -22,7 +22,7 @@ designs/<slug>/index.html   the design, opens directly in a browser; <slug> is <
 designs/<slug>/design.md    metadata and design notes
 designs/<slug>/preview.png  1440x900 capture of the top of the section
 designs/<slug>/img/         photographs (see Photographs in PRINCIPLES.md)
-designs/<slug>/vendor/      an open-source engine and its licence, only where a design draws with one (see Engines in PRINCIPLES.md)
+designs/<slug>/scene/       the source of pictures rendered beforehand, only where a design has them (see Engines in PRINCIPLES.md)
 PRINCIPLES.md               the taste behind the collection
 SKILL.md                    instructions for agents using a local clone
 research/                   motion catalogue (published as motion-techniques.md), review process, effects ledger of the retro family, historical plans
@@ -62,4 +62,4 @@ Other photographs are in the public domain, CC0 or CC BY; each design credits it
 
 ## License
 
-MIT, for the code and text. Engines in `vendor/` folders keep their own licences, included beside them. Photographs keep the licences listed in each design's `design.md`.
+MIT, for the code and text. The engine named in a `scene/` folder keeps its own licence, stated in that folder's `README.md`. Photographs keep the licences listed in each design's `design.md`.
