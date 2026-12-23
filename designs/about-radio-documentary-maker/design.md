@@ -70,6 +70,6 @@ On load the strikes are drawn one after another, 0.42s each. The cut removes the
 
 ## Lineage
 
-Art direction pass, December 2026; a second pass corrected the bell-ringing facts and drew the 61 hours as a waveform; a third cut the page by a third on phones and let the tape run down it.
+Art direction pass, December 2026; a second pass corrected the bell-ringing facts and drew the 61 hours as a waveform; a third cut the page by more than a third on phones and let the tape run down it.
 
 
