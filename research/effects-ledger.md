@@ -6,6 +6,31 @@ The source of truth against recycling for the retro gamer / cyberpunk family: th
 
 **Removed 2026-12-23:** `portfolio-disk-archivist`, `hero-contour-sled` and `about-pixel-type-designer`. The same applies to them.
 
+**Reworked 2026-12-23:** an art direction pass rebuilt every design still in this family. The table below is the current state and wins over the older blocks, which stay as history. Effects named only in an older block of one of these designs are free to use again.
+
+| Design | Ground | What it owns now |
+|---|---|---|
+| `about-level-designer` | `#B8300F` | level terrain that spells the title, visitor completes the M |
+| `about-pinball-technician` | `#A3126E` | ball physics on DOM transforms over a full playfield; Shrikhand title |
+| `contact-hackerspace` | `#3B1014` | sticky sea chart with drawn harbour, copy slides over it |
+| `crud-cartridge-stall` | `#4D270B` | 22 drawn items in the crate, paper stock book |
+| `cta-indie-game` | `#0B3A52` | boat lamp lights the water and reveals a whale; pixel logo |
+| `faq-hint-hotline` | `#7C2D1A` | keys dial, answer written on a dot-matrix display |
+| `features-cyberdeck-kit` | `#0B5A3F` | isometric deck built by scroll steps, seven frames each |
+| `footer-cartridge-publisher` | `#5A2F4B` | shelf of nine drawn spines, spine pulled up on hover |
+| `gallery-demoparty` | `#2C2391` | raster bars on a canvas one pixel wide, twelve pixel pictures painted when near |
+| `hero-racing-arcade` | `#14404C` | raycast wet avenue with mirrored palette, stop button |
+| `nav-game-museum` | `#0F4638` | the plan is now a furnished pixel-art depot filling the first screen, rooms with their names on the floor are the links; one floor colour per room below |
+| `nav-pirate-radio` | `#9C3018` | a lit amber dial two thirds of the screen high with the frequency in 300px numerals, six stations on a full-width scale, working knob, red-lead panel; the scale is the sticky bar |
+| `portfolio-chiptune-composer` | `#40103C` | the pattern fills the screen as coloured blocks (colour channel, height length, width volume) under a full-width pixel blackletter song title; Play makes sound at once; pink commission field |
+| `portfolio-isometric-artist` | `#0C3F8F` | a real isometric harbour city bleeds off all edges, JUNO stands in it as four buildings, 70 buildings are the 70 commissions; six full scenes; house in four stages; list of all pieces |
+| `pricing-net-cafe` | `#4B2A20` | the building front at night is the price list: signboard name, three signs of different shape for hour, night and card, two floors of players in pixel art, street level; seat form kept |
+| `pricing-riso-print-shop` | `#FDFCF8` | one photograph in real two-drum separations crosses the sheet, in one, two and three inks, cut on the columns of a quiet table; each price opens the booking |
+| `process-convoy-night` | `#06414D` | the five steps are five drawn places on one full-width star chart, joined by a route that nine ships fly when a step is chosen; stroke lettering; yellow sign-up |
+| `story-speedrun-marathon` | `#35103D` | the timer fills the cave behind a pixel level that runs edge to edge; scroll moves the run and the time turns red, gold, green; dark last room; cream text |
+| `team-fighting-game` | `#E3262B` | versus screen: two large ink portraits on a slanted red and blue split, eight distinct drawn people in the row; last two choices are compared; scores and form reset |
+| `testimonials-capsule-club` | `#5A1FE0` | machine cropped past the window, capsules edge to edge with pixel creatures, one capsule open around one story; crank and shelf choose the next |
+
 How to read it: one block per design, one line per slot. The slots are the same for every design: **signature**, **pointer**, **scroll**, **load**, **button** (hover and press), **link**, **field**, **dialog**, **success**, and **other** for anything else the design owns. An effect is taken as an idea, not as a line of code: "cells that light under the pointer" is taken whether it is drawn in canvas, DOM or SVG, at any cell size.
 
 ## Grounds already used
