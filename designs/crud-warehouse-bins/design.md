@@ -30,7 +30,8 @@ avoid_when:
 - **The dock is where the work starts,** so it stands first, outside a painted dashed line. Everything moves from left to right.
 - **One accent.** Orange is steel that carries load: the beam and its meter. Hold is a black and white tape and a printed word, not a second colour.
 - **Level letters are painted signs,** Hubot Sans at its widest and blackest, with the rating under each.
-- **One rule moves everything.** `canPlace(pallet, bin, list)` checks that the bin is empty and the weight is within the rating. Drag, tap, keyboard, the form and undo all call it.
+- **Receiving happens on a pallet too.** Beside the fields stands the pallet being booked in, on a beam, and its label fills in as you type: plate, product, cases, weight, date, hold. The beam fills with the weight. Next to it is the whole aisle, small, with each free place a button that sets "Put it in"; places that cannot take the weight say "Over".
+- **One rule moves everything.** `canPlace(pallet, bin, list)` checks that the bin is empty and the weight is within the rating. Drag, tap, keyboard, the form, the small rack and undo all call it.
 - **Numbers are generated, never typed.** The tally is computed from the records.
 - **On phones the bins stay large** and the aisle scrolls sideways under its level letters, which stay put.
 
@@ -79,6 +80,7 @@ All JS motion runs inside `gsap.matchMedia` with `motion` (no-preference), `redu
 | Sort arrow | CSS | direction change | rotate 180deg, 0.3s | instant |
 | Changed-row edge bar | state change | add, save, move, undo | orange bar scaleY 1 to 0, 1.6s | shown 2s, then removed |
 | Search and form focus rule | MI4 | focus | bottom rule scaleX 0 to 1, 0.3s | instant |
+| Label, beam and small rack follow the form | signature, `mirror()` | typing, or choosing a place in the list or the small rack | text at once; beam meter 0.45s ease-out | instant |
 | Field errors | MI4 | invalid submit | grid-template-rows 0fr to 1fr, 0.25s; no shake | instant |
 | Hold checkbox tick | MI4 | check | stroke-dashoffset 1 to 0, 0.3s; 0.12s out | instant |
 | Submit label and form heading | MI2 | save; edit or cancel | "Received" or "Saved" for 1.2s, 0.35s; heading 0.3s | instant |
@@ -119,4 +121,4 @@ Touch: there is no drag in a scrolling page. `touch-action: none` is set on pall
 
 ## Lineage
 
-Art direction pass, December 2026: the same rack, drawn larger and lit. Bins grew by half, the ground went from night navy to gentian blue, yellow left, and the level loads are readable from the aisle.
+Art direction pass, December 2026: the same rack, drawn larger and lit. Bins grew by half, the ground went from night navy to gentian blue, yellow left, and the level loads are readable from the aisle. A later pass put the pallet, its label and a small rack beside the receive form.

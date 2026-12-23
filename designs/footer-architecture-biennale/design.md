@@ -26,7 +26,8 @@ avoid_when:
 
 - **Drawn the way a section is drawn.** What the cut passes through is solid black: walls, slabs, trusses, vault springings, footings. What stands beyond is a thin line. People 1.7 m tall give the scale. Timber piles go down under the warehouse and the pier.
 - **Four colours, each a place.** White is air, red is terra rossa (the darker red is the flysch under it), blue-green is the harbour. Yellow is a lit room: the chosen venue, the chosen ticket, the button.
-- **The page goes down with the drawing.** Tickets and press sit in the dark rock below the section. The last band comes back up to white sky, and the name "Below Grade" rises half out of a second ground line.
+- **The tickets are printed with the section.** Four large stubs cross the whole page in the dark rock. Each carries the profile of the five floor levels once per visit: one cut for a day, two for two days, the whole season stacked, hatched for the reduced price. The chosen one is punched, and the reservation comes back as one big yellow ticket.
+- **The page goes down with the drawing.** Tickets, press and the footer links all sit in the rock below the section. The last band comes back up to white sky, and the name "Below Grade" rises half out of a second ground line.
 - **One face.** Titillium Web, drawn by students of the Academy in Urbino, carries figures, names and reading text; only size and weight change.
 
 ## Do not touch
@@ -37,6 +38,7 @@ avoid_when:
 - The last drawing runs past its box to x = 1300, so the tunnel always leaves the page.
 - Phones keep the scale and pull the drawing sideways. The five levels stand above it as a line of steps, 3 px to the metre, so all five are seen at once; a step or a building brings that venue to the middle.
 - The confirmed copy rules in the script (closed days, plurals, totals). `#selftest` checks them.
+- The profile on the tickets uses the real levels, 6 units to the metre with street level at y = 30. If the venues change, redraw it.
 - The rising wordmark fills the measure between the page margins and ends exactly at the page end; `fit()` recomputes its cut.
 
 ## Motion

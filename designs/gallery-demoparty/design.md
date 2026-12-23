@@ -34,7 +34,7 @@ avoid_when:
 **The one bold idea: the pictures are the page.** The first winner is as wide as the window; the rest lock together with nothing between them. The only pauses are flat fields with the name of the next competition.
 
 - **Twelve real pictures.** Each one shows what its title says and uses a classic effect to do it: a flooded tunnel, rain on wooden houses, a sum on fire, a folded sheet, dough as a twister, guards on the border of the screen, a mountain under the moon, a cube on a calculator.
-- **Raster bars where they belong.** Full width, one hue each, from dark to white and back, one step to a line of four screen pixels. They leave a calm band and the title sits in it.
+- **Raster bars where they belong.** Full width, one hue each, from dark to white and back, one step to a line of four screen pixels. They leave a calm band and the title sits in it. On a wide screen the opening ends early: the first winner glows at the foot of the first window.
 - **Winners are twice as large,** and change side from one competition to the next.
 - **Captions are solid tags** on the lower left corner: title, group, place.
 - **Colour means competition:** the chip, the field, the place and the rule share it. Yellow is only for the action and focus.
