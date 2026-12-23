@@ -528,16 +528,17 @@ function draw() {
 }
 
 /* ---------- The loop: runs only while the sail is on screen and moving ---------- */
-let raf = 0, last = 0, acc = 0, quiet = 0, onScreen = true, alive = false, slow = 0, frames = 0;
+let raf = 0, last = 0, acc = 0, quiet = 0, onScreen = true, alive = false, slow = 0, frames = 0, cost = 0;
 function still() { for (let i = 0; i < 320; i++) step(); mixv.fill(1); draw(); }
 function wake() { quiet = 0; if (!raf && alive && onScreen && !document.hidden && !reduced.matches) { last = performance.now(); raf = requestAnimationFrame(loop); } }
 function loop(t) {
   raf = 0; if (!alive || !onScreen || document.hidden || reduced.matches) return;
   const dt = (t - last) / 1000; last = t; acc = Math.min(acc + dt, .05);
-  while (acc >= DT) { step(); acc -= DT; }
+  // a slow processor gets one step per frame: the sail moves a little slower instead of the page stalling
+  while (acc >= DT) { const a = performance.now(); step(); cost += (performance.now() - a - cost) * .2; acc = cost > 6 ? 0 : acc - DT; }
   if (hoverAt && !grab.on) setHot(pick(hoverAt[0], hoverAt[1])?.panel ?? -1);
   draw();
-  if (++frames > 12) { slow += dt > .026 ? 1 : -1; if (slow > 25 && scale > .6) { scale *= .8; slow = 0; resize(); } if (slow < 0) slow = 0; }
+  if (++frames > 12) { slow += dt > .026 ? 1 : -1; if (slow > 8 && scale > .5) { scale *= .8; slow = 0; resize(); } if (slow < 0) slow = 0; }
   let sp = 0; for (let n = 0; n < N * 3; n += 7) sp = Math.max(sp, Math.abs(V[n]));
   quiet = wind.set === 0 && !grab.on && sp < .05 && mixv.every(m => m === 1) ? quiet + 1 : 0;
   if (quiet < 90) raf = requestAnimationFrame(loop);
@@ -676,7 +677,7 @@ document.fonts?.ready.then(() => { if (alive) resize(); });
 new IntersectionObserver(e => { onScreen = e[0].isIntersecting; if (onScreen) wake(); }).observe(canvas);
 document.addEventListener('visibilitychange', wake);
 reduced.addEventListener('change', () => { if (alive) { resize(); reduced.matches ? still() : wake(); } });
-blow(); wind.now = 3; start();
+blow(); wind.now = 3; requestAnimationFrame(() => setTimeout(start)); // words first: the page paints before the sail is built
 
 /* ---------- Asking for it ---------- */
 const form = $('#ask'), done = $('#done');
