@@ -25,7 +25,7 @@ avoid_when:
 **The one bold idea: every animal in every photograph is counted on the page.** Each photograph carries the mark a counter makes when checking a count: one numbered dot on each animal. As it scrolls into view the dots are placed one at a time, its numeral counts up, and the running total in the key follows. The numbers are true to the photographs, and captions say what was not counted ("the reflections are not counted").
 
 - **The number and the birds share the water.** The first photograph fills the window uncropped; 29 stands at about the height of the two near flamingos, in the empty left third of the lagoon.
-- **Counts are the typography.** 8, 1, 3, 6, 3, 3, 4, 1 are set up to 23rem in condensed bold; everything beside them is 18 px. The page reads as a tally from across a room.
+- **Counts are the typography.** 8, 1, 3, 6, 3, 3, 4, 1 are set up to 23rem in condensed bold; beside each stand the animal's name in the same condensed face (28 to 76 px), one line on what the photograph shows at 18 to 30 px, then species, place and credit at 16 to 18 px. Under a full-width photograph the caption is full width too. The page reads as a tally from across a room.
 - **Pink ground.** The colour of a James's flamingo between breast and wing, in one flat field, against blue water, green bofedal and grey rock. Text is lagoon navy, 8:1.
 - **Edge to edge, never cropped.** Rows are justified by aspect ratio with no gaps, alternating pairs and full-width photographs, so dots in percentages stay on their animals at every size.
 - **Colour means group.** Pink, bill yellow and vicuña tan dots are the three columns of the count.

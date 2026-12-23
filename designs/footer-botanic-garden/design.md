@@ -27,14 +27,14 @@ avoid_when:
 
 - **The colour is the data.** No panel, no frame, no key: the bands run off both edges and are named where they are. The step in March and October is the clock change. The thin gap before 26 December is the one day the garden shuts.
 - **Cyclamen means today.** One line crosses the chart at today's date, with a dot at the present hour. The same colour marks the chosen membership and the Join button, and nothing else.
-- **The chart is the control.** Point at any day and hour and the strip says what is open. The months under it are as wide as the months are long.
+- **The chart is the control.** Point at any day and hour and the strip says what is open. The months under it are as wide as the months are long, and the chosen one is a shaded column standing on its name.
 - **The page goes from day to dusk to night.** Membership is on the green of early twilight; addresses and the newsletter are on night green.
 - **Literata at two sizes.** Very large and light for the time and the headings; National Park, drawn from park signs, does the rest.
 
 ## Do not touch
 
 - The scale: 365 units across, 1200 minutes down from 03:00. `--h` on the axis and names is a clock hour; `--x` is a percentage of the year.
-- The number starts at 08:00 on the chart (`.now` top is 5/20) and must stay inside the cream and yellow.
+- The number starts at 08:00 on the chart (`.now` top is 5/20) and must stay inside the cream and yellow. Under 992 px the status line fills the yellow band from 08 to 10 and the number stands in the cream below it.
 - The order of the six fills in `drawYear()`: each is drawn over the last.
 - `sun()` is checked against the printed sunrise and sunset by `#selftest`. Change `lat` and `lon` together with the month table.
 - The garden's own time zone (Europe/London) decides open and closed, not the visitor's.
