@@ -109,13 +109,13 @@ If the product has no physical book, keep the structure (questions rail, stacked
 
 ## Lineage
 
-Art direction pass, December 2026: the thin drawn ridge, the headline column and the floating card became one open spread with a real mountain photograph; the de Vries page moved to summer to match its picture.
+Art direction pass, December 2026: the thin drawn ridge, the headline column and the floating card became one open spread with a real mountain photograph; the de Vries page moved to summer to match its picture. Second pass, December 2026: the first mountains were in South Tyrol, so they were replaced by peaks from the hotel's own side of the border, up the valley from Landeck.
 
 ## Photographs
 
 | File | Subject | Photographer | Licence | Source |
 |---|---|---|---|---|
-| `img/mountains.webp` | Rock peaks above larch forest, South Tyrol | Armin Gruber | CC BY 2.0 | https://www.flickr.com/photos/armingruber/4275884877 |
+| `img/mountains.webp` | A summit cross and the peaks near Ischgl, Tyrol, cropped | Robert J Heath | CC BY 2.0 | https://www.flickr.com/photos/67769979@N06/21793833376 |
 | `img/goats.webp` | Two goats on a slope, Sportgastein, Austria | Rick McCharles | CC BY 2.0 | https://www.flickr.com/photos/rickmccharles/3785716668/ |
 
 The page does not name the peaks: the hotel is fictional and the mountains are not.

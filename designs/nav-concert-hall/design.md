@@ -47,7 +47,7 @@ avoid_when:
 
 | Token | Role |
 |---|---|
-| `--red`, `--red-deep`, `--red-tint` | The ink and the notes column / declared for a darker press state / hover |
+| `--red`, `--red-tint` | The ink, the notes column and the box office column / hover |
 | `--paper`, `--ink`, `--ink-soft` | Page, small text, secondary text (7:1) |
 | `--line` | Height of one month, a tenth of the space under the header; the name size follows it |
 | `--notes`, `--bar`, `--gutter` | Notes column, header height, page margin |
