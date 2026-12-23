@@ -23,11 +23,11 @@ avoid_when:
 
 ## Why it works
 
-**The bold idea: the waterline cuts through the answer.** "08:45–14:35" runs from margin to margin, and one day's tide stands behind it as a solid hill of water. The figures are dark above the surface, yellow below it, and cream inside the window you can launch in. The product's whole job (when can I go, and when must I be back?) is read from across the room.
+**The bold idea: the waterline cuts through the answer.** "08:45–14:35" runs from margin to margin, and one day's tide stands behind it as a solid hill of water. The figures are dark above the surface, yellow below it, and cream inside the window you can launch in. On phones and tablets they stand whole above the crest, so the time reads at once. The product's whole job (when can I go, and when must I be back?) is read from across the room.
 
 - **The section is one day.** The left edge of the screen is sunrise and the right edge is sunset, so nothing needs shading or a legend to say "daylight only". Hours are ticked along chart datum.
 - **The control sits on the thing it controls.** The dark plate on the right edge is a gauge board. Drag it, or use the arrow keys, and your line moves through the water; the magenta hours shrink and the times change. It is a native vertical `range`, so its travel is the metres of the drawing.
-- **The figures stand on your line,** like the numbers on a hull. When the line rises past the room above it, they hang below the plate.
+- **The figures stand on your line,** like the numbers on a hull, on windows of 1000 px and up. When the line rises past the room above it, they hang below the plate.
 - **"Too rough" and "Too shallow" get the same size as a time.** A no is as useful to a sailor as a yes. Friday has the water but 1.3 m of swell: the window is outlined and stays blue.
 - **Colour from the printed chart:** yellow land, blue water, magenta for what matters. Magenta is used for the launch window and the trial button, nothing else.
 - **A real curve.** Chart datum plus four harmonic constituents (M2, S2, M4, K1), so the flood is quicker than the ebb. The thin lines that follow the surface down come from the waterlining on engraved charts.
@@ -36,7 +36,7 @@ avoid_when:
 ## Do not touch
 
 - **The three settings of the figures.** One text, drawn three times and clipped by the water and by the window. Drop one and part of the time becomes unreadable.
-- **Full width.** The figures are measured and fitted to the margins (stacked on phones). Set smaller, this becomes a dashboard.
+- **Full width.** The figures are measured and fitted to the margins. Under 1000 px they are sized once for the widest possible time (stacked on phones), so the hill and the gauge never shift while you drag. Set smaller, this becomes a dashboard.
 - **Magenta means go.** No hover, link or highlight reuses it.
 - **The sentence behind the figures.** The `<h2>` holds the full answer for screen readers and for no JS; the visible line is `aria-hidden`. If you change the model or the default depth, regenerate the static sentence from `headline(1.2)`: a `console.assert` tells you when they differ.
 - **The slider announces itself once it rests** (600 ms), through a separate `role="status"` line.
@@ -48,7 +48,7 @@ avoid_when:
 2. **Another product.** In the model block change `SITE`, `SUN`, `SWELL`, `MAX_SWELL`, `Z0`, `HW` and `CONSTITUENTS`. The same structure suits any curve with a threshold: river level for a put-in, snow depth at a pass, a tariff through the day.
 3. **The display face** needs a heavy, narrow figure set. Eleven characters fill the width at 1440 px.
 4. **Copy.** One heading line (day and place), one paragraph, one button. Keep the verdict words to two.
-5. **Layout.** One breakpoint at 760 px: below it the two times stack, the second with the dash in front of it, the hill starts lower so that its crest leaves the first time readable, the plate narrows and the button takes the full width. The section is 100svh, between 650 and 1080 px.
+5. **Layout.** Under 1000 px the hill is too narrow to cross the figures legibly, so they stand clear above its crest, in one colour (`clear` in `draw()`). One CSS breakpoint at 760 px: below it the two times stack, the second with the dash in front of it, the plate narrows and the button takes the full width. The section is 100svh, between 650 and 1080 px.
 6. **Context.** It starts at an `<h2>`, to sit under the page's `<h1>`.
 
 ## Motion

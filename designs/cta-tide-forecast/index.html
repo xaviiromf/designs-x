@@ -285,7 +285,18 @@ function draw(d) {
   const W = cta.clientWidth, H = cta.clientHeight, narrow = W < 760;
   const [rise, set] = SUN[day], t0 = day * 1440;
   const head = document.querySelector(".top").offsetHeight, foot = document.querySelector(".ask").offsetHeight;
-  const crest = head + (narrow ? Math.round(H * 0.13) : 12), datum = H - foot - 62;   // y of 2.5 m and of chart datum
+  const datum = H - foot - 62;   // y of chart datum
+
+  // measure the figures first: under 1000 px the hill is too narrow to cross them legibly, so they stand clear above its crest
+  const pad = parseFloat(getComputedStyle(document.querySelector(".top")).paddingLeft);
+  const rows = narrow ? (v.dash ? [v.big[0], "–" + v.big[1]] : v.big) : [v.big.join(v.dash ? "–" : " ")];
+  const probe = el("text", { class: "big", "font-size": 100 }); svg.append(probe);
+  const wide = r => (probe.textContent = r, probe.getComputedTextLength());
+  const widest = Math.max(...rows.map(wide)), time = wide(narrow ? "–00:00" : "00:00–00:00");
+  probe.remove();
+  const CAP = 0.8, fill = (W - 2 * pad) * 101.6, fit = fill / widest, tall = CAP + (rows.length - 1) * 0.86, clear = W < 1000, gap = narrow ? 24 : 36;
+  const free = Math.min(fill / time, (datum - head - 2 * gap - 150) / tall);   // sized for a time whatever it says, so the gauge never shifts under a finger; the hill keeps 150 px
+  const crest = head + (clear ? 2 * gap + tall * free : 12);   // y of 2.5 m
   const x = m => (m - rise) / (set - rise) * W, y = h => datum - h / 2.5 * (datum - crest);
   const line = y(d);
 
@@ -323,17 +334,12 @@ function draw(d) {
   }
 
   // the answer, across the whole width. Set three times and clipped: above water, under water, inside the window.
-  const pad = parseFloat(getComputedStyle(document.querySelector(".top")).paddingLeft);
-  const rows = narrow ? (v.dash ? [v.big[0], "–" + v.big[1]] : v.big) : [v.big.join(v.dash ? "–" : " ")];
-  const probe = el("text", { class: "big", "font-size": 100 }); svg.append(probe);
-  const widest = Math.max(...rows.map(r => (probe.textContent = r, probe.getComputedTextLength())));
-  probe.remove();
-  const CAP = 0.8, room = datum - crest, rest = y(1.2) - head - 28;   // rest: how much stands above the default line
-  const size = Math.min((W - 2 * pad) / widest * 101.6, rest / (narrow ? CAP + 0.86 : CAP));
+  const rest = y(1.2) - head - 28;   // rest: how much stands above the default line
+  const size = clear ? Math.min(fit, free) : Math.min(fit, rest / CAP);
   const lead = size * 0.86, block = CAP * size + (rows.length - 1) * lead;
   // the figures stand on your line; when that leaves no room above it, they hang under the plate
   const above = line - 14 >= head + block + 8;
-  const base = above ? line - 14 : Math.min(line + plate.offsetHeight + block + 18, datum - 16);
+  const base = clear ? crest - gap : above ? line - 14 : Math.min(line + plate.offsetHeight + block + 18, datum - 16);
   [["--ink", null], ["--sky", "url(#under)"], ["--on-go", good ? "url(#slot)" : null]].forEach(([c, clip], i) => {
     if (i && !clip) return;
     const g = el("g", { fill: css(c), "aria-hidden": "true" });
