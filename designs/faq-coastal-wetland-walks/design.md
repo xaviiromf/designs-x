@@ -2,7 +2,7 @@
 title: Questions from inside the bird hide
 section: faq
 subject: Humedal Las Totoras (fictional), guided walks round a coastal lagoon near Santo Domingo on the central Chilean coast, answering what visitors ask before they come (bookings, dogs, heat, what to bring, which birds), with a form to ask the guides or book places.
-aesthetic: "The inside of a timber bird hide on a dark lagoon: an olive-black ground taken from the water under two coscoroba swans, text in the white of a black-necked swan's plumage, and actions in the gold of the sunlit reed heads in front of it. One long viewing slot of six wild bird photographs sits on a timber sill in the brown of a dry reed stem and stays at the top while you read. Set in Noticia Text, a sturdy serif made for reading on screens."
+aesthetic: "The inside of a timber bird hide: near-darkness with one long slot of daylight across it, and in the slot a wild bird, very close. Quiet type on the dark boards, then the questions outside in reed yellow at reading distance."
 mode: dark
 style: matorral
 fonts:
@@ -22,28 +22,21 @@ avoid_when:
 
 ## Why it works
 
-**The one bold idea: you read the questions from inside the hide.** The page is the hide's dark wall with one long viewing slot cut across it: six wild photographs of the lagoon's birds in a row at one height, each on a timber sill with its common and scientific name and its credit. The slot stays at the top of the screen while the questions scroll beneath it, the way the lagoon stays in front of you while the guide talks. When an answer names a bird ("black-necked swans", "red-gartered coots", "Chilean flamingos"), the name is a link: pressing it pans the slot along to that bird and outlines its frame, and the readout above the slot says what you are looking at. Nobody has to leave the answer to see the bird.
+**The one bold idea: the first screen is the slot of the hide.** Dark boards above and below, one band of light from edge to edge, and a black-necked swan cropped by it the way a real slot crops a real bird. Nothing else on the screen is bright, and the headline is deliberately quiet: this is a place where people whisper.
 
-- **Real questions, honest answers.** Permits (a booking, not a permit: it is private land), length and terrain, dogs (no, and why), children, what to bring, start times, heat on a coast that starts grey, rain, toilets, getting there without a car, which birds, flamingos (sometimes; ask first), photography and staying on the track. The bird answer says plainly that no bird is promised.
-- **The facts people check first are up top.** Start times, length, group size, price and meeting point sit beside the heading on wide screens and right under the slot on phones.
-- **Native disclosure.** Each question is a `details` element: it opens with no animation, works without JavaScript and is found by the browser's find-in-page.
-- **The ask panel closes the slot.** The form section sits above the hide in the stacking order, so as you reach it the panel slides up over the slot like a shutter; the form is the end of the visit to the hide.
-- **Colour from the pictures.** Ground from the dark water under the coscorobas, text from the swan's white, actions from the reed heads, the sill from the blackbird's dry stem. The birds' own reds (swan bills) are left in the photographs; the only red in the interface is the error text, lightened from the coscoroba bill.
-
-### Defaults, and why they are here
-
-- **Default 2 (near-black with a single accent).** The page is dark with one action colour, so it was checked: the ground is a warm olive-black sampled from lagoon water (#24221A), not a neutral near-black, and the accent is the dull straw gold of reeds (#C3B370), not acid green or vermilion. The photographs carry the colour.
-- **Default 12 (cyan on a dark ground).** Avoided on purpose: the lagoon's blue appears only inside the photographs; no blue was taken into the interface.
-- **Signature check.** Mechanically the slot is a horizontal scroll strip, as in many carousels. What makes it this design's idea is that it is fixed in view like a window and driven by the answers' text, never by a timer: it never moves on its own.
+- **The slot moves like a head at a window.** One bird fills it at a time; arrows, swipe or the arrow keys pass along six photographs. Names and credits sit on the sill, where the light falls.
+- **Answers point back through it.** Where an answer names a bird, the name pans the slot to that photograph and offers the way back to the answer.
+- **The questions are the largest text after the headline,** up to 44 px in a regular weight, in the visitor's words. The answers open at 19 px. Three groups, their names small in the margin.
+- **From dark to daylight.** The ground changes from the shaded timber to the yellow of the blurred reeds in front of the swan, and the form stands on the water behind it. Three grounds, all from the photographs.
+- **Noticia Text** has the sturdy, open shapes of a printed field guide; at large sizes its regular weight is enough.
 
 ## Do not touch
 
-- **One height in the slot.** Every photograph is shown at `--shot-h` with its natural width, so the slot reads as one window onto one lagoon; never crop the frames to equal widths. Every pane is at least `--frame-min` wide (narrow photographs sit centred in it) so each caption is two or three short lines; the sill grows with the longest caption and is never clipped, because it carries the credits. The photographs' dates are in the Photographs table below, not on the sill, to keep it low.
-- **The slot never moves by itself.** Only the reader moves it: by scrolling, the arrow buttons or a bird link. No autoplay, no snapping (snapping fought the programmatic pans and was removed).
-- **Bird links point to frames.** `href="#f-..."` must match a frame's `id`, so they still work without JavaScript.
-- **Credits stay on the sill under each photograph,** with the licence deed and the source.
-- **A third of the window, no more.** The slot is low and long (`--shot-h` 17vh, 16vh on phones) and the hide sticks only when the window is at least 660px tall; measured over CDP the stuck hide is 29% of the window at 1440×900, 34% at 1366×680, 33% at 1280×720, 32% at 390×844, 34% at 360×740 and 27% at 1920×1080. Below 660px it scrolls with the page and the bird links bring it into view with a "Back to the answer" button. Do not make the photographs taller without measuring this again.
-- **Contrast.** Text 13.3:1 on the ground; secondary 7.9:1; reed links 7.6:1 on the ground and 6.8:1 on the wall; dark text on reed buttons 7.6:1; sill text 6.4:1 and white on the sill 10.0:1; on the outlined (called) frame the whole caption turns swan white, 6.8:1 on its reed-tinted sill; error 6.6:1 on the ground and 5.9:1 on the wall.
+- One bright thing on the first screen. Keep the boards dark and the headline in the regular weight.
+- The slot spans the whole window. A slot with side margins is a picture in a box.
+- `--p` on each photograph is set by hand so the bird's head stays in the slot when it gets short.
+- Credits stay on the sill under each photograph.
+- The questions stay native `details`; every one can be open at once and nothing depends on the script.
 
 ## Photographs
 
@@ -66,25 +59,25 @@ Palette sources (PIL median-cut and medians of saturated pixels):
 - `--sill`, `--sill-edge`, `--sill-ink`: the dry stem under the bird in `yellow-winged-blackbird` (saturated median #947853, shaded for the sill).
 - `--error`: the coscoroba's bill (#812430), lightened to read on the dark.
 
+Since the art direction pass the files are cut again, larger, from the originals, and the palette is: `--timber` and `--sill` from the shaded stems and dry heads around the swan (#39342E, #9C8D6F), `--reed` from the blurred yellow reed in front of it (#C6BA7B, brightened), `--water` from the water behind it, `--white` from its back, `--beak` from its bill knob. These replace the values listed above.
+
 ## Lineage
 
 Round 3 (December 2026), one of the first designs in the matorral style, and its only dark one in that round: the central Chilean coast's wetlands, rather than its scrub, seen from a hide.
 
+Art direction pass, December 2026.
+
 ## Adapting
 
-1. Replace the six frames: photograph, `id`, `data-name`, name, scientific name and credit (dates go in the Photographs table). A port replaces every photograph and re-samples the palette from the new ones.
-2. Rewrite the questions for the new place, and link every named species or sight to its frame with `class="bird" href="#f-..."`.
-3. Keep the facts list to five lines, and keep the form's two purposes (ask, book) if the place takes bookings.
+1. Use photographs where the subject is large and off centre, and set `--p` for each. Six is a comfortable number.
+2. `--slot-h` sets the band; below about 45% of the window the picture stops being the subject.
+3. Write the questions as people say them, short enough for two lines at `--t-q`.
+4. In answers, link names to photographs with `class="bird"` and the frame's id.
 
 | Token | Role |
 |---|---|
-| `--water`, `--wall`, `--rule` | Page ground; hide wall and ask panel; lines |
-| `--plume`, `--plume-2` | Text and secondary text |
-| `--reed`, `--reed-2`, `--on-reed` | Links, buttons, focus, the outlined frame; hover; text on reed |
-| `--sill`, `--sill-edge`, `--sill-ink` | Timber sill and posts between frames; its lit edge; caption text |
-| `--error` | Form errors |
-| `--font` | Noticia Text |
-| `--t-xs` ... `--t-h1` | Type scale 13, 15, 18; questions 19-21; group headings 24-30; heading 34-60 |
-| `--s-1` ... `--s-9`, `--gutter`, `--measure` | Spacing 4 to 112, side gutter, answer column width |
-| `--shot-h`, `--cap-h`, `--frame-min`, `--bar-h`, `--post`, `--hide-h` | Slot photograph height, minimum sill height, minimum pane width, readout bar, post width, total hide height (measured by the script; used for scroll padding) |
-| `--radius`, `--ease` | Small corner on controls; response curve |
+| `--timber`, `--sill` | First screen and footer; the sill under the slot |
+| `--reed`, `--reed-2` | Questions ground and buttons; hovered question |
+| `--water`, `--white`, `--dim`, `--beak` | Form ground; text on dark; secondary text on dark; error mark |
+| `--t-h1`, `--t-q`, `--t-base`, `--t-sm` | Type scale |
+| `--slot-h`, `--gutter`, `--d-quick` | Slot height, margin, response duration |

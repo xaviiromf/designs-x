@@ -2,13 +2,14 @@
 title: Flowering desert day-loop map hero
 section: hero
 subject: Flor de Challe, a fictional two-person guide outfit in Vallenar that runs day trips to Llanos de Challe and the Huasco coast only in the weeks the Atacama's coastal desert flowers after a rainy winter, and keeps a text-message waiting list for the next flowering year.
-aesthetic: A field map of the Huasco coast on the chalk-white of Copiapoa dealbata, with four wild-flower photographs pinned where they were taken; sand, garra de león red and añañuca yellow sampled from those photographs, set in one wide-shouldered grotesque.
+aesthetic: One garra de león, scarlet and grey-violet, photographed close and shown across the whole first screen with a soft fat serif over its lower petals; a scarlet strip with the one form; then the day loop as a flat map in rock ochre and bud violet and three more flowers edge to edge.
 mode: light
 style: atacama
 fonts:
-  - Epilogue (Google Fonts, variable wght 400-800 with italic), the only family, for headline, text, map labels and credits
-js: Validates the mobile-number waiting list and swaps in a confirmation with a way back; moves focus to anchor targets; on load rises the headline lines, then draws the day loop on the map leg by leg from Vallenar and opens each photograph as the line reaches the pin where it was taken (on narrower screens the photographs open as they scroll into view); drifts the lead photograph inside its frame on scroll.
-libraries: ["GSAP 3.15.0 (ScrollTrigger, SplitText)", "Lenis 1.3.26"]
+  - Caprasimo (Google Fonts, 400), headline, names, stop numbers
+  - Epilogue (Google Fonts, variable wght 400-800), text, form, map labels
+js: Checks the mobile number, shows an error or an in-place confirmation with a way back; settles the first photograph on load; drives the route on the map stop by stop when it comes into view; smooth scroll with Lenis.
+libraries: ["GSAP 3.15.0 (ScrollTrigger)", "Lenis 1.3.26"]
 tags: [tourism, guided-tours, wildflowers, desert, map, route, photographs, waiting-list, form, chile]
 use_when:
   - A tour, walk or field trip whose product is a route, and whose photographs can be placed where they were taken.
@@ -22,47 +23,33 @@ avoid_when:
 
 ## Why it works
 
-**The one bold idea: the day trip is drawn as a field map, and each photograph opens where it was taken.** The middle column is a map of the Huasco coast drawn to scale (about 10 map units to the kilometre, a graticule at 28°S, 28°30′S, 71°15′W and 71°W, a 10 km bar). The four numbered pins sit at the real coordinates of the four iNaturalist observations on the page, and the day loop runs through them: east to west along the Huasco valley from Vallenar past Freirina, up the coast past Carrizal Bajo, and home inland. On load the loop draws leg by leg at one steady driving speed, and as the line reaches a pin, the photograph with that number opens out of a small circle, like a bud. The order of the photographs is the order of the drive, and the last one, the rare red garra de león, is the large one.
+**The one bold idea: one flower, larger than anything else on the page.** Garra de león grows only on this stretch of coast and only flowers after rain. It fills the first screen at several times life size, cropped by nothing, with the headline set across its lower petals. People come for this, so this is what they see.
 
-- **The photographs are evidence, not mood.** Every image is a wild plant photographed on this stretch of coast by a named iNaturalist observer, and each caption says where (hills between Freirina and Huasco, the coast of Llanos de Challe, the sand flats north of Carrizal Bajo). The map caption says it plainly: each pin is where that photograph was taken. Nothing is a stock desert.
-- **The palette is the photographs'.** The ground is the whitened stem of *Copiapoa dealbata* (the name means "whitewashed"), not a cream: a greenish chalk sampled from photo 2. The map's land is the sand under the yellow añañuca. The ink is the dark throat of the garra de león flowers, the red is its petal, the yellow is the añañuca's petal, and the secondary text is the green-grey of the hills above Freirina after rain. See Photographs for the sources.
-- **Honest about the season.** The headline and the waiting list say the real condition: no rain, no trips. The form asks for one thing, a mobile number, says exactly what will happen (one text when the first trips are set, usually late August of a rainy year; nothing in a dry one) and confirms it in place with a way to change the number. The day's facts (departure, return, group size, price, how much walking) sit under it as a plain definition list, because that is what someone deciding asks next.
-- **The map and the photographs answer each other.** Pointing at a photograph, or tabbing to its credit links, lights its pin yellow and its leg of the route red (CSS `:has()`, so it works with JavaScript off). The number badges on the captions are the same red discs as the pins.
-- **Type.** Epilogue's wide, low-contrast capitals and open bowls hold the large three-line headline without the high-contrast serif the style slides into (default 1), and its 11–13px sizes stay clear on the map labels and credits. One family, hierarchy by size and weight: H1 36-56px/750, lede 17-20px, body 17px, captions 15px, credits and map labels 13px.
+- **The headline is half a sentence.** "When the desert flowers" is finished by the strip under it: the two of us drive eight people a day. No slogan.
+- **One action, in one strip.** The mobile number and its button sit on petal scarlet at the foot of the first screen. In a dry year the answer is silence, and the hint says so.
+- **The map does one job.** Coast, four towns, one loop, four numbered stops, drawn in two flat colours from the photographs. The day's facts stand beside it at reading size.
+- **The other three flowers follow in the order of the drive,** at unequal widths, edge to edge, with their names large. The number on each is the number on the map; the fourth line returns to the scarlet one.
+- **Type.** Caprasimo is soft, swollen and black, close to seventies seed packets, and holds against a busy photograph. Epilogue keeps the rest plain.
 
-Defaults considered: the warm light ground with a red accent is the closest this page comes to default 1. It is reasoned: the ground is a measured, greenish chalk (#E4E3D3) from a cactus in the photographs, not a cream; the red is the scarlet of a flower on the page (#B81C15), used only on pins, number badges and the one action; and there is no serif display. Nothing else from the list appears: no eyebrows, no middle-dot meta strings, no gradient, no glow, no card kit (the photographs have one small 4px radius and no shadow).
+Defaults considered: the ochre ground with scarlet is near default 1. Both are measured from the photograph above them, the ground is a full ochre and not a cream, and the only serif is a display face.
 
 ## Do not touch
 
-- **The map geometry.** All positions come from one projection: x = (lon + 71.34) × 981, y = (−lat − 27.82) × 1113.2 in a 628 × 935 viewBox (1 km ≈ 9.8 units across, 11.1 down at 28.2°S). The pins, town labels and tick labels are HTML placed with `--x`/`--y` percentages of that box, and the box keeps the viewBox ratio with `aspect-ratio`. Move one, move them all; recompute from coordinates, never by eye.
-- **Pins are observation points.** A pin may only sit where its photograph was taken (the coordinates are in the photograph's iNaturalist record). If you swap a photograph, move its pin. The coastline is a simplified drawing; the route legs pass through the pins.
-- **One leg per stop.** Each leg is its own `<path pathLength="1">` ending at a pin, so the timeline knows exactly when the line reaches each photograph. The return leg (`.home`) is thinner and green-grey: it is the drive back, not a stop.
-- **Credits stay visible.** Every photograph shows photographer, licence linked to its deed and a link to its iNaturalist photo page, in its caption, at 13px in `--ink-soft` (6.3:1). Never move them behind hover.
-- **No hidden content without the script.** Hidden start states (headline, land, pins, photo clip, captions, route dash offset) live under `html.js`; the script removes the class if GSAP, SplitText or Lenis fails to load, and reduced motion shows the finished map. With JavaScript off, the form cannot submit anywhere (it has no action) and everything is visible.
-- **Form.** `novalidate` plus a JS check for a Chilean mobile (9 digits starting with 9, with or without +56); the error is `role="alert"` and the field gets `aria-invalid`; the confirmation swap uses `[hidden] { display: none !important; }` and moves focus to the confirmation, and "Use a different number" moves it back to the field.
+- The flower stays whole and in front of plain rock. The gradient at the foot is there only for the contrast of the headline.
+- Four stops on the map, four flowers, same numbers.
+- The route, coast and towns are drawn to scale from real positions; the 10 km bar is true.
+- **Form.** Chilean mobile check (9 digits starting with 9, with or without +56), `role="alert"` error, `aria-invalid`, confirmation takes focus, "Use a different number" returns it.
 
 ## Motion
 
-House curve: `expo.out` for entrances and responses, `none` for the route (a drive at constant speed) and scrubs, `back.out(2.2)` only on the small pin discs. Everything is inside `gsap.matchMedia`; reduced motion gets the finished map, native scroll and no Lenis. Lenis runs on `gsap.ticker`.
+House curve `expo.out`, `back.out(2.2)` for the stops only.
 
-| Animation | Role | Technique | Trigger | Timing | Reduced motion |
-|---|---|---|---|---|---|
-| Headline lines rise | entrance | TX1 (SplitText lines, masked) | Load, after fonts | 0.9s expo.out, lines 0.08s apart | Visible |
-| Lede settles | entrance | LD8 | Load | opacity and 10px, 0.6s at 0.3s | Visible |
-| Form, facts, header | none | LD8 (no hiding) | | Visible from first paint, so the action is never blocked | Same |
-| Map land fades in | entrance | Opacity | Load; on phones, scrubbed with the drive below | 0.5s | Visible |
-| Day loop draws leg by leg from Vallenar | signature | SC16 stroke draw (`stroke-dashoffset` on `pathLength=1`) | Load when the map is in the first screen; on phones, where it is not, the drive is scrubbed by the scroll while the whole map is in view (map top from 38% of the viewport to 2%, `scrub: .5`), so no leg is drawn out of sight | 950 map units a second, `none`; about 1.2s to the last pin, return leg 0.5s | Drawn |
-| Pin appears as the line arrives | signature | Small mark pop | Line reaches the pin | 0.45s back.out(2.2) from scale 0.4 | Shown |
-| Photograph opens at its pin | signature | LD7-style clip-path window: `circle(6%)` to `circle(75%)`, image 1.14 to 1 | Line reaches the pin (wide); the card reaches 88% of the viewport (stacked layouts) | 0.7s expo.out (0.9s for the lead), caption fades 0.4s at +0.15s | Open |
-| Tab before the drive ends | response | Jump to end | First Tab key | Instant | n/a |
-| Header link scrolls to its target | response | Lenis `scrollTo` | Pointer click; keyboard jumps at once | 0.6s | Native jump |
-| Lead photograph drift | entrance (scroll) | SC2 | Scroll, wide screens | yPercent −4 to 4, scrubbed | Still |
-| Pin and route leg light from a photograph | response | CSS colour | Hover, or focus on its credit links | 0.18s colour and stroke width | Instant |
-| Link underline thickens | response | HV2 (reduced to a thickness change) | Hover | 0.18s | Instant |
-| Button press | response | MI1 | `:active` | scale .97, 0.12s | Same |
-| Confirmation replaces the form | response | MI4 | Valid submit with the pointer; a submit by key (Enter in the field, or Enter or Space on the button) is instant. A submit event has no `detail`, so the script records whether the form's last input was `pointerdown` or `keydown` | opacity and 6px, 0.25s expo.out | Instant |
-
-Property notes: the route draw tweens `stroke-dashoffset` (paint only, small SVG paths), the highlight transitions `stroke` and `stroke-width` on the same paths with `vector-effect: non-scaling-stroke`. Nothing animates layout.
+| Animation | Role | Trigger | Timing | Reduced motion |
+|---|---|---|---|---|
+| Flower settles from 1.09 to 1 | entrance | Load | 1.8s expo.out | Still |
+| Route is driven at one speed, stops land as it reaches them | signature | Map top at 55% of the window, once; Tab finishes it | about 4s linear, stops 0.45s | Drawn |
+| Stop lights scarlet | response | Hover or focus on its photograph | 0.18s | Instant |
+| Confirmation | response | Submit by pointer (keyboard: instant) | 0.25s expo.out | Instant |
 
 ## Photographs
 
@@ -86,29 +73,25 @@ Palette sampling (PIL medians of named regions, then shaded for contrast):
 - `--yellow` #F5C628: yellow añañuca petal (median of the open flower).
 - `--ink-soft` #4E5140 and `--ink-land` #3A3B2E: the hills above Freirina in the huilli photograph (median #575A48), shaded to 6.3:1 on chalk and 5.6:1 on sand.
 
+Since the art direction pass the palette is sampled again: `--scarlet` from the petals in `garra-de-leon-challe` (#F92D22 to #AC1917), `--ochre` and `--ochre-2` from the rock behind them (#F4BA80, #BD9265), `--bud` from the grey-violet buds, `--maroon` from the throat (#361809), `--cream` from the petals in `huilli-freirina`, `--yellow` from `ananuca-amarilla`. These replace the values listed above. The files were cut again, larger, from the originals.
+
 ## Lineage
 
 Round 3 (December 2026), one of the first designs in the atacama style. Built with `gallery-altiplano-lagoon-count` and `features-fog-oasis-reserve`, which share the region's photo pool but not their lead photographs.
 
+Art direction pass, December 2026.
+
 ## Adapting
 
-A port replaces the photographs with the target project's own licensed images and re-samples the palette from them. Then:
-
-1. Recompute the map. Pick a bounding box, keep the projection in Do not touch, generate the coast and route legs with a smoothing pass through real points (one leg per stop), and set each pin's `--x`/`--y` from its photograph's coordinates. Keep the graticule and scale bar honest.
-2. Keep one photograph per pin and the caption pattern: number, common name, scientific name, where, credit line. The last stop can be the large one; it is the one that opens last.
-3. Replace the form's check (`digits` and the length test) with the target's phone or email rule, and rewrite the hint so it says exactly how often you will write.
-4. Retune the drive with `speed` (map units a second) in the script; keep the total under about 1.5s to the last pin.
+1. Find the one photograph people come for: a single subject, close, against a plain ground. Sample every colour from it.
+2. `--t-h1` is set so the headline is one line on wide screens; fit it again for other words, and set the three-line break for phones.
+3. Redraw the map from real coordinates; keep at most four stops and match them to photographs.
+4. Change the phone check for the target country.
 
 | Token | Role |
 |---|---|
-| `--chalk`, `--chalk-2` | Page ground and the sea on the map; field and photo mats, confirmation panel |
-| `--ink` | Text, route legs, town dots, focus ring |
-| `--ink-soft`, `--ink-land` | Secondary text on the ground; labels on the map's land |
-| `--red`, `--red-deep`, `--on-red` | Pins, number badges, primary button and error text; hover and press; text on red |
-| `--sand`, `--sand-line` | Map land and coastline |
-| `--yellow` | Lit pin and caption badge, text selection |
-| `--font` | Epilogue and fallbacks |
-| `--t-xs` … `--t-h1` | Type scale: 13, 15, 17, lede 17-20, H1 36-56 |
-| `--s-1` … `--s-9`, `--gutter` | Spacing 4 to 96 and the side gutter (16-48) |
-| `--pin` | Pin disc size (26px) |
-| `--ease-out`, `--d-quick`, `--d-press` | expo.out curve and the CSS response durations (0.18s, 0.12s) |
+| `--scarlet`, `--cream`, `--yellow` | Strip and route; text on it; the button |
+| `--ochre`, `--ochre-2`, `--bud`, `--maroon` | Ground; land; sea; text and last band |
+| `--display`, `--text` | Caprasimo, Epilogue |
+| `--t-h1`, `--t-h2`, `--t-h3`, `--t-lede`, `--t-base`, `--t-sm` | Type scale |
+| `--gutter`, `--ease-out`, `--d-quick` | Margin, response curve and duration |

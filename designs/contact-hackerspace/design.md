@@ -1,13 +1,13 @@
 ---
-title: Hackerspace contact section with a pinging harbour radar
+title: "Contact page for a hackerspace, laid on the harbour chart that leads to its door"
 section: contact
 subject: Molo 4, a member-run hackerspace in the former pilot station at the end of Pier 4 in Trieste, open to visitors every Tuesday from 19:00 and hard to find. People come here to find the door, to see how to reach the members (email, Matrix, Mastodon, a phone that is sometimes answered) and to write ahead about what they are bringing.
-aesthetic: A night watch on a pier. Everything sits in the oxblood of a red working light. On the right a round pixel radar of the harbour, 161 chart pixels across, pings instead of sweeping. Thin amber rings step outward and the door, the tram stop, the bike racks and the visitor light up as the ring crosses them, each in its own hue, then fade in three steps.
+aesthetic: "A pixel sea chart of a harbour at night in oxblood red, edge to edge: shoal water in two tones, three piers with moored ships, a city of small roofs with courtyards, dotted range rings from one green door. Copy lies in plain blocks on the open water; one amber light does the pinging."
 mode: dark
 style: retro
 fonts:
-  - Handjet (Google Fonts, variable wght 100-900, ELSH 0-16, ELGR 1-2). Display only, always at ELSH 2 and ELGR 1 so the modules are square. Used for the H2 at 700, the range numeral and the north mark on the chart, and the five step numerals in the directions dialog.
-  - Host Grotesk (Google Fonts, variable wght 300-800). Everything else, at 400 for body, 600 for buttons, h3, labels and links, 700 for names on the chart, with tabular-nums wherever distances, bearings and dates appear.
+  - "Sixtyfour (Google Fonts): the name, the north mark and the numbers of the five directions. The double-width character set of an early home computer, scan lines included."
+  - "Overpass (Google Fonts, 400 to 800): everything that is read, and every label on the chart."
 js: Draws three low-resolution charts of one harbour from a single set of coordinates in metres, sends stepped ping rings from the pointer, a tap, a focused blip or the door, switches the chart's range as the copy scrolls, uncovers the chart with the first ping at load, validates the message form and puts the visitor on the chart as a blip (nothing is sent).
 libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
 tags: [hackerspace, map, radar, canvas, pixel, directions, form, dialog, sticky, scroll]
@@ -23,49 +23,21 @@ avoid_when:
 
 ## Why it works
 
-**The one bold idea: the map is a radar, and the radar pings.** Molo 4 is at the seaward end of a pier, in a pilot station, so the section finds its door the way a harbour finds a ship. The chart on the right is a round scope, 161 chart pixels across (each one 2, 3 or 4 screen pixels), with the door at its centre. Nothing on it sweeps and nothing follows the pointer. A ping is an event: a thin amber ring leaves a point and grows in twelve whole-pixel steps to the range in use, and everything it crosses answers. The door, the tram stop, the ferry landing, the bike racks and the car park are small squares that rest dim, light at full strength when the ring reaches them, show their name and their distance from where the ping started, and step back down to rest over 1.5 s. The walking route and the tram line are single-pixel dots that light the same way, so a ping from the door draws the way to the tram stop as it travels. Everything else on the page is quiet and belongs to this instrument.
+**The one bold idea: the page is the chart, and the chart stays.** It fills the window from its graduated border to the last roof, sticks there, and the rest of the page (four ways to write, a message form, the way to the door) slides over its open water on the left. Each part sets the range: 2 km for reaching them, 500 m for the visit, 100 m for the door.
 
-- **Three ranges, three drawings, one harbour.** The script holds the harbour once, in metres from the door (a stepped coast, three piers, a ferry pier, a breakwater, a canal, 75 m street blocks, the pilot station, the route). It rasterises that at 25 m, 6.25 m and 1.25 m per pixel into the 2 km, 500 m and 100 m charts. Each range shows only the blips it can resolve: at 2 km the door, the tram stop, the ferry landing and the car park; at 500 m the door, the tram stop and the long bike rack; at 100 m the door, the bike hoops, the five bollards, the landing steps and the pilot boat. That is the order in which a visitor needs them.
-- **Scroll changes the range, not the picture's position.** The chart is sticky beside the copy. The copy has three parts with a rule and a small amber note each: "Reach us" (chart at 2 km), "Tell us what you are bringing" (500 m), "Find the door" (100 m). When a part's top edge passes 60% of the window the chart cuts to that range, the four ring labels and the Handjet numeral change, and the door pings once. Three range buttons do the same by hand and show the range in use.
-- **The load teaches the instrument.** The chart starts as bare rings. One ping leaves the door, and the coast, the piers and the blips exist only inside the ring. The headline's three lines cut in when the ring is at one third, two thirds and full range, and the rest of the page cuts in when it ends. After 1.2 s the visitor has seen what a ping does.
-- **Colour has jobs.** The ground is the oxblood of a red working light (`--watch` #3B1014), which is what a night watch uses to keep its eyes; water is the same hue darker, land and buildings the same hue lighter. Amber (`--sweep`) is the radar's own light and nothing else: ping rings, range labels, the range in use, the primary button, focus. Lime is the door and the way to it. Cyan is public transport: the tram line, its stop, the ferry. Lilac is where you leave wheels. Pink is the visitor and appears only after they write. The fault tone appears only on errors. Bone is text and the marks that belong to text (button rims, the Morse under a hovered link); dust is secondary text, the chart grid and resting rules.
-- **Text never sits on the drawing.** Names and distances are DOM text on chips of the water tone, placed beside each blip; the four ring labels run down the south-west diagonal, which is open water at every range. The range numeral, the north mark and the scale note ("1 px = 25 m") live in the corners the round scope leaves free.
-- **The form is on the chart too.** A valid message adds a pink blip with the visitor's name at the landward edge, the door pings, the ring lights the blip, and the readout says "Message logged for Tuesday 24 November" (the date they gave, or the next Tuesday). The confirmation echoes the email, the topic, the day and the message; "Write another message" brings the form back with the name and address kept, and takes the blip off.
-- **Every small control answers in the radar's vocabulary.** A button's outline comes back as two echoes and they collapse on contact. A link's underline turns into the Morse code of its first letter. A field stands on a strip of noise that settles into a flat line when the value is good. The dialog is uncovered like a clock hand going round. None of these moves more than a few pixels, and all of them are hard cuts.
-- **Semantics.** One `<section aria-labelledby>` with an `h2`, three `h3` parts, a `ul` of four channels, a `dl` of facts, a `<form novalidate>` with labelled fields and reserved error lines, and a native `<dialog>` whose title is an `h2` and whose five directions are an `ol`. Both canvases are `aria-hidden`. Their text alternative is a visually hidden list of buttons, one per blip, whose names give the distance and bearing from the door ("Tram stop, 345 m from the door, bearing 108 degrees. Ping from here."), plus the `aria-live` readout under the scope and the directions themselves.
-- **No dead ends.** The four channels are real `mailto:`, `tel:` and https links that open in a new tab with `rel="noopener"` and a hidden "(opens in a new tab)". "Write before you come" jumps to the form. Both directions buttons, the Door legend button and the Door blip button open the same dialog, which closes with Close, Escape or a press that starts and ends on the backdrop, and gives focus back to whatever opened it.
-
-**Different from its neighbours in the ledger.** cta-indie-game also has a harbour and a canvas that answers the pointer, but there a field of cells lights in a wake under the hand; here nothing follows the hand, pings are discrete rings from a point, and what lights is a short list of places with names. story-speedrun-marathon aims a lantern beam at the pointer and pricing-net-cafe runs a refresh line; this radar has no beam and no line. team-fighting-game puts lock-on brackets on a hovered button; the echoes here are two whole rectangles outside the tile that collapse on press. The field strips of cta-indie-game (sparks stepping in), hero-racing-arcade (marching dashes) and pricing-net-cafe (a scanline) all answer focus; this one answers validity, and it settles instead of moving.
-
-Deviations from the brief, and why:
-
-- **The ring is drawn on a second canvas.** A ring 2 screen pixels thick cannot be drawn in a picture whose pixels are 2 to 4 screen pixels wide. The picture stays on the 161 x 161 canvas (`image-rendering: pixelated`); the rings are the outline of the same midpoint-algorithm disc, drawn at screen resolution on a transparent canvas above it, so they step on chart pixels and stay 2 px thin.
-- **The scope is round inside the square canvas.** The picture is clipped to a pixel disc of radius 80 whose row widths come from the same midpoint algorithm as the rings. The square's corners carry the range numeral, the north mark and the scale note.
-- **161 chart pixels, not 160,** so the door is one whole pixel at the centre and the three scales are exact (25, 6.25 and 1.25 m per pixel).
-- **Each range shows its own subset of the six blips.** At 2 km the two bike racks would sit on top of the door. Focusing or pressing a blip that the range in use cannot show switches to the range that can.
-- **The route and the tram line light as well as the blips.** They are 1 px dots in the door's lime and the transit cyan, inside those hues' jobs, and they make a ping from the door read as "this way".
-- **The echoes are 2 px and 1 px thick** (at 3 px and 6 px outside the button), heavier then lighter, so the hover reads as an echo and not as a double border.
-- **The Morse is bone, not amber.** Amber is reserved for the radar's own light.
-- **Clicking Door opens the directions, not only Enter.** The legend's Door button and the hidden Door blip button are real buttons, so a click, a tap and Enter all do the same thing.
-- **With reduced motion, scrolling still changes the range.** The cut is a state change, not movement; the ping that follows is an instant highlight.
-- **The dialog's clock wipe is CSS,** so it also plays when the libraries are blocked (it is switched off by `prefers-reduced-motion`). Everything else that moves needs the motion layer.
-- **Short, wide windows move the controls beside the scope.** At 1280 x 600 a chart with its controls underneath would have to drop to 2 screen pixels per chart pixel; the script instead keeps 3 and stands the readout, range buttons and legend in a 184 px column to its left. Tablets get the same column on the right.
-- **On phones the chart is not sticky,** so the range still follows the scroll but the chart is usually out of view while it does. The confirmation carries a "See yourself on the chart" link there.
+- **The picture leads, the type is small.** The name is 75px on a 1440px sheet. The door is the brightest thing on it and stands right of the middle, with sea to the left of it because the door faces the sea.
+- **A place, drawn.** Houses in three roof tones with courtyards and shaded sides, sheds down the piers, ships alongside, boats at their moorings, a tram line on the waterfront. It is all computed from one harbour in metres, so the three ranges agree with each other.
+- **Pings do real work.** Move or click and a ring crosses the harbour; what it touches lights and says its name and distance, and the readout gives the nearest place and its bearing.
+- **You end up on it.** Send the message and a pink mark with your name appears at the foot of the pier.
+- **A chart's own furniture.** Graduated margin, north mark, range labels down the south line, a control plate in the corner of the land.
 
 ## Do not touch
 
-- **The door is the centre.** Every coordinate in the script is in metres from the door (x east, y north), the scope is centred on chart pixel 80, 80, and the range rings, the readout's distances and bearings, and the automatic pings all assume it. Do not re-centre a range for a nicer composition.
-- **One harbour, three scales.** The three drawings, the blip positions, the route dots and the distances in the dialog come from the same constants (`COAST`, `PIERS`, `ROUTE`, `BLIPS`). If you move something, move it there, and re-add the five distances in the dialog: they are the lengths of the `ROUTE` segments.
-- **Whole chart pixels.** `--k` is 2, 3 or 4, chosen by the script; the canvas is never scaled by a fraction. Rings, the reveal mask and the scope edge are midpoint-algorithm discs. Do not anti-alias, round or blur any of them, and do not give the chart a `border-radius`.
-- **Pings, not a sweep.** No rotating line, no beam toward the pointer, no glow. A moving pointer sends at most one ping every 0.7 s and at most three rings are alive.
-- **Colour tokens are six-digit hex.** The chart reads `--watch`, `--deep`, `--land`, `--block`, `--dust`, `--sweep` and the four blip hues and mixes its brightness steps from them (`--lit-1` to `--lit-rest`, `--grid-a`). `rgb()` or named colours will break the mixing.
-- **Each hue keeps its job.** Amber only for the radar's light, the range in use, the primary button and focus. Pink only for the visitor. The fault tone only for errors. Do not colour a heading or a rule with a blip hue.
-- **Labels are DOM chips on `--deep`,** never canvas text and never transparent. That is what keeps 12 px text at AA over land and blocks.
-- **Stepped corners live on inner spans** (`.face`, `.inner`, `.rg-face`, `.rg-in`, `.dlg-rim`, `.dlg`), never on the `<a>`, `<button>` or `<dialog>`, so focus rings and echoes are not clipped. The clock wipe is on `.dlg-wipe`, outside the notched rim, for the same reason.
-- **Hidden states exist only under `html.js:not(.go)`,** and the first ping replaces them with inline states in the same task before it adds `.go`. With the CDN blocked the class is never added: the 500 m chart is fully drawn, range, legend and blip buttons redraw at once, pings are instant highlights, and the form and dialog work.
-- **The loop sleeps.** The chart's frame function is on `gsap.ticker` only while a ring is travelling or a blip is still lit, redraws only when a step changes, and is dropped when the scope leaves the screen. Do not add an idle ping.
-- **The form panel and the confirmation share one grid cell,** so nothing below moves when one replaces the other, and the scroll positions that switch the range stay where they were.
-- **Accessibility.** The readout is `aria-live="polite"`. Every blip is a button in a visually hidden list; keyboard focus on one draws an amber square round it on the chart. Error lines are reserved, `aria-invalid` and `aria-describedby` are set and cleared with the message, and focus moves to the first bad field. The confirmation heading takes focus (`tabindex="-1"`). Lenis is stopped while the dialog is open.
+- **The harbour is in metres from the door** (`COAST`, `PIERS`, `ROUTE`, `BLIPS`). Never draw in pixels what the ranges share.
+- **Whole pixels.** `fit()` picks 2 to 6 screen pixels per chart pixel on desktop and builds the three drawings once per window size. Nothing is redrawn unless a ring moves a step.
+- **Colours have one job each:** green for the door and the way to it, cyan for tram and ferry, violet for wheels, pink for the visitor, amber for the radar and the main action.
+- **Copy sits on solid blocks,** never straight on the rings.
+- **The loop sleeps** when no ring is travelling and no mark is lit, and whenever the chart is off screen.
 
 ## Motion
 
@@ -80,7 +52,7 @@ House stepping: nothing eases. Every change is a hard cut on a clock: ping rings
 | Blip answers | The blip (and each route or tram-line dot) is redrawn in its hue mixed toward the water at 1, 0.78, 0.62, then 0.46 at rest; a DOM chip shows its name and its distance from the ping | The ring's radius reaches the blip | Three light steps of 0.5 s; the chip stays 1.5 s | Instant highlight |
 | Instant highlight | Everything within range of the ping lights at full strength with its chip, then returns to rest | Any ping without the motion layer (reduced motion, CDN blocked) | Held 1.5 s by one timer; no loop | This is the reduced form |
 | Keyboard focus on a blip | An amber square, 2 screen px thick, round the blip on the ink canvas; a ping from the blip; the range changes if this one cannot show it | `:focus-visible` on a button of the hidden blip list | Instant; the ping as above | Square and instant highlight |
-| Range steps | The chart cuts to another drawing; the Handjet numeral, the four ring labels, the scale note and `aria-pressed` change; one ping from the door | ScrollTrigger on the second and third part (`top 60%`), in both directions; or a range button | Hard cut, then the 0.84 s ping | Hard cut, instant highlight |
+| Range steps | The chart cuts to another drawing; the four ring labels, the scale note and `aria-pressed` change; one ping from the door | ScrollTrigger on the second and third part (`top 60%`), in both directions; or a range button | Hard cut, then the 0.84 s ping | Hard cut, instant highlight |
 | Button echo | Two rectangles 3 px (2 px line) and 6 px (1 px line) outside the tile switch to visible, the second by a delayed `visibility` transition | Hover (hover-capable pointers), `:focus-visible` | 0 and 0.06 s; they stay while hovered or focused | Both at once |
 | Button contact | The echoes collapse inward (outer after 0.045 s, inner after 0.09 s, by a `steps(1, end)` keyframe on `visibility`) and the face inverts (amber to deep with amber ink; outline to bone with deep ink) | `pointerdown`, Enter or Space; on touch the echoes show for the collapse only | Held for the press, at least 0.16 s from `pointerdown` | Inverted face, echoes off at once |
 | Range and legend buttons | Hover: bone rim and land fill (range), land fill (legend). Press: bone face, deep ink | Hover, `:focus-visible`, `pointerdown`, Enter or Space | Instant; the press is held at least 0.16 s | Same |
@@ -95,38 +67,12 @@ Touch and keyboard equivalents: a tap on the scope pings from that point (no hov
 
 ## Adapting
 
-1. **Decide what the instrument is for your subject.** The pings only make sense if there is one place to find and a handful of things around it. Rename the readout and the legend to match. If there is nothing to find, do not keep the radar as decoration.
-2. **Map your colours onto the tokens, keeping the jobs.** `--watch` is the ground; `--deep`, `--land` and `--block` are the same hue darker and lighter (the chart needs all three). `--sweep` is the instrument's own light and the primary button. Give each kind of blip one hue and add it to `KINDS`, the legend markup and the `[data-kind]` rules for label chips and legend swatches. Keep every colour token as six-digit hex and re-check contrast: text hues need 4.5:1 on `--watch` and on `--deep`.
-3. **Redraw the place.** Edit the constants at the top of the script, in metres from your door: `COAST` (a staircase of shore positions), `PIERS`, `BREAKWATER`, `CANAL`, `STATION`, `ROUTE` and `BLIPS` (`on` lists the ranges that show a blip, `tag` the side its label opens on at each range). Change `RANGES` if 2 km, 500 m and 100 m are the wrong scales; the ring labels and the rounding of distances are in the same objects. The 100 m details (mooring posts, bollards, crane rails, landing steps, the boat) are a few lines in the scene builder and can simply be deleted.
-4. **Rewrite the directions from the route.** The dialog's five distances are the lengths of the `ROUTE` segments (25, 95, 275, 35, 20 m) and the facts list repeats the total (450 m) and the straight-line distances the chart reports.
-5. **Copy.** The h2 is three lines at 88 px in a 5.3 em measure: keep it under 36 characters. Each channel has one line saying when it is answered. Part headings are short; the amber note beside each names the range that part sets (`data-range` on the part).
-6. **Form.** Fields and messages are in `F`; topics and the phrases the confirmation uses are in the `<select>` and `TOPICS`. The Tuesday rule lives in `F.when` and `nextTuesday()`. Wire the submit handler to your endpoint where the comment says nothing leaves the page.
-7. **Retime or remove motion.** All durations are `--d-*` tokens read by CSS and the script. To remove hover pings, delete the `pointermove` listener. To stop scroll from changing the range, delete the `ScrollTrigger.create` line. To drop the first ping, call `chart.full()` and add `.go` straight away. The dialog wipe is two keyframe rules. Without any of them the chart is still a correct, clickable map.
-8. **In a framework,** render the markup statically, run the plain part of the script once (chart, form, dialog), and port the motion part as one effect that returns the `gsap.matchMedia` cleanup (it removes listeners, the ticker function, the IntersectionObserver, the ScrollTriggers and Lenis).
+1. **The place.** Set `COAST` (northing, shore), `PIERS`, `CANAL`, `BREAKWATER`, `STATION` and `ROUTE` in metres from the door, with the door at 0, 0. Water should lie on the copy's side.
+2. **The marks.** `BLIPS`: name, kind, position, the ranges that show it, and the side its label opens on at each range.
+3. **Ranges.** `RANGES` holds three distances and their ring names. Each `.part` names its range in `data-range` order.
+4. **Colour.** Change `--watch`, then `--deep`, `--land` and `--block` as darker and lighter steps of it; the shoals and roofs are mixed from those.
+5. **Copy.** A name of up to eight characters, one paragraph of about 30 words.
+6. **The form.** Rules and messages are in `F`; nothing is sent.
+## Lineage
 
-| Token | Role |
-|---|---|
-| `--watch` | Oxblood ground of the page and the dialog panel (#3B1014) |
-| `--deep`, `--land`, `--block` | The same hue darker and lighter: water, field wells, label chips and ink on amber or bone faces; land and piers, list rules, hover fills; buildings and bollards |
-| `--scrim` | Dialog backdrop, the deep tone at 0.86 |
-| `--bone` | Text, button rims, Morse (14.2:1 on watch, 16.1:1 on deep) |
-| `--dust` | Secondary text, chart grid, resting rules, field strips (8.1:1 on watch) |
-| `--sweep` | The radar's light: rings, range labels, the range in use, the primary button, focus (9.6:1 on watch) |
-| `--door-blip`, `--transit`, `--racks`, `--you` | One hue per kind of blip: the door and the way to it; tram line, tram stop and ferry; bike racks and car park; the visitor |
-| `--fault` | Validation errors only (8.4:1 on watch) |
-| `--lit-1`, `--lit-2`, `--lit-3`, `--lit-rest` | How much of a blip's hue is left at each light step and at rest (1, 0.78, 0.62, 0.46), mixed toward `--deep` |
-| `--grid-a` | Strength of the chart grid: dust mixed into the water (0.42) |
-| `--font-display`, `--font-text`, `--modules` | Handjet (ELSH 2, ELGR 1) and Host Grotesk with fallbacks |
-| `--t-tag` ... `--t-h2`, `--t-num`, `--t-scope` | Type scale: 12 (chart labels), 13, 15 (controls, readout), 17 (16 on phones), 20, 28, 44 (dialog numerals), clamp(46px, min(6.2vw, 12svh), 88px) for the h2; `--t-scope` (11 px) times `--k` sizes the numeral and north mark on the chart |
-| `--lh-body`, `--lh-lede` | Line heights 1.5 and 1.45 |
-| `--cell`, `--s1` ... `--s8` | The 8 px cell and the spacing scale, 4 to 96 |
-| `--notch`, `--tap`, `--hit`, `--ctl` | Stepped corner (4 px), button and field height (48 px), minimum target (44 px), range-button height beside a sticky chart (40 px; 44 px below 960 px) |
-| `--max-w`, `--side` | Content width (1296 px); width of the control column when it stands beside the scope (184 px) |
-| `--px`, `--k` | Chart pixels per side (161) and screen pixels per chart pixel (2, 3 or 4, set by the script) |
-| `--echo-1`, `--echo-2` | How far outside the button its two echoes sit (3 px, 6 px) |
-| `--nz`, `--unit` | Height of the noise strip (6 px); the 2 px line used for underlines, Morse dots, rules, rims and the settled strip |
-| `--d-ping-step`, `--d-first-step`, `--d-ping-gap`, `--d-label` | Ring step (0.07 s), first-ping step (0.1 s), shortest gap between pointer pings (0.7 s), label and light time (1.5 s) |
-| `--d-echo`, `--d-collapse`, `--d-press` | Echo delay (0.06 s), one echo collapsing (0.045 s), shortest visible press (0.16 s) |
-| `--d-morse`, `--d-tap` | One Morse element (0.04 s), shortest Morse on a tapped link (0.2 s) |
-| `--d-settle` | The quieter strip before the flat line (0.09 s) |
-| `--d-wipe-in`, `--d-wipe-out` | Dialog clock wipe: eight steps (0.32 s) in, six steps (0.24 s) out |
+Art direction pass, December 2026: the round scope beside the copy became a full-window chart with a redrawn harbour; Handjet and Host Grotesk replaced by Sixtyfour and Overpass.
