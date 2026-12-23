@@ -28,7 +28,7 @@ avoid_when:
 - **Real depth.** The mountain, the side valleys and the river meadow are height fields, projected once and lit by a sun with a position. Shadows on the snow, the shaded bank and the piers all agree with it. Mist and tone step back in planes.
 - **The train crosses.** It leaves the platform when a departure is picked, takes the viaduct at a steady speed, goes into the tunnel, and comes round again. Its steam stays where it was left and drifts.
 - **One board, no boxes on the picture.** Heading, trains, seats and action sit in a single cobalt strip taken from the top of the noon sky. The chosen train is a slab of lamp yellow.
-- **Crisp at every width.** One art pixel is always a whole number of device pixels (2 CSS px, 3 on very wide screens). The page crops the valley; it never rescales it.
+- **Crisp at every width.** One art pixel is always a whole number of device pixels (2 CSS px, 3 on very wide screens, 1 on phones, where the time stands whole above the summit, colon included, and the train, five arches and the tunnel mouth fit one screen). The page crops the valley; it never rescales it.
 
 **The slop version we rejected:** a vintage travel poster in bottle green and cream, a tall serif headline at the left, a train at the right, "All aboard" above it and a row of three feature cards below.
 
@@ -47,7 +47,7 @@ avoid_when:
 
 | Animation | Role | Technique | Trigger | Timing | Reduced motion |
 |---|---|---|---|---|---|
-| Train crosses the viaduct, wheels and rods turn, steam trails and thins | signature | Pixel sprites on a 2D canvas | Runs while visible | 38 art px a second in whole px; steam 14 frames a second | One still picture |
+| Train crosses the viaduct, wheels and rods turn, steam trails and thins | signature | Pixel sprites on a 2D canvas | Runs while visible; on a phone it comes round again as soon as the last coach is in the tunnel | 38 art px a second in whole px; steam 14 frames a second | One still picture |
 | At dawn and dusk the light of the coaches follows them along the masonry | ambient | Pre-lit picture, seen through a moving dithered window | With the train | Every 3 px of travel | One still picture |
 | At noon cloud shade slides over the valley | ambient | Pre-shaded picture, seen through drifting shadow shapes | Runs while visible | 6 art px a second, 6 steps | One still picture |
 | Light changes: the old picture leaves pixel by pixel in an ordered pattern | response | Ordered dissolve | Choosing a train, holding seats | 0.45s, 16 held steps | Instant |

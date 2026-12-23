@@ -8,7 +8,7 @@ style: clean
 fonts:
   - "Inknut Antiqua 700 (Google Fonts): headline, tile name, dialog titles; inky, brush-cut"
   - "Alegreya Sans 400, 500, 800 (Fontsource via jsDelivr; the Google build drops lining figures)"
-js: A short script turns tile buttons into in-place picks, computing the picked tile's colourant additions from the triaxial formula and rewriting the recipe beside the triangle, and runs an in-page cart (add, remove, place demo order) plus dialogs for the cart, recipe list and test notes; nothing navigates away or posts to a server.
+js: A short script turns tile buttons into in-place picks, computing the picked tile's colourant additions from the triaxial formula and rewriting the recipe beside the triangle and in a strip that stands in for the card when it is out of view, and runs an in-page cart (add, remove, place demo order) plus dialogs for the cart, recipe list and test notes; nothing navigates away or posts to a server.
 libraries: []
 tags: [ceramics, craft, shop, colour-blend, data-as-visual, progressive-enhancement]
 use_when:
@@ -28,7 +28,9 @@ avoid_when:
 - **Glaze that behaves like glaze.** Each tile has streaks, a rust-brown break where the coat is thin at the top edge, a dark pool above the dip line, and bare speckled clay below. The surface comes from one photograph of a real streaked glaze; the colour of each tile is its own blend.
 - **Saturated corners, honest middle.** Cobalt and copper are strong; the centre tiles go grey and brown, as a real blend does.
 - **The words use the void.** The headline's four lines shorten with the slope of the triangle, and the text under it stops before row D.
-- **The card lies on top** and takes the colour of the picked tile, mixed in CSS from the same three corners. Text is white on every one of the 21 (5.8:1 at the lightest, tile F6). It rides along while you look at the lower rows and never covers rows E and F.
+- **The card** takes the colour of the picked tile, mixed in CSS from the same three corners. Text is white on every one of the 21 (5.8:1 at the lightest, tile F6). It stands in the void beside rows A to C and never lies on a tile.
+- **When the card scrolls away, a strip keeps it.** One line in the same colour: tile code, its additions and Add. It sits at the top on wide windows and at the bottom below 1200px, so a tap on any tile changes something in view.
+- **No two tiles ran the same way.** Copper and cobalt corners are smooth and pool dark; rutile brings heavy streaks; dip height, slope, drips, mottling and the size of the pattern differ on every tile.
 - **White ground,** because a glaze is judged against white. Nothing else on the page has a colour.
 - **Recipe in potter notation:** base, then "+" additions.
 
@@ -36,7 +38,7 @@ avoid_when:
 
 - The weight formula and the corner amounts. If you change a corner amount, update the script's three amounts and recompute every tile's `aria-label` and the default readout from the formula. Never edit numbers by eye.
 - The `--a`/`--c` values per tile. `--a` = `(5-r)/(5-k)` as a percentage (50% on F6), `--c` = `k/5`. The script copies them to the card.
-- **The card's rail ends with row D.** If it reached further, it would cover E5 and F6 for good.
+- **The card is 21.2vw wide and its type scales with the window,** so it clears C3 and ends above D4 at every width from 1200px. Do not make it sticky: it would cover the right edge of the triangle.
 - **The tile image shows glaze and foot;** `object-position` keeps the foot in view when the tile gets taller on phones.
 - **The picked ring sits outside the tile,** so the code on the foot stays readable.
 - Every control keeps its in-page result. Do not turn a button back into a link to `recipes`, `cart` and the like unless that route exists. Dialogs must keep a visible Close button and the opener focus return.
@@ -71,10 +73,10 @@ avoid_when:
 
 ## Lineage
 
-Art direction pass, December 2026: the triangle grew from a third of the page to the full width, flat colour tiles became streaked glaze, and the recipe became a card in the picked colour.
+Art direction pass, December 2026: the triangle grew from a third of the page to the full width, flat colour tiles became streaked glaze, and the recipe became a card in the picked colour. Later the 21 tiles were each given their own surface and the card stopped riding over them.
 
 ## Photographs
 
 | File | Subject | Photographer | Licence | Source |
 |---|---|---|---|---|
-| `img/a1.webp` to `img/f6.webp` (21 files) | Glaze surface of a tea bowl with "hare's-fur" glaze (Jian ware), China, 11th-12th century; recoloured for each blend, with a drawn dip line and clay foot | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/42455 |
+| `img/a1.webp` to `img/f6.webp` (21 files) | Glaze surface of a tea bowl with "hare's-fur" glaze (Jian ware), China, 11th-12th century; recoloured for each blend, each from its own crop, with a drawn dip line and clay foot | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/42455 |

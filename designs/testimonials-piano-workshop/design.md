@@ -1,7 +1,7 @@
 ---
 title: Quotes over a life-size keyboard
 section: testimonials
-subject: Three testimonials for a fictional piano workshop, each standing on a stretch of the piano it is about.
+subject: Three testimonials for Thorne & Daughter, a fictional piano workshop, each standing on a stretch of the piano it is about.
 aesthetic: "Three full-height panels in the felts of a piano: name-board red, bushing green, hammer cream. A quote in large old-style Didone type; under it a photograph-like keyboard at real size, edge to edge, with a tuning curve rising from its keys on thin strings."
 mode: dark
 style: editorial
@@ -27,6 +27,7 @@ avoid_when:
 - **The chart belongs to the keys.** One string rises from each key to the pitch it was given back with. The dots on the strings are where the note sat the day the piano came in. No axis or legend is needed: the further a dot hangs under the line, the flatter it was.
 - **Three pianos, three places.** The grand shows the middle of the keyboard. The school upright starts at its first key, beside the black cheek of the case, with its silent keys stuck down. The old upright from Leipzig has yellowed ivory, with the joint across each key.
 - **Three felts.** Red lies under a name board, green lines the keys, cream makes the hammers. They change the room without changing the layout.
+- **It ends on the board in front of the keys.** The last keyboard is mirrored in black lacquer, and the workshop signs there in gilt, as makers do, with one address to write to.
 - **One voice at a time.** Every panel is a full screen with one quote. The work done is set small at the side.
 
 Contrast: text 8.8:1 on red, 9.1:1 on green, 12.4:1 on cream; labels 5.6:1 or more.
@@ -47,6 +48,7 @@ None. Nothing on the page moves.
 ## Do not touch
 
 - The strip and the chart share one width, `--w`. Scale them together or the strings leave their keys.
+- On phones the small text carries a .3px stroke of its own colour: the family has no medium weight and the regular is too thin on felt.
 - The keyboard always touches the bottom of its panel and both sides of the window.
 - Gold is the piano as it left, the pale red is the piano as it came in, in every panel.
 - Quotes have quotation marks that hang in the margin and no full stop at the end.
@@ -62,6 +64,7 @@ None. Nothing on the page moves.
 |---|---|
 | `--red`, `--green`, `--cream` | The three felts |
 | `--ivory`, `--ink` | Text on the dark felts, text on cream |
+| `--lacquer`, `--gilt` | Closing board, the workshop's name |
 | `--left`, `--came` | Per panel: curve as it left, dots as it came in |
 | `--t-quote` | Quotes, 33 to 74px |
 | `--t-1`, `--t-0` | 26, 19px |

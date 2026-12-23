@@ -16,9 +16,9 @@ use_when:
   - You have real photographs of the subject with dates, and the dates mean something on the team's calendar.
   - Six to ten people with one or two lines each.
 avoid_when:
-  - A year-round office team where everyone is always in; the bars would all be the same length.
+  - A year-round office team where everyone is always in; every name would have the same weight.
   - You need portraits of the people. This design has none on purpose; the photographs are of what the team looks after.
-  - More than about twelve people, or a rota that changes week by week. The half-month grid is the finest it reads.
+  - More than about twelve people, or a rota that changes week by week. The dates are half months; it goes no finer.
 ---
 
 ## Why it works
@@ -29,7 +29,7 @@ avoid_when:
 - **Weight says who is here.** On the shore or on call, a name is Sansita 800 in feather black. Away, it is Sansita 400 in haze grey. No badges, no bars, and the same thing is written beside the role.
 - **The title answers the question.** "On the shore in December" changes with the month, and the sentence under it counts the team.
 - **Each person's dates are in words** at the end of their note, so the page works without the chart.
-- **Four pictures close the season**, uncropped and edge to edge, each under its real date.
+- **Four pictures close the season**, uncropped, two to a row and edge to edge, so the birds are as big as the one at the top. Each has its real date.
 - **One warm colour, from the bare skin round the eye**, marks the chosen month and nothing else.
 
 ## Do not touch
@@ -39,7 +39,8 @@ avoid_when:
 - `data-site` and `data-call` are half months from 1 August. The status, the weight and the sentence all come from them.
 - The away grey is for large names only (4.3:1). Notes stay in ink.
 - The standing bird was photographed on Isla Magdalena, not at Seno Otway. The credit says so; keep it.
-- On phones the water is 760 px wide and scrolls to the chosen month.
+- On phones the tide has its own drawing, with eight birds, and the months shrink to their initials so all twelve fit. The full name stays in each button's label.
+- The birds need the bill, the white face band and the breast band. Without those they turn into bottles.
 
 ## Photographs
 
@@ -68,6 +69,8 @@ Colours now in use: `--ink` from its back feathers, `--ground` from its breast i
 Round 3 (December 2026), one of the first designs in the patagonian style. Built against the style's warning about cyan on a dark ground (default 12): this one is light, and its only blue is the blue-black of the penguin itself.
 
 Art direction pass, December 2026.
+
+Second pass, December 2026: fewer and larger birds on the tide, the whole year visible on phones, the closing pictures in two rows.
 
 ## Adapting
 

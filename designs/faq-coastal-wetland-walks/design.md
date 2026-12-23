@@ -26,7 +26,8 @@ avoid_when:
 
 - **The slot moves like a head at a window.** One bird fills it at a time; arrows, swipe or the arrow keys pass along six photographs. Names and credits sit on the sill, where the light falls.
 - **Answers point back through it.** Where an answer names a bird, the name pans the slot to that photograph and offers the way back to the answer.
-- **The questions are the largest text after the headline,** up to 44 px in a regular weight, in the visitor's words. The answers open at 19 px. Three groups, their names small in the margin.
+- **The questions are the largest text after the headline,** up to 40 px in a regular weight, in the visitor's words. The answers open at 19 px, and the first of each group is open from the start.
+- **The lagoon keeps showing through.** Each of the three groups has its own tall opening cut into the left edge of the page (coots, blackbird, coscoroba) that stays while its questions pass; the name under it leads back to the slot. In the form section the egret crosses the water the form stands on.
 - **From dark to daylight.** The ground changes from the shaded timber to the yellow of the blurred reeds in front of the swan, and the form stands on the water behind it. Three grounds, all from the photographs.
 - **Noticia Text** has the sturdy, open shapes of a printed field guide; at large sizes its regular weight is enough.
 
@@ -66,6 +67,8 @@ Since the art direction pass the files are cut again, larger, from the originals
 Round 3 (December 2026), one of the first designs in the matorral style, and its only dark one in that round: the central Chilean coast's wetlands, rather than its scrub, seen from a hide.
 
 Art direction pass, December 2026.
+
+Second look, December 2026: photographs beside the question groups, one answer open in each, and the egret behind the form, whose water fades into the section's ground.
 
 ## Adapting
 

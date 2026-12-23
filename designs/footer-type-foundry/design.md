@@ -1,8 +1,8 @@
 ---
-title: One word set wider than the page
+title: One word, margin to margin
 section: footer
 subject: The footer of Smalt Type, a fictional type foundry in Porto, with an editable specimen of its newest family above the index.
-aesthetic: "Smalt blue and paper white, split across the page. On the blue, one word of a grotesque set so large that it runs off both sides and its descender sinks into the paper below. On the paper, a plain, well-spaced index in a text serif."
+aesthetic: "Smalt blue and paper white, split across the page. On the blue, one word of a grotesque set as large as the page allows, whole, from ascender to descender. On the paper below, a plain, well-spaced index in a text serif."
 mode: dark
 style: bold
 fonts: 
@@ -23,10 +23,10 @@ avoid_when:
 
 ## Why it works
 
-**The bold idea: the specimen always fills the page.** The word is set a little wider than the window, whatever is typed and wherever the sliders stand. Make the letters narrower and they grow taller; make them wide and they lie down. The width axis is explained by using it.
+**The bold idea: the specimen always fills the page.** The word is set from margin to margin, whatever is typed and wherever the sliders stand. Make the letters narrower and they grow taller; make them wide and they lie down. The width axis is explained by using it.
 
-- **It is a specimen, so size is the subject.** At 1440px the letters are about 600px. You see how the bowl of the a joins its stem, which nobody can see at 40px.
-- **The crop is planned.** The first and last letters run off the sides, and the tail of the g goes behind the sheet of paper that holds the index.
+- **It is a specimen, so size is the subject.** At 1440px the letters are about 560px. You see how the bowl of the a joins its stem, which nobody can see at 40px.
+- **Nothing is cut.** A foundry shows its drawing whole: the g keeps its bowl, its open tail and the blue under it, and the l stands clear of the edge.
 - **Two fields, two jobs.** Blue is for trying the typeface, paper is for finding things. Nothing in the index competes with the word.
 - **Controls sit above the word,** so they stay under the hand while the word changes height below them.
 - **The columns share one grid** and one line height; the newsletter is a fifth, wider column.
@@ -39,7 +39,7 @@ None beyond the word answering the sliders and the keyboard. No transitions, so 
 
 ## Do not touch
 
-- The word touches both sides of the window at every setting. Never put it in a container with padding.
+- The word touches both page margins at every setting. Do not crop it, and keep the line height that leaves the descender free of the paper.
 - One word or a few. Under 56px the line wraps and stops being a specimen.
 - Two colours. No tints in the index, no lines except the one above the imprint.
 - Every link does something: nothing in the index is a dead end.
@@ -47,9 +47,8 @@ None beyond the word answering the sliders and the keyboard. No transitions, so 
 ## Adapting
 
 1. Set `--release` to your typeface and change the ranges of `#wdth` and `#wght` to its axes. The `font` shorthand in `.sample` holds the values for the first paint, together with `--fill` on the two sliders.
-2. Choose a word with a descender near one end, and adjust the first-paint size (`42.5vw`) until nothing jumps when the script runs.
-3. `BLEED` is how much wider than the window the word is set.
-4. The text of every sheet is in `pages`. The order goes out by email; the newsletter and the trial form answer in the page. Send them to your own endpoint and keep the replies.
+2. Choose a word with a descender near one end, and adjust the first-paint size (`38.4vw`, and `54vw` on phones) until nothing jumps when the script runs.
+3. The text of every sheet is in `pages`. The order goes out by email; the newsletter and the trial form answer in the page. Send them to your own endpoint and keep the replies.
 
 | Token | Role |
 |---|---|

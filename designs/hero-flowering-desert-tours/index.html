@@ -81,9 +81,11 @@
   .quiet { font: 650 1rem/1.2 var(--text); color: inherit; background: none; border: 0; padding: 10px 0 0; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
 
   /* ---------- the loop ---------- */
-  .loop { display: grid; grid-template-columns: 46vw minmax(0, 1fr); align-items: stretch; }
-  .map { background: var(--bud); overflow: hidden; }
-  .map svg { width: 100%; height: auto; }
+  /* the map is as wide as lets the whole loop stand in one window */
+  .loop { display: grid; grid-template-columns: min(46vw, max(100svh, 700px) * .6717) minmax(0, 1fr); align-items: start; background: linear-gradient(90deg, var(--ochre-2) 50%, var(--ochre) 50%); }
+  .map { position: sticky; top: 0; background: var(--ochre-2); overflow: hidden; }
+  .day { background: var(--ochre); align-self: stretch; }
+  .map svg { display: block; width: 100%; height: auto; }
   .land { fill: var(--ochre-2); }
   .coast { fill: none; stroke: var(--maroon); stroke-width: 2; }
   .leg { fill: none; stroke: var(--scarlet); stroke-width: 8; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
@@ -103,12 +105,17 @@
   main:has([data-stop="2"]:is(:hover, :focus-within)) .pin-2 circle,
   main:has([data-stop="3"]:is(:hover, :focus-within)) .pin-3 circle { fill: var(--scarlet); }
 
-  .day { display: flex; flex-direction: column; justify-content: center; padding: clamp(48px, 6vw, 96px) var(--gutter) clamp(48px, 6vw, 96px) clamp(28px, 5vw, 88px); }
+  .day { display: flex; flex-direction: column; justify-content: center; padding: clamp(36px, 3.4vw, 64px) var(--gutter) clamp(36px, 3.4vw, 64px) clamp(28px, 5vw, 88px); }
+  .day h2 { font-size: clamp(2.5rem, 4.5vw, 4.75rem); margin-bottom: clamp(20px, 2.2vw, 36px); }
   h2 { font: 400 var(--t-h2)/1 var(--display); letter-spacing: -.015em; text-wrap: balance; margin-bottom: clamp(32px, 4vw, 64px); }
-  .day dl div { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 12px; padding: 9px 0; font-size: var(--t-lede); line-height: 1.35; }
+  .order { list-style: none; margin: 0 0 clamp(20px, 2vw, 32px); padding: 0; counter-reset: s; font: 400 clamp(1.5rem, 2.15vw, 2.25rem)/1.1 var(--display); }
+  .order li { counter-increment: s; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .45em; padding: .18em 0; }
+  .order li::before { content: counter(s); width: 1em; color: var(--scarlet); }
+  .order span { font: 480 var(--t-lede)/1.35 var(--text); }
+  .day dl div { display: grid; grid-template-columns: 6.2em minmax(0, 1fr); gap: 12px; padding: 7px 0; font-size: var(--t-lede); line-height: 1.35; }
   .day dt { font-weight: 480; }
   .day dd { font-weight: 680; text-wrap: pretty; }
-  .who { margin-top: clamp(24px, 3vw, 48px); }
+  .who { margin-top: clamp(16px, 1.6vw, 28px); }
 
   /* ---------- three more flowers ---------- */
   .stops { display: flex; }
@@ -136,6 +143,8 @@
   @media (max-width: 1099px) {
     .strip { grid-template-columns: minmax(0, 1fr); }
     .loop { grid-template-columns: minmax(0, 1fr); }
+    .map { position: static; }
+    .stops figure { flex: 1 1 0%; }
     .map svg { max-width: 720px; margin: 0 auto; }
     .map { background: linear-gradient(90deg, var(--bud) 50%, var(--ochre-2) 50%); }
     .fourth { grid-template-columns: auto minmax(0, 1fr); }
@@ -155,6 +164,7 @@
     .btn { justify-content: center; }
     .stops { flex-direction: column; }
     .stops img { height: 112vw; }
+    .order span { flex: 1 0 100%; padding-left: 2.2rem; }
     .day dl div { grid-template-columns: 5em minmax(0, 1fr); }
     .map text { font-size: 30px; }
     .map .km { font-size: 24px; }
@@ -220,6 +230,12 @@
     </figure>
     <div class="day">
       <h2 id="day-t">Out by the river, home across the plain</h2>
+      <ol class="order">
+        <li class="to-1">Huilli <span>in the hills after Freirina</span></li>
+        <li class="to-2">Copiapoa <span>on the coast</span></li>
+        <li class="to-3">Yellow añañuca <span>on the sand flats</span></li>
+        <li class="to-4">Garra de león <span>past Carrizal Bajo</span></li>
+      </ol>
       <dl>
         <div><dt>Leaves</dt><dd>07:30, Plaza de Armas, Vallenar</dd></div>
         <div><dt>Back</dt><dd>About 19:30</dd></div>
@@ -312,7 +328,7 @@
     gsap.fromTo('.bloom img', { scale: 1.09 }, { scale: 1, duration: 1.8, ease: 'expo.out', clearProps: 'transform' });
 
     // Signature: the loop is driven at one speed as the map comes into view; each stop lands as the line reaches it.
-    const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } }), speed = 720;
+    const tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } }), speed = 1150;
     let t = 0;
     [1, 2, 3, 4].forEach((n) => {
       const leg = $('.leg-' + n), d = leg.getTotalLength() / speed;
@@ -321,7 +337,7 @@
     });
     const home = $('.leg.home');
     tl.to(home, { strokeDashoffset: 0, duration: home.getTotalLength() / (speed * 1.6) }, t);
-    ScrollTrigger.create({ trigger: '.map', start: 'top 55%', once: true, onEnter: () => tl.play() });
+    ScrollTrigger.create({ trigger: '.map', start: 'top 85%', once: true, onEnter: () => tl.play() });
     const finish = (e) => { if (e.key === 'Tab' && tl.progress() < 1) tl.progress(1); };
     window.addEventListener('keydown', finish);
 

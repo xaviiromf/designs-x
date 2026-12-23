@@ -27,7 +27,7 @@ avoid_when:
 - **Two orange things.** The cabin and the cheapest pass. They always mean the question and its answer.
 - **The photograph sets the layout.** Title in the clear sky, question in the shadowed rock face where white text reads easily, cable up the lit ridge.
 - **Honest arithmetic.** Each pass shows what your days would really cost with it, including mixes of week and day passes. Season wins from day 13, the family pass from day 10 for four people.
-- **The second screen is the card itself.** An oversized KeyCard, half off the page, fills in as you choose.
+- **The second screen is the card itself.** An oversized KeyCard, half off the page, fills in as you choose. Its picture is a chairlift seen from the chair behind, so the resort is shown at both scales: the mountain, then the ride.
 
 ## Do not touch
 
@@ -56,8 +56,9 @@ avoid_when:
 | File | Shows | Author | Licence | Source |
 |---|---|---|---|---|
 | `img/ridge.webp` | A snow-covered mountain, standing in for the invented Ferntal. Not in Austria | ResoluteSupportMedia | CC BY 2.0 | https://www.flickr.com/photos/isafmedia/8410028199 |
+| `img/chairlift.webp` | A chairlift with skiers seen from behind, on the KeyCard | Mahmut | CC BY 2.0 | https://www.flickr.com/photos/mahmut/101858147 |
 
-Cropped, enlarged to 1600 px, one bright speck removed. Credited at the end of the page.
+The ridge is cropped, enlarged to 1600 px, one bright speck removed. Credited at the end of the page.
 
 ## Motion
 
@@ -65,4 +66,5 @@ The cabin follows the finger exactly. The chosen pass rises 26 px in 0.3 s. Noth
 
 ## Lineage
 
+Whole-page pass, December 2026: the KeyCard got its own photograph of a chairlift.
 Art direction pass, December 2026: the grey polygon massif and the break-even chart became one photograph with a lift to drag.

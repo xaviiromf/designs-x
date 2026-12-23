@@ -45,7 +45,7 @@ avoid_when:
 
 - **Labels are functions.** `ART` holds one drawing per title and receives its width and height, so a spine can change size; `SHELL` holds the three plastics.
 - **Titles are text,** set vertically over the canvas; the canvases are hidden from assistive technology.
-- **On a phone the shelf scrolls sideways** and shows the fourth spine cut, so people see there is more.
+- **On a phone the shelf scrolls sideways** and shows the third spine cut, so people see there is more.
 - **The name is a heading** drawn over by the canvas; `FACE` only has the letters it needs.
 - **Without motion** the name is drawn whole and the gust button does not appear.
 

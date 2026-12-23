@@ -25,7 +25,8 @@ avoid_when:
 - **The form starts with the answer.** The visitor gets something useful before being asked for an email address, and their sentence is carried down into the form.
 - **The reply says what not to do.** An owner who cannot tell what is wrong should leave the piece alone, so nearly every answer ends in "do not wind it, do not open it", and none asks for more than looking or listening.
 - **It would sooner ask than guess.** What the visitor says did *not* happen is removed before the rules look ("it did not get wet" is not about water). If nothing is left, the page says it cannot tell and asks three questions. A battery watch is sent elsewhere, and a swallowed part gets a doctor, not a watchmaker.
-- **The blue is a fact.** Watch steel turns blue when it is heated. The ground is the lit side of a blued wheel, and that wheel is on the page, set across the edge between the two sections.
+- **The blue is a fact.** Watch steel turns blue when it is heated. The ground is the lit side of a blued wheel, and that wheel is on the page, as large as the watch above it and cropped by the window's edge.
+- **The form is the workshop's ticket.** A white tag with a punched hole lies over the wheel: It did, It is a, Your email, three ruled lines. The visitor's own sentence is the largest thing on it, and the button is the stub below a row of holes.
 - **The round watch makes the layout.** It leaves two free corners, and the ready phrases sit in them. On narrow screens they become one native picker.
 - **One typeface.** El Messiri has flared ends and a calligraphic *w* and *t*, close to the engraved signature on the plate without imitating it.
 
@@ -36,7 +37,7 @@ Rejected as the reflex version: a near-black page, a brass pocket watch at the r
 - The part positions in `PART`. They were measured in the photographs; a wrong one makes the line point at nothing.
 - The watch turns only in answer to words. No idle rotation and no moving hands: it is a photograph of a stopped watch.
 - The visitor's words stay the largest thing on the page.
-- The placeholder is an example with its own real answer below it. If you change one, change both.
+- The placeholder is an example with its own real answer below it. It is drawn by `.eg` with a caret in front, so the headline reads as a field. If you change the example, change `.eg`, the `placeholder` attribute and the answer together.
 - "We would start at…" is a first guess, and is worded as one. Do not turn it into a diagnosis.
 
 ## Motion
@@ -46,6 +47,7 @@ Rejected as the reflex version: a near-black page, a brass pocket watch at the r
 | The movement turns to the part, by the shorter way | signature | CSS transform (rotate), long ease-out | A new answer from typing, a ready phrase or the picker | 1.5 s | Immediate |
 | The watch turns over to its dial, or gives way to the clock | signature | CSS transform (scaleX) to its edge, photograph swapped, and back | An answer that belongs to another photograph | 0.2 s and 0.32 s | Immediate swap |
 | The pointing line grows or withdraws | response | CSS transform (scaleY) and opacity | An answer with no single part | 0.5 s in, 0.15 s out | Immediate |
+| Caret in front of the example blinks | invitation | CSS steps | Empty field without focus | 1.1 s | Still |
 | Line under the writing field widens | response | CSS transform (scaleX) | Hover, focus | 0.25 s | Immediate |
 | Buttons and links | response | Colour, underline, press scale | Hover, focus, press | 0 s | The same |
 

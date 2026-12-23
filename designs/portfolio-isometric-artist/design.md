@@ -29,7 +29,7 @@ avoid_when:
 - **The harbour tells the place.** Container stacks, two gantry cranes, a ship at the berth and a tram behind the name say Rotterdam without a landmark.
 - **Six pictures, edge to edge.** Each project has its own scene (a lighthouse island, a night market, a city block, a terminal, a festival field, a campus) drawn with the same parts. The pictures touch, with no cards or gaps.
 - **Sixty hours, one house.** The same house as a wire sketch, plain volumes, finished pixels and a revision, in columns as wide as their share of the time.
-- **All 70 commissions are also a list,** for reading and for people who cannot point.
+- **Every address.** Eight islands, one a year, with a house, an office or a park for each commission of that year. Picking one lists its titles and clients on yellow, for reading and for people who cannot point.
 
 ## Do not touch
 
@@ -58,4 +58,4 @@ None. The page responds with labels and sheets, at once.
 
 ## Lineage
 
-Art direction pass, December 2026: a bar chart of cubes became a full-screen isometric city; the shared pixel face was replaced by letters built as buildings and Hanken Grotesk; GSAP and Lenis were removed.
+Art direction pass, December 2026: a bar chart of cubes became a full-screen isometric city; the shared pixel face was replaced by letters built as buildings and Hanken Grotesk; GSAP and Lenis were removed. After review the closed list of commissions became eight islands, and the campus got its sports field and pond.

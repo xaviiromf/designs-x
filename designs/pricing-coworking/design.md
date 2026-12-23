@@ -38,7 +38,8 @@ avoid_when:
 - White, pale blue and solid mean open, bookable and locked, everywhere on the page.
 - Yellow is the rope, the chosen level and the hover of a room you can book. Nothing else.
 - `--len` keeps a long price (£742.50) inside its column. Leave it on the two desk levels.
-- Below 1240 px the plan keeps its size and is pulled sideways; choosing a level brings its room to the middle.
+- Below 1240 px the plan keeps its size and is pulled sideways; the rope under it shows how much of the building is in view, its two arrows pull it along, and choosing a level brings its room to the middle.
+- The free day is booked on the plan too: a stretch of the Walk at full size with twenty desks to choose from (ten on phones). The desks are radio buttons, so the arrow keys work.
 
 ## Motion
 
@@ -64,4 +65,4 @@ CSS only. Rooms open in 0.45 s, in order from the front door (up to 0.5 s later 
 ## Lineage
 
 
-Art direction pass, December 2026.
+Art direction pass, December 2026. After review the plan got a rope to pull it on phones and the free-day form got its desks.

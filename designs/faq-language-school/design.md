@@ -2,7 +2,7 @@
 title: Immersion course questions, glossed
 section: faq
 subject: Questions and answers for Escuela Ascensor, a fictional Spanish immersion school with homestays on Cerro Concepción, Valparaíso, Chile.
-aesthetic: "A white page, one photograph of a Valparaíso doorway running off its top right corner, and a worried question in Gentium across the full width with its word-by-word meaning underneath. The only colour is the teal of the painted iron wall in the picture."
+aesthetic: "A white page, one photograph looking down a Valparaíso hillside lift, running off its top right corner, and a worried question in Gentium across the full width with its word-by-word meaning underneath. The only colour is the teal of the painted tin roofs in the picture."
 mode: light
 style: editorial
 fonts:
@@ -27,10 +27,10 @@ avoid_when:
 
 **The bold idea: the student's worry, taken apart word by word.** "¿Y si no le entiendo a nadie?" crosses the page in light Gentium and each word carries its own meaning below it, as a linguist would set it. The last phrase changes to the host family, the bus driver and the teacher.
 
-- **The photograph is the situation.** Someone is stepping out of a dark doorway beside a teal corrugated wall. It is the moment the question is about, and nobody can be recognised.
+- **The photograph is the situation.** You are at the top of the lift the school is named after, about to go down into the street where the question will come true. It could only be Valparaíso, and nobody can be recognised.
 - **Two uneven halves.** A narrow column with the school's name at the top and the short answer at the bottom, a void between them, and the picture running off the window.
 - **Quiet type with range.** The Spanish is about five times the reading size and still a regular weight. Andika speaks for the school, Gentium for every word of Spanish; both were drawn for people who work with languages.
-- **One accent, sampled.** `--calamina` is the shaded side of the painted iron in the photograph. It marks meanings, links and focus.
+- **One accent, sampled.** `--calamina` is the shaded side of the painted tin roofs in the photograph. It marks meanings, links and focus.
 - **The questions repeat the idea small.** Each row has its Spanish version, which spreads apart to show its meaning when the row opens.
 
 Contrast on white: teal 6.9:1, secondary 7.4:1. Ink on the button teal 10.2:1.
@@ -39,7 +39,7 @@ Contrast on white: teal 6.9:1, secondary 7.4:1. Ink on the button teal 10.2:1.
 
 | File | Subject | Photographer | Licence | Source |
 |---|---|---|---|---|
-| `img/doorway.webp` | House door and corrugated iron wall, Valparaíso (cropped) | Andrea Jara Saavedra | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Flickr](https://www.flickr.com/photos/estrellas_remotas/4664583897) |
+| `img/ascensor.webp` | Hillside lift seen from its upper car, Valparaíso (cropped) | CucombreLibre | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Flickr](https://www.flickr.com/photos/33200530@N04/16059097281/) |
 
 The credit is at the foot of the page.
 

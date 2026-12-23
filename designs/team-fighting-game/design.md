@@ -1,14 +1,14 @@
 ---
 title: Fighting-game team as a character select with drawn portraits
 section: team
-subject: "Kestrel Row, a fictional fighting-game team from Valparaíso: six players, a coach and an analyst, their 2026 results and a form to request a coaching set."
-aesthetic: "Arcade versus screen in flat ink drawing: the window cut on a slant into red and blue, one large portrait on each side with heavy outlines and hard shadow planes, names in a fat brush face, eight faces in a row below."
+subject: "Kestrel Row, a fictional fighting-game team from Valparaíso: six players, a coach and an analyst, their 2026 results against five rivals and a form to request a coaching set."
+aesthetic: "Arcade versus screen in flat ink drawing: the window cut on a slant into red and blue, one large portrait on each side with heavy outlines and hard shadow planes, names in a fat brush face, eight faces in a row below. The results are versus bars with the opponents drawn too, and whoever you ask to play sits opposite the form."
 mode: dark
 style: retro
 fonts:
   - "Potta One (Google Fonts, 400): names, title, headings and scores. A thick brush face with the feel of arcade logos."
   - "Barlow (Google Fonts, 400 to 700): everything that is read, 18 to 21px."
-js: "Draws eight portraits as SVG from one shared skeleton and a short recipe each, puts the chosen person on the red side and the last one on the blue, and runs the request form (nothing is sent). No library."
+js: "Draws thirteen portraits (the eight and five rivals) as SVG from one shared skeleton and a short recipe each, puts the chosen person on the red side and the last one on the blue, and shows the person chosen in the request form beside it (nothing is sent). No library."
 libraries: []
 tags: [team, roster, esports, fighting-game, versus, character-select, portrait, illustration, svg, results, form]
 use_when:
@@ -28,7 +28,8 @@ avoid_when:
 - **Eight different people.** Jaw, brow, eyes, mouth, hair and one object each: the captain's headset, square glasses and a shout, a cap, a pink bun, an afro and hoops, a fringe, a grey beard, round glasses under a bob. They can be told apart in the row at the size of a stamp.
 - **One rule for choosing.** The person you pick takes red and the last one moves to blue, so any two can be compared without a second control.
 - **Words are few.** Name, role, game, best result and two sentences.
-- **Results are scores first,** gold when won, plain when lost.
+- **A result is a match you can see.** Each row is a versus bar cut where the score fell: the wider half won, 3-0 is almost all red, the lost one is mostly blue. Gold score when won, plain when lost.
+- **The form has an opponent.** Pick a name and that person takes the blue half, at full height.
 
 ## Do not touch
 
@@ -39,7 +40,7 @@ avoid_when:
 
 ## Adapting
 
-Edit `P` for the text and `LOOK` for the drawings. A new person needs a skin pair, a jaw (`narrow`, `square`, `round`, `long`), brows, `lid`, `mouth`, and two hair shapes, `back` and `front`, on a 600 by 600 sheet with the eyes at 262. `staff: 1` gives the dark jacket.
+Edit `P` for the text and `LOOK` for the drawings. A new person needs a skin pair, a jaw (`narrow`, `square`, `round`, `long`), brows, `lid`, `mouth`, and two hair shapes, `back` and `front`, on a 600 by 600 sheet with the eyes at 262. `staff: 1` gives the dark jacket and `kit` any other four colours. `RIVAL` holds the opponents in the order of the results. In a result, `--cut` is where the two halves meet and `data-us` is the number of our player.
 
 ## Motion
 
@@ -61,4 +62,4 @@ Off with reduced motion. Nothing loops.
 
 ## Lineage
 
-Art direction pass, December 2026: 20-pixel sprites in a grid with a panel became two drawn portraits at full height; Potta One and Barlow replaced the shared family faces; stat bars, life bars, hit sparks, GSAP and Lenis were removed.
+Art direction pass, December 2026: 20-pixel sprites in a grid with a panel became two drawn portraits at full height; Potta One and Barlow replaced the shared family faces; stat bars, life bars, hit sparks, GSAP and Lenis were removed. Full-page pass, same month: five rivals drawn, results as versus bars, the chosen player beside the form, the title plate moved off the portraits.

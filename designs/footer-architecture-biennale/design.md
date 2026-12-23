@@ -35,9 +35,9 @@ avoid_when:
 - Street level is `y = 300` in each 288 x 780 drawing and `--street` on the page.
 - `.room` is the only shape that changes colour with hover and selection.
 - The last drawing runs past its box to x = 1300, so the tunnel always leaves the page.
-- Phones keep the scale and pull the drawing sideways; choosing a venue brings it to the middle.
+- Phones keep the scale and pull the drawing sideways. The five levels stand above it as a line of steps, 3 px to the metre, so all five are seen at once; a step or a building brings that venue to the middle.
 - The confirmed copy rules in the script (closed days, plurals, totals). `#selftest` checks them.
-- The rising wordmark ends exactly at the page end; `fit()` recomputes its cut.
+- The rising wordmark fills the measure between the page margins and ends exactly at the page end; `fit()` recomputes its cut.
 
 ## Motion
 

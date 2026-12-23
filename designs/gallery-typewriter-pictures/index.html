@@ -57,7 +57,7 @@ h1 { font-weight: 800; font-size: var(--t-h1); line-height: .8; letter-spacing: 
 figcaption { padding: var(--s-5) var(--gutter) 0; }
 h2 { font-weight: 800; font-size: var(--t-h2); line-height: .88; letter-spacing: -.012em; text-wrap: balance; margin-bottom: var(--s-3); }
 .count { margin-top: var(--s-4); }
-.credit { font-size: var(--t-s); margin-top: var(--s-2); }
+.credit { font-size: 1.25rem; margin-top: var(--s-2); }
 
 /* one: all of the print on the first screen, off the left edge */
 #fuji { display: grid; grid-template-columns: max(36rem, min(65vw, (100svh - 17.5vw - 44px) * 1.53)) minmax(0, 1fr); align-items: start; }
@@ -103,7 +103,7 @@ html:not(.js) .stand, .plain .stand { display: none; }
   .pair { padding: 0; gap: var(--s-7); } .pair figcaption { padding-inline: var(--gutter); }
   .sheet.pink, .sheet.blue { padding-bottom: var(--s-7); } .sheet.bond { padding-top: 0; }
   .pair #lightning .frame { width: 74%; margin-left: auto; }
-  .stand { margin: calc(-60px - var(--s-3)) auto 0; bottom: var(--s-3); width: calc(100% - 2 * var(--s-3)); display: grid; grid-template-columns: minmax(0, 1fr) 6.7em; }
+  .stand { margin: -60px 0 0; bottom: 0; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 6.7em; }
   .stand label { height: 60px; padding: 0 var(--s-3) 0 var(--s-4); gap: var(--s-3); } .stand output { min-width: 2.9em; line-height: 1; } .stand output span { display: block; } .stand button { height: 60px; padding: 0; font-size: 1.1875rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -391,7 +391,10 @@ for (const el of document.querySelectorAll('[data-pic]')) pics.push(new Picture(
 if (!pics[0].g) document.documentElement.classList.add('plain'); else
 Promise.race([document.fonts.load('20px "Cutive Mono"', KEYS.join('')), new Promise(r => setTimeout(r, 3000))]).then(() => {
   measure(); label();
-  const io = new IntersectionObserver(es => { for (const e of es) { const p = pics.find(q => q.frame === e.target); p.seen = e.isIntersecting; if (p.seen) { p.s = stand; p.done || p.busy ? p.draw() : p.start(); } } label(); }, { rootMargin: '0px 0px -8% 0px' }); pics.forEach(p => io.observe(p.frame));
+  const io = new IntersectionObserver(es => { for (const e of es) { const p = pics.find(q => q.frame === e.target); p.seen = e.isIntersecting; if (p.seen) { p.s = stand; p.done || p.busy ? p.draw() : p.start(); } } label(); });
+  // the typing starts before a sheet comes into view, so nobody meets a half-empty one
+  const ahead = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { ahead.unobserve(e.target); pics.find(q => q.frame === e.target).start(); } }, { rootMargin: '0px 0px 85% 0px' });
+  pics.forEach(p => { io.observe(p.frame); ahead.observe(p.frame); });
   let rt = 0; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { for (const p of pics) if (p.done && (p.frame.clientWidth !== p.w)) { p.layout(); for (let r = 0; r < p.rows; r++) p.line(r); p.draw(); } }, 180); });
 });
 

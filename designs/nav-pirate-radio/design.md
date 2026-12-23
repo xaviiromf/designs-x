@@ -28,6 +28,7 @@ avoid_when:
 - **One needle, four hands.** Pointing along the scale, dragging it, the arrow keys and the knob all move the same red needle, and the numerals change with it. Between stations they go pale, as a weak signal would. Leaving the scale returns the needle to the section you are reading.
 - **The same dial becomes the slim bar.** The header is sticky with a negative offset, so scrolling hides the numerals and leaves the 132px scale with its stations at the top of the window. No second menu, no layout change.
 - **The knob is the picture.** Black bakelite with a scalloped grip and a turned aluminium cap, cropped by the corner of the window. It really tunes.
+- **The sections below keep to the receiver.** The day is a second sheet of glass with 24 hours along its edge and the hours of music, talk and tapes in print; the archive is a shelf of cassette spines in order of date; the membership price and the studio phone are set like frequencies.
 - **Three colours in real proportions.** Amber glass, red lead, and black print. The current programme in the schedule and the membership section are lit in the same amber as the dial.
 
 ## Do not touch
@@ -40,7 +41,7 @@ avoid_when:
 
 ## Adapting
 
-Change `data-f` and the names in the station list, the matching sections, and `DAY` for the schedule; the line at the top, "next", the highlighted row and the request message all follow. For another period of receiver, change `--glass`, `--hot`, `--edge` and `--hull` together.
+The lit hours are drawn from `DAY`; the spines come from a short loop and are decorative. The phone number is from the range the French regulator keeps for fiction and the addresses end in `.example`. Change `data-f` and the names in the station list, the matching sections, and `DAY` for the schedule; the line at the top, "next", the highlighted row and the request message all follow. For another period of receiver, change `--glass`, `--hot`, `--edge` and `--hull` together.
 
 ## Motion
 
@@ -60,4 +61,4 @@ Change `data-f` and the names in the station list, the matching sections, and `D
 
 ## Lineage
 
-Art direction pass, December 2026: a small pixel dial over an empty page became a full-width lit dial with giant numerals and a working knob; Michroma replaced the family's pixel face; GSAP and Lenis were removed.
+Art direction pass, December 2026: a small pixel dial over an empty page became a full-width lit dial with giant numerals and a working knob; Michroma replaced the family's pixel face; GSAP and Lenis were removed. After review the lower sections, which were text columns, got the day in lit hours, the tape shelf, the giant 4 and the giant phone number.

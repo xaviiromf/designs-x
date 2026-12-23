@@ -54,7 +54,8 @@ Art direction pass, December 2026: the dial was enlarged until it cropped, the c
 2. **Real dates.** `CLINIC_DAY` is fixed so the sample is stable; use today's date.
 3. **Colour**: `--lime` can be any light, strong colour that holds `--ink` at 7:1. Keep the dial white.
 4. **The dial's drawing** is static SVG in a 640 by 560 box; the text on it is sized in container units, so it scales with its column.
-5. **Below 1000px** the dial comes first at full width, then the list; choosing a row brings the dial back into view.
+5. **Below 1000px** the list is the screen. Over it stays a slim cut of the dial, just the needle, the name and the weight; choosing a row opens the whole chart above the list and "Back to list" closes it.
+6. **Numerals never get cut** by the panel: `fadeNums` lets them go before they reach its edge, at any height.
 
 | Token | Role |
 |---|---|

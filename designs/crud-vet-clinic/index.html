@@ -130,7 +130,12 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
 .empty { padding: var(--s6) 0; } .empty p { font: 600 var(--fs-name)/1.25 var(--font-cond); max-width: 26em; } .empty__acts { display: flex; flex-wrap: wrap; gap: 0 var(--s5); }
 .foot { padding-top: var(--s5); } .foot__cap { color: var(--ink-2); } .foot__tot { display: flex; flex-wrap: wrap; gap: 0 var(--s6); font: 500 var(--fs-name)/1.3 var(--font-cond); } .foot__tot b { font-weight: 700; }
 
-@media (max-width: 999.98px) { .mast { padding-bottom: var(--s4); } }
+@media (max-width: 999.98px) {
+  .mast { padding-bottom: var(--s4); }
+  /* the list is the screen: over it only the needle, the name and the weight, until a patient is chosen */
+  .chart:not(.is-open) .scale { height: clamp(176px, 48vw, 400px); } .chart:not(.is-open) :is(.more, .cmp) { display: none; }
+  .chart:not(.is-open) .chart__line { display: none; }
+}
 /* ---------- Two pages: the list, and the scale that stays ---------- */
 @media (min-width: 1000px) {
   .page { display: grid; grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); grid-template-rows: auto 1fr; }
@@ -142,7 +147,8 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
 @media (max-width: 699.98px) {
   .row__btn { grid-template-columns: 3.4rem minmax(0, 1fr) auto; column-gap: var(--s3); grid-template-areas: "time name kg" "time owner owner" "time more more"; }
   .row__more { grid-area: more; display: flex; flex-wrap: wrap; gap: 2px var(--s3); } .row__kg { font-size: 1.375rem; } .row__kg small { width: auto; }
-  .bar__add { width: 100%; order: 3; } .bar__ctl { order: 4; } .sort__label { display: none; } .bar__title { flex: 1 0 100%; }
+  .bar__in { padding-top: var(--s3); } .bar__title { flex: 1; } .bar__find { order: 3; flex: 1 0 100%; } .bar__ctl { order: 4; min-width: 0; max-width: 100%; } .sort__label { display: none; }
+  .sort { width: 100%; } .filters { position: relative; width: 100%; flex: none; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .filters::-webkit-scrollbar { display: none; } .filters .chipr { flex: none; }
   .cmp { font-size: var(--fs-s); padding-right: var(--s2); } .chart__line { font-size: var(--fs-s); }
 }
 
@@ -599,6 +605,8 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
   const dayLong = iso => D(iso, { weekday: 'long', day: 'numeric', month: 'long' });
   const dateWords = iso => D(iso, sameYear(iso) ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'long', year: 'numeric' });
 
+  const dateBrief = iso => D(iso, { day: 'numeric', month: 'short', ...(sameYear(iso) ? {} : { year: 'numeric' }) });
+
   /* ================= Storage ================= */
   function makeStore(getStorage, key = KEY) {
     let mem = null; // in-memory copy, used when sessionStorage is blocked or throws
@@ -628,7 +636,7 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
   const el = {
     rows: $('#rows'), empty: $('#empty'), emptyMsg: $('#empty-msg'), foot: $('#foot'), footCap: $('#foot-cap'),
     chart: $('#chart'), chartH: $('#chart-h'), chartTag: $('#chart-tag'), chartLine: $('#chart-line'),
-    dial: $('#dial'), dialT: $('#dial-t'), face: $('#face'), nums: $('#dial-nums'), read: $('#dial-read'),
+    dial: $('#dial'), scale: $('#scale'), dialT: $('#dial-t'), face: $('#face'), nums: $('#dial-nums'), read: $('#dial-read'),
     ghost: $('#ghost'), weightSr: $('#weight-sr'), cmp: $('#cmp'), chartIn: $('.chart__in'), patients: $('#patients'),
     hist: $('#hist'), histCap: $('#hist-cap'), histLine: $('#hist-line'), histPts: $('#hist-pts'), histDesc: $('#hist-desc'),
     histFirst: $('#hist-first'), histLast: $('#hist-last'), histList: $('#hist-list'), histDelta: $('#hist-delta'),
@@ -651,8 +659,17 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
     dial.max = max;
     $$('text', el.nums).forEach((t, i) => { t.textContent = numeral(max * i / 10); });
   }
+  /* A numeral that would be cut by the edge of the panel fades out before it gets there */
+  function fadeNums(at) {
+    const half = el.scale.clientHeight / 2 / (el.dial.clientWidth / 640 || 1);
+    $$('text', el.nums).forEach((t, i) => {
+      const a = (i * 27 - at) * Math.PI / 180, room = half - 36 - Math.abs(472 * Math.sin(a));
+      t.style.opacity = Math.cos(a) < .1 ? 0 : Math.max(0, Math.min(1, room / 30)).toFixed(2);
+    });
+  }
   function paint(kg) { // face and readout move together
     dial.kg = kg;
+    fadeNums(turn(kg, dial.max));
     el.face.setAttribute('transform', `rotate(${(-turn(kg, dial.max)).toFixed(2)} ${CX} ${CY})`);
     const [v, u] = readText(Math.min(kg, dial.max), dial.to).split(' ');
     el.read.innerHTML = `${v}<small>${u}</small>`;
@@ -671,6 +688,7 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
     el.dialT.textContent = el.weightSr.textContent = 'The scale reads zero.';
   }
   setRange(10);
+  new ResizeObserver(() => fadeNums(turn(dial.kg, dial.max))).observe(el.scale);
   function setText(box, text) { const s = document.createElement('span'); s.textContent = text; box.replaceChildren(s); }
 
   /* ================= Motion: the face swings to the new weight and settles ================= */
@@ -859,8 +877,8 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
     let total = 0, upToLast = 0;
     for (let i = 1; i < n; i++) { const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); total += d; if (i < n - 1) upToLast += d; }
     el.histCap.textContent = n === 1 ? 'Weight on record' : `Last ${NUM_WORDS[n]} weights`;
-    el.histFirst.textContent = `${kgText(w[0].kg)}, ${dateWords(w[0].date)}`;
-    el.histLast.textContent = n > 1 ? `${kgText(w.at(-1).kg)}, ${dateWords(w.at(-1).date)}` : '';
+    el.histFirst.textContent = `${kgText(w[0].kg)}, ${dateBrief(w[0].date)}`;
+    el.histLast.textContent = n > 1 ? `${kgText(w.at(-1).kg)}, ${dateBrief(w.at(-1).date)}` : '';
     el.histDesc.textContent = `${r.name}’s weights from ${dateWords(w[0].date)} to ${dateWords(w.at(-1).date)}. ${fmtDelta(r)}.`;
     el.histList.innerHTML = '';
     w.forEach(p => { const li = document.createElement('li'); li.textContent = `${dateWords(p.date)}: ${kgText(p.kg)}`; el.histList.append(li); });
@@ -906,10 +924,13 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
     hovered = null;
     fx.ghost(null);
     fx.swap(el.cmp, rankText(r));
+    // narrow screens keep a slim dial over the list; choosing a patient opens the whole chart
+    const opens = o.user && !sideBySide() && !el.chart.classList.contains('is-open');
+    if (opens) el.chart.classList.add('is-open');
     // the chart is above the list on narrow screens, or (on short screens) not sticky and scrolled away: bring the dial into view first.
     // A sticky panel scrolled down inside itself goes back to its top, so measure where the dial will be.
     const d = el.dial.getBoundingClientRect(), lift = sideBySide() ? el.chartIn.scrollTop : 0;
-    const away = o.user && (d.top + lift < 0 || d.bottom + lift > innerHeight);
+    const away = o.user && (opens || d.top + lift < 0 || d.bottom + lift > innerHeight);
     const fresh = !same || o.force;
     if (fresh) renderChart(r, { mode: away ? 'none' : 'switch' });
     if (away) fx.scrollTo(el.chart, () => {
@@ -1048,6 +1069,7 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
   });
   $('#back').addEventListener('click', e => {
     e.preventDefault(); e.stopPropagation();
+    el.chart.classList.remove('is-open');
     const li = ui.sel && rowEls.get(ui.sel);
     const target = li && !li.hidden ? li : $('#patients');
     fx.scrollTo(target, () => focusNoScroll(li && !li.hidden ? $('.row__btn', li) : $('#patients-h')));

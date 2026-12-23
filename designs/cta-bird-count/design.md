@@ -8,7 +8,7 @@ style: technical
 fonts:
   - Hammersmith One (Google Fonts)
   - Cabin (Google Fonts, variable wght 400-700)
-js: Choosing a tetrad widens its row and column and opens it to a photograph, its habitat and last winter's tally; the form below is renamed to match. Submit is handled in JS (no request is sent) and shows a confirmation with a way back.
+js: Choosing a tetrad widens its row and column and opens it to a photograph, its habitat and last winter's tally; the form below is renamed to match and its enlarged square is redrawn. Submit is handled in JS (no request is sent) and shows a confirmation with a way back.
 libraries: []
 tags: [sign-up, volunteer, map, grid, radio-group, survey, photography, birds, form]
 use_when:
@@ -26,6 +26,10 @@ avoid_when:
 **The one bold idea: the chosen square opens.** The map is the first screen, edge to edge. Its 25 tetrads are radio buttons; the chosen one takes most of its row and column, the way a map sheet unfolds, and shows a bird of that habitat with the tetrad letter over it. The neighbours squeeze but never leave, so you still see which squares are covered.
 
 **Yellow has one meaning.** Highlighter marks the squares that need somebody, then becomes the ground of the form that takes one. Covered squares are white with blue letters.
+
+**The form stands beside the square itself.** From 900 px, the chosen tetrad is drawn again at four times the scale, cut into its four 1 km squares: letter, photograph, species and birds counted last winter, with the same river running behind and the true grid numbers. It changes with every choice.
+
+**Water stops short of the letters.** Each letter carries a halo in the colour of its square, as names do on printed maps.
 
 **The title sits at the foot.** The map speaks first; "Take a square" runs along the bottom like the name on a map sheet, with the whole request in one short paragraph.
 
@@ -68,4 +72,4 @@ Cropped by the page only. All CC BY 2.0, from Flickr through Open Images. They s
 ## Lineage
 
 
-Art direction pass, December 2026.
+Art direction pass, December 2026: the map took the first screen; later the form gained the enlarged square.

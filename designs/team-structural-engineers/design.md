@@ -53,7 +53,7 @@ Art direction pass, December 2026: a register and a card side by side became the
 1. **People and jobs.** One `<th data-p>` per person, one `<tr>` per job, plates `m-d`, `m-c`, `m-a`, `m-w`. Five to eight people fit; change the `repeat(7, …)` for narrow screens to match.
 2. **Any practice with a two-person rule**: pharmacies, auditors, labs, aviation maintenance. Rename the four letters in the list beside the title and in the cells.
 3. **Steel** is drawn with gradients from `--steel`, `--steel-light` and `--steel-dark`. Galvanised grey or bridge green work; keep `--cream` at 4.5:1 on `--steel`.
-4. **Below 1000px** the job names move onto the beams, the columns run between them and the girder with initials stays at the top.
+4. **Below 1000px** the job names move onto the beams, the columns run between them and the girder with initials stays at the top. A key above it gives the seven full names, and the bar at the bottom is one line.
 
 | Token | Role |
 |---|---|

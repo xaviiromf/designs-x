@@ -2,7 +2,7 @@
 title: Aisle 14 bins and pallets
 section: crud
 subject: The night-shift record for Aisle 14 at Sowerby Ridge Distribution, a fictional regional warehouse in West Yorkshire that supplies 38 motor-factor branches; 6 bays by 4 levels of pallet racking plus a 4-slot staging lane at Dock 3.
-aesthetic: "The front of a pallet rack at full size: gentian blue steel, orange beams that double as load meters, big kraft cartons, painted level letters. The rack leaves the page at the right edge. One accent, orange."
+aesthetic: "The front of a pallet rack at full size: gentian blue steel, orange beams that double as load meters, big kraft cartons, painted level letters. The rack ends on its last upright, on the page margin. One accent, orange."
 mode: dark
 style: technical
 fonts:
@@ -119,4 +119,4 @@ Touch: there is no drag in a scrolling page. `touch-action: none` is set on pall
 
 ## Lineage
 
-Art direction pass, December 2026: the same rack, drawn larger and lit. Bins grew by half, the ground went from night navy to gentian blue, yellow left, and the aisle now runs off the right edge.
+Art direction pass, December 2026: the same rack, drawn larger and lit. Bins grew by half, the ground went from night navy to gentian blue, yellow left, and the level loads are readable from the aisle.

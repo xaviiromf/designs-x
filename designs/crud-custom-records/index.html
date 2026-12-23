@@ -109,6 +109,7 @@ tbody tr.blank-row td { background: var(--canary); }
 .t-dec { font: 400 var(--fs-name)/1 var(--display); font-variant-numeric: tabular-nums lining-nums; }
 .t-int { font: 400 1.25rem/1 var(--display); font-variant-numeric: tabular-nums lining-nums; }
 .t-date b { font: 500 1.25rem/1 var(--display); font-variant-numeric: lining-nums; } .t-date small { font-size: var(--fs-s); color: var(--ink-2); }
+.late { color: #AB1D12; } .t-date .late { font-weight: 700; }
 .box { display: inline-block; width: 26px; height: 26px; border: 1.5px solid var(--ink); vertical-align: middle; }
 .box svg { display: block; width: 36px; height: 36px; margin: -10px 0 0 -3px; fill: none; stroke: var(--ink); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
 
@@ -201,12 +202,12 @@ dialog h3 { margin: 0 0 var(--s5); font: 500 var(--fs-l)/1.05 var(--display); le
   .ledger { overflow: visible; }
   .ledger thead, .ledger tfoot { display: none; }
   .ledger table, .ledger tbody { display: block; width: 100%; min-width: 0; }
-  .ledger tr { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2) var(--s4); padding: var(--s3) var(--gutter) var(--s4); background: var(--canary); border-bottom: 1px solid var(--ink-2); }
+  .ledger tr { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 6px var(--s3); padding: 6px var(--gutter) var(--s3); background: var(--canary); border-bottom: 1px solid var(--ink-2); }
   .ledger tr.blank-row { display: block; }
   .ledger tbody td, .ledger tbody td:first-child:not(:last-child), .ledger tbody td:nth-child(2):not(:last-child) { display: block; height: auto; padding: 0; border: 0; box-shadow: none; text-align: left; white-space: normal; background: none; overflow-wrap: anywhere; }
   .ledger td:first-child { grid-column: 1 / -1; } .ledger td:last-child:empty { display: none !important; }
   .ledger td[data-label]:not(:first-child)::before { content: attr(data-label); display: block; font: 400 var(--fs-s)/1.35 var(--font); color: var(--ink-2); }
-  .name { max-width: none; font-size: 1.75rem; white-space: normal; } .clip { max-width: none; white-space: normal; }
+  .name { max-width: none; min-height: 44px; font-size: 1.625rem; line-height: 1.1; white-space: normal; } .clip { max-width: none; white-space: normal; }
   dialog { padding: var(--s5) var(--gutter) var(--s7); border-left: 0; border-top: 10px solid var(--canary-2); }
   .foot { padding: var(--s3) 0 var(--s5); }
 }
@@ -276,7 +277,7 @@ dialog h3 { margin: 0 0 var(--s5); font: 500 var(--fs-l)/1.05 var(--display); le
 <script>
 'use strict';
 /* ---------- schema and seed: edit these to adapt ---------- */
-const STORE_KEY = 'crud-custom-records:v1';
+const STORE_KEY = 'crud-custom-records:v2';
 const MAX_TEXT = 120;
 const TYPES = {
   text:   { name: 'Text',         glyph: 'Aa',  hint: 'Names, notes and reference codes.',            plural: 'text' },
@@ -291,29 +292,35 @@ const SEED_FIELDS = [
   { id: 'f2', name: 'Asset no', type: 'int', required: true },
   { id: 'f3', name: 'Hirer', type: 'text', required: false },
   { id: 'f4', name: 'Day rate ($)', type: 'dec', places: 2, required: true, total: true },
-  { id: 'f5', name: 'Due back', type: 'date', required: false },
+  { id: 'f5', name: 'Due back', type: 'date', required: false, late: true },
   { id: 'f6', name: 'Deposit paid', type: 'bool', required: false },
   { id: 'f7', name: 'Condition', type: 'choice', options: ['Good', 'Worn', 'Needs repair'], required: true },
 ];
+// Due dates are days from today, so the sample book always has three hires late and one open-ended.
 const SEED_ROWS = [
-  ['Makita 18V hammer drill', 1042, 'R. Okafor', 18.5, '2026-10-24', true, 'Good'],
-  ['Stihl MS 250 chainsaw', 2210, 'Lisbon Lane Builders', 32, '2026-10-23', true, 'Worn'],
-  ['Belle Minimix 150 cement mixer', 3105, 'M. Ferreira', 27.5, '2026-10-29', true, 'Good'],
-  ['Husqvarna LC 140 lawn mower', 4021, 'Greenacre Allotments', 22.75, '2026-11-02', false, 'Worn'],
-  ['Kärcher K5 pressure washer', 4410, 'J. Whitcombe', 14.99, '2026-10-25', true, 'Good'],
-  ['10 m alloy ladder', 5007, 'Lisbon Lane Builders', 7.25, '2026-11-06', true, 'Good'],
-  ['Bosch GDC 42 tile cutter', 5120, 'A. Nakamura', 19.95, '2026-10-27', false, 'Needs repair'],
-  ['Draper wallpaper steamer', 5204, null, 9.5, null, false, 'Worn'],
-  ['Titan 40 L wet and dry vac', 5318, 'P. Adeyemi', 12, '2026-10-26', true, 'Good'],
-  ['Honda EU22i generator', 6001, 'Harbour Street Market', 45, '2026-11-01', true, 'Good'],
-  ['5 m scaffold tower', 6150, 'Okafor & Sons Roofing', 120, '2026-11-13', true, 'Worn'],
-  ['Bona floor sander', 6233, 'S. Lindqvist', 38.4, '2026-10-28', true, 'Good'],
-  ['Hilti TE 1000 SDS breaker', 7012, 'Kestrel Groundworks', 41.6, '2026-11-04', true, 'Needs repair'],
-  ['Vax carpet cleaner', 7140, 'D. Brennan', 16.25, '2026-10-31', false, 'Good'],
+  ['Makita 18V hammer drill', 1042, 'R. Okafor', 18.5, -2, true, 'Good'],
+  ['Stihl MS 250 chainsaw', 2210, 'Lisbon Lane Builders', 32, -3, true, 'Worn'],
+  ['Belle Minimix 150 cement mixer', 3105, 'M. Ferreira', 27.5, 3, true, 'Good'],
+  ['Husqvarna LC 140 lawn mower', 4021, 'Greenacre Allotments', 22.75, 7, false, 'Worn'],
+  ['Kärcher K5 pressure washer', 4410, 'J. Whitcombe', 14.99, -1, true, 'Good'],
+  ['10 m alloy ladder', 5007, 'Lisbon Lane Builders', 7.25, 11, true, 'Good'],
+  ['Bosch GDC 42 tile cutter', 5120, 'A. Nakamura', 19.95, 1, false, 'Needs repair'],
+  ['Draper wallpaper steamer', 5204, 'C. Duarte', 9.5, null, false, 'Worn'],
+  ['Titan 40 L wet and dry vac', 5318, 'P. Adeyemi', 12, 0, true, 'Good'],
+  ['Honda EU22i generator', 6001, 'Harbour Street Market', 45, 6, true, 'Good'],
+  ['5 m scaffold tower', 6150, 'Okafor & Sons Roofing', 120, 18, true, 'Worn'],
+  ['Bona floor sander', 6233, 'S. Lindqvist', 38.4, 2, true, 'Good'],
+  ['Hilti TE 1000 SDS breaker', 7012, 'Kestrel Groundworks', 41.6, 9, true, 'Needs repair'],
+  ['Vax carpet cleaner', 7140, 'D. Brennan', 16.25, 5, false, 'Good'],
 ];
+function dayFromToday(n) {
+  const d = new Date();
+  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate() + n)).toISOString().slice(0, 10);
+}
+const isLate = (f, v) => f.type === 'date' && !!f.late && !!v && v < dayFromToday(0);
 function seedState() {
   const fields = structuredClone(SEED_FIELDS);
-  const records = SEED_ROWS.map((row, i) => ({ id: 'r' + (i + 1), values: Object.fromEntries(fields.map((f, j) => [f.id, row[j]])) }));
+  const records = SEED_ROWS.map((row, i) => ({ id: 'r' + (i + 1), values: Object.fromEntries(fields.map((f, j) => [f.id, f.type === 'date' && row[j] !== null ? dayFromToday(row[j]) : row[j]])) }));
   return { fields, records, nextId: SEED_ROWS.length + 1, nextField: fields.length + 1 };
 }
 
@@ -455,7 +462,10 @@ function totalFor(f, rows) {
   const vals = rows.map(r => r.values[f.id]).filter(v => v !== null && v !== undefined);
   switch (f.type) {
     case 'int': case 'dec': return f.total ? numFormat(f.places || 0).format(sumScaled(vals, f.places || 0)) : '';
-    case 'date': return vals.length ? 'earliest\n' + fmtDate(vals.reduce((a, b) => a < b ? a : b)) : '';
+    case 'date': {
+      const late = vals.filter(v => isLate(f, v)), rest = vals.filter(v => !isLate(f, v));
+      return [late.length ? `${late.length} late` : '', rest.length ? (f.late ? 'next ' : 'earliest ') + fmtDate(rest.reduce((a, b) => a < b ? a : b)).slice(0, f.late ? -5 : undefined) : ''].filter(Boolean).join('\n');
+    }
     case 'bool': return `${vals.filter(Boolean).length} of ${rows.length} yes`;
     case 'choice': return f.options.map(o => [o, vals.filter(v => v === o).length]).filter(x => x[1]).map(x => x.join(' ')).join('\n'); // one option per line, like a printed sub-total
     default: return '';
@@ -644,6 +654,7 @@ function render(opts = {}) {
           return el('td', { 'data-label': f.name, class: (isNum(f) ? 'num ' : '') + 't-' + f.type },
             f.type === 'text' && v ? el('span', { class: 'clip', title: v, text: v })
             : f.type === 'bool' ? tickBox(r.values[f.id])
+            : isLate(f, r.values[f.id]) ? [el('b', { class: 'late', text: v.slice(0, -5) }), el('span', { class: 'vh', text: v.slice(-5) }), el('strong', { class: 'late', text: ' late' })]
             : f.type === 'date' && v ? [el('b', { text: v.slice(0, -5) }), el('small', { text: v.slice(-5) })]
             : v);
         }),
@@ -725,7 +736,7 @@ function openRecord(mode, id, invoker) {
       el('h3', { id: 'record-title', class: 'typed', text: nameOf(st, rec) }),
       el('dl', { class: 'details' }, st.fields.map(f => {
         const v = format(f, rec.values[f.id]);
-        return [el('dt', { text: f.name }), el('dd', {}, v ? v : el('span', { class: 'none', text: 'Not filled in' }))];
+        return [el('dt', { text: f.name }), el('dd', { class: isLate(f, rec.values[f.id]) ? 'late' : null }, v ? v + (isLate(f, rec.values[f.id]) ? ', late' : '') : el('span', { class: 'none', text: 'Not filled in' }))];
       })),
       el('div', { class: 'sheet-actions' },
         el('button', { type: 'button', class: 'btn btn-print', on: { click: () => { dlg.close(); openRecord('edit', id, rowButton(id)); } } }, 'Edit record'),
@@ -882,6 +893,8 @@ function openColumn(id, invoker) {
   const reqBox = el('label', { class: 'check' }, reqIn, 'Required');
   const totIn = el('input', { type: 'checkbox', id: 'col-total', checked: !!draft.total });
   const totBox = el('label', { class: 'check' }, totIn, 'Total this column');
+  const lateIn = el('input', { type: 'checkbox', id: 'col-late', checked: !!draft.late });
+  const lateBox = el('label', { class: 'check' }, lateIn, 'Mark dates that have passed as late');
   const warn = el('p', { class: 'warn', role: 'status' });
   const posText = el('span', {});
   const left = el('button', { type: 'button', class: 'btn', on: { click: () => { pos--; syncPos(); } } }, 'Move left');
@@ -913,6 +926,7 @@ function openColumn(id, invoker) {
     if (type === 'dec') d.places = +places.value;
     if (type === 'choice') d.options = optsIn.value.split('\n').map(s => s.trim()).filter(Boolean);
     if (isNum(d)) d.total = totIn.checked;
+    if (type === 'date') d.late = lateIn.checked;
     return d;
   };
   let lastType = draft.type;
@@ -927,6 +941,7 @@ function openColumn(id, invoker) {
     optsBox.hidden = d.type !== 'choice';
     reqBox.hidden = d.type === 'bool';
     totBox.hidden = !isNum(d);
+    lateBox.hidden = d.type !== 'date';
     let msg = '';
     if (old) {
       const dd = readDraft();
@@ -969,7 +984,7 @@ function openColumn(id, invoker) {
     el('div', { class: 'fld', 'data-field': 'col-name' }, el('label', { for: 'col-name' }, 'Name', el('span', { class: 'req', text: ' (required)' })), nameIn,
       el('p', { class: 'err', id: 'err-col-name', hidden: true })),
     typeSet, placesBox, optsBox,
-    el('div', { class: 'fld' }, reqBox, totBox),
+    el('div', { class: 'fld' }, reqBox, totBox, lateBox),
     el('div', { class: 'move' }, posText, left, right),
     warn,
     el('div', { class: 'sheet-actions' },

@@ -2,7 +2,7 @@
 title: The night boat to Lerwick
 section: story
 subject: The overnight crossing from Aberdeen to Lerwick with Skerry Line, a fictional ferry company, told hour by hour and ending in a cabin booking.
-aesthetic: "Four real photographs of sea and sky at full bleed, in the order of the night, with the text set quietly on them like entries in a log, and a booking page the colour of the morning."
+aesthetic: "Five real photographs of sea and sky at full bleed, in the order of the night, with the text set quietly on them like entries in a log, and a booking page the colour of the morning."
 mode: dark
 style: atmospheric
 fonts:
@@ -25,7 +25,7 @@ avoid_when:
 
 - **The picture is the headline.** The title is a quiet 96 px of Alegreya in the empty sky; nothing else competes with the water.
 - **The night to scale.** The line across the foot of the first screen is the crossing, 19:00 to 07:00, with each stop at its true distance in time. Each is a link.
-- **One screen has no picture.** In the Fair Isle gap there is a horizon and one small light. It gives the real character of Fair Isle South, four flashes every thirty seconds, so most of the time there is nothing to see.
+- **One thing moves.** In the Fair Isle gap a lighthouse stands on a black rock. Its beam runs along the horizon in the real character of Fair Isle South, four flashes every thirty seconds; between them the lamp only glows.
 - **The light changes once.** Three dark screens, then dawn, and the booking form stays on the colour of that sky. You book in the morning.
 - **The form is a log too.** Cabins and vehicles are ruled lines with the price at the end, not boxes.
 
@@ -35,6 +35,7 @@ avoid_when:
 - **The light's timing.** `fairisle` is a 30 s loop with four flashes. It is the one thing on the page that moves.
 - **The positions on the hour line** are fractions of twelve hours (`--t`). Work them out again if the times change.
 - **Say that the photographs are of other seas.** They are, and the footer says so.
+- **The lamp sits in the same box as the picture** (`.isle`), placed in per cent, so it stays on the tower at every width.
 
 ## Photographs
 
@@ -43,15 +44,16 @@ avoid_when:
 | wave.webp | A wave breaking beside a harbour light, at night | Nam Nguyen | CC BY 2.0 | https://www.flickr.com/photos/burningimage/2966645054 |
 | quay.webp | Dockside cranes at dusk, Genoa | Kate Hopkins | CC BY 2.0 | https://www.flickr.com/photos/accidentalhedonist/5206480883 |
 | moon.webp | Thin moon behind cloud | Carl Milner | CC BY 2.0 | https://www.flickr.com/photos/62766743@N07/11620413786 |
+| isle.webp | A lighthouse on a rock island off Santander, by day | Víctor González | CC BY 2.0 | https://www.flickr.com/photos/uveic/5919995039 |
 | dawn.webp | First light over flat water | Justin Kerr Sheckler | CC BY 2.0 | https://www.flickr.com/photos/jaykayess/6709518981 |
 
-Cropped only. `--night` and `--salt` come from wave.webp, `--dusk` from quay.webp, `--dawn` and `--ink` from dawn.webp.
+Cropped only, except isle.webp: levelled, cropped and darkened from day to night, in the navy of wave.webp. `--night` and `--salt` come from wave.webp, `--dusk` from quay.webp, `--dawn` and `--ink` from dawn.webp.
 
 ## Motion
 
 | What | Trigger | Timing | Reduced motion |
 |---|---|---|---|
-| The light at Fair Isle | Always, 7 px | Four flashes in 30 s | Steady |
+| The beam at Fair Isle | Always, opacity only | Four flashes in 30 s | Steady |
 | Scroll to an hour | Link | Browser smooth scroll | Jump |
 
 ## Adapting
@@ -64,3 +66,4 @@ Cropped only. `--night` and `--salt` come from wave.webp, `--dusk` from quay.web
 ## Lineage
 
 - Art direction pass, December 2026. A drawn cabin window scrubbed by scroll became full-bleed photographs; GSAP and Lenis were removed.
+- Second pass, December 2026. An empty navy screen with a 7 px dot became the island and its beam; the two morning texts now describe what their picture shows.

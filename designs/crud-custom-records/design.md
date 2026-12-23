@@ -28,12 +28,12 @@ avoid_when:
 - **The name of the thing comes first.** A tool is found by its name, so names are set in semibold slab at 25px, half as large again as anything else on the line. Money is the same size but light. The asset number, the hirer and the date step down from there.
 - **Tabs do the unusual job.** Each column wears a tab that says what may be written under it: text, a whole number, two decimals, a date, a tick, a choice. Press it to change the column. The tab is part of the object, so the schema editor needs no settings screen.
 - **A box is a box.** Yes-or-no columns print an empty square and a pen tick instead of the words, so unpaid deposits show from across the counter.
-- **The last line stays in sight.** Totals sit on the binder at the foot, in the largest figures on the page, and follow the search.
+- **The last line stays in sight.** Totals sit on the binder at the foot, in the largest figures on the page, and follow the search: what the tools out on hire earn in a day, how many are late, which comes back next.
 - **Slips come from the right.** A record or a column opens as the white top copy, full height, with the book still visible beside it.
 
 ## Do not touch
 
-- **Yellow is the paper, green is the binder, red is the printed margin.** Red is otherwise only for errors and deleting.
+- **Yellow is the paper, green is the binder, red is the printed margin.** Red is otherwise only for late returns, errors and deleting.
 - **Two weights of one slab** carry the hierarchy: semibold for names, regular for numbers. Don't add a bold number.
 - **Tabular figures** in number columns, old-style figures inside names.
 - **The arithmetic.** Totals are summed as scaled integers; run `#selftest` after changing it.
@@ -46,7 +46,7 @@ A new or retyped column is marked in a stronger yellow for under a second. Reduc
 
 Round 1, restyled in Round 2 (December 2026), from the carbonless duplicate books on hire-shop counters.
 
-Art direction pass, December 2026: green-bar computer paper and typewriter text became the yellow copy in its binder; the page now fits the window.
+Art direction pass, December 2026: green-bar computer paper and typewriter text became the yellow copy in its binder; the page now fits the window. A date column can mark what is late, and the sample due dates are counted from today.
 
 ## Adapting
 

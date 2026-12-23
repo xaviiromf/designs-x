@@ -2,7 +2,7 @@
 title: Box with the roots still on
 section: features
 subject: Lowfield Farm, a fictional nine-acre community-supported-agriculture farm on river silt that packs 140 weekly veg boxes from June to November.
-aesthetic: "A clear sky, then soil to the bottom of the page. Six crops drawn whole, roots a metre deep, running off the right edge; crop names in a round-shouldered slab; text in chalk white on earth."
+aesthetic: "A clear sky, then soil down to river gravel; then the same sky again, with the same six crops lifted and packed in a crate. Roots a metre deep, running off the right edge; crop names in a round-shouldered slab; text in chalk white on earth."
 mode: light
 style: organic
 fonts:
@@ -23,9 +23,10 @@ avoid_when:
 
 ## Why it works
 
-**The bold idea: the page is the ground.** Above the line there is only sky, a title and leaves. Below it everything is soil, down to the last pick-up point, and the week's six crops hang into it with the root system each species really makes.
+**The bold idea: the page is the ground.** Above the line there is only sky, a title and leaves. Below it everything is soil, down to the gravel of the old beck, and the week's six crops hang into it with the root system each species really makes.
 
 - **The drawing is the feature list.** The six names over the plants are the box contents with their amounts. Choosing one lights its roots, draws a line at the depth they reached and sets its name large in the soil with sowing, harvest and kitchen notes.
+- **The profile is told twice.** Growing, then lifted: under the gravel the sky opens again on a crate holding exactly what the share holds (four leeks, five carrots of the kilo, six beets, one bunch of chard, two lettuces, potatoes in their bag), beside the two prices. Choosing the half share empties half of it. Collection points sit in the topsoil and the farm's address in the subsoil.
 - **The layers do the background's work.** Dark topsoil to 28 cm, brown subsoil to 70 cm, blue-grey silt with rust flecks under it. The text beside them reads on all three.
 - **Vegetables keep their colour.** Beet pink, carrot orange, potato yellow against the earth are the only bright notes, and they are the product.
 - **Solway** has the soft, swollen slabs of lettering painted on a farm gate. Mukta stays out of its way.
@@ -36,6 +37,7 @@ avoid_when:
 
 - **Real root forms.** Each crop keeps its own architecture and real proportions of depth. Do not replace the generated paths with symmetric decorative roots, and do not draw a crop whose roots you have not looked up.
 - **The depth scale.** 3.6 viewBox units per centimetre from the surface at y 150. The gauge, the horizon boundaries (28 and 70 cm), the marker (`SURF + depth * CM` in the script) and each tab's `data-depth` all use it. Change one and change all.
+- **The crate reuses the bed.** Its vegetables are `<use>` copies of the plants above (`#top-leeks`, `#one-beet` and so on) with their colour tokens varied; anything marked `full-only` leaves with the half share.
 - **Tabs aligned to plants.** From 700px each tab sits over its plant through `--x` (plant x / 960). Below that the tabs are a 3 by 2 grid and `--at` slides the 170vw drawing to the chosen plant.
 - **One ground line.** `--ground` is computed from `--draw`, so the title block, the panel and the drawing share the surface at every width. The `.soil-on` group carries the layers left of the drawing and down past it.
 - **Roots dim, vegetables do not.** The selection steps back the `.roots` of the other plants to 0.42, never the tops or the vegetables.
@@ -64,6 +66,7 @@ Property exception: root growth tweens `stroke-dashoffset` on thin SVG paths, wh
 
 ## Lineage
 
+Second look, December 2026: the plain text blocks under the drawing became the gravel layer, the packed crate, the collection points and a footer.
 Art direction pass, December 2026: the framed soil panel on beige became the page itself, sky above and earth to the end; crop names grew, the pill switch became a plain one.
 Round 2 (December 2026), built to fill the organic gap in research/style-gaps.md. The root systems were generated once by a seeded growth model (gravitropism, wiggle, laterals by order, two ranks for beet, distichous leaves for leek) and pasted in as static paths.
 
@@ -78,7 +81,7 @@ Change the `:root` tokens first, then the crops. For another week or farm, regen
 | `--paper` | Dialog |
 | `--draw`, `--ground` | Drawing width on desktop and the ground line derived from it |
 | `--font-display`, `--font` | Solway, Mukta |
-| `--t-xl`, `--t-crop` | Title, chosen crop name |
+| `--t-xl`, `--t-crop` | Title and the two lower headings, chosen crop name |
 | `--topsoil` / `--subsoil` / `--gley` | The three soil layers |
 | `--mottle` / `--stone` | Rust mottles in the grey silt, stones in the subsoil |
 | `--foliage`, `--frond`, `--leek`, `--lettuce`, `--lettuce-heart` | Leaves |

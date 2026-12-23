@@ -27,7 +27,7 @@ avoid_when:
 
 - **The headline is half a sentence.** "When the desert flowers" is finished by the strip under it: the two of us drive eight people a day. No slogan.
 - **One action, in one strip.** The mobile number and its button sit on petal scarlet at the foot of the first screen. In a dry year the answer is silence, and the hint says so.
-- **The map does one job.** Coast, four towns, one loop, four numbered stops, drawn in two flat colours from the photographs. The day's facts stand beside it at reading size.
+- **The map does one job.** Coast, four towns, one loop, four numbered stops, drawn in two flat colours from the photographs. It is exactly as tall as the window, so the whole loop is seen at once, and the panel beside it names the four stops before the day's facts.
 - **The other three flowers follow in the order of the drive,** at unequal widths, edge to edge, with their names large. The number on each is the number on the map; the fourth line returns to the scarlet one.
 - **Type.** Caprasimo is soft, swollen and black, close to seventies seed packets, and holds against a busy photograph. Epilogue keeps the rest plain.
 
@@ -47,7 +47,7 @@ House curve `expo.out`, `back.out(2.2)` for the stops only.
 | Animation | Role | Trigger | Timing | Reduced motion |
 |---|---|---|---|---|
 | Flower settles from 1.09 to 1 | entrance | Load | 1.8s expo.out | Still |
-| Route is driven at one speed, stops land as it reaches them | signature | Map top at 55% of the window, once; Tab finishes it | about 4s linear, stops 0.45s | Drawn |
+| Route is driven at one speed, stops land as it reaches them | signature | Map top at 85% of the window, once; Tab finishes it | about 1.5s linear, stops 0.45s | Drawn |
 | Stop lights scarlet | response | Hover or focus on its photograph | 0.18s | Instant |
 | Confirmation | response | Submit by pointer (keyboard: instant) | 0.25s expo.out | Instant |
 
@@ -79,7 +79,7 @@ Since the art direction pass the palette is sampled again: `--scarlet` from the 
 
 Round 3 (December 2026), one of the first designs in the atacama style. Built with `gallery-altiplano-lagoon-count` and `features-fog-oasis-reserve`, which share the region's photo pool but not their lead photographs.
 
-Art direction pass, December 2026.
+Art direction pass, December 2026. A second pass sized the map to the window, drew the route sooner and faster, and listed the stops.
 
 ## Adapting
 

@@ -2,7 +2,7 @@
 title: The refuge in one view
 section: footer
 subject: Refugio Coirón (fictional), a private wildlife refuge of steppe and lenga forest on former sheep land east of Torres del Paine, Magallanes, with day trails from the river flats to a condor lookout.
-aesthetic: One wide photograph of a steppe valley under high cloud, a guanaco on its rock, with the refuge's name in the sky and its habitats named where they lie, in large classical capitals and lower case. Under it the ground goes dark, the colour of the scrub's own shade, for walks, hours and contact.
+aesthetic: One wide photograph of a steppe valley under high cloud, a guanaco on its rock, with the refuge's name in the sky and its habitats named in the cloud, each with a line down to where it lies, as on the panorama board at a lookout. Under it the ground goes dark, the colour of the scrub's own shade, for walks, hours and contact.
 mode: dark
 style: patagonian
 fonts:
@@ -23,17 +23,17 @@ avoid_when:
 
 ## Why it works
 
-**The one bold idea: the land is the index.** One photograph holds almost every habitat the refuge talks about: scrub in front, a reed bed with open water, bare hills of steppe, the rocky ridge with a guanaco on it. Each name is set on its own piece of ground, in letters up to 9% of the window's width high, and each is a link to the walk that goes there.
+**The one bold idea: the land is the index.** One photograph holds almost every habitat the refuge talks about: scrub in front, a reed bed with open water, bare hills of steppe, the rocky ridge with a guanaco on it. The names stand in one row in the cloud with their altitudes; a thin line drops from each to a ring on its own piece of ground, and each is a link to the walk that goes there.
 
 - **One picture instead of five.** It runs edge to edge at its full height with nothing over it but names.
-- **Forum on the land.** An inscriptional face with open, wide letters reads at this size without weight, and does not shout at the guanaco.
+- **Forum in the sky.** An inscriptional face with open, wide letters needs no weight, and does not shout at the guanaco.
 - **The missing habitat is said to be missing.** Lenga forest is not in the picture, so it is not labelled; the list says it is behind the ridge.
 - **The walks run downhill**, ridge to river, in the order your eye comes down the slope.
 - **The picture ends in its own shade.** The foreground scrub is almost as dark as the ground below it.
 
 ## Do not touch
 
-- Names sit at `--x`, `--y` in percent of the picture and `--s` in vw. Check each against what is behind it: white needs hill, reeds or scrub, never sky or snow.
+- `--x` and `--y` place each ring in percent of the picture; `--sky` is how far down its line the sky ends, where the line turns from ink to white. Reset all three if the picture or its crop changes.
 - The refuge name and the blurb stay in the cloud, in dark ink (9:1 or better).
 - On phones the picture keeps its height and scrolls sideways inside `.land`, which is focusable; the refuge name stays still over it.
 - The caption says where the photograph was really taken. Do not claim it was taken in the refuge.
@@ -51,13 +51,13 @@ Cropped by 7% at the top, not recoloured. Colours sampled from it: `--ink` from 
 
 Round 3 (December 2026), one of the first designs in the patagonian style.
 
-Art direction pass, December 2026.
+Art direction pass, December 2026: names first set large on the land itself, then moved to the sky with lines, because they read as stray words.
 
 ## Adapting
 
 1. Find one photograph that holds most of the places you need to name. It must be wide, sharp to the edges and calm at the top.
 2. Name only what can be seen, on the spot where it is. List the rest honestly below.
-3. Give each name the size its ground allows; nearer ground can take larger letters.
+3. Keep the names in one row in the calmest band of sky and let only the lines differ in length.
 4. Take the page ground from the darkest corner of the picture's lower edge.
 5. For a town, a vineyard or a campus, name streets, plots or buildings the same way.
 

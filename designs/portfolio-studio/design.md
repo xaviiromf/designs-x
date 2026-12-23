@@ -2,11 +2,11 @@
 title: Alteration plan studio
 section: portfolio
 subject: Business portfolio of Taller Riquelme, a fictional family-run architecture and building studio of twelve staff in Valparaíso, Chile, that repairs and reworks old timber, adobe and corrugated-iron houses on the city's hills.
-aesthetic: "Yellow detail paper on a drawing board. A floor plan at board scale runs off both sides of the window, old walls hatched in ink and new ones in solid red pencil, with the house name standing on the top wall in the same light line."
+aesthetic: "Yellow detail paper on a drawing board. A whole floor plan fills the first screen like a drawing sheet, title block down the side, old walls hatched in ink and new ones in solid red pencil, with the house name standing on the top wall in the same light line. It closes on the house as built, drawn in elevation, with the request form set in the black of the hill."
 mode: light
 style: technical
 fonts: 
-  - Encode Sans, variable wdth 75-125 and wght 300-700 (Google Fonts), the only family. The house name is wdth 88 / 300 at up to 260px, so its stem matches the ink line of the walls; body is wdth 100, room names and figures wdth 87.5 / 500 with tabular figures, the studio name and buttons wdth 118 / 600.
+  - Encode Sans, variable wdth 75-125 and wght 300-700 (Google Fonts), the only family. The house name is wdth 88 / 300 at up to 210px, so its stem matches the ink line of the walls; body is wdth 100, room names and figures wdth 87.5 / 500 with tabular figures, the studio name and buttons wdth 118 / 600.
 js: One script reads CASES, PROJECTS and CONTACT at its top. It draws each house's alteration plan as inline SVG (walls are rotated rects, windows cut the walls they sit on, doors, windows, stairs and fixtures are hairline symbols, and the scale bar comes from the same units). It draws a year bar chart and a cost-versus-quote strip plot at their measured width, with hover and keyboard values, hidden tables and live lines, builds the contact links, and turns the visit form into an in-page summary with prefilled WhatsApp and email links. Nothing is sent anywhere.
 libraries: []
 tags: [business, architecture, renovation, construction, family-business, before-after, floor-plan, inline-svg, bar-chart, strip-plot, interactive, contact-links, social-links, whatsapp, form, variable-font]
@@ -22,19 +22,21 @@ avoid_when:
 
 ## Why it works
 
-**The bold idea: the alteration plan is the page.** It is drawn as wide as the window and its side walls run off the paper, as a sheet does on a board that is too small for it. What stays is hatched in ink, what came out is dashed, what was built is solid red. "As we found it", "What we changed" and "As it is now" move the same drawing through the job.
+**The bold idea: the alteration plan is the page.** The whole plan fits one screen, as large as the window allows, with the title block beside it as on a real sheet. What stays is hatched in ink, what came out is dashed, what was built is solid red. "As we found it", "What we changed" and "As it is now" move the same drawing through the job.
 
 - **The name stands on the wall.** The house name is set in one light line about as thick as the drawn walls, its baseline on the top of the exterior wall. Name and plan read as one drawing.
 - **One paper, two pencils.** Canary detail paper, ink and red. Red means "built new" and nothing else in the drawing.
 - **A plan people in the trade would accept.** Wall thicknesses, cut windows, door swings, stair treads, kitchen runs, beds and sanitary fittings are all placed in decimetres and share the scale bar.
-- **On a phone the paper stays large.** The drawing is 940px wide and scrolls sideways, starting on the part that changed.
-- **Below it, the record.** A title block across the full width, one plain account of the job, then two charts computed from the projects list and the visit request.
+- **On a phone the plan is still whole.** It takes the full width and room names turn into a numbered key.
+- **Below it, the record.** One plain account of the job, then every finished project as a dot against its quote across the full width, and the years under it.
+- **It ends as a building.** The house just seen in plan stands in elevation on its hill, garden room red on its posts. The ground is solid ink, and the visit form is set in it.
 
 Contrast on paper: ink 12.2:1, secondary 6.6:1. Red is used for fills, lines and error borders, not for text.
 
 ## Do not touch
 
-- The plan runs off both sides. Do not put it back in a frame or beside the text.
+- The whole plan is visible under its title at every width. The script sets `--ar` (the plan's proportions) and `.drawing` takes the width at which that height fits the screen.
+- The elevation is drawn in decimetres from the same plan (`CASES[2]`): 4.2 m of garden room, 7 m of house, windows where the plan has them. Redraw it if that case changes.
 - Red belongs to new work (and to form errors). Chart marks stay ink.
 - The three states are CSS on `data-state`; the script only sets the attribute.
 - Kept walls are drawn over removed and new ones, so the joints stay clean.
@@ -44,7 +46,7 @@ Contrast on paper: ink 12.2:1, secondary 6.6:1. Red is used for fills, lines and
 
 ## Lineage
 
-Art direction pass, December 2026.
+Art direction pass, December 2026. Full-page pass, same month: the plan now fits the screen, the cost plot is full width, and the close is an elevation of the house with the form in the ground.
 
 ## Adapting
 
@@ -56,7 +58,7 @@ Art direction pass, December 2026.
 6. **Self-test.** Open the page with `#selftest` and the console prints `SELFTEST PASS` or the failures. It checks the figures heading and strip caption against `PROJECTS`, the promise wording, that doors, windows and the stair are drawn, that removing and adding CONTACT keys works and that loosely typed values (`+56 9 ...`, `@handle`, a full URL) still give clean links, that plan labels are at least 12px, and that the form goes empty submit, a date too far out, valid submit, then edit. `scripts/check-flows.mjs` runs it.
 7. **Stack translation.** In React or Svelte, keep `CASES`, `PROJECTS` and `CONTACT` as plain modules, hold the case, plan state and type as the only state, keep `data-state` plus CSS for the plan, and redraw the charts at a width measured with a ResizeObserver rather than scaling a viewBox, so ticks keep their size.
 
-Chart geometry in the script (margins, the shared 220/260px plot height, the 40px axis margin, 4-5px dot radius, 58% bar width capped at 44px) is literal on purpose: it is drawing and depends on the label size.
+Chart geometry in the script (margins, the 220/320px bar plot height, the 40px axis margin, 4.5 to 11px dot radius, 58% bar width capped at 44px) is literal on purpose: it is drawing and depends on the label size.
 
 | Token | Role |
 |---|---|
@@ -66,6 +68,6 @@ Chart geometry in the script (margins, the shared 220/260px plot height, the 40p
 | `--pencil` | Secondary text, axes, input borders |
 | `--new` | Walls built new, invalid fields |
 | `--band` | The promise band in the strip plot |
-| `--t-house` | House name, 64 to 260px |
+| `--t-house` | House name, 64 to 210px |
 | `--t-2`, `--t-1`, `--t-0`, `--t-s`, `--t-xs` | 34-72, 22, 18, 16, 14px |
 | `--w-wide`, `--w-body`, `--w-narrow` | font-stretch 118, 100, 87.5% |

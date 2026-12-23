@@ -29,7 +29,8 @@ avoid_when:
 - **Real surfaces.** The water and the terry cloth come from photographs. Rope and patches are drawn, with ribbed floats, satin stitch and overlocked edges, so they hold up next to them.
 - **No boxes.** What earns the badge is printed on the towel under it: stage name, four things the child can do, class, pool and time.
 - **Facts a parent can act on.** Each line is written as a teacher would tick it off ("Surface dives to touch the floor at 1.2 metres").
-- **On a phone the towel slides sideways**, two patches at a time, and the stage stays directly under the finger.
+- **On a phone the towel slides sideways**, two patches and the edge of the third, and the stage stays directly under the finger.
+- **The other features are three more lanes.** Below the towel the page looks down from the parents' gallery: four children kicking towards their teacher, one floating on their back, and a kickboard that is the booking button. Text sits in the deep water on the left, pictures in the bright water on the right.
 - **The trial flow lands on a badge.** The form asks what the child does in the water today, then answers with the starting stage, drawn as its badge.
 
 ## Do not touch
@@ -42,6 +43,7 @@ avoid_when:
 
 ## Lineage
 
+A second pass (December 2026) replaced three text columns under the towel with the three drawn lanes.
 Art direction pass, December 2026: the badge row and the outlined card became one towel across the page, over photographed water with a full-size lane rope.
 Round 2 (December 2026), built to fill the playful gap in research/style-gaps.md. One of the three designs that define `playful` for the collection.
 

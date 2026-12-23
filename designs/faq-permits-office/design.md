@@ -52,7 +52,7 @@ Art direction pass, December 2026: a small taped card beside a list became a wal
 2. **Stages** are `.stage` links with a matching `.group`; the counts are worked out from what is in the page.
 3. **Questions** are `.qa` blocks; `data-k` holds words people type that aren't in the text.
 4. **Card colour**: cities use yellow, green or pink too. Set `--card`, make `--card-2` a lighter version and keep `--ink` at 7:1.
-5. **Below 960px** the permit comes first at full width and scrolls away.
+5. **Below 960px** the permit comes first at full width and scrolls away. Its stages become one ruled row that slides sideways, and the counter's address moves under the questions, so the first question is on the first screen.
 
 | Token | Role |
 |---|---|

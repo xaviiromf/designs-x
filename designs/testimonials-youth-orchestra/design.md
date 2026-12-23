@@ -2,7 +2,7 @@
 title: Why they come back on Saturday mornings
 section: testimonials
 subject: Seven testimonials for Fernlea Youth Orchestra, a fictional orchestra of 72 players aged 11 to 19, from three players, two parents and two patrons, ending with seats for the spring concert.
-aesthetic: "Real instruments from a museum collection, cut out and seated round the title as the conductor sees them, on a clear morning blue; then seven quotes, each set as loud as its speaker, from 24 px to 115 px."
+aesthetic: "Real instruments from a museum collection, cut out and seated round the title as the conductor sees them, on a clear morning blue; then seven quotes, each set as loud as its speaker, from 30 px to 115 px."
 mode: light
 style: editorial
 fonts:
@@ -26,7 +26,7 @@ avoid_when:
 
 - **The pictures are real.** Seven instruments from The Met, two of them by famous Cremona workshops. No drawing could give that varnish.
 - **Blue is the opposite of varnish.** One flat morning blue makes the orange of the wood and the yellow of the brass do all the shouting. The type is ebony.
-- **Every voice has its own volume.** The boy with one triangle note gets the smallest text on the page in the most empty screen. The patron who never met "her" players gets the largest, and no picture at all.
+- **Every voice has its own volume.** The boy with the triangle gets the smallest text on the page in the most empty screen. The patron who never met "her" players gets the largest, and no picture at all.
 - **The object does something each time.** The cello lies across the whole screen the way it rides home; the lent violins come as a pair; the horn walks in from the left.
 - **The booking sits against the cello from very close**, so the end of the page is as physical as the start.
 
@@ -68,4 +68,5 @@ All from The Metropolitan Museum of Art, Open Access, CC0. Cut out of their stud
 
 ## Lineage
 
+- Whole-page pass, December 2026: the two quietest voices went up to reading size and the silences between voices got shorter.
 - Art direction pass, December 2026. The carousel of paper cards on a maroon ground, its timer and its scroll effects were replaced by the seating plan and an open page; GSAP and Lenis were removed.

@@ -29,9 +29,10 @@ avoid_when:
 - **The bumper caps carry the facts.** 11 seasons, 459 machines, 38 places, 34 classes, 31 on show. A hit lights the cap and the display on the apron says the whole line.
 - **The round inserts are the menu.** Five lamps in front of the flippers link to the five parts of the page.
 - **Lettering of the period.** "Marisol fixes pinball" is Shrikhand with a heavy outline and a hard drop, painted under the ball. The same face heads every section.
-- **One light surface.** The two cards are card stock; everything else is paint, rubber and wire. They hold the only paragraph, her name and the two actions.
+- **One light surface.** Whatever is said in a sentence or two sits on card stock: the two apron cards, what she is doing now, the chapters, the facts, the contact details. Everything else is paint, rubber and wire.
 - **Drawn once, moved cheaply.** The field is one SVG built per window size. While the ball rolls only three transforms and a class change; after 20 seconds without input the ball is parked and the loop is removed.
-- **Below the field** the page keeps its own objects: a story told by five drop targets, a chart where one lamp is one machine, a spinner that stops on a fact, the tool roll, the enquiry form and MARISOL in lamps.
+- **The page below is the same machine.** The dark apron carries on under the field and holds three bigger cards, each pinned by a bumper cap; it returns at the foot for the form. Headings are lettered like the title, outline and drop included. The spinner stands page-wide on the playfield's rays between two stripes, and six tools from the roll are drawn with the outline and shadow of the bumpers.
+- **Its objects do things:** a story told by five drop targets, a chart where one lamp is one machine, a spinner that stops on a fact, the tool roll, the enquiry form and MARISOL in solid white lamps.
 
 ## Do not touch
 
@@ -68,8 +69,8 @@ House rule: hard cuts on a clock. Nothing eases. GSAP is used for timing (`timel
 | Rocker switch | The pressed half swaps and the lamp fills | `change` | Instant | The same |
 | Dialog, drop targets | Five plates start at `yPercent` 100; each goes to 50, then 0, left to right; the copy cuts in (opacity 0 to 1 in one set) on the full bank. Closing runs right to left and then closes the dialog | Open buttons; Close, Escape, backdrop | 0.05 s per step (`--d-plate`), 0.55 s in all | Instant |
 | Success, the match | The two digits cut through three other values and stop on the reference's last two; the knocker block jumps 22px and lands; the reply cuts in | Valid submit | 0.16 s per value (`--d-match`), knocker up 0.1 s (`--d-knock`) | Final number and reply at once |
-| Wordmark, pointer | Canvas: lamps of the name within three cells of the pointer are set to lit in their column's chapter hue; every third 35 ms step they go one step out (solid, ring, outline, hollow) | `pointermove` (fine), `touchstart` and `touchmove` (drag) | 35 ms steps (`--d-sweep`), one step out per 105 ms | The name is lit and still |
-| Wordmark, attract | One diagonal of lamps is lit per step, left to right, and goes out behind itself | First view (top at 80% of the window), and the "Attract mode" button | 49 steps of 35 ms | The button switches all the lamps on or off |
+| Wordmark, pointer | Canvas: lamps of the name within three cells of the pointer are set to lit in their column's chapter hue; every third 35 ms step they go one step out, then back to white | `pointermove` (fine), `touchstart` and `touchmove` (drag) | 35 ms steps (`--d-sweep`), one step out per 105 ms | The name is lit and still |
+| Wordmark, attract | One diagonal of lamps takes its chapter's colour per step, left to right, and goes back to white behind itself | First view (top at 80% of the window), and the "Attract mode" button | 49 steps of 35 ms | The button switches all the lamps on or off |
 | The ball | Position from gravity, circles and segments in 60 fixed steps a second; one transform on the ball, one on each flipper | Load, pointer over the field, click, tap, Space or Enter | Sleeps 20s after the last input | A still: each press lights the next bumper and shows its figure |
 | The title | Each line is switched on after the lamp test, no travel | Load | 0.3s and 0.55s | Visible |
 
@@ -93,7 +94,7 @@ House rule: hard cuts on a clock. Nothing eases. GSAP is used for timing (`timel
 | Success, the match | Parity pip settling (`portfolio-disk-archivist`); handshake (`portfolio-security-researcher`) | A two-digit number that cuts through three values and stops on the reference's last digits, and a knocker that jumps once |
 | Wordmark, MARISOL in lamps | Dust wordmark blown by the pointer (`footer-cartridge-publisher`); lamps coming on in zones (`crud-cartridge-stall`) | A fixed lamp matrix: nothing is displaced. Lamps near the pointer light in their column's chapter hue and go out in three steps; one diagonal sweep is the attract mode |
 
-Art direction pass, December 2026: the boxed pixel table became the whole first screen, drawn at hand scale, with the copy on apron cards; Shrikhand and Barlow replaced the pixel monospace.
+Art direction pass, December 2026: the boxed pixel table became the whole first screen, drawn at hand scale, with the copy on apron cards; Shrikhand and Barlow replaced the pixel monospace. The parts below were then redrawn to match: card stock, outlined lettering, the page-wide spinner and six drawn tools.
 
 ## Adapting
 
@@ -102,5 +103,6 @@ Art direction pass, December 2026: the boxed pixel table became the whole first 
 3. **Bumpers.** `SPOTS` holds their places in percent for wide, tablet and phone.
 4. **Colours.** `--ground` is the paint, `#8C0C5D` in `fit()` its second ray, `--pit` the apron and every outline. Recheck white on the two magentas.
 5. **Cards.** One paragraph of about 25 words and a hint; a name, a place and two actions.
-6. **Data.** `CONTACT`, `FACTS`, `SPIN` and `DATA` in the script.
-7. **Remove the game.** Delete the motion branch's table block; the field stays as a still with lit bumpers.
+6. **Dates.** "Now" names a repair night (first Thursday of the month) and a road week; keep both ahead of today.
+7. **Data.** `CONTACT`, `FACTS`, `SPIN` and `DATA` in the script.
+8. **Remove the game.** Delete the motion branch's table block; the field stays as a still with lit bumpers.

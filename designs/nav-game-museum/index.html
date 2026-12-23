@@ -40,6 +40,7 @@ canvas{image-rendering:pixelated;display:block}
 .search input{width:200px;height:44px;padding:0 12px;font:500 17px var(--text);color:var(--plaque);background:var(--verdigris);border:2px solid var(--wall);border-radius:0}
 .search input:focus{outline:none;border-color:var(--brass)}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:0;border-radius:0;font:700 17px var(--text);color:var(--ink);background:var(--brass);cursor:pointer;text-decoration:none;white-space:nowrap}
+.find{display:none;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--plaque);cursor:pointer}.find svg{width:26px;height:26px}
 .btn:hover{background:var(--plaque)}.btn:active{background:var(--cap)}
 .btn-2{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 .btn-2:hover{background:var(--ink);color:var(--plaque)}
@@ -101,6 +102,9 @@ dialog :focus-visible{outline-color:var(--consoles)}
   .bar{flex-wrap:wrap;gap:0 12px;padding:8px 16px;align-content:center}
   .wm{font-size:28px;flex:1}.mid{display:none}
   .search{order:3;width:100%;margin-top:8px}.search input{width:100%}
+  .away:not(.finding) .bar{height:60px;margin-bottom:52px;flex-wrap:nowrap;gap:4px}.away:not(.finding) .wm{font-size:clamp(22px,6.6vw,28px)}
+  .away:not(.finding) .search{display:none}.away:not(.finding) .find{display:grid}
+  .away{scroll-padding-top:60px}
   .btn{padding:0 14px}
   .say{font-size:17px}
   .sec .in,.visit .in{grid-template-columns:1fr;padding-inline:16px}
@@ -121,6 +125,7 @@ dialog :focus-visible{outline-color:var(--consoles)}
     <label for="q">Find in the museum</label>
     <input id="q" type="search" placeholder="pinball, manual" autocomplete="off" aria-describedby="say">
   </form>
+  <button class="find" type="button" id="find" aria-label="Find in the museum" aria-controls="search" aria-expanded="false"><svg viewBox="0 0 13 13" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h4v1H3zM1 1h2v1H1zM7 1h2v1H7zM1 2h1v1H1zM8 2h1v1H8zM0 3h1v4H0zM9 3h1v4H9zM1 7h1v2H1zM2 8h1v1H2zM8 7h1v1H8zM7 8h1v1H7zM3 9h4v1H3zM8 8h2v2H8zM9 9h2v2H9zM10 10h2v2h-2zM11 11h2v2h-2z"/></svg></button>
   <button class="btn" type="button" id="buy" aria-haspopup="dialog">Buy tickets</button>
 </header>
 
@@ -438,7 +443,10 @@ $('#search').addEventListener('submit', e => { e.preventDefault(); plan.scrollIn
 
 /* Going to a room moves the focus to its title */
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented) return; const h = $(a.hash + ' h2'); setTimeout(() => h ? h.focus({ preventScroll: true }) : document.activeElement?.blur(), 0); });
-new IntersectionObserver(([e]) => root.classList.toggle('away', !e.isIntersecting), { rootMargin: '-80px 0px 0px' }).observe(plan);
+const finding = on => { root.classList.toggle('finding', on); $('#find').setAttribute('aria-expanded', on); };
+$('#find').addEventListener('click', () => { finding(true); $('#q').focus({ preventScroll: true }); });
+$('#q').addEventListener('blur', () => finding(false)); $('#q').addEventListener('focus', () => finding(true));
+new IntersectionObserver(([e]) => { root.classList.toggle('away', !e.isIntersecting); if (document.activeElement !== q) finding(false); }, { rootMargin: '-80px 0px 0px' }).observe(plan);
 const spy = new IntersectionObserver(es => es.forEach(e => { const m = ROOM[e.target.id]?.mini; if (m) e.isIntersecting ? m.setAttribute('aria-current', 'location') : m.removeAttribute('aria-current'); }), { rootMargin: '-45% 0px -50%' });
 /* Room strips are drawn when they come near */
 const strip = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const c = e.target; if (c.dataset.w === String(innerWidth)) return; c.dataset.w = innerWidth; const s = innerWidth < 760 ? 3 : 4; c.width = Math.ceil(innerWidth / s); c.height = 78; g = c.getContext('2d'); paintRoom(c.dataset.strip, { x: 0, y: 0, w: c.width, h: 78 }, true); }), { rootMargin: '400px' });

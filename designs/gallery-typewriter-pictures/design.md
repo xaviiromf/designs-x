@@ -52,7 +52,7 @@ avoid_when:
 
 | Animation | Role | Trigger | Timing | Reduced motion |
 |---|---|---|---|---|
-| A sheet is typed from the top, at the speed it is worked out | signature | First time it is on screen | About 1.8 s | Whole sheet at once |
+| A sheet is typed from the top, at the speed it is worked out | signature | When it is less than a screen away | About 1.8 s | Whole sheet at once |
 | Step closer or back | signature | Click or tap on a picture | 0.62 s ease-out, can be interrupted | Immediate |
 | Distance follows the slider, or two fingers on a picture | response | Drag, pinch (arrow keys: immediate) | Direct | Direct |
 | Typing swapped for the originals from the top line | response | Button (from the keyboard: immediate) | 0.7 s ease-out | Immediate |

@@ -24,11 +24,12 @@ avoid_when:
 
 **The one bold idea: the page is the road.** The question is "where on the Carretera Austral?", so the Carretera Austral takes a quarter of the window from the first pixel to the form, three screens long, spaced by true latitude from Coyhaique to Villa O'Higgins. You answer by putting a sign on it.
 
-- **Road furniture is the design language.** Asphalt, a white edge line, a dashed yellow axis, names painted in the lane, a warning-sign diamond. The line stops and the surface turns to gravel a little past Villa Cerro Castillo.
+- **Road furniture is the design language.** Asphalt, a white edge line, a dashed yellow axis, names painted in the lane, a warning-sign diamond. The line stops a little past Villa Cerro Castillo and the surface turns to gravel: two wheel tracks with loose stone heaped between them, all the way south, cut once by the fjord where the ferry leaves Puerto Yungay.
 - **The animal comes first.** A buck standing in falling snow fills the first screen; the title sits in the dark forest above his antlers. A pair, a sleeping young one and a doe on a slope follow at full column width.
 - **Your mark becomes the first line of the report.** "Between Coyhaique and Villa Cerro Castillo, 45.80° S", large, on yellow. If you skipped the road the form says that is fine.
 - **A report, not a stack of boxes.** Ten rows split by black lines, question on the left, answer on the right.
-- **One yellow, one job.** It marks the axis, the pin, the button and the report; nothing else is coloured.
+- **It ends on the paved road.** What happens to a report is four white dots along a painted line across the page, the same dots that mark the photographs.
+- **One yellow, one job.** It marks the axis, the pin, the button and the report; nothing else is coloured, apart from the blue of the crossing.
 
 ## Do not touch
 
@@ -65,13 +66,13 @@ The young huemul photograph is cropped at the left edge to remove part of a hand
 
 Round 3 (December 2026), one of the first designs in the patagonian style.
 
-Art direction pass, December 2026.
+Art direction pass, December 2026. The gravel, the crossing and the four steps on the road were drawn in a second look at the lower page.
 
 ## Adapting
 
 1. Set the range: change `45.4` and `3.2` where the positions are written, and `N` and `S` in the script.
 2. Place towns (`.town`) and earlier records (`.rec`) with `--y` as a percentage and `data-lat`.
-3. If the surface or character of your route changes, move the 27.5% stop in `.strip`, `::before` and `::after` together.
+3. If the surface or character of your route changes, move the 27.5% stop in `.strip`, `::before`, `::after` and `.ripio` together. `.ripio` is one repeating drawing; `.ferry` is placed by latitude.
 4. One photograph per record, each with date, place and credit under it; the first needs a dark, empty upper third.
 5. For a river, a railway or a coast path, repaint the strip; the pin, the sentence and the form stay.
 
@@ -79,6 +80,7 @@ Art direction pass, December 2026.
 |---|---|
 | `--asphalt`, `--gravel` | The two road surfaces |
 | `--snow`, `--ink` | Page; text and buttons |
+| `--fjord` | The ferry crossing |
 | `--line`, `--line-2` | Axis, pin, report ground; hover |
 | `--red` | Error mark |
 | `--road`, `--axis` | Width of the road; where the pin runs |

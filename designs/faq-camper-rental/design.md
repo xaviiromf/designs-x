@@ -32,7 +32,7 @@ avoid_when:
 - The sign stands on the right verge, on its posts, below the skyline. The title stays in the light part of the sky: dark letters need the cloud behind them.
 - Green is for signs only: the index and open answers.
 - Links between answers (`#q-...`) open the question they point to.
-- The kilometres are the real order of the route. Keep a place for every question that has one.
+- The kilometres are the real order of the route: within a stage, questions run from north to south. A question that belongs to no point ahead (spare wheels, border list, drop-off, return) carries no kilometre.
 
 ## Adapting
 

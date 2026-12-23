@@ -25,6 +25,7 @@ avoid_when:
 **The bold idea: scroll down the page and you walk from the stage to the street.** The whole page is one ground plan. The cast is on the stage cloth, the stage manager is in the prompt corner at the edge, the creative team is in Row A, the technician is behind the last row, and the page ends at the door the set must fit through.
 
 - **The centre line sets the type.** The dashed tape every stage crew lays first is the axis of the cast list: actors ranged right against it, parts ranged left. That is how a printed cast list works too.
+- **The dates hang on the same line.** The first five halls are set like the cast: day on the left of the axis, hall on the right.
 - **The spotlight is the interface.** Call a name and a hard yellow circle opens on that person, with their note inside it. One at a time, as in a curtain call.
 - **Two floors, two colours.** Green stage cloth and orange varnish tell you where you are without a heading.
 - **Playbill type without the costume.** A narrow slab in a light weight, next to a proper Caslon italic. No distressed letters, no ornaments, no red velvet.
@@ -55,4 +56,5 @@ The spotlight opens from the middle in 0.4 s. With reduced motion it appears at 
 
 ## Lineage
 
+- Whole-page pass, December 2026: "This week" became the first halls of February 2027, on the centre line; the rows of chairs are no longer cut.
 - Art direction pass, December 2026. The small grey diagram with initials became the page itself; GSAP, Flip and Lenis were removed; the tour moved to spring 2027.

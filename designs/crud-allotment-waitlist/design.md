@@ -28,7 +28,7 @@ avoid_when:
 - **It fills the screen because the land does.** The site runs edge to edge; the title is painted on the grass at 110px and the plots start directly below it. There is no card, key or legend: the bands carry their own labels.
 - **The drawing is specific.** Cabbages, leeks, squash, beetroot and lettuce are drawn from above with one light from the north-west, in rows, on ridged soil. A person who wants a shed gets a shed roof.
 - **Plan and list point at each other.** Hover or focus a row and its plot is outlined in yellow, with the facts beside the title; click a plot and its row takes focus.
-- **Under the plan, a tool.** 17 to 19px type, queue numbers in the display face, one rule per row, actions always visible. The form stays beside the list from 1200px, and its size choices are three plots in proportion.
+- **Under the plan, a tool.** 17 to 19px type, queue numbers in the display face, one rule per row, actions always visible. The form stays beside the list from 1200px, and follows it down to the last row, and its size choices are three plots in proportion.
 - **Honest rules.** Order is years on the list, then joining date. Likely offers come from last year's area. Removing asks in the row and can be undone.
 
 ## Do not touch
@@ -52,7 +52,7 @@ Art direction pass, December 2026: a small tinted diagram of outlined boxes beca
 
 1. **Other queues with a size**: beach huts, moorings, studio space, garages. Redraw `--cabbage` and its neighbours (small SVG tiles in `:root`) as whatever stands on the ground, and set the sizes in `SIZES`.
 2. **Colour.** `--grass` is the page's field; keep white on it at 7:1. `--sun` is only for the thing being pointed at.
-3. **Below 760px** a band folds into 50 m lines, still to scale; quarter and half plots keep only their number.
+3. **Below 760px** a band folds into 50 m lines, still to scale, and every board carries only its number; the names are in the list.
 
 | Token | Role |
 |---|---|

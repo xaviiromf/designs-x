@@ -26,8 +26,10 @@ avoid_when:
 
 - **The pictures are the originals.** They replace drawings made for this page. Nothing drawn in a browser could show how Herolt built a petal or how Edwards coiled a tendril.
 - **A dark column, then colour.** The title sits in a narrow plum column that scrolls away with the wall, so the first screen is one third silence.
+- **On a phone the sheet is whole.** The title crosses the top and the wall below it is never taller than a screen-wide sheet, so no flower is cut and the next one shows at the edge.
 - **One label.** The plant's name in large italic, the painter and the date belong to whichever sheet is in the middle.
 - **The index is to scale.** Every sheet keeps its real size against the others: the water lily print is more than twice as tall as the passionflower, which the wall hides.
+- **The colophon is set as large as the index title.** The nine names return in italic, each linked to its original.
 - **Looking closer is really closer.** The dialog shows the sheet at about its scan size and scrolls in every direction, with the facts and the print request beside it.
 - **Light.** No library, native scrolling, two image sizes, and only the first two plates load at once.
 
@@ -83,6 +85,6 @@ Smooth native scrolling when stepping with the buttons, none from the keyboard. 
 
 ## Lineage
 
-Art direction pass, December 2026.
+Art direction pass, December 2026. A second pass fixed the phone opening, enlarged the index so that two rows fill the width, and reset the colophon.
 
 

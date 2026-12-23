@@ -53,7 +53,7 @@ The other covers and `img/kraft.webp` were drawn or generated for this design.
 
 ## Accessibility
 
-Every cover is a button named by title and maker. Filtered-out covers are inert. The list under the table repeats all titles, makers, tables and prices as text and opens the same view. The dialog takes focus on its title, closes with Escape, and returns focus to the cover. With reduced motion nothing moves.
+Every cover is a button named by title and maker. Filtered-out covers are inert. The list under the table shows every cover again, whole and at its real size against the others, with title, maker, table and price as text, and opens the same view. The dialog takes focus on its title, closes with Escape, and returns focus to the cover. With reduced motion nothing moves.
 
 ## Lineage
 

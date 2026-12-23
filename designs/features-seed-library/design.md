@@ -7,7 +7,7 @@ mode: light
 style: handmade
 fonts:
   - Libre Franklin 400/600/700 (Google Fonts)
-  - Sofia Sans Extra Condensed 800 (Google Fonts), only in the date stamps and the number on the drawer label
+  - Sofia Sans Extra Condensed 800 (Google Fonts), in the date stamps, the drawer label, the seasons on the back of the card and the packets
 js: Opens and closes the variety catalogue dialog from the drawer label (native dialog, closes on button, Escape or backdrop click).
 libraries: []
 tags: [library, lending, loop, index-card, stamp, ruled, photograph, civic, gardening]
@@ -29,6 +29,8 @@ avoid_when:
 - **The stamps are the display type.** MAR 21 2026 in violet and SEP 30 2026 in red are the largest marks on the card. They sit only on the two rows where the library's desk acts; the six months between them are the gardener's, and those cells stay empty.
 - **Two layers of ink.** What the printer put on the card is blue (`--print`); what someone filled in is near-black. That split is what makes a table read as a card in use.
 - **Everything sits on the rulings.** Lines are 36 px apart and every size on the card shares that pitch.
+- **The back of the card keeps the history.** Under the front comes the same card turned over, on lighter stock with the same rulings: who grew the lot in each of four seasons, how it sprouted and what came back, one hailstorm included.
+- **It ends in the drawer.** Four packets, beans, peas, lettuce and tomatoes, stand at uneven heights behind the drawer's manila front, each with a large photograph and the one step that saves its seed.
 - **One way in.** The drawer label on the beans carries the size of the collection, 214, and opens the card file.
 - **Honest copy.** A failed crop is still worth reporting; the Returned row says so.
 
@@ -52,6 +54,12 @@ Change the `:root` tokens first, then the photograph, then the copy. Keep the ar
 | File | Subject | Photographer | Licence | Source |
 |---|---|---|---|---|
 | `img/beans.webp` | Yellow-eye beans (*Phaseolus vulgaris*), dried | benketaro | CC BY 2.0 | https://www.flickr.com/photos/misskei/2110907335 |
+| `img/packet-beans.webp` | Green beans | Mohammed Mahdi | CC BY 2.0 | https://www.flickr.com/photos/mobentec/5362356515 |
+| `img/packet-peas.webp` | Shelled peas | John S. Quarterman | CC BY 2.0 | https://www.flickr.com/photos/98706376@N00/7104601843 |
+| `img/packet-lettuce.webp` | Butterhead lettuce | Eric BC Lim | CC BY 2.0 | https://www.flickr.com/photos/ericlbc/3704845618 |
+| `img/packet-tomatoes.webp` | Tomatoes on the vine | www.bluewaikiki.com | CC BY 2.0 | https://www.flickr.com/photos/lfl/3606304866 |
+
+The packet pictures are cropped to 4:5 and enlarged up to 1.2 times.
 
 `--bean-dark` is the shade between the beans in this photograph.
 

@@ -29,7 +29,7 @@ avoid_when:
 - **The rooms are not equal.** The Arcade hall takes about two fifths of the building and the Handheld pit runs the full height with its name turned along it, as a pit would.
 - **Search works on the building.** Typing "manual" lights the rooms that have one.
 - **The colour follows you in.** Each room below the plan is a full band in its floor colour, headed by the same furniture in a row across the window.
-- **The bar changes job.** Over the plan it gives the hours; once the plan has gone it carries the six rooms, with the current one in its colour. On narrow screens the wordmark goes back to the plan.
+- **The bar changes job.** Over the plan it gives the hours; once the plan has gone it carries the six rooms, with the current one in its colour. On narrow screens the wordmark goes back to the plan, and the search row folds into a magnifier, so the bar takes 60px instead of 112px.
 
 ## Do not touch
 
