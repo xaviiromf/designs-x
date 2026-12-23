@@ -1,14 +1,15 @@
 ---
-title: Rail from the crowns to the floor
+title: Forty metres of forest, from the top
 section: nav
 subject: The navigation of Ulmo Alto (fictional), a private temperate-rainforest park on the road to Lago Chapo in Los Lagos, Chile, with trails, visit planning, day-pass booking and a guide to where each species lives in the forest.
-aesthetic: A dark moss rail down the left of the page holding a vertical section of the forest, with every species filed at the height you look for it and a copihue-crimson eye marker that walks down it as you read; real photographs of the park's species beside it; forest-shade green-black ground, ulmo-petal text and one book serif, all colours sampled from the photographs.
+aesthetic: A forest read downwards. A narrow dark rail holds one enormous condensed numeral, the height you are looking at in metres, that counts down from 40 as the page scrolls past an ulmo crown against blue sky, a coigüe trunk seen from its foot, and the floor. Large uncluttered photographs; a book serif for reading.
 mode: dark
 style: valdivian
 fonts:
-  - Gelasio (Google Fonts, variable wght 400-700 with italics), the only family. 700 for the wordmark, headings and band names, 600 for buttons and band links, 400 for everything else; italic only for scientific names; lining tabular figures in every height, distance and price; the storey ranges set large at weight 400.
-js: Plain script, with or without the libraries, moves the eye marker down the storey ruler to match how far you have read through the four storey sections (crowns, climbers, understorey, floor), writes the height it stands for ("33 m", "1.5 m", "20 cm"), marks the current band and primary link with aria-current, and runs the day-pass form (validation, live total in Chilean pesos, in-place confirmation with a way back). With GSAP and Lenis it adds the load sequence, a quarter-second ease on the marker, smooth anchors that move focus, and on narrow screens the menu sheet (one reversible timeline, Escape and outside focus close it, Lenis stops while it is open).
-libraries: ["GSAP 3.15.0 (ScrollTrigger, SplitText)", "Lenis 1.3.26"]
+  - Six Caps (Google Fonts, 400), extremely tall and narrow, for heights and distances only
+  - Gelasio (Google Fonts, 400, 600 and italic) for everything else
+js: The height counter and the current link follow the scroll; on narrow screens the rail becomes a bar at the bottom with a menu that opens above it (closes with Escape, a tap outside or a choice). The day-pass form checks itself, totals the price and confirms in place. Plain script, no libraries.
+libraries: []
 tags: [rainforest, park, sidebar-nav, section-spy, scroll-marker, species-guide, booking, chile, photography, menu, form]
 use_when:
   - A park, reserve, botanic garden, reef, cave or mine where what you see depends on height or depth, and the site's content can be ordered along that axis.
@@ -22,47 +23,32 @@ avoid_when:
 
 ## Why it works
 
-**The one bold idea: the nav is a vertical section through the forest, and it shows how high you are looking.** The left rail carries the park's name, its two plain links (Trails, Plan your visit), a "Book a day pass" button and, in the middle, a storey ruler: four equal bands from the crowns (15 to 40 m) through the climbers (3 to 15 m) and the understorey (0.5 to 3 m) to the floor (0 to 50 cm), with height ticks in the gutter. Each species link sits in the band where you look for it, with a round crop of its own photograph: the Magellanic woodpecker and the ulmo in the crowns, the copihue on the trunks, the green-backed firecrown in the understorey, the chucao and Darwin's frog on the floor. As you read the guide from the crowns down, a copihue-crimson eye marker walks down the ruler and its tag counts the height ("33 m", "4 m", "1.5 m", "20 cm"). The navigation answers the question a visitor in a rainforest really has, which is not "which page?" but "where do I look?".
+**The one bold idea: the page is one tall tree, and the navigation is how high up it you are.** The rail's numeral starts at 40 m in the ulmo's crown and falls as you scroll: 26 at the woodpecker, 8 at the copihue, 2 at the firecrown, 20 cm at the chucao, 0 on the ground. The links under it are heights first, names second.
 
-- **The guide is ordered by the ruler.** The page's four storey sections run top to bottom in the same order as the bands, each opening with its height range set large ("15 to 40 m") beside its heading, so the rail and the page agree at a glance.
-- **Equal bands, labelled ranges.** A true linear scale would squash the floor, where half the species live, into a few pixels. The bands are equal and each says its range; inside a band the readout is linear. This is said here so nobody "fixes" it into a misleading scale.
-- **Photographs carry the colour.** Ground and rail are the forest shade behind the copihue and the Darwin's frog, text is the ulmo's petals, actions are the copihue's bell, the ruler's labels are the firecrown's olive back. The photographs themselves are the only bright things on the page.
-- **Real places, plain copy.** Trails with length, time and climb; opening hours, prices in pesos, how to get there and what to bring ("a waterproof jacket in every month"). Species notes keep to what is safe to say: the copihue is Chile's national flower and protected, Darwin's frog males carry their young in the vocal sac, the chucao is louder than it is big.
-- **Phones keep the idea.** The rail becomes the menu sheet, and the bar keeps a one-line readout of where you are ("Climbers, about 6 m"; "Climbers, 6 m" below 420 px). The bar is a fixed 60 px tall with the wordmark and readout on one line (`nowrap`, ellipsis as a last resort), so it never grows under the reader; checked at 360, 390, 430 and 768 px across the whole scroll.
-
-Defaults checked. Default 2 (near-black with one acid or vermilion accent): the ground is a sampled moss shade (#1E251F, visibly green), the rail a lighter moss, and the accent is the copihue's crimson-pink, used for the marker, the current link and the one button colour. Default 11 (glows on dark, which this style slides into): nothing glows; the light is in the photographs only, and the current band is a flat lifted moss. Default 3: hairlines appear only where they mark something real (band edges on the ruler, rows of the trail list, storey boundaries). Default 5: no eyebrows or mono labels; heights use the text face's tabular figures.
+- **A numeral shaped like a tree.** Six Caps is about five times taller than it is wide. At two thirds of the window's height it still fits a quarter of its width.
+- **A real trunk.** One photograph looks straight up a coigüe from its foot; the woodpecker and the copihue lie over it at the top and at the bottom.
+- **Light falls off.** Blue sky first, broken light in the crowns, then shade, then the wet dark of the frog's rock. The order of the photographs does it; there is no effect.
+- **Animals large.** The firecrown takes the full width of the page and the chucao and the frog share the floor.
+- **Trails use the same numerals**, now as kilometres, so the two scales of the park read alike.
 
 ## Do not touch
 
-- **Bands and sections in the same order,** one band per storey section, linked by `data-storey` and `data-band`. `RANGE` in the script holds each band's top and bottom height; change a band's range label and change `RANGE` with it.
-- **The marker reads the page, it does not drive it.** It follows a reading line at 40% of the viewport through the storey sections, eased by 0.25 s with GSAP and direct without it. Never let it scroll the page or snap.
-- **The readout writes only when the rounded height changes** (whole metres above 3 m, half metres to 0.5 m, then 10 cm steps), so screen readers and layout are not touched every frame. The ruler graphic and the tag are `aria-hidden`; the band links carry `aria-current="location"`.
-- **The rail is navigation without JavaScript.** With no script or a blocked CDN it shows in the page flow on phones and fixed on wide screens, with every link working; only the marker is hidden.
-- **Credits stay under every photograph** (photographer, licence linked to its deed, iNaturalist photo page). The rail's round crops reuse the same credited files.
-- **Accessibility.** Skip link to the guide; two labelled `nav` landmarks; menu button with `aria-expanded` and `aria-controls`, focus moved into the sheet and returned on close; anchors move focus to their target; form errors next to their fields, announced total, confirmation that takes focus and offers "Change the booking".
+- Heights are where to look, not measurements of these photographs. Keep the ranges in the links.
+- `data-h` on a stretch gives its top and bottom height; the trunk picture is split where `#climbers` begins. Change the page order and the counter follows by itself.
+- The counter is `aria-hidden`; the links carry `aria-current` for the same information.
+- The title sits in the empty sky at the left of the ulmo. Keep it clear of the flowers.
+- On phones the bar stays at the bottom, in reach of the thumb, and the menu opens above it.
+- The numeral's size is `100vh - 330px`, which leaves room for the links and the button at any height.
 
 ## Motion
 
-nav-yacht-builder also moves a marker along its nav as you read (a section spy stepping between items); here the marker moves continuously on a physical scale and writes the height it stands for, which is the difference to keep.
+| Moment | What moves | How |
+|---|---|---|
+| Scrolling | The height numeral | Text changes once per metre, then per 10 cm; no tween |
+| Links in the rail | The page | Native smooth scrolling |
+| Hover | Buttons | Ground colour, 0.18 s |
 
-Ease family: `power3.out` for responses and the marker, `expo.out` for the load and the menu sheet. Everything sits in `gsap.matchMedia`; reduced motion keeps final states, native scroll, no Lenis, and the marker moving with the page without easing (it is a position indicator, like a scrollbar).
-
-| Animation | Role | Technique | Trigger | Timing | Reduced motion |
-|---|---|---|---|---|---|
-| Rail items arrive | entrance | LD8 quiet chrome, opacity and 6 px | Load | 0.5s, spread over 0.2s | Visible |
-| Ruler bands appear from the crowns down | entrance | Opacity, in band order | Load, +0.25s | 0.4s each, 0.09s apart | Visible |
-| Eye marker appears | entrance | Opacity | Load, +0.7s | 0.3s | Visible |
-| Woodpecker photograph opens upward | entrance | LD7 clip-path from the bottom (looking up) | Load, +0.1s | 0.9s expo.out | Visible |
-| Section heading lines rise | entrance | TX1 (SplitText lines, masked) | Fonts ready | 0.9s, lines 0.08s apart | Visible |
-| Eye marker walks down the ruler, height readout counts down | signature | Scroll-linked position (reading line through four sections mapped onto four bands), `gsap.quickTo` on `y` | Scroll | Follows the page with a 0.25s power3.out ease; text changes only on whole steps | Follows without easing |
-| Current band and link | response | Flat background and colour | Marker enters a band; Trails and Plan sections at the reading line | Instant class change, 0.2s colour | The same |
-| Link underline | response | HV2-style underline grows from the left | Hover, focus | 0.2s | Instant |
-| Species crop in the rail | response | Scale 1.12 and a crimson ring | Hover, focus | 0.18s | Instant |
-| Buttons press | response | MI1, scale 0.97 | `:active` | 0.12s | The same |
-| Menu sheet opens (phones) | response | NV1: clip-path from the top with the rail's three groups dropping 10 px | Menu button; Enter or Space opens at once | 0.26s, groups 0.22s with a 0.06s spread | Instant |
-| Menu sheet closes | exit | The same timeline reversed at 1.5x, stops catching pointers at once | Close, Menu, Escape (instant), focus leaving the sheet, any link in it | About 0.17s | Instant |
-| Anchor travel | response | Lenis `scrollTo`, focus moves to the target | Any in-page link | 0.8s Lenis (nav links are used often); instant from the keyboard | Native jump |
-| Booking confirmation | response | Opacity | Valid submit | 0.2s | Instant |
+Nothing is hidden and revealed. With reduced motion, links jump and the numeral still follows.
 
 ## Photographs
 
@@ -85,24 +71,29 @@ Palette sampling (PIL; k-means on named regions, or the median of pixels in a hu
 - `--copihue` #A82D4E: the copihue's bell (`copihue-flower`, median of saturated reds, #A82D4E); `--bloom` #EA97AD is the same hue lifted for the marker and links: 7.1:1 on the ground, 5.0:1 on the current band (`--rail-2`).
 - `--olive` #A3AE84: the firecrown's back (`green-backed-firecrown`, hue 40-70 median #6F7833), lifted for 6.7:1 on the ground and 4.7:1 on the current band.
 
+In the art direction pass all six were exported again from the originals, larger, and one was added: `img/coigue-trunk-up.webp`, coigüe (*Nothofagus dombeyi*), Araucanía, 10 November 2008, William Stephens, CC BY 4.0, https://www.inaturalist.org/photos/64819092. Nothing was recoloured.
+
+Colours now in use: `--shade` from the shade behind the copihue, `--petal` from the ulmo flower, `--moss` from new leaves against the light, `--copihue` from the bell, `--sky` from the sky above the ulmo. These replace the values listed above.
+
 ## Lineage
 
 Round 3 (December 2026), one of the first designs in the valdivian style. The rail first put the height tag on the marker line inside the bands, where it covered species names; the ruler got a 56 px gutter for the ticks and the tag. A first build created the menu timeline at load, which rendered its closed clip-path on the desktop rail; it is now built only on the first open on a narrow screen. After review: the phone bar grew from 60 to 83 px when the readout lengthened (now fixed height, one line); `--bloom` and `--olive` were lifted a step so the current band's link and range pass 4.5:1; field borders went from `--line` (1.6:1) to `--olive`; the storey ranges are no longer `aria-hidden`, so screen readers hear "15 to 40 m"; anchor travel went from 1.2 to 0.8 s.
 
+Art direction pass, December 2026.
+
 ## Adapting
 
-Start with the `:root` tokens, then the bands. A port replaces the photographs with the target project's own licensed images and re-samples the palette from them. For a reef or a cave, the bands become depths and `RANGE` holds them; keep three to five bands, equal on screen, each with its range written. Each band needs one storey section in the page with the same `data-storey` index, in the same order. Species links point at the article ids; keep the round crops as the same files the articles credit. Primary links (two to four) sit above the ruler, the one booking action below it.
+1. Decide the axis: height in a forest, depth in a reef or a mine, floors in a tower.
+2. Order the page along it and give each stretch `data-h="top,bottom"`.
+3. Find one tall photograph of the thing itself for the middle of the page and lay two others over it.
+4. Keep the links as ranges, and one button.
 
 | Token | Role |
 |---|---|
-| `--ground` / `--rail` / `--rail-2` | Page ground; rail and menu sheet; current band and field wells |
-| `--line` | Rules, ruler axis |
-| `--text` / `--text-soft` | Text; secondary text, a tint of the ground |
-| `--olive` | Ruler ticks, ranges, labels in the guide, field borders |
-| `--copihue` / `--copihue-deep` / `--on-copihue` | Buttons; hover; text on them |
-| `--bloom` | Eye marker, current link, focus ring, selection, form errors |
-| `--font` | Gelasio and fallbacks |
-| `--t-xs` … `--t-xl`, `--t-range` | Type scale, 13 px to a fluid 36-56 px heading; storey ranges 48-88 px |
-| `--s-1` … `--s-9` | Spacing, 4 to 112 px |
-| `--rail-w` / `--band-h` | Rail width, 324 px; band height, 60-100 px by window height |
-| `--gutter` / `--radius` | Page gutter; 3 px corners |
+| `--shade`, `--petal` | Ground; text |
+| `--moss` | Current height, focus |
+| `--copihue`, `--copihue-2` | Button; hover |
+| `--sky` | Behind the first photograph |
+| `--tall`, `--font` | Six Caps, Gelasio |
+| `--rail`, `--pad` | Width of the rail; inner margin |
+| `--t-h2`, `--t-h3`, `--t-l`, `--t-b`, `--t-s` | Type scale |
