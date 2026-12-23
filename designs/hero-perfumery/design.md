@@ -32,7 +32,7 @@ avoid_when:
 
 ## Do not touch
 
-- **`--part`.** All stripes share it. Never give one stripe a minimum height: the thinnest is 20 px and still holds its name.
+- **`--part`.** All stripes share it. Never give one stripe a minimum height: the thinnest is 20 px (16 px on a phone) and still holds its name.
 - **The parts add up to 1,000.** If you change one, change another.
 - **Text colour per stripe** (`d` or `l`) was chosen for contrast with its ground.
 - **The candle has nothing over it.** No title, no button.
@@ -54,9 +54,9 @@ None of its own. The photograph is `position: sticky`; links scroll smoothly unl
 1. **Stripes** take `--p` (parts), `--n` (letters in the name) and `--c` (colour). Give class `tall` to 60 to 100 parts and `huge` above that.
 2. **What is left** at each hour is a height in per cent of the full formula. Ours is an estimate and says so. Use your own.
 3. **The photograph** must be dark at the edges and hold for a long page.
-4. **Below 900 px** it becomes the first 58% of the screen and scrolls away.
+4. **Below 900 px** it becomes the first 58% of the screen and scrolls away. `--part` drops from 2.5 to 2 px on a phone, so the whole thousand takes a little over two screens.
 5. **The order** sends nothing. Post it in the `submit` handler. Remove the discount code if you have none.
 
 ## Lineage
 
-- Art direction pass, December 2026. Drawn stalks, a lens and a scroll-driven chart were replaced by the candle and the stripes; GSAP and Lenis were removed.
+- Art direction pass, December 2026. Drawn stalks, a lens and a scroll-driven chart were replaced by the candle and the stripes; GSAP and Lenis were removed. A smaller scale for phones was added the same month.

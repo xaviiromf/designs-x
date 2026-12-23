@@ -79,7 +79,7 @@ Colours now in use: `--shade` from the shade behind the copihue, `--petal` from 
 
 Round 3 (December 2026), one of the first designs in the valdivian style. The rail first put the height tag on the marker line inside the bands, where it covered species names; the ruler got a 56 px gutter for the ticks and the tag. A first build created the menu timeline at load, which rendered its closed clip-path on the desktop rail; it is now built only on the first open on a narrow screen. After review: the phone bar grew from 60 to 83 px when the readout lengthened (now fixed height, one line); `--bloom` and `--olive` were lifted a step so the current band's link and range pass 4.5:1; field borders went from `--line` (1.6:1) to `--olive`; the storey ranges are no longer `aria-hidden`, so screen readers hear "15 to 40 m"; anchor travel went from 1.2 to 0.8 s.
 
-Art direction pass, December 2026.
+Art direction pass, December 2026. A right margin was added to the first text on phones the same month.
 
 ## Adapting
 

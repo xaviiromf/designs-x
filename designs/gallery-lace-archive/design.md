@@ -28,7 +28,8 @@ avoid_when:
 - **Real size is a claim, so it can be checked.** A CSS centimetre is only roughly a centimetre. "Check real size with a bank card" lets anyone match an outline to a card they have in their pocket, and "Real size" follows. A card is wider than a phone, so on phones it stands on end and only its short side is matched. Before the check the page assumes 37.8 px per cm on computers, 60 on phones and 52 on tablets.
 - **The colour is a fact.** Lace on cream or on black is the reflex. The raspberry is the cloth photographed behind the Italian net (`lady-whole.webp`); it makes old linen look bright and is the one colour nobody expects here.
 - **The letter has a reason.** Early printed pattern books for lace and embroidery were set in blackletter. Grenze Gotisch keeps that texture, which is close to the lace's own, and stays readable as a full sentence. Its sibling Grenze does the reading.
-- **All five at one scale.** The second view lays the whole pieces out with one shared unit (`--cm` times `--u`), so a bed border and a cravat end keep their true proportion on every screen, phones included.
+- **All five at one scale.** The second view lays the whole pieces out with one shared unit (`--cm` times `--u`), so a bed border and a cravat end keep their true proportion on every screen, phones included. The space beside the pieces holds two things you can judge by eye at that same scale, a bank card and a 40 cm rule (phones keep the rule only).
+- **The booking has lace in it.** Another square of the same cover, a crowned figure with bead eyes, fills the left half beside the form.
 
 Rejected as the reflex version: white lace on black or cream, a thin high-contrast serif title, a tidy grid of swatches and a round magnifier following the pointer.
 

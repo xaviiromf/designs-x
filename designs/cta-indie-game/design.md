@@ -7,7 +7,7 @@ mode: dark
 style: retro
 fonts:
   - "Hanken Grotesk (Google Fonts, 400 to 800): everything that is read. The title is not a font: nine letters drawn in the script on the picture's own pixels."
-js: "Paints the bay once as two low-resolution pictures (dark and lit), shows one or the other per pixel from a light field, sails the boat to the pointer, draws the puzzle board, and runs the demo dialog and the in-place email form (nothing is sent). No libraries."
+js: "Paints the bay once as two low-resolution pictures (dark and lit), shows one or the other per pixel from a light field, sails the boat to the pointer, draws one puzzle once across the part below, and runs the demo dialog and the in-place email form (nothing is sent). No libraries."
 libraries: []
 tags:
   - "game"
@@ -36,15 +36,15 @@ avoid_when:
 - **The title is drawn as a logo.** NOCTILUCA stands ankle deep in the bay: cream faces, a dark side, the feet broken by ripples, a dim reflection. The O is a full moon and the I a striped lighthouse whose beam crosses the sky.
 - **The water is the mechanic.** The bay exists twice, dark and lit. Moving lights the plankton and shows the second picture: ripples, fish, and a whale asleep across the whole width. What has been lit stays half visible, so the visitor finds the whale piece by piece.
 - **The boat is the cursor.** It rows to wherever the pointer or finger is, with its own lamp. On load it crosses the bay once, which explains the idea before the sentence does.
-- **Then one real board.** Below the quay is a puzzle seen from above, in the same pixels: the lit trail, the currents, the jetty to reach. The facts are three short paragraphs.
-- **The last band is the water fully lit.** The launch-day email sits on the plankton colour, one line long.
+- **Then the same water from above.** Past the quay wall one puzzle fills the window's width in the same pixels: rocks with a wet face, the boat's lit trail with an eel, a ray and a shoal in it, currents, the lamp on the jetty. The facts lie on open water with no waves behind them.
+- **The last band is the water fully lit.** At the foot of the puzzle the light spreads, dot by dot, into the plankton colour that carries the launch-day email.
 - **Cheap.** The canvas is about 80,000 pixels, drawn at 30 frames a second only while the boat moves or the light fades; it stops 2.5 seconds later and off screen.
 
 ## Do not touch
 
 - **Whole pixels.** The canvas is shown at 3 to 5 times its size with `image-rendering: pixelated`; `stampShape` removes soft edges from every curve.
 - **Lamp yellow is for light and for the wishlist button.** Glow is for moving water, focus and the launch band.
-- **The bay ends at the quay.** `quay.offsetTop` sets the water's lower edge, so text never sits on the water.
+- **The bay ends at the quay.** `quay.offsetTop` sets the water's lower edge, so the opening's text never sits on the water. In the puzzle, `inWords` keeps the waves away from the paragraphs.
 - **The real heading is text.** The `h2` stays in the document for assistive technology and shows as type when the script does not run.
 - **`touch-action: pan-y`** on the bay, so a finger can still scroll the page.
 
@@ -62,18 +62,18 @@ avoid_when:
 1. **The title.** `GL` holds the letters as shapes on a unit cap height, with their widths. Add the ones you need and choose which letter becomes an object.
 2. **The hidden picture.** Replace `body` (the whale) with whatever your game hides; keep it wider than half the bay and one flat dark tone.
 3. **The scene.** `C` is the palette; hills, trawlers, quay and bollards are a few rectangles each in `build`.
-4. **The board.** `MAP` is ten rows of fifteen tiles; the key is above it.
+4. **The puzzle.** In `drawBoard`, `way` is the boat's route, `next` the currents ahead and `rocks` a list of ellipses that merge; all are fractions of the picture, so it fits a phone.
 5. **Copy.** One sentence of about 28 words under the title, two buttons, one fact paragraph.
 6. **The form.** `check` holds the rules; nothing is sent.
 
 | Token | Role |
 |---|---|
 | `--night`, `--quay`, `--quay-2` | Sky and page top; ground for text; secondary buttons |
-| `--foam`, `--kelp` | Text and secondary text on the quay |
+| `--foam` | Text on the quay and the water |
 | `--glow`, `--ink` | Plankton light, focus and the launch band; text on it |
 | `--lamp`, `--lamp-hi` | Wishlist button and its hover |
 | `--fault` | Errors on the launch band |
 | `--t-*`, `--gut`, `--max-w`, `--tap`, `--notch` | Type scale, side gutter, content width, control height, stepped corner |
 ## Lineage
 
-Art direction pass, December 2026: the dotted lattice with a headline and a tray became a drawn title screen with a boat, a logo and a whale; GSAP, SplitText and Lenis removed; Handjet and Host Grotesk replaced by a drawn title and Hanken Grotesk.
+Art direction pass, December 2026: the dotted lattice with a headline and a tray became a drawn title screen with a boat, a logo and a whale; GSAP, SplitText and Lenis removed; Handjet and Host Grotesk replaced by a drawn title and Hanken Grotesk. The flat tile board became a full-width picture of the bay.

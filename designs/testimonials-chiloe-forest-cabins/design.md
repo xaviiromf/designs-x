@@ -63,13 +63,13 @@ Palette sampling (PIL; k-means on regions, the median of the brightest pixels, o
 - `--quila` #5A633F: the green quila stems (`chucao-in-quila`, hue 60-100 median); 5.0:1 on the ground. `--quila-deep` #3F4A2B is the same stems in shade.
 - `--chucao` #79543D: the chucao's rufous breast (`chucao-in-quila`, hue 15-35 median); 5.2:1 on the ground.
 
-In the art direction pass all six were exported again from the originals, larger and with looser crops: the arrayán stairs are now uncropped at 4:3 (the window crops them), the footprint keeps most of the hand for scale, and the parakeets keep the dark trees and the fence. Nothing was recoloured.
+In the art direction pass all six were exported again from the originals, larger and with looser crops: the arrayán stairs are now uncropped at 4:3 (the window crops them), the footprint is cropped to the print with the edge of one finger for scale and ringed by hand in SVG, and the parakeets keep the dark trees and the fence. Nothing was recoloured.
 
 Colours now in use: `--sky` from the overcast light between the leaves, `--ink` from the shade behind the parakeets, `--bark` and `--bark-lit` from the arrayán trunk, deepened and lifted for contrast. These replace the values listed above.
 
 ## Lineage
 
-Round 3 (December 2026), one of the first designs in the valdivian style. The first version opened with prose and a "one of five" line; the index table replaced it so the idea is visible in the first screen. A chucao guest who "came for the rain" was changed to "a week away from Santiago", because in Chiloé that wish would always come true and spoil the count. After review: "Ask something else" and links in the enquiry band moved to `--quila-deep` (3.9:1 to 5.7:1 on `--ground-2`); the one wish that came true is now said in words; the parakeet photograph was cropped from a soft portrait with a fence to a tighter 4:3 of the flock (the other parakeet photographs in the pool are from the mainland, so this Chiloé one was kept); selection uses the design's colours.
+The footprint was cropped tighter and ringed in the last December 2026 pass. Round 3 (December 2026), one of the first designs in the valdivian style. The first version opened with prose and a "one of five" line; the index table replaced it so the idea is visible in the first screen. A chucao guest who "came for the rain" was changed to "a week away from Santiago", because in Chiloé that wish would always come true and spoil the count. After review: "Ask something else" and links in the enquiry band moved to `--quila-deep` (3.9:1 to 5.7:1 on `--ground-2`); the one wish that came true is now said in words; the parakeet photograph was cropped from a soft portrait with a fence to a tighter 4:3 of the flock (the other parakeet photographs in the pool are from the mainland, so this Chiloé one was kept); selection uses the design's colours.
 
 Art direction pass, December 2026.
 

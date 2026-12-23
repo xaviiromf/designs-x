@@ -24,7 +24,7 @@ avoid_when:
 
 **The one bold idea: you see the bed you are paying for, planted.** The three packs are three planting plans at one scale, 11% of the window to the metre, and every circle is the plant itself: a photograph of its flower or spines, as wide as the spacing it needs. A sapphire tower is 1.2 metres across, an azulillo 24 centimetres. The price difference needs no feature table; it is the size of the ground.
 
-- **Asymmetry from the subject.** The courtyard bed hangs from the top right corner, the front strip runs in from the left edge, the dry slope takes a screen of its own. White paper between them is ungardened ground.
+- **Asymmetry from the subject.** The courtyard bed hangs from the top right corner, the front strip runs in from the left edge, the dry slope takes a screen of its own and ends on the right edge too, so its metre lines continue the courtyard's. White paper between them is ungardened ground.
 - **The price is the largest type** and it is light, not black: up to 92 px in a regular weight, close under its bed.
 - **The list is the legend.** Each pack lists its plants with the same small photographs. Press one and it stays lit in all three plans while the rest go to earth.
 - **The six plants in full** follow edge to edge, with spacing and credit under each.
@@ -64,7 +64,7 @@ Since the art direction pass each photograph has a second, square cut used for t
 
 Round 3 (December 2026), one of the first designs in the matorral style. The plans are generated once (a seeded spacing placement) and stored as static SVG; no script draws them.
 
-Art direction pass, December 2026.
+Art direction pass, December 2026. The dry slope and its text were moved onto the courtyard's metre lines the same month.
 
 ## Adapting
 
