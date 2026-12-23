@@ -39,7 +39,7 @@ avoid_when:
 
 - The drawing is one SVG, 1440 by 1960, and the section has the same ratio. The text is placed with percentages of it: each `.f1` to `.f4` top is its jack's y plus 190, divided by 1960.
 - To move a jack, move its circle group and its cable path, then recompute that top.
-- Below 1080 px the panel becomes a cropped picture and each later feature gets its own small jack and cable; from 600 px that strip runs the full width and the text hangs under the cable.
+- Between 600 and 999 px the headline runs across the top and the whole panel stands under it, stretched: the parts marked `data-m` in the drawing slide down with CSS transforms (in drawing units, 1440 to the screen's width), so every cable gets more room for its text. Below 600 px the panel becomes a cropped picture and each later feature gets its own small jack and cable.
 
 | Token | Role |
 |---|---|
@@ -54,6 +54,6 @@ Pointing at a feature fades the other cables. Nothing else moves. Off under redu
 
 ## Lineage
 
-Second look, December 2026: price panel added, the 0 on the dial brought back inside the edge, tablet layout enlarged.
+Second look, December 2026: price panel added, the 0 on the dial brought back inside the edge, the whole panel redrawn taller for tablets.
 
 Art direction pass, December 2026: the small green panel in a dark void became a close view at the size of the hand.

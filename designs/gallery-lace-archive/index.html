@@ -48,9 +48,7 @@ button{cursor:pointer}
 .look{min-height:min(100svh,66rem);display:grid;grid-template-rows:minmax(18rem,1fr) auto}
 .stage{position:relative;overflow:hidden;background:var(--silk-deep)}
 .stage canvas,.stage .still{position:absolute;inset:0;width:100%;height:100%;display:block}
-.stage .still{object-fit:cover;object-position:20% 30%}
-.js .stage .still{visibility:hidden}
-.js .stage.still-only .still{visibility:visible}
+.stage .still{object-fit:cover;background:#5b6064;object-position:20% 30%}
 .stage canvas{opacity:0;cursor:grab;touch-action:pan-y;transition:opacity .35s linear}
 .stage.ready canvas{opacity:1}
 .stage canvas.drag{cursor:grabbing}
@@ -192,7 +190,7 @@ footer{padding:var(--s5) var(--edge) var(--s6);font-size:var(--t-1);color:var(--
 <main>
 <section class="look" id="look" aria-labelledby="size">
   <div class="stage" id="stage">
-    <img class="still" src="img/quadruped-thread.webp" width="1500" height="1000" alt="Close view of cream needle lace on grey: a small figure in a pointed hat with two black beads for eyes.">
+    <noscript><img class="still" src="img/quadruped-thread.webp" width="1500" height="1000" alt="Close view of cream needle lace on grey: a small figure in a pointed hat with two black beads for eyes."></noscript>
     <p class="tab home">Ostrave Textile Museum<span>, study room</span></p>
     <a class="tab visit" href="#book">Book an hour at the table</a>
     <canvas id="lace" tabindex="0" role="application" aria-label="Lace, close up" aria-describedby="how"></canvas>
@@ -317,21 +315,21 @@ footer{padding:var(--s5) var(--edge) var(--s6);font-size:var(--t-1);color:var(--
 
   // Every photograph is placed in real centimetres, measured from the top left of the whole piece.
   // open: how many centimetres [wide, high] the first view must hold. max: closest scale, px per cm.
-  // Each photograph: file, x, y, width, height, and how it settles in: melt is the share of each edge
-  // (left, top, right, bottom) that fades, over the width it shares with its neighbours, late if it need not be waited for.
+  // Each photograph: file, x, y, width, height, and for a group of neighbours the width they share (over)
+  // and late if it need not be waited for.
   const P = {
     quadruped:{w:90.817,h:55.6,lace:'88.9',near:[14.45,9.268,21.95,23.68],face:[17.77,22.46],off:.14,open:[2.7,2.55],max:250,
       name:'A figure with four legs and two black beads for eyes.',about:'Needle lace, Spanish or Italian, about 1600.',
       // four photographs of neighbouring squares, joined where they overlap
-      L:[['whole',0,0,90.817,55.6],['eagle',24.465,9.672,12.008,12.513,{melt:[.05,.22,.22,.05],over:21.95,late:1}],
-        ['pot',14.513,9.268,12.008,12.513,{melt:[.22,.22,.05,.05],over:21.95,late:1}],['queen',24.415,20.457,11.983,12.492,{melt:[.05,.05,.22,.22],over:21.95,late:1}],
-        ['near',14.45,20.242,12.008,12.513,{melt:[.22,.05,.05,.22],over:21.95}],['thread',14.45,20.242,9.391,6.256,{melt:[.22,.06,.1,.1]}]]},
+      L:[['whole',0,0,90.817,55.6],['eagle',24.465,9.672,12.008,12.513,{over:21.95,late:1}],
+        ['pot',14.513,9.268,12.008,12.513,{over:21.95,late:1}],['queen-soft',24.415,20.457,11.983,12.492,{over:21.95,late:1}],
+        ['near',14.45,20.242,12.008,12.513,{over:21.95}],['thread',14.45,20.242,9.391,6.256]]},
     songbird:{w:180.009,h:52.345,lace:'177.8',face:[92.6,12.6],open:[9,9],max:112,
       name:'A crowned bird with a human face drawn on the cloth.',about:'Linen, silk and metal, Russian, early 19th century.',
       L:[['whole',0,0,180.009,52.345],['near',73.757,3.695,58.171,43.629],['thread',80.97,5.498,23.269,15.517]]},
     lady:{w:56.485,h:72.429,lace:'55.9 by 71.1',face:[50.4,50],open:[6,8.6],max:78,
       name:'A lady holding two flowers.',about:'Embroidered net over pink cloth, Italian, 16th century.',
-      L:[['whole',0,0,56.485,72.429],['near',0,36.457,56.485,27.416,{melt:[0,.2,0,.2]}],['thread',33.152,41.902,23.333,14.583,{melt:[.2,.2,0,.2]}]]},
+      L:[['whole',0,0,56.485,72.429],['near',0,36.457,56.485,27.416],['thread',33.152,41.902,23.333,14.583]]},
     cap:{w:185.349,h:53.835,lace:'182.9',face:[154.6,29.4],open:[7,7.4],max:140,
       name:'Somebody in a cap: two holes for eyes, one for a mouth.',about:'Linen, Russian, first quarter of the 19th century.',
       L:[['whole',0,0,185.349,53.835],['near',119.027,-.688,44.395,34.464],['thread',145.297,21.925,17.758,11.851]]},
@@ -342,28 +340,20 @@ footer{padding:var(--s5) var(--edge) var(--s6);font-size:var(--t-1);color:var(--
   const REAL = () => pxcm, WHOLE_PX = 1450;
   let pxcm = !matchMedia('(pointer:coarse)').matches ? 96/2.54 : Math.min(screen.width, screen.height) < 600 ? 60 : 52, id = 'quadruped', p = P[id], W = 1, H = 1, dpr = 1, z = 1, cx = 0, cy = 0, tween = null, raf = 0, dead = false;
 
-  // ---- photographs: loaded per piece, edges feathered so the closer photograph settles into the wider one
+  // ---- photographs: loaded per piece and decoded off the main thread. The closer ones have their edges melted
+  // in the file itself (see design.md), so they settle into the wider one without any work here. The whole piece is
+  // an ordinary image, because "All five at one scale" shows the same file
+  const bitmap = async (src, shared) => {
+    if (!shared && location.protocol !== 'file:' && self.createImageBitmap) {
+      const r = await fetch(src); if (!r.ok) throw r.status;
+      return createImageBitmap(await r.blob());
+    }
+    const im = new Image(); im.src = src; await im.decode(); return im;
+  };
   const load = (key, i) => {
     const q = P[key], l = q.L[i];
-    return l.p ||= new Promise(ok => {
-      const im = new Image(); im.decoding = 'async';
-      im.onload = () => { l.img = i ? feather(im, l, q) : im; ok(); if (q === p) draw(); };
-      im.onerror = () => ok(l.bad = true);
-      im.src = `img/${key}-${l[0]}.webp`;
-    });
+    return l.p ||= bitmap(`img/${key}-${l[0]}.webp`, !i).then(im => { l.img = im; if (q === p) draw(); }, () => { l.bad = true; });
   };
-  function feather(im, l, q) {
-    const c = document.createElement('canvas'), w = c.width = im.naturalWidth, h = c.height = im.naturalHeight, g = c.getContext('2d');
-    g.drawImage(im, 0, 0); g.globalCompositeOperation = 'destination-out';
-    const [ml, mt, mr, mb] = (l[5] && l[5].melt) || [.2,.2,.2,.2], side = (x0,y0,x1,y1) => {
-      if (x0 === x1 && y0 === y1) return;
-      const k = g.createLinearGradient(x0,y0,x1,y1);
-      for (let i = 0; i <= 8; i++) { const t = i/8; k.addColorStop(t, `rgba(0,0,0,${1 - t*t*(3-2*t)})`); }
-      g.fillStyle = k; g.fillRect(0,0,w,h);
-    };
-    side(0,0,w*ml,0); side(w,0,w-w*mr,0); side(0,0,0,h*mt); side(0,h,0,h-h*mb);
-    return c;
-  }
 
   // ---- scales
   // where to aim: the face, set off centre when the window is wide
@@ -384,13 +374,16 @@ footer{padding:var(--s5) var(--edge) var(--s6);font-size:var(--t-1);color:var(--
   }
 
   // ---- drawing (only when something changed)
-  const draw = () => { if (!raf) raf = requestAnimationFrame(frame); };
+  const draw = () => { if (!raf && !dead && stage.classList.contains('ready')) raf = requestAnimationFrame(frame); };
   function frame(t) {
     raf = 0;
     if (tween) step(t);
-    ctx.setTransform(dpr,0,0,dpr,0,0);
+    // while the view travels fast it is drawn a little coarser; the slow end of every movement, and rest, are full size
+    const d = tween && t - tween.t0 < tween.ms*.45 ? dpr*.6 : dpr, cw = Math.round(W*d), ch = Math.round(H*d);
+    if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+    ctx.setTransform(d,0,0,d,0,0);
     ctx.clearRect(0,0,W,H);
-    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = tween ? 'medium' : 'high';
     const ox = W/2 - cx*z, oy = H/2 - cy*z;
     ctx.save(); ctx.beginPath(); ctx.rect(ox, oy, p.w*z, p.h*z); ctx.clip();   // nothing is shown beyond the piece
     p.L.forEach((l, i) => {
@@ -455,7 +448,7 @@ footer{padding:var(--s5) var(--edge) var(--s6);font-size:var(--t-1);color:var(--
     [cx, cy] = p.face; z = REAL(); clamp();
     go(zThread(), ...aim(), quick ? 0 : first ? 2600 : 1700);
   }
-  function fail() { dead = true; stage.classList.add('still-only'); $('.under .faces').hidden = $('.far').hidden = rule.hidden = true; h1.textContent = 'Five faces in five pieces of lace'; }
+  function fail() { dead = true; stage.insertAdjacentHTML('afterbegin', $('#stage noscript').textContent); $('#how').hidden = $('.under .faces').hidden = $('.far').hidden = rule.hidden = true; h1.textContent = 'Five faces in five pieces of lace'; }
 
   $$('.faces button').forEach(b => b.addEventListener('click', e => show(b.dataset.p, !e.detail)));
   $$('.piece button').forEach(b => b.addEventListener('click', e => {
@@ -518,10 +511,11 @@ footer{padding:var(--s5) var(--edge) var(--s6);font-size:var(--t-1);color:var(--
     const w = stage.clientWidth, h = stage.clientHeight; if (!w) return;
     const end = tween ? tween.b.z : z, wasThread = end >= zThread()*.99, wasWhole = Math.abs(end/zWhole()-1) < .01;
     W = w; H = h; dpr = Math.min(2, devicePixelRatio || 1);
-    cv.width = W*dpr; cv.height = H*dpr; rule.width = rule.clientWidth*dpr; rule.height = rule.clientHeight*dpr;
+    rule.width = rule.clientWidth*dpr; rule.height = rule.clientHeight*dpr;
     if (!stage.classList.contains('ready')) return;
     if (tween && wasThread) { const now = [z, cx, cy]; z = zThread(); [cx, cy] = [tween.b.cx, tween.b.cy]; clamp(); tween.b = {z, cx, cy}; [z, cx, cy] = now; }
-    if (!tween) { if (wasThread) z = zThread(); else if (wasWhole) z = zWhole(); clamp(); frame(performance.now()); }
+    if (!tween) { if (wasThread) z = zThread(); else if (wasWhole) z = zWhole(); clamp(); }
+    cancelAnimationFrame(raf); frame(performance.now());
   }
   new ResizeObserver(fit).observe(stage);
   if (document.fonts) document.fonts.ready.then(draw0); function draw0() { if (stage.classList.contains('ready')) draw(); }
