@@ -131,11 +131,12 @@ Photographs are allowed in every style, and preferred wherever a drawing would o
 
 ### Engines
 
-A few designs draw with an open-source engine that is too large to sit in the page. They follow these rules:
+An engine that lights, bakes or compiles a scene in the visitor's browser freezes the page: three designs once blocked it for more than four seconds on load. They follow these rules:
 
-- **Local and pinned.** One minified classic script in `vendor/` beside `index.html`, loaded with a plain `<script src>`, so the design still opens from disk with no build step. The file starts with a comment naming the project, the commit and its licence, and `libraries` lists it with the same commit.
-- **Licensed for it.** Only engines whose licence allows redistribution (MIT, Apache-2.0, BSD), with the licence text in `vendor/`. A library that forbids redistributing its components, such as [Canvas UI](https://github.com/DavidHDev/canvas-ui) (MIT with the Commons Clause), may inspire a technique, but its code is never copied or ported.
-- **Never load-bearing.** All text, links and forms are HTML. If WebGL or the script is missing, a still image or plain panel takes the canvas's place and nothing is lost. Drawing stops when the canvas is off screen or the tab is hidden, and reduced motion shows one still frame.
+- **A tool, not a passenger.** Render the scene beforehand and ship pictures: lossless WebP backgrounds, sprite sheets and short loops, played by a small 2D canvas script. The page carries no engine and no WebGL scene to build. The scene's source and export steps live in `scene/` beside `index.html`, with a `README.md` that names the project, commit and licence.
+- **Budgets.** Measured with the processor slowed four times: no task over 50 ms after a visitor's action, first load under 700 KB, each further state under 400 KB. Load the next state before swapping, so the old one never leaves a gap.
+- **Licensed for it.** Only engines whose licence allows redistribution (MIT, Apache-2.0, BSD). If a page ever has to ship one, keep it local and pinned in `vendor/` with its licence text, and list it in `libraries`. A library that forbids redistributing its components, such as [Canvas UI](https://github.com/DavidHDev/canvas-ui) (MIT with the Commons Clause), may inspire a technique, but its code is never copied or ported.
+- **Never load-bearing.** All text, links and forms are HTML. If the canvas or the script is missing, a still image or plain panel takes the canvas's place and nothing is lost. Drawing stops when the canvas is off screen or the tab is hidden, and reduced motion shows one still frame.
 
 ## How an AI should use a design
 

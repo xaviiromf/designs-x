@@ -51,7 +51,7 @@ Designs of December 2026 also build on these projects; the design notes name the
 
 - [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) by Bilal Abdullah Gürşen (MIT): the refraction engine behind the glass style.
 - [ascii.rest](https://github.com/bas3line/ascii) by bas3line (MIT): the drawing kit behind the ascii style.
-- [pixelcore](https://github.com/xikhar/pixelcore) by Shikhar (MIT): the lit pixel-art engine behind the pixel style.
+- [pixelcore](https://github.com/xikhar/pixelcore) by Shikhar (MIT): the lit pixel-art engine used to render the pictures of the pixel style beforehand; no page ships its code.
 - [Canvas UI](https://github.com/DavidHDev/canvas-ui) by David Haz (MIT with the Commons Clause): ideas only, for the canvas style. Its licence forbids redistributing or porting its components, so those designs use simulations written from scratch.
 
 GSAP itself is not open source; see the licence note in `PRINCIPLES.md`.
