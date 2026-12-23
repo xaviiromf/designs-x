@@ -4,7 +4,7 @@ section: faq
 subject: Questions and answers for Escuela Ascensor, a fictional Spanish immersion school with homestays on Cerro Concepción, Valparaíso, Chile.
 aesthetic: "A ride down a Valparaíso hill. Each topic is a house in one full coat of paint, cobalt, vermilion, green, pink, orange, with the Spanish questions lettered on the wall like shop signs and the meaning of every word under it. A lift car runs down its rails beside them, from a photograph at the top to the lower station, where the form is."
 mode: light
-style: illustrative
+style: bold
 fonts:
   - Sansita 800 (Google Fonts)
   - Gentium Book Plus 400 and 400 italic (Google Fonts)
@@ -33,7 +33,7 @@ avoid_when:
 - **Spanish at sign-painter size, always with its meaning.** Each word has a tick and its literal meaning below, on the opening line and on all 14 questions. The English question is under it in plain type.
 - **The window is the button.** Four panes make a plus. When the answer opens the light goes on and one bar goes, which makes a minus.
 
-White on cobalt is 8.6:1, on vermilion 6.0:1, on green 6.2:1, on the sea 6.6:1. Ink on pink is 6:1 and on orange 7.5:1.
+White on cobalt is 8.6:1, on vermilion 5.9:1, on green 6.1:1, on the sea 6.7:1. Ink on pink is 5.9:1 and on orange 7.3:1.
 
 ## Photographs
 
