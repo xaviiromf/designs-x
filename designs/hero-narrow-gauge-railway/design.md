@@ -7,9 +7,9 @@ mode: light
 style: pixel
 fonts:
   - Jost (Google Fonts, variable weight)
-js: "One inline script bakes the valley once per departure (terrain, firs, masonry), then draws it at about 30 frames a second through the bundled pixelcore engine: the train, its steam and the water. It also swaps the light when a departure is chosen and handles the seat form. Without it the page keeps three rendered stills and the choice still changes them."
-libraries: ["pixelcore 8c77ab4"]
-tags: [landscape, train, time-of-day, webgl, booking, mountain, daylight, scene-as-control]
+js: "One inline script, no library. It puts ready-made pixel pictures together on small 2D canvases: the valley, the train (four wheel positions), puffs of steam, the light of the coaches on the stone, cloud shade at noon. It fetches one hour, then the other two when idle, swaps them when a departure is chosen and handles the seat form. Without it the page keeps three stills and the choice still changes them."
+libraries: []
+tags: [landscape, train, time-of-day, pixel-sprites, booking, mountain, daylight, scene-as-control]
 use_when:
   - A journey, a timetable or a place where the hour you choose really changes what you get.
   - Tourism, outdoor or heritage products that want a landscape but have no photographs of their own.
@@ -17,7 +17,7 @@ use_when:
 avoid_when:
   - The product must be shown as it really looks; this is an invented valley.
   - Long copy, many options or navigation have to share the first screen.
-  - Pages where a 400 KB script and a GPU canvas are out of budget (the stills alone still work).
+  - The scene has to change freely while the page runs. Every hour here is rendered beforehand; a new one means a new render.
 ---
 
 ## Why it works
@@ -36,7 +36,9 @@ avoid_when:
 
 - The skyline mask on the digits (`--skyline`). Without it the time floats on top of the picture and the idea is gone. If the terrain changes, export the mask again from the same render.
 - `--px`: whole device pixels only, and `image-rendering: pixelated`. A fluid canvas width blurs the grid.
-- The three stills in `img/` must match the first canvas frame (same train position), or the handover shows a jump.
+- The `-still` pictures in `img/` must match the first canvas frame (same train position), or the handover shows a jump.
+- The order of the parts: valley, coach light or cloud shade, steam, train, then everything in `front.webp` cut out again. That cut is what puts the train behind the station, the parapet and the rock.
+- No engine and no light computed in the page. The first version did that and froze the browser on load and on every choice.
 - The interface is HTML in Jost. Never set it in pixel letters.
 - The "Stop the train" control: the scene moves for more than five seconds, so it needs a pause.
 - The palettes are fitted per departure. Changing a sky colour alone will band; fit a new palette from the unquantised render.
@@ -45,23 +47,27 @@ avoid_when:
 
 | Animation | Role | Technique | Trigger | Timing | Reduced motion |
 |---|---|---|---|---|---|
-| Train crosses the viaduct, wheels and rods turn, steam trails and thins | signature | WebGL scene | Runs while visible | 38 art px a second, about 30 frames a second | One still frame |
-| Light changes: the old picture leaves pixel by pixel in an ordered pattern | response | Ordered dissolve | Choosing a train | 0.45s, 16 held steps | Instant |
+| Train crosses the viaduct, wheels and rods turn, steam trails and thins | signature | Pixel sprites on a 2D canvas | Runs while visible | 38 art px a second in whole px; steam 14 frames a second | One still picture |
+| At dawn and dusk the light of the coaches follows them along the masonry | ambient | Pre-lit picture, seen through a moving dithered window | With the train | Every 3 px of travel | One still picture |
+| At noon cloud shade slides over the valley | ambient | Pre-shaded picture, seen through drifting shadow shapes | Runs while visible | 6 art px a second, 6 steps | One still picture |
+| Light changes: the old picture leaves pixel by pixel in an ordered pattern | response | Ordered dissolve | Choosing a train, holding seats | 0.45s, 16 held steps | Instant |
 | Board and digits take the colours of the hour | response | MI1 | Choosing a train | 0.2s for the ground, 0.16s for the chosen cell, digits at once | Instant |
-| Train pulls out of the platform | response | WebGL scene | Choosing a train, holding seats | About 4s to full speed | Not played |
+| Train pulls out of the platform under a standing plume | response | Pixel sprites on a 2D canvas | Choosing a train, holding seats | About 4s to full speed | Not played |
 | Buttons | response | MI1 | Hover, press, Enter or Space | 0.16s | Instant |
 
-Choices made with the keyboard skip the dissolve. The loop stops when the hero is off screen, the tab is hidden, or the visitor stops the train. A machine that cannot keep up keeps the last frame and drops the motion. If the graphics context is lost, the still under the canvas shows until it comes back.
+Choices made with the keyboard skip the dissolve. The loop stops when the hero is off screen, the tab is hidden, or the visitor stops the train. The old picture stays until the new one is decoded, and a new picture is drawn one part per frame. If a part cannot be fetched, the still for that hour shows instead.
 
 ## Lineage
 
-Round 4 (December 2026), from the third set of source projects. Built with [pixelcore](https://github.com/xikhar/pixelcore) by Shikhar, commit `8c77ab4`, MIT licence (kept in `vendor/LICENSE`).
+Round 4 (December 2026), from the third set of source projects. The pictures were rendered with [pixelcore](https://github.com/xikhar/pixelcore) by Shikhar, commit `8c77ab4`, MIT licence. The engine is a tool here: none of it is in the page.
 
-What we took: the engine itself (layered pixel buffers with normals and depth, the light and occlusion passes, palette snapping, the scene baker, stone and roof builders) and its working method of rendering, looking and correcting in rounds. The engine is bundled as one classic script with only the functions the design calls. What is ours: the height-field terrain, the firs, the train and its steam, the viaduct, the three hours of light with their fitted palettes, the page and its copy. No artwork from the project is used.
+What we took: its layered pixel buffers with normals and depth, the light and occlusion passes, palette snapping, the scene baker, stone and roof builders, and its working method of rendering, looking and correcting in rounds. What is ours: the height-field terrain, the firs, the train and its steam, the viaduct, the three hours of light with their fitted palettes, the player that puts the parts together, the page and its copy. No artwork from the project is used.
+
+The first version ran the engine in the page and hung on real computers. The rework keeps the picture and moves all the rendering to build time.
 
 ## Adapting
 
-Change the departures in the form and in `TRAINS`, then the three `ENV` entries (sun, sky, fog) in the scene. Keep to three or four choices: each one needs its own still, about 80 KB. The digits work for any four-figure time; a price or a year of the same length also fits.
+Change the departures in the form and in `TRAINS`. For another light, place or train, edit the scene in `scene/` and render its pictures again: `scene/README.md` has the exact steps. Keep to three or four choices: each one needs its own set, 130 to 230 KB. The digits work for any four-figure time; a price or a year of the same length also fits.
 
 | Token | Role |
 |---|---|
