@@ -71,6 +71,13 @@ These are the current tells of generated design. They are legitimate for some br
 12. The purple-to-blue palette, or cyan on a dark ground.
 13. An icon in a rounded tile above every heading or card title.
 14. Fake liveness: a pulsing "live" dot, a blinking typing cursor, a marquee that scrolls on its own.
+15. The split opening: headline, paragraph and two buttons on the left, the object in a small box on the right.
+16. A headline that is one medium-sized sentence with a full stop, set at the same scale as every other design.
+17. A drawing, a few circles or a grey panel standing in for a thing that has a real appearance: a watch, a dog, a harbour. Use a real photograph with an open licence, or draw the thing accurately.
+18. Timid scale: every element between 14 and 60 px, nothing cropped, nothing larger than its container, no element that clearly wins.
+19. The overcorrection: a giant word or number edge to edge on one saturated colour. It fits when the subject is a number or a sign; elsewhere it is the next template.
+
+Defaults 15 to 19 come from looking at the whole collection side by side in December 2026. A design can be sound on its own and still repeat its neighbours, so compare every new first screen with the catalogue page before accepting it.
 
 Defaults 9 to 14, several quality-floor items and the review process were adapted, in our own words, from [Impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0); the motion rules from [Emil Kowalski's agent skills](https://github.com/emilkowalski/skills) (MIT). See Credits in the [README](https://github.com/xaviiromf/designs-x#credits).
 
