@@ -56,7 +56,13 @@ The version rejected first: a slate page, a thin serif headline on the left over
 | Breath | response | "Breathe on it" | About 1.5 s (from the keyboard: at once) | At once |
 | Buttons | response | Hover, press | 0.16 s | At once |
 
-With the window focused, arrow keys move a ring that clears as it goes, and Enter wipes everything. `touch-action: pan-y` keeps the page scrollable on a phone. Drawing runs at full rate only while something moves, five times a second while mist returns, and then sleeps; about every nine seconds a bead grows too heavy and runs. It stops off screen and in a hidden tab. Without JavaScript the form is hidden and an email address takes its place. Without WebGL or JavaScript, CSS shows the same photograph softly blurred with a clear middle.
+With the window focused, arrow keys move a ring that clears as it goes, and Enter wipes everything. `touch-action: pan-y` keeps the page scrollable on a phone. Drawing runs at full rate only while something moves, ten times a second while mist returns, and then sleeps; about every nine seconds a bead grows too heavy and runs. It stops off screen and in a hidden tab. Without JavaScript the form is hidden and an email address takes its place. Without WebGL or JavaScript, CSS shows the same photograph softly blurred with a clear middle.
+
+### Keeping it light
+
+- **Prepared in short steps.** `build()`, `setup()`, `porthole()` and `soften()` are generators; `open()` runs them about 5 ms at a time, so the form answers from the start. The first picture is drawn out of sight in strips and shown whole. Until then CSS shows the blurred photograph.
+- **Only what changed is redrawn.** Fingers, beads and drops call `mark()` with the place they touched; `part()` uploads and draws just that rectangle. Mist that is merely returning is redrawn one of sixteen strips at a time (`TILES`). Anything new that alters the grid must call `mark()`, or set `whole = true`. The canvas keeps its picture between frames (`preserveDrawingBuffer`).
+- Noise is read from a 256 by 256 table (`LAT`).
 
 ## Photographs
 

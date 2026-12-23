@@ -140,25 +140,34 @@ const SMALL = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAkGBwgHBg
 const rnd = (a = 1, b = 0) => b + Math.random() * (a - b), clamp = (x, a, b) => x < a ? a : x > b ? b : x;
 
 /* ---------- The glass: a grid of mist, wetness and finger grease ---------- */
-let W = 1, H = 1, CELL = 2.5, gw = 1, gh = 1, mist, wet, oil, goal, kept, tex, dirty = true;
+let W = 1, H = 1, CELL = 2.5, gw = 1, gh = 1, mist, wet, oil, goal, kept, tex;
 const beads = [], drops = [], bins = new Map(), BIN = 24;
-const lat = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
-function noise(x, y) { const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return (lat(i, j) * (1 - f) + lat(i + 1, j) * f) * (1 - g) + (lat(i, j + 1) * (1 - f) + lat(i + 1, j + 1) * f) * g; }
-function setup() {
+const LAT = new Float32Array(65536); for (let k = 0; k < 65536; k++) { const s = Math.sin((k & 255) * 127.1 + (k >> 8) * 311.7) * 43758.5453; LAT[k] = s - Math.floor(s); } // value noise on a 256 x 256 lattice
+function noise(x, y) { const i = Math.floor(x), j = Math.floor(y), a = (j & 255) << 8, b = (j + 1 & 255) << 8, p = i & 255, q = i + 1 & 255; let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g); return (LAT[a + p] * (1 - f) + LAT[a + q] * f) * (1 - g) + (LAT[b + p] * (1 - f) + LAT[b + q] * f) * g; }
+/* What has changed since the last frame, in CSS px. Only this part of the glass is uploaded and drawn again. */
+const spots = []; let whole = true;
+const size = q => (q[2] - q[0]) * (q[3] - q[1]);
+function mark(x0, y0, x1, y1) { // neighbours are joined, distant places stay apart
+  if (!alive || whole) return; const n = [x0, y0, x1, y1];
+  for (const q of spots) { const u = [Math.min(q[0], x0), Math.min(q[1], y0), Math.max(q[2], x1), Math.max(q[3], y1)]; if (size(u) < (size(q) + size(n)) * 1.3 + 500 || spots.length > 11) { q.splice(0, 4, ...u); return; } }
+  spots.push(n);
+}
+function* setup() {
   CELL = Math.max(2, Math.sqrt(W * H / 230000)); gw = Math.ceil(W / CELL); gh = Math.ceil(H / CELL);
   mist = new Float32Array(gw * gh); wet = new Float32Array(gw * gh); oil = new Float32Array(gw * gh); goal = new Float32Array(gw * gh); kept = new Float32Array(gw * gh); tex = new Uint8Array(gw * gh * 2);
-  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+  for (let j = 0; j < gh; j++) { if (j % 12 === 11) yield; for (let i = 0; i < gw; i++) {
     const x = i * CELL, y = j * CELL, k = j * gw + i, edge = Math.min(x, W - x, y, H - y);
     goal[k] = clamp(.80 + .16 * (noise(x / 130, y / 90) - .5) * 2 + .16 * Math.exp(-edge / 70) + .10 * (y / H), 0, 1); mist[k] = goal[k];
-  }
+  } }
+  yield;
   beads.length = drops.length = 0; bins.clear();
   const n = Math.min(3400, W * H / 230);
   for (let i = 0; i < n; i++) { const y = H * Math.pow(Math.random(), .72); bead(rnd(W), y, .8 + 2.3 * Math.pow(Math.random(), 4) * (1 + y / H)); }
   for (let i = 0; i < W / 16; i++) bead(rnd(W), H - rnd(9), rnd(5, 2));   // water stands along the bottom rail
 }
 const bk = (x, y) => Math.floor(x / BIN) * 4096 + Math.floor(y / BIN);
-function bead(x, y, r) { const b = { x, y, r, s: rnd(1.12, .86), l: rnd(6.28), dead: false }; beads.push(b); const k = bk(x, y); let a = bins.get(k); if (!a) bins.set(k, a = []); a.push(b); return b; }
-function near(x, y, r, fn) { for (let i = Math.floor((x - r) / BIN); i <= Math.floor((x + r) / BIN); i++) for (let j = Math.floor((y - r) / BIN); j <= Math.floor((y + r) / BIN); j++) { const a = bins.get(i * 4096 + j); if (!a) continue; for (let k = a.length; k--;) { const b = a[k], d = Math.hypot(b.x - x, b.y - y); if (d < r + b.r && fn(b, d) === true) { b.dead = true; a.splice(k, 1); } } } }
+function bead(x, y, r) { const b = { x, y, r, s: rnd(1.12, .86), l: rnd(6.28), dead: false }; beads.push(b); mark(x - r * 1.4, y - r * 1.4, x + r * 1.4, y + r * 1.4); const k = bk(x, y); let a = bins.get(k); if (!a) bins.set(k, a = []); a.push(b); return b; }
+function near(x, y, r, fn) { for (let i = Math.floor((x - r) / BIN); i <= Math.floor((x + r) / BIN); i++) for (let j = Math.floor((y - r) / BIN); j <= Math.floor((y + r) / BIN); j++) { const a = bins.get(i * 4096 + j); if (!a) continue; for (let k = a.length; k--;) { const b = a[k], d = Math.hypot(b.x - x, b.y - y); if (d < r + b.r && fn(b, d) === true) { b.dead = true; a.splice(k, 1); mark(b.x - b.r * 1.4, b.y - b.r * 1.4, b.x + b.r * 1.4, b.y + b.r * 1.4); } } } }
 
 /* One pass of a finger or sleeve from a to b: it takes the mist, leaves a wet film with streaks, and pushes water to its rim */
 function rub(ax, ay, bx, by, R, grease) {
@@ -174,7 +183,7 @@ function rub(ax, ay, bx, by, R, grease) {
     } else if (goal[k] - mist[k] < .4) mist[k] = Math.min(1, mist[k] + .05 * (1.35 - e));
   }
   near((ax + bx) / 2, (ay + by) / 2, R + L / 2, b => { const t = L2 ? clamp(((b.x - ax) * dx + (b.y - ay) * dy) / L2, 0, 1) : 0; return Math.hypot(b.x - ax - t * dx, b.y - ay - t * dy) < R * .98; });
-  dirty = true;
+  mark(x0 * CELL, y0 * CELL, x1 * CELL, y1 * CELL);
   // the water that was in the mist is now at the rim, most of it below
   const water = taken * CELL * CELL; rub.water = (rub.water || 0) + water;
   let n = Math.min(5, water / 420 + Math.random() * .8 | 0);
@@ -187,7 +196,7 @@ function run(x, y, m, far = 1e4) { if (drops.length < 26) drops.push({ x, y, m, 
 /* ---------- Drops that run: they stick, gather, let go, and leave a cleared trail ---------- */
 function flow(dt) {
   for (let i = drops.length; i--;) {
-    const d = drops[i], r = Math.cbrt(d.m) * 1.0;
+    const d = drops[i], r = Math.cbrt(d.m) * 1.0, ring = () => { const q = Math.cbrt(Math.max(d.m, 0)) * 1.3 + 2; mark(d.x - q, d.y - q * d.len, d.x + q, d.y + q); }; ring();
     near(d.x, d.y + r * .3, r * 1.15, b => { d.m += b.r ** 3 * .85; d.x += (b.x - d.x) * .12; d.hold = 0; return true; });
     for (let j = drops.length; j--;) if (j !== i && drops[j]) { const o = drops[j]; if (Math.hypot(o.x - d.x, o.y - d.y) < r + Math.cbrt(o.m) * .8 && o.y >= d.y) { d.m += o.m; d.y = o.y; drops.splice(j, 1); if (j < i) i--; } }
     const grip = 70 + 120 * noise(d.x / 26, d.y / 34 + d.seed), pull = d.m * .42;
@@ -197,22 +206,22 @@ function flow(dt) {
     if (ny - d.y > .01) {
       const w = r * .74, steps = Math.ceil((ny - d.y) / CELL);
       for (let s = 0; s <= steps; s++) { const yy = d.y + (ny - d.y) * s / steps, xx = d.x + (nx - d.x) * s / steps, j = yy / CELL | 0; if (j < 0 || j >= gh) continue; for (let c = Math.floor((xx - w * 1.3) / CELL); c <= Math.ceil((xx + w * 1.3) / CELL); c++) if (c >= 0 && c < gw) { const e = Math.abs(c * CELL - xx) / w, k = j * gw + c, left = .04 + clamp((e - .7) * 2.2, 0, 1); if (mist[k] > left) { mist[k] = left; wet[k] = 1; } } }
-      dirty = true; d.m -= (ny - d.y) * .028 * r;
+      d.m -= (ny - d.y) * .028 * r;
       if (ny - d.last > rnd(46, 9)) { d.last = ny; const br = rnd(.32, .1) * r; if (br > .6) { bead(d.x + rnd(w * .5, -w * .5), d.y - r * d.len * 1.5, br); d.m -= br ** 3; } }
     }
-    d.x = nx; d.y = ny; if (d.y > d.end) { bead(d.x, d.y, r * .62); drops.splice(i, 1); continue; } if (d.y > H + 20 || d.m < 9) { drops.splice(i, 1); if (d.m >= 9) for (let q = 0; q < 3; q++) bead(clamp(d.x + rnd(14, -14), 0, W), H - rnd(5), rnd(4.5, 2)); }
+    d.x = nx; d.y = ny; ring(); if (d.y > d.end) { bead(d.x, d.y, r * .62); drops.splice(i, 1); continue; } if (d.y > H + 20 || d.m < 9) { drops.splice(i, 1); if (d.m >= 9) for (let q = 0; q < 3; q++) bead(clamp(d.x + rnd(14, -14), 0, W), H - rnd(5), rnd(4.5, 2)); }
   }
 }
 /* Mist comes back, slowly, where the glass is cold; hardly at all where a finger has greased it */
-let breath = 0;
+let breath = 0, tile = 0; const TILES = 16, aged = []; // sixteen upright strips; for each, the rows whose mist has changed since it was last drawn
 function condense(dt) {
   const rate = dt / 34 + breath * dt * 2.6; let moving = false;
-  for (let k = 0, n = gw * gh; k < n; k++) {
+  for (let s = 0; s < TILES; s++) { const i0 = Math.floor(s * gw / TILES), i1 = Math.floor((s + 1) * gw / TILES); let lo = 1e9, hi = -1; for (let j = 0; j < gh; j++) { let any = false; for (let k = j * gw + i0, e = j * gw + i1; k < e; k++) {
     const g = goal[k] * (1 - .93 * oil[k]) * (breath ? 1 : 1 - kept[k]), m = mist[k];
-    if (m < g - .004) { mist[k] = m + (g - m + .06) * rate * (1 - .6 * wet[k] * (1 - breath)); moving = true; } else if (m > g + .02) { mist[k] = m - (m - g) * rate * 1.5; moving = true; }
-    if (wet[k] > .003) { wet[k] -= dt * .07; moving = true; }
-  }
-  if (moving) { dirty = true; const c = Math.min(12, dt * W * H / 26000 * (1 + breath * 8)); for (let q = Math.random() < c % 1 ? Math.ceil(c) : c | 0; q > 0 && beads.length < 4200; q--) { const x = rnd(W), y = rnd(H); if (mistAt(x, y) > .5) bead(x, y, .7 + 1.7 * Math.random() ** 4); } }
+    if (m < g - .004) { mist[k] = m + (g - m + .06) * rate * (1 - .6 * wet[k] * (1 - breath)); any = true; } else if (m > g + .02) { mist[k] = m - (m - g) * rate * 1.5; any = true; }
+    if (wet[k] > .003) { wet[k] -= dt * .07; any = true; }
+  } if (any) { if (lo > j) lo = j; hi = j; } } if (hi >= 0) { moving = true; const a = aged[s]; if (a) { a[0] = Math.min(a[0], lo); a[1] = Math.max(a[1], hi); } else aged[s] = [lo, hi]; } }
+  if (moving) { const c = Math.min(12, dt * W * H / 26000 * (1 + breath * 8)); for (let q = Math.random() < c % 1 ? Math.ceil(c) : c | 0; q > 0 && beads.length < 4200; q--) { const x = rnd(W), y = rnd(H); if (mistAt(x, y) > .5) bead(x, y, .7 + 1.7 * Math.random() ** 4); } }
   return moving;
 }
 
@@ -262,43 +271,70 @@ void main(){
 }`];
 let gl = null, pane, drop, UP, UD, gridTex, inst, instBuf, vaoPane, vaoDrop, picT, softT, farT, picture = null, alive = false, scale = 1;
 const IN = new Float32Array(4400 * 6);
-function program([v, f], names) { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); return [p, Object.fromEntries(names.map(n => [n, gl.getUniformLocation(p, n)]))]; }
+/* Both programs compile side by side, off this thread where the browser can; nothing asks for them before they are ready. */
+function program([v, f]) { const p = gl.createProgram(); p.parts = [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].map(([t, s]) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); gl.attachShader(p, o); return o; }); gl.linkProgram(p); return p; }
+function places(p, names) { if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(p.parts.map(o => gl.getShaderInfoLog(o)).join('')); return Object.fromEntries(names.map(n => [n, gl.getUniformLocation(p, n)])); }
 function texture(w, h, data) { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); if (data) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data); return t; }
-function soften(px, w, h, r, rounds) { // box blur, a few rounds, near enough to a wide scatter
-  let a = Float32Array.from(px); const b = new Float32Array(a.length);
-  const pass = (s, d, n, m, st, ln) => { for (let l = 0; l < m; l++) for (let c = 0; c < 3; c++) { let sum = 0; const o = l * ln + c; for (let k = -r; k <= r; k++) sum += s[o + clamp(k, 0, n - 1) * st]; for (let i = 0; i < n; i++) { d[o + i * st] = sum / (2 * r + 1); sum += s[o + Math.min(n - 1, i + r + 1) * st] - s[o + Math.max(0, i - r) * st]; } } };
-  for (let q = 0; q < rounds; q++) { pass(a, b, w, h, 4, w * 4); pass(b, a, h, w, w * 4, 4); }
-  for (let i = 3; i < a.length; i += 4) a[i] = 255; return Uint8Array.from(a);
+/* Waits, without holding the page, until the graphics side has done everything asked so far */
+function* settled() { const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); yield 'wait'; while (!gl.isContextLost() && gl.getSyncParameter(f, gl.SYNC_STATUS) !== gl.SIGNALED) yield 'wait'; gl.deleteSync(f); }
+function* soften(px, w, h, r, rounds) { // box blur, a few rounds, near enough to a wide scatter
+  let a = new Float32Array(px); const b = new Float32Array(a.length);
+  const pass = function* (s, d, n, m, st, ln) { for (let l = 0; l < m; l++) { if (l % 48 === 47) yield; for (let c = 0; c < 3; c++) { let sum = 0; const o = l * ln + c; for (let k = -r; k <= r; k++) sum += s[o + clamp(k, 0, n - 1) * st]; for (let i = 0; i < n; i++) { d[o + i * st] = sum / (2 * r + 1); sum += s[o + Math.min(n - 1, i + r + 1) * st] - s[o + Math.max(0, i - r) * st]; } } } };
+  for (let q = 0; q < rounds; q++) { yield* pass(a, b, w, h, 4, w * 4); yield* pass(b, a, h, w, w * 4, 4); }
+  for (let i = 3; i < a.length; i += 4) a[i] = 255; return new Uint8Array(a);
 }
-function build() {
-  gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) return false;
-  [pane, UP] = program(PANE, ['uGrid', 'uPic', 'uSoft', 'uFar', 'uDpr', 'uCover', 'uSize']); [drop, UD] = program(DROP, ['uPic', 'uDpr', 'uCover', 'uSize']);
+function* build() {
+  gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true }); if (!gl) return false;
+  const later = gl.getExtension('KHR_parallel_shader_compile'); pane = program(PANE); drop = program(DROP); yield;
+  const c = document.createElement('canvas'); c.width = 384; c.height = 218; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(picture, 0, 0, 384, 218); const px = x.getImageData(0, 0, 384, 218).data;
+  yield; picT = texture(384, 218, new Uint8Array(px)); softT = texture(384, 218, yield* soften(px, 384, 218, 3, 2)); yield; farT = texture(384, 218, yield* soften(px, 384, 218, 9, 3)); gridTex = texture();
+  yield* scene();
+  while (later && !gl.isContextLost() && !(gl.getProgramParameter(pane, later.COMPLETION_STATUS_KHR) && gl.getProgramParameter(drop, later.COMPLETION_STATUS_KHR))) yield 'wait';
+  yield* settled();
+  UP = places(pane, ['uGrid', 'uPic', 'uSoft', 'uFar', 'uDpr', 'uCover', 'uSize']); UD = places(drop, ['uPic', 'uDpr', 'uCover', 'uSize']); yield;
   const quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   const at = (p, n, size, st, off, div) => { const l = gl.getAttribLocation(p, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, st, off); gl.vertexAttribDivisor(l, div); };
   vaoPane = gl.createVertexArray(); gl.bindVertexArray(vaoPane); at(pane, 'a', 2, 0, 0, 0);
   vaoDrop = gl.createVertexArray(); gl.bindVertexArray(vaoDrop); at(drop, 'a', 2, 0, 0, 0); instBuf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); gl.bufferData(gl.ARRAY_BUFFER, IN, gl.DYNAMIC_DRAW); at(drop, 'i', 4, 24, 0, 1); at(drop, 'j', 2, 24, 16, 1);
-  const c = document.createElement('canvas'); c.width = 384; c.height = 218; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(picture, 0, 0, 384, 218); const px = x.getImageData(0, 0, 384, 218).data;
-  picT = texture(384, 218, new Uint8Array(px)); softT = texture(384, 218, soften(px, 384, 218, 3, 2)); farT = texture(384, 218, soften(px, 384, 218, 9, 3)); gridTex = texture();
-  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); dirty = true; return true;
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.SCISSOR_TEST); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); 
+  // The first picture is made out of sight, a strip at a time, and then shown whole
+  const far = gl.createFramebuffer(), rb = gl.createRenderbuffer(), w = canvas.width, h = canvas.height; gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.RGBA8, w, h); gl.bindFramebuffer(gl.FRAMEBUFFER, far); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, rb);
+  blank(); for (let s = 0; s < TILES; s++) { part(s * W / TILES, 0, (s + 1) * W / TILES, H); yield* settled(); }
+  gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null); gl.scissor(0, 0, w, h); gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(far); gl.deleteRenderbuffer(rb); clean(); yield* settled(); return true;
 }
 let cover = [1, 1, 0, 0];
 function fit() { // the same crop as object-fit: cover on the photograph below
   const r = canvas.getBoundingClientRect(), s = getComputedStyle($('.view')).objectPosition.split(' ').map(parseFloat), k = Math.max(r.width / 1024, r.height / 580), w = 1024 * k, h = 580 * k;
-  const d = Math.min(devicePixelRatio || 1, 2) * scale; canvas.width = Math.round(r.width * d); canvas.height = Math.round(r.height * d);
+  const d = Math.min(devicePixelRatio || 1, 2) * scale; canvas.width = Math.round(r.width * d); canvas.height = Math.round(r.height * d); whole = true;
   cover = [1 / w, 1 / h, (w - r.width) * s[0] / 100 / w, (h - r.height) * s[1] / 100 / h]; const same = Math.abs(W - r.width) < 1 && Math.abs(H - r.height) < 90 && mist; W = r.width; H = r.height; return !same;
 }
 function draw() {
-  if (!alive) return; const d = canvas.width / W;
-  gl.viewport(0, 0, canvas.width, canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  if (!alive) return;
+  if (breath) whole = true;
+  if (whole) { blank(); part(0, 0, W, H); }
+  else {
+    for (const q of spots) part(q[0] - 8, q[1] - 8, q[2] + 8, q[3] + 8);
+    for (let k = resting ? 4 : 1, s = 0; k && s < TILES; s++) { tile = (tile + 1) % TILES; const a = aged[tile]; if (a) { part(tile * W / TILES, a[0] * CELL - 6, (tile + 1) * W / TILES, a[1] * CELL + 6); aged[tile] = null; k--; } } // mist that is only returning is redrawn a strip at a time
+  }
+  clean();
+}
+function clean() { if (whole) aged.length = 0; whole = false; spots.length = 0; }
+function blank() { gl.bindTexture(gl.TEXTURE_2D, gridTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, gw, gh, 0, gl.RG, gl.UNSIGNED_BYTE, null); }
+function part(x0, y0, x1, y1) { // redraws one rectangle of the glass, in CSS px
+  x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(W, x1); y1 = Math.min(H, y1); if (x1 <= x0 || y1 <= y0) return;
+  const d = canvas.width / W, i0 = Math.max(0, Math.floor(x0 / CELL) - 3), i1 = Math.min(gw, Math.ceil(x1 / CELL) + 3), j0 = Math.max(0, Math.floor(y0 / CELL) - 3), j1 = Math.min(gh, Math.ceil(y1 / CELL) + 3), cw = i1 - i0;
   const bind = (u, t) => { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, t); };
-  bind(0, gridTex); if (dirty) { for (let k = 0, n = gw * gh; k < n; k++) { tex[k * 2] = mist[k] * 255; tex[k * 2 + 1] = clamp(wet[k], 0, 1) * 255; } gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, gw, gh, 0, gl.RG, gl.UNSIGNED_BYTE, tex); dirty = false; }
+  bind(0, gridTex); let o = 0; for (let j = j0; j < j1; j++) for (let k = j * gw + i0, e = k + cw; k < e; k++) { const w = wet[k]; tex[o++] = mist[k] * 255; tex[o++] = w > 1 ? 255 : w < 0 ? 0 : w * 255; }
+  gl.texSubImage2D(gl.TEXTURE_2D, 0, i0, j0, cw, j1 - j0, gl.RG, gl.UNSIGNED_BYTE, tex);
+  const px = Math.floor(x0 * d), py = Math.floor(canvas.height - y1 * d); gl.viewport(0, 0, canvas.width, canvas.height); gl.scissor(px, py, Math.ceil(x1 * d) - px, Math.ceil(canvas.height - y0 * d) - py); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   bind(1, picT); bind(2, softT); bind(3, farT);
   gl.useProgram(pane); gl.bindVertexArray(vaoPane); gl.uniform1i(UP.uGrid, 0); gl.uniform1i(UP.uPic, 1); gl.uniform1i(UP.uSoft, 2); gl.uniform1i(UP.uFar, 3); gl.uniform1f(UP.uDpr, d); gl.uniform4fv(UP.uCover, cover); gl.uniform2f(UP.uSize, W, H); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  let n = 0; const put = (x, y, r, t, s, l) => { if (n < 4400) { IN.set([x, y, r, t, s, l], n++ * 6); } };
+  let n = 0; const put = (x, y, r, t, s, l) => { const q = r * 1.4 + 2; if (n > 26394 || x + q < x0 || x - q > x1 || y + q < y0 || y - q * t > y1) return; IN[n++] = x; IN[n++] = y; IN[n++] = r; IN[n++] = t; IN[n++] = s; IN[n++] = l; };
   let w = 0; for (const b of beads) if (!b.dead) { beads[w++] = b; put(b.x, b.y, b.r, 1, b.s, b.l); } beads.length = w;
-  for (const q of drops) { const r = Math.cbrt(q.m); put(q.x, q.y, r, q.len, .92, q.seed); }
+  for (const q of drops) put(q.x, q.y, Math.cbrt(q.m), q.len, .92, q.seed);
+  if (!n) return;
   gl.useProgram(drop); gl.bindVertexArray(vaoDrop); gl.uniform1i(UD.uPic, 1); gl.uniform1f(UD.uDpr, d); gl.uniform4fv(UD.uCover, cover); gl.uniform2f(UD.uSize, W, H);
-  gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, IN, 0, n * 6); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+  gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, IN, 0, n); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n / 6);
 }
 
 /* ---------- "stay the night", as a finger writes it: centre lines, x-height 1 ---------- */
@@ -330,25 +366,25 @@ function writeOn(dt) { // about 2.4 s for the whole line; a stroke drips only wh
   if (!pen) return; let go = dt * pen.out.reduce((a, s) => a + s.length, 0) / 2.4; pen.left += go;
   while (pen && pen.left >= 1) { const s = pen.out[pen.s]; if (!s) { pen = null; break; } rub(...s[pen.i - 1], ...s[pen.i], pen.R, true); pen.left--; if (++pen.i >= s.length) { const e = s[s.length - 1]; if (s.drip) run(e[0], e[1] + pen.R * 1.2, 300, rnd(5, 2) * pen.R); pen.s++; pen.i = 1; pen.left -= 2; } }
 }
-function porthole() { // someone has already rubbed a stretch clear to watch the last light: three passes of a sleeve
+function* porthole() { // someone has already rubbed a stretch clear to watch the last light: three passes of a sleeve
   const wide = W > 760, R = wide ? Math.min(W * .062, H * .125) : Math.min(W * .125, H * .093), passes = wide ? [[.17, .42, .89, .40, .02], [.88, .29, .37, .28, .02], [.29, .48, .82, .46, .01]] : [[.93, .35, .16, .345, .01], [.07, .455, .95, .44, .01], [.86, .485, .16, .485, -.01]]; // ridge, clouds, slopes, each overlapping the last
-  for (const [x0, y0, x1, y1, bow] of passes) { let p = null; for (let t = 0; t <= 1.001; t += .025) { const q = [W * (x0 + (x1 - x0) * t), H * (y0 + (y1 - y0) * t - bow * Math.sin(t * Math.PI))]; if (p) rub(...p, ...q, R * (.82 + .18 * Math.sin(t * 3.1)), false); p = q; } }
+  for (const [x0, y0, x1, y1, bow] of passes) { let p = null; for (let t = 0; t <= 1.001; t += .025) { const q = [W * (x0 + (x1 - x0) * t), H * (y0 + (y1 - y0) * t - bow * Math.sin(t * Math.PI))]; if (p) rub(...p, ...q, R * (.82 + .18 * Math.sin(t * 3.1)), false); p = q; yield; } }
   for (let k = 0; k < kept.length; k++) kept[k] = clamp(1 - mist[k] / goal[k], 0, 1); // this stretch stays clear; a breath fogs it and it clears again
   for (const [x, y, m, far] of wide ? [[.815, .575, 420, .085], [.90, .50, 300, .04]] : []) run(W * x, H * y, m, H * far); // short, so that none reads as a stroke of the writing
 }
 
-/* ---------- The loop: every frame while something runs, five times a second while mist returns, else asleep ---------- */
-let raf = 0, timer = 0, last = 0, mistClock = 0, onScreen = true, wiping = null, slow = 0;
+/* ---------- The loop: every frame while something runs, ten times a second while mist returns, else asleep ---------- */
+let raf = 0, timer = 0, last = 0, mistClock = 0, onScreen = true, wiping = null, slow = 0, resting = false;
 const awake = () => alive && onScreen && !document.hidden && !reduced.matches;
 function tick(t) {
   raf = 0; if (!awake()) return; const real = (t - last) / 1000, dt = Math.min(.05, real); last = t;
   writeOn(dt); if (wiping) wiping(dt); for (let g = Math.min(.2, real); g > 0 && drops.length; g -= .025) flow(Math.min(.025, g));
   mistClock += Math.min(.25, real); let moving = true; if (mistClock > .1 || breath) { moving = condense(breath ? dt : mistClock); mistClock = 0; if (breath) breath = Math.max(0, breath - dt / 1.6); }
-  draw(); slow = clamp(slow + (real > .028 ? 1 : -1), 0, 40); if (slow > 30 && scale > .6) { scale *= .8; slow = 0; fit(); }
-  if (pen || wiping || breath || press || drops.some(d => d.hold <= 0 || d.v > 1)) raf = requestAnimationFrame(tick); else rest(moving);
+  draw(); slow = clamp(slow + (real > .028 ? 1 : -1), 0, 40); if (slow > 30 && scale > .6) { scale *= .8; slow = 0; fit(); draw(); }
+  if (pen || wiping || breath || press || drops.some(d => d.hold <= 0 || d.v > 1)) raf = requestAnimationFrame(tick); else rest(moving || aged.some(Boolean));
 }
-function rest(moving) { clearTimeout(timer); if (moving || drops.length) timer = setTimeout(wake, 200); else timer = setTimeout(() => { fatten(); wake(); }, 9000); }
-function wake() { clearTimeout(timer); if (!raf && awake()) { if (performance.now() - last > 400) last = performance.now() - 16; raf = requestAnimationFrame(tick); } }
+function rest(moving) { clearTimeout(timer); if (moving || drops.length) timer = setTimeout(() => { wake(); resting = true; }, 100); else timer = setTimeout(() => { fatten(); wake(); }, 9000); }
+function wake() { resting = false; clearTimeout(timer); if (!raf && awake()) { if (performance.now() - last > 400) last = performance.now() - 16; raf = requestAnimationFrame(tick); } }
 const written = (x, y) => { for (let j = y / CELL | 0; j < gh; j++) for (let i = -8; i <= 8; i += 2) if (oil[j * gw + clamp((x / CELL | 0) + i, 0, gw - 1)] > .3) return true; return false; }; // words underneath
 function fatten() { const b = beads[Math.random() * beads.length | 0]; if (b && !b.dead && b.y < H * .7 && !written(b.x, b.y)) { b.dead = true; near(b.x, b.y, .1, () => true); run(b.x, b.y, rnd(420, 260)); } } // now and then a bead grows too heavy and goes
 const show = () => reduced.matches ? draw() : wake();
@@ -356,10 +392,10 @@ const show = () => reduced.matches ? draw() : wake();
 /* ---------- Hands on the glass ---------- */
 let press = null; const at = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 const reach = e => e.pointerType === 'touch' ? 24 : 27;
-canvas.addEventListener('pointerdown', e => { if (e.button) return; const [x, y] = at(e); press = { id: e.pointerId, x, y, x0: x, y0: y, R: reach(e), sum: 0, on: false }; if (e.pointerType !== 'touch') begin(e); });
+canvas.addEventListener('pointerdown', e => { if (e.button || !alive) return; const [x, y] = at(e); press = { id: e.pointerId, x, y, x0: x, y0: y, R: reach(e), sum: 0, on: false }; if (e.pointerType !== 'touch') begin(e); });
 /* A touch may be the start of a scroll: it marks the glass only once it moves sideways, or as a tap when it lifts */
 function begin(e) { press.on = true; canvas.setPointerCapture(e.pointerId); if (e.pointerType === 'touch') press.before = { grids: [mist, wet, oil].map(g => g.slice()), beads: beads.filter(b => !b.dead), drops: drops.map(d => ({ ...d })) }; rub(press.x, press.y, press.x + .1, press.y, press.R, false); show(); }
-function undo(b) { [mist, wet, oil].forEach((g, i) => g.length === b.grids[i].length && g.set(b.grids[i])); beads.length = 0; bins.clear(); for (const o of b.beads) { o.dead = false; beads.push(o); const k = bk(o.x, o.y); if (bins.has(k)) bins.get(k).push(o); else bins.set(k, [o]); } drops.splice(0, drops.length, ...b.drops); dirty = true; show(); }
+function undo(b) { [mist, wet, oil].forEach((g, i) => g.length === b.grids[i].length && g.set(b.grids[i])); beads.length = 0; bins.clear(); for (const o of b.beads) { o.dead = false; beads.push(o); const k = bk(o.x, o.y); if (bins.has(k)) bins.get(k).push(o); else bins.set(k, [o]); } drops.splice(0, drops.length, ...b.drops); whole = true; show(); }
 canvas.addEventListener('pointermove', e => {
   if (!press || e.pointerId !== press.id) return; if (!press.on) { const [x, y] = at(e), dx = Math.abs(x - press.x0); if (dx < 8 || dx < Math.abs(y - press.y0) * 1.2) return; begin(e); } for (const c of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) { const [x, y] = at(c); if (Math.hypot(x - press.x, y - press.y) < 1.5) continue; rub.water = 0; rub(press.x, press.y, x, y, press.R, false); press.sum += rub.water; press.x = x; press.y = y; if (press.sum > 9000 && Math.random() < .5) { press.sum = 0; run(x + rnd(12, -12), y + press.R * .95, rnd(330, 120)); } } show();
 });
@@ -370,29 +406,36 @@ let hx = .5, hy = .5; const place = () => { hand.style.transform = `translate(${
 canvas.addEventListener('focus', () => { if (canvas.matches(':focus-visible')) { place(); hand.hidden = false; } }); canvas.addEventListener('blur', () => { hand.hidden = true; });
 canvas.addEventListener('keydown', e => {
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-  if (d) { e.preventDefault(); hand.hidden = false; const x = hx * W, y = hy * H; hx = clamp(x + d[0] * 40, 30, W - 30) / W; hy = clamp(y + d[1] * 40, 30, H - 30) / H; rub(x, y, hx * W, hy * H, 46, false); place(); show(); }
+  if (!alive) return; if (d) { e.preventDefault(); hand.hidden = false; const x = hx * W, y = hy * H; hx = clamp(x + d[0] * 40, 30, W - 30) / W; hy = clamp(y + d[1] * 40, 30, H - 30) / H; rub(x, y, hx * W, hy * H, 46, false); place(); show(); }
   else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); sweep(true); }
 });
 function sweep(now) { // a sleeve, back and forth, top to bottom
+  if (!alive) return;
   const R = Math.max(54, H * .13), rows = Math.ceil(H / (R * 1.45)), pts = []; for (let r = 0; r <= rows; r++) { const y = R * .5 + r * (H - R * .6) / rows; for (let s = 0; s <= 24; s++) { const t = r & 1 ? 1 - s / 24 : s / 24; pts.push([-R + t * (W + 2 * R), y + Math.sin(t * 3.14) * -R * .45 + (s / 24 - .5) * R * .6]); } }
   if (pen) { pen = null; write(true); } breath = 0; let i = 1; const end = () => { wiping = null; for (let q = 0; q < Math.min(9, W / 130); q++) run(rnd(W * .97, W * .03), rnd(H * .75, H * .1), rnd(330, 130)); };
   if (now || reduced.matches) { for (; i < pts.length; i++) rub(...pts[i - 1], ...pts[i], R, false); if (!reduced.matches) end(); else wiping = null; show(); return; }
   let due = 0; wiping = dt => { due += dt * pts.length / 1.1; while (due >= 1 && i < pts.length) { rub(...pts[i - 1], ...pts[i], R, false); i++; due--; } if (i >= pts.length) end(); }; wake();
 }
 $('#wipe').addEventListener('click', e => sweep(e.detail === 0));
-$('#breathe').addEventListener('click', e => { wiping = null; if (reduced.matches || e.detail === 0) { for (let k = 0; k < mist.length; k++) { mist[k] = goal[k] * (1 - .93 * oil[k]); wet[k] = 0; } dirty = true; show(); } else { breath = 1; wake(); } });
+$('#breathe').addEventListener('click', e => { if (!alive) return; wiping = null; if (reduced.matches || e.detail === 0) { for (let k = 0; k < mist.length; k++) { mist[k] = goal[k] * (1 - .93 * oil[k]); wet[k] = 0; } whole = true; show(); } else { breath = 1; wake(); } });
 
 /* ---------- Start, stop, recover ---------- */
+/* The pane is prepared in short steps, so that the page answers from the start; until it is ready CSS shows the blurred photograph. */
+let job = null;
 function open(first) {
-  try { alive = build(); } catch (e) { console.warn(e); alive = false; } root.classList.toggle('gl', alive); if (!alive) return;
-  if (fit() || first) scene(!first); if (reduced.matches) draw(); else wake();
+  const mine = job = build(), done = ok => { job = null; alive = ok; root.classList.toggle('gl', ok); if (!ok) return; if (Math.abs(canvas.clientWidth - W) > 1 || Math.abs(canvas.clientHeight - H) > 1) { fit(); redo(); } if (reduced.matches) draw(); else wake(); if (!reduced.matches && !pen) setTimeout(() => { if (alive && !pen) { write(false); wake(); } }, first ? 350 : 0); };
+  alive = false; fit(); const step = () => {
+    if (job !== mine) return; let s; const t = performance.now(); try { do s = mine.next(); while (!s.done && s.value !== 'wait' && performance.now() - t < 5); } catch (e) { console.warn(e); return done(false); }
+    if (s.done) done(s.value); else setTimeout(step, s.value === 'wait' ? 12 : 0);
+  }; step();
 }
-function scene(now) { setup(); porthole(); if (now || reduced.matches) write(true); else setTimeout(() => { if (alive && !pen) { write(false); wake(); } }, 500); if (reduced.matches) drops.length = 0; for (let i = 0; i < 40 && drops.length; i++) flow(.05); }
-canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); alive = false; root.classList.remove('gl'); }); canvas.addEventListener('webglcontextrestored', () => open(false));
-let sized = 0; new ResizeObserver(() => { if (!alive) return; clearTimeout(sized); sized = setTimeout(() => { if (fit()) scene(true); draw(); wake(); }, 120); }).observe(canvas);
+function* scene() { yield* setup(); yield* porthole(); if (reduced.matches) { write(true); drops.length = 0; } for (let i = 0; i < 40 && drops.length; i++) { flow(.05); if (i % 8 === 7) yield; } }
+function redo() { pen = null; for (const _ of scene()); if (!reduced.matches) write(true); whole = true; } // after a change of size: all at once, already written
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); alive = false; job = null; root.classList.remove('gl'); }); canvas.addEventListener('webglcontextrestored', () => open(false));
+let sized = 0; new ResizeObserver(() => { if (!alive) return; clearTimeout(sized); sized = setTimeout(() => { if (fit()) redo(); draw(); wake(); }, 120); }).observe(canvas);
 new IntersectionObserver(e => { onScreen = e[0].isIntersecting; if (onScreen) wake(); }).observe(canvas);
 document.addEventListener('visibilitychange', wake); reduced.addEventListener('change', show);
-picture = new Image(); picture.onload = () => open(true); picture.src = SMALL;
+picture = new Image(); picture.onload = async () => { try { picture = await createImageBitmap(picture); } catch { /* drawn from the image itself */ } open(true); }; picture.src = SMALL;
 
 /* ---------- Asking for a bunk ---------- */
 const form = $('#ask'), done = $('#done');
