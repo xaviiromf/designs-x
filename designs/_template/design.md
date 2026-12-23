@@ -1,11 +1,11 @@
 ---
-# Folder name: designs/<section>-<subject>/, e.g. hero-velodrome. The build fails if it does not start with the section.
+# Folder name: designs/<section>-<subject>/, e.g. hero-observatory. The build fails if it does not start with the section.
 title: Short human name for the design
 section: hero            # hero | features | pricing | testimonials | process | cta | footer | portfolio | crud | nav | story | gallery | faq | contact | team | about
 subject: One sentence naming the concrete product or organisation this was designed for.
 aesthetic: One to three sentences naming the visual direction and where it comes from (palette, type, materials).
 mode: light              # light | dark
-style: clean             # clean | professional | technical | editorial | handmade | bold | atmospheric | playful | refined | organic | atacama | matorral | valdivian | patagonian | retro (see Styles in PRINCIPLES.md)
+style: clean             # clean | professional | technical | editorial | handmade | bold | atmospheric | playful | refined | organic | atacama | matorral | valdivian | patagonian | glass | canvas | ascii | pixel | retro (see Styles in PRINCIPLES.md)
 fonts:
   - Family name (source, e.g. Google Fonts)
 js: none                 # none, or a short paragraph saying what the script does (quote it if it contains a colon)
@@ -39,9 +39,9 @@ A table works well when there are many moments. The Role column is optional: `en
 
 ## Photographs
 
-Only in the four Chilean regional styles (atacama, matorral, valdivian, patagonian); delete this section otherwise. One row per file in `img/`, and say which photograph each main colour token was sampled from. Rules in Photographs in PRINCIPLES.md.
+Only in the photographic styles (the four Chilean regional styles, refined, glass, canvas, ascii); delete this section otherwise. One row per file in `img/`, and say which photograph each main colour token was sampled from. Rules in Photographs in PRINCIPLES.md.
 
-| File | Species | Photographer | Licence | Source |
+| File | Species or subject | Photographer | Licence | Source |
 |---|---|---|---|---|
 | `img/example.webp` | Common name (*Scientific name*) | Name or iNaturalist login | CC BY 4.0 | https://www.inaturalist.org/observations/123 |
 

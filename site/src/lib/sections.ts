@@ -20,7 +20,7 @@ export const SECTION_NAMES: Record<Section, string> = {
 };
 
 // Visual style of a design; definitions live in PRINCIPLES.md (Styles).
-export const STYLES = ['clean', 'professional', 'technical', 'editorial', 'handmade', 'bold', 'atmospheric', 'playful', 'refined', 'organic', 'atacama', 'matorral', 'valdivian', 'patagonian', 'retro'] as const;
+export const STYLES = ['clean', 'professional', 'technical', 'editorial', 'handmade', 'bold', 'atmospheric', 'playful', 'refined', 'organic', 'atacama', 'matorral', 'valdivian', 'patagonian', 'glass', 'canvas', 'ascii', 'pixel', 'retro'] as const;
 export type Style = (typeof STYLES)[number];
 export const STYLE_NAMES: Record<Style, string> = {
   clean: 'Clean',
@@ -37,5 +37,9 @@ export const STYLE_NAMES: Record<Style, string> = {
   matorral: 'Matorral (central Chile)',
   valdivian: 'Valdivian (south Chile)',
   patagonian: 'Patagonian (far south Chile)',
+  glass: 'Liquid glass',
+  canvas: 'Living canvas',
+  ascii: 'ASCII',
+  pixel: 'Lit pixel art',
   retro: 'Retro gamer',
 };

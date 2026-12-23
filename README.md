@@ -21,7 +21,8 @@ Point the agent at `llms.txt`, or clone this repo and tell the agent to read `SK
 designs/<slug>/index.html   the design, opens directly in a browser; <slug> is <section>-<subject>
 designs/<slug>/design.md    metadata and design notes
 designs/<slug>/preview.png  1440x900 capture of the top of the section
-designs/<slug>/img/         photographs, only in the four Chilean regional styles (see Photographs in PRINCIPLES.md)
+designs/<slug>/img/         photographs, only in the photographic styles (see Photographs in PRINCIPLES.md)
+designs/<slug>/vendor/      an open-source engine and its licence, only where a design draws with one (see Engines in PRINCIPLES.md)
 PRINCIPLES.md               the taste behind the collection
 SKILL.md                    instructions for agents using a local clone
 research/                   motion catalogue (published as motion-techniques.md), review process, effects ledger of the retro family, historical plans
@@ -46,10 +47,19 @@ The rules and tools in this repository were written for it, but several ideas we
 - [gsap-skills](https://github.com/greensock/gsap-skills/tree/aed9cfd) by GreenSock (MIT), pinned at `aed9cfd`: the GSAP API pitfalls and API reference in `research/motion-techniques.md` §3.
 - scroll-craft: the copy-visibility rules for pinned stages (SC3), the feeling curve and the cold scroll-through for scroll-led designs, and the dead-scroll probe.
 
+Designs of December 2026 also build on these projects; the design notes name the commit used:
+
+- [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) by Bilal Abdullah Gürşen (MIT): the refraction engine behind the glass style.
+- [ascii.rest](https://github.com/bas3line/ascii) by bas3line (MIT): the drawing kit behind the ascii style.
+- [pixelcore](https://github.com/xikhar/pixelcore) by Shikhar (MIT): the lit pixel-art engine behind the pixel style.
+- [Canvas UI](https://github.com/DavidHDev/canvas-ui) by David Haz (MIT with the Commons Clause): ideas only, for the canvas style. Its licence forbids redistributing or porting its components, so those designs use simulations written from scratch.
+
 GSAP itself is not open source; see the licence note in `PRINCIPLES.md`.
 
 The photographs in the four Chilean regional styles (atacama, matorral, valdivian, patagonian) are by iNaturalist observers and keep their own licences, CC0 or CC BY, not the MIT licence of this repository. Each design credits its photographers on the page and in its `design.md`, with links to the original observations; the files come from the [iNaturalist open data](https://github.com/inaturalist/inaturalist-open-data) on the AWS Open Data programme.
 
+Other photographs are in the public domain, CC0 or CC BY; each design credits its own in the same way.
+
 ## License
 
-MIT, for the code and text. Photographs keep the licences listed in each design's `design.md`.
+MIT, for the code and text. Engines in `vendor/` folders keep their own licences, included beside them. Photographs keep the licences listed in each design's `design.md`.

@@ -4,6 +4,8 @@ The source of truth against recycling for the retro gamer / cyberpunk family: th
 
 **Removed 2026-12-19:** `contact-privacy-helpdesk`, `crud-memory-card`, `faq-handheld-clinic`, `portfolio-security-researcher`, `features-magnet-keyboards`, `gallery-polycount-jam`, `about-vj-visualist` and `about-game-translator` were taken out of the collection. Their blocks stay below as history, but their grounds and effects are free to use again.
 
+**Removed 2026-12-23:** `portfolio-disk-archivist`, `hero-contour-sled` and `about-pixel-type-designer`. The same applies to them.
+
 How to read it: one block per design, one line per slot. The slots are the same for every design: **signature**, **pointer**, **scroll**, **load**, **button** (hover and press), **link**, **field**, **dialog**, **success**, and **other** for anything else the design owns. An effect is taken as an idea, not as a line of code: "cells that light under the pointer" is taken whether it is drawn in canvas, DOM or SVG, at any cell size.
 
 ## Grounds already used

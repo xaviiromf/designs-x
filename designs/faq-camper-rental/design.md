@@ -17,7 +17,7 @@ use_when:
 avoid_when:
   - The answers have no geography or order. Without real places the road and the meter are decoration.
   - Fewer than about ten questions; the rail outweighs the list.
-  - The brand needs a dark or loud look, or a dense support centre with search (see faq-moving-company).
+  - The brand needs a dark or loud look, or a dense support centre with search.
 ---
 
 ## Why it works
