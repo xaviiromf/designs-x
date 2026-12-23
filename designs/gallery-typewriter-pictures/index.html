@@ -227,34 +227,49 @@ function strike(g, i, x, y, w) {                     // one key, drawn as a stru
   g.lineWidth = px * .055; g.lineJoin = 'round'; g.fillText(KEYS[i], 0, px * .235); g.strokeText(KEYS[i], 0, px * .235); g.restore();
 }
 let ADV = .6, SETS = null;
-function measure() {
+function* measure() {
   const c = document.createElement('canvas'), w = 32, h = Math.round(w * LEAD / GY) * GY; c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true });
   g.font = '100px "Cutive Mono"'; ADV = g.measureText('M').width / 100;
-  const one = KEYS.map((_, i) => { g.clearRect(0, 0, w, h); strike(g, i, 0, 0, w); const d = g.getImageData(0, 0, w, h).data, v = new Float32Array(G); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) v[(y * GY / h | 0) * GX + (x * GX / w | 0)] += d[(y * w + x) * 4 + 3] / 255; const n = w * h / G; for (let k = 0; k < G; k++) v[k] /= n; return v; });
+  const one = []; for (let i = 0; i < KEYS.length; i++) { g.clearRect(0, 0, w, h); strike(g, i, 0, 0, w); const d = g.getImageData(0, 0, w, h).data, v = new Float32Array(G); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) v[(y * GY / h | 0) * GX + (x * GX / w | 0)] += d[(y * w + x) * 4 + 3] / 255; const n = w * h / G; for (let k = 0; k < G; k++) v[k] /= n; one.push(v); if (i % 6 === 5) yield; }
   const mean = v => { let s = 0; for (let k = 0; k < G; k++) s += v[k]; return s / G; }, over = (a, b) => { const v = new Float32Array(G); for (let k = 0; k < G; k++) v[k] = 1 - (1 - a[k]) * (1 - b[k]); return v; };
   let all = [{ k: [], v: new Float32Array(G), m: 0 }, ...one.map((v, i) => ({ k: [i], v, m: mean(v) }))];
-  const singles = all.slice(1), pairs = []; for (let a = 0; a < singles.length; a++) for (let b = a + 1; b < singles.length; b++) { const v = over(singles[a].v, singles[b].v); pairs.push({ k: [a, b], v, m: mean(v) }); }
+  const singles = all.slice(1), pairs = []; for (let a = 0; a < singles.length; a++) for (let b = a + 1; b < singles.length; b++) { const v = over(singles[a].v, singles[b].v); pairs.push({ k: [a, b], v, m: mean(v) }); if (b === singles.length - 1 && a % 8 === 7) yield; }
   pairs.sort((a, b) => a.m - b.m); all = all.concat(pairs.filter((_, i) => i % 3 === 0 || i > pairs.length * .9));
   const dark = pairs.slice(-60), heavy = singles.slice().sort((a, b) => b.m - a.m).slice(0, 16); for (const p of dark) for (const s of heavy) if (!p.k.includes(s.k[0])) { const v = over(p.v, s.v); all.push({ k: [...p.k, s.k[0]], v, m: mean(v) }); }
+  yield;
   const max = Math.max(...all.map(a => a.m)), N = 40, bins = Array.from({ length: N + 1 }, () => []);
   for (const a of all) bins[Math.min(N, Math.floor(a.m / max * N))].push(a);
   for (let i = 0; i <= N; i++) if (bins[i].length > 110) { const b = bins[i]; bins[i] = b.filter((_, j) => rnd(j, i) < 110 / b.length); }
-  SETS = { bins, max, N };
+  // each bin as two plain rows of numbers: the search below reads them a few hundred thousand times
+  SETS = { bins, max, N, M: bins.map(b => Float64Array.from(b, a => a.m)), V: bins.map(b => { const v = new Float32Array(b.length * G); b.forEach((a, i) => v.set(a.v, i * G)); return v; }) };
 }
 // Tone: stretch, lift local contrast, sharpen, and keep the photograph's own order of light
-function target(img, cols, rows, o) {
-  const W = cols * GX, H = rows * GY, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W, H);
-  const d = g.getImageData(0, 0, W, H).data, n = W * H, L = new Float32Array(n), red = o.red ? new Float32Array(cols * rows) : null;
-  for (let i = 0; i < n; i++) { const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2]; L[i] = (.3 * r + .59 * gg + .11 * b) / 255; if (red) { const q = Math.max(0, r - Math.max(gg, b) * 1.18) / 90; red[((i / W | 0) / GY | 0) * cols + ((i % W) / GX | 0)] += Math.min(1, q) / G; if (q > .1) L[i] = Math.max(L[i], .32 * r / 255 + .30); } }
-  const s = Float32Array.from(L).sort(), lo = s[n * .01 | 0], hi = s[n * .997 | 0]; for (let i = 0; i < n; i++) L[i] = Math.max(0, Math.min(1, (L[i] - lo) / (hi - lo)));
-  const blur = (a, r) => { const t = new Float32Array(n), u = new Float32Array(n); for (let p = 0; p < 2; p++) { const src = p ? u : a; for (let y = 0; y < H; y++) { let q = 0; for (let x = -r; x <= r; x++) q += src[y * W + Math.max(0, Math.min(W - 1, x))]; for (let x = 0; x < W; x++) { t[y * W + x] = q / (2 * r + 1); q += src[y * W + Math.min(W - 1, x + r + 1)] - src[y * W + Math.max(0, x - r)]; } } for (let x = 0; x < W; x++) { let q = 0; for (let y = -r; y <= r; y++) q += t[Math.max(0, Math.min(H - 1, y)) * W + x]; for (let y = 0; y < H; y++) { u[y * W + x] = q / (2 * r + 1); q += t[Math.min(H - 1, y + r + 1) * W + x] - t[Math.max(0, y - r) * W + x]; } } } return u; };
-  const wide = blur(L, Math.round(W / 14)), near = blur(L, 2), T = new Float32Array(n);
-  for (let i = 0; i < n; i++) { let v = L[i] + (o.local ?? .35) * (L[i] - wide[i]) + (o.sharp ?? .9) * (L[i] - near[i]); v = Math.max(0, Math.min(1, v)); T[i] = Math.pow(1 - Math.pow(v, o.gamma ?? .8), o.ink ?? 1) * SETS.max * 1.02; }
+function* target(img, cols, rows, o) {
+  const W = cols * GX, H = rows * GY, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W, H); yield;
+  const d = g.getImageData(0, 0, W, H).data, n = W * H, L = new Float32Array(n), red = o.red ? new Float32Array(cols * rows) : null, PART = W * 48; yield;
+  for (let i = 0; i < n; i++) { if (i % PART === 0) yield; const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2]; L[i] = (.3 * r + .59 * gg + .11 * b) / 255; if (red) { const q = Math.max(0, r - Math.max(gg, b) * 1.18) / 90; red[((i / W | 0) / GY | 0) * cols + ((i % W) / GX | 0)] += Math.min(1, q) / G; if (q > .1) L[i] = Math.max(L[i], .32 * r / 255 + .30); } }
+  yield;
+  // the value at a place in the order of light, without sorting a million of them: count into bins, then sort one bin
+  const count = new Uint32Array(1025), slot = v => Math.min(1024, v * 1024 | 0); for (let i = 0; i < n; i++) count[slot(L[i])]++; yield;
+  const nth = at => { let b = 0, before = 0; while (before + count[b] <= at) before += count[b++]; const v = new Float32Array(count[b]); let k = 0; for (let i = 0; i < n; i++) if (slot(L[i]) === b) v[k++] = L[i]; return v.sort()[at - before]; };
+  const lo = nth(n * .01 | 0); yield; const hi = nth(n * .997 | 0); yield; for (let i = 0; i < n; i++) L[i] = Math.max(0, Math.min(1, (L[i] - lo) / (hi - lo))); yield;
+  const blur = function* (a, r) {
+    const t = new Float32Array(n), u = new Float32Array(n), q = new Float64Array(W), D = 2 * r + 1;
+    for (let p = 0; p < 2; p++) {
+      const src = p ? u : a;
+      for (let y = 0; y < H; y++) { if (y % 64 === 0) yield; const o = y * W; let q = 0; for (let x = -r; x <= r; x++) q += src[o + Math.max(0, Math.min(W - 1, x))]; for (let x = 0; x < W; x++) { t[o + x] = q / D; q += src[o + Math.min(W - 1, x + r + 1)] - src[o + Math.max(0, x - r)]; } }
+      q.fill(0); for (let y = -r; y <= r; y++) { const o = Math.max(0, Math.min(H - 1, y)) * W; for (let x = 0; x < W; x++) q[x] += t[o + x]; }
+      for (let y = 0; y < H; y++) { if (y % 64 === 0) yield; const o = y * W, add = Math.min(H - 1, y + r + 1) * W, sub = Math.max(0, y - r) * W; for (let x = 0; x < W; x++) { u[o + x] = q[x] / D; q[x] += t[add + x] - t[sub + x]; } }
+    }
+    return u;
+  };
+  const wide = yield* blur(L, Math.round(W / 14)), near = yield* blur(L, 2), T = new Float32Array(n);
+  for (let i = 0; i < n; i++) { if (i % PART === 0) yield; let v = L[i] + (o.local ?? .35) * (L[i] - wide[i]) + (o.sharp ?? .9) * (L[i] - near[i]); v = Math.max(0, Math.min(1, v)); T[i] = Math.pow(1 - Math.pow(v, o.gamma ?? .8), o.ink ?? 1) * SETS.max * 1.02; }
   return { T, W, H, red };
 }
 // Type a line: for each place on the line, the strikes whose ink falls closest to the picture. What is left over moves on.
 function* type(pic) {
-  const { cols, rows, tone: { T, W } } = pic, err = [new Float32Array(cols + 2), new Float32Array(cols + 2)], { bins, max, N } = SETS;
+  const { cols, rows, tone: { T, W } } = pic, err = [new Float32Array(cols + 2), new Float32Array(cols + 2)], { bins, max, N, M, V } = SETS;
   for (let r = 0; r < rows; r++) {
     const e0 = err[r & 1], e1 = err[1 - (r & 1)]; e1.fill(0);
     for (let c = 0; c < cols; c++) {
@@ -262,23 +277,28 @@ function* type(pic) {
       const want = Math.max(0, Math.min(max, m + e0[c + 1])); let best = null, bd = 1e9;
       if (want < .012) best = bins[0][0]; else {
         const b = Math.min(N, Math.floor(want / max * N));
-        for (let q = Math.max(0, b - 2); q <= Math.min(N, b + 2); q++) for (const s of bins[q]) { const dm = s.m - want; let d = dm * dm * 26; for (let k = 0; k < G && d < bd; k++) { const x = CELL[k] - s.v[k]; d += x * x * .16; } if (d < bd) { bd = d; best = s; } }
+        for (const step of NEXT) {                     // the likeliest bin first, so most of the others fail on their first numbers
+          const q = b + step; if (q < 0 || q > N) continue; const ms = M[q], vs = V[q];
+          for (let i = 0, o = 0; i < ms.length; i++, o += G) { const dm = ms[i] - want; let d = dm * dm * 26; for (let k = 0; k < G && d < bd; k += GX) { const x0 = CELL[k] - vs[o + k], x1 = CELL[k + 1] - vs[o + k + 1], x2 = CELL[k + 2] - vs[o + k + 2], x3 = CELL[k + 3] - vs[o + k + 3]; d += (x0 * x0 + x1 * x1 + x2 * x2 + x3 * x3) * .16; } if (d < bd) { bd = d; best = bins[q][i]; } }
+        }
       }
       pic.cells[r * cols + c] = best; const e = Math.max(-.12, Math.min(.12, want - best.m)) * .9; e0[c + 2] += e * .44; e1[c] += e * .19; e1[c + 1] += e * .31; e1[c + 2] += e * .06;
+      if (c % 40 === 39) yield -1;                    // part of a line: time to look at the clock
     }
     yield r;
   }
 }
-const CELL = new Float32Array(G);
+const CELL = new Float32Array(G), NEXT = [0, -1, 1, -2, 2];
 
 /* ---------- Ink ---------- */
 const root = getComputedStyle(document.documentElement), INKS = [root.getPropertyValue('--ribbon').trim(), root.getPropertyValue('--ribbon-red').trim()];
 const atlases = new Map();
 // every key at one size, in both halves of the ribbon and three states of wear, with the weave of the ribbon when it is large enough to see
-function atlas(w) {
+function atlas(w) { if (atlases.has(w)) return atlases.get(w); const it = cut(w); let r; do r = it.next(); while (!r.done); return r.value; }
+function* cut(w) {
   if (atlases.has(w)) return atlases.get(w);
   const h = Math.round(w * LEAD), pad = Math.ceil(w * .3), W = w + 2 * pad, H = h + 2 * pad, V = 3, a = document.createElement('canvas'); a.width = W * KEYS.length; a.height = H * V * 2; const g = a.getContext('2d');
-  INKS.forEach((ink, q) => { for (let v = 0; v < V; v++) { g.fillStyle = g.strokeStyle = ink; g.globalAlpha = [.98, .93, .87][v]; for (let i = 0; i < KEYS.length; i++) strike(g, i, i * W + pad, (q * V + v) * H + pad, w); } });
+  for (let q = 0; q < 2; q++) for (let v = 0; v < V; v++) { g.fillStyle = g.strokeStyle = INKS[q]; g.globalAlpha = [.98, .93, .87][v]; for (let i = 0; i < KEYS.length; i++) { strike(g, i, i * W + pad, (q * V + v) * H + pad, w); if (i % 24 === 23) yield; } g.fillStyle = g.strokeStyle = INKS[q]; }
   g.globalAlpha = 1;
   if (w >= 14) {                                     // weave and patchy pressure, cut out of the ink
     const s = Math.max(1, w / 30), n = document.createElement('canvas'), N = 96; n.width = n.height = N; const c = n.getContext('2d'), d = c.createImageData(N, N);
@@ -316,13 +336,22 @@ class Picture {
   async start() {
     if (this.busy || this.done || !this.g) return; this.busy = true;
     try { await this.src.decode(); } catch { return; }
-    this.layout(); this.tone = target(this.src, this.cols, this.rows, this.o); this.run = type(this); this.row = 0;
-    this.cv.hidden = false; this.frame.classList.add('on'); label();
-    const per = still.matches ? 1e9 : Math.max(1, this.rows / 105), step = () => {              // about 1.8 s to type a sheet
-      this.debt = Math.min(per * 4, (this.debt || 0) + per); const t0 = performance.now(); let any = false;
-      while (this.debt >= 1 || still.matches) { const r = this.run.next(); if (r.done) { this.done = true; break; } this.debt--; this.line(r.value); this.row = r.value + 1; any = true; if (!still.matches && performance.now() - t0 > 14) break; }
-      if (any || this.done) this.draw(); if (!this.done) requestAnimationFrame(step); else this.count();
-    }; step();
+    jobs.push({ pic: this, it: this.work() }); if (!turn) turn = requestAnimationFrame(tick);
+  }
+  * work() {                                         // 'frame' = enough for this frame, anything else = look at the clock
+    this.layout(); this.row = this.shown = 0; yield; this.tone = yield* target(this.src, this.cols, this.rows, this.o); yield* cut(this.u);
+    const run = type(this), per = Math.max(1, this.rows / 105); let debt = 0; if (!still.matches) this.open();   // about 1.8 s to type a sheet
+    for (;;) {
+      debt = Math.min(per * 4, debt + per);
+      while (debt >= 1 || still.matches) { const r = run.next(); if (r.done) { this.done = true; if (this.cv.hidden) this.open(); return; } if (r.value >= 0) { debt--; this.line(r.value); this.row = r.value + 1; } yield; }
+      yield 'frame';
+    }
+  }
+  open() { this.cv.hidden = false; this.frame.classList.add('on'); label(); }
+  show() {                                           // while typing at normal distance only the new lines are put on the page
+    if (!this.seen || this.cv.hidden || this.shown === this.row) return; if (this.s !== 1 || originals) return this.draw(); const from = this.shown; this.shown = this.row;
+    const { x, W } = this.view(), p = Math.ceil(this.u * .5), a = Math.max(0, from * this.v - p), h = Math.min(this.cv.height, this.row * this.v + p) - a, g = this.g;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, a, this.cv.width, h); g.drawImage(this.page, 0, a, W, h, x, a, W, h);
   }
   line(r) { const A = atlas(this.u); for (let c = 0; c < this.cols; c++) put(this.pg, A, this, r * this.cols + c, c * this.u, r * this.v); }
   count() {
@@ -335,7 +364,7 @@ class Picture {
     const x = W <= cw ? (cw - W) / 2 : Math.max(cw - W, Math.min(0, cw / 2 - this.fx * W)), y = H <= ch ? (ch - H) / 2 : Math.max(ch - H, Math.min(0, ch / 2 - this.fy * H)); return { k, W, H, x, y };
   }
   draw(moving) {
-    if (!this.page) return; const g = this.g, { k, W, H, x, y } = this.view(), cw = this.cv.width, ch = this.cv.height; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.imageSmoothingQuality = 'high';
+    if (!this.page) return; this.shown = this.row; const g = this.g, { k, W, H, x, y } = this.view(), cw = this.cv.width, ch = this.cv.height; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.imageSmoothingQuality = 'high';
     const cut = this.swap ?? originals, typed = 1 - cut;     // lines from the top that show the original
     if (typed > 0) {
       g.save(); g.beginPath(); g.rect(0, y + H * cut, cw, H * typed + 2); g.clip();
@@ -359,6 +388,15 @@ class Picture {
     });
   }
   aim(fx, fy, free) { const v = this.view(), hx = free ? 0 : Math.min(.5, this.cv.width / v.W / 2), hy = free ? 0 : Math.min(.5, this.cv.height / v.H / 2); this.fx = Math.max(hx, Math.min(1 - hx, fx)); this.fy = Math.max(hy, Math.min(1 - hy, fy)); }
+}
+
+/* All the sheets share one typist: a few milliseconds of every frame, the sheets in view first */
+const jobs = []; let turn = 0;
+function tick() {
+  turn = 0; const t0 = performance.now(), late = () => performance.now() - t0 > 7; jobs.sort((a, b) => b.pic.seen - a.pic.seen);
+  for (const j of jobs) { if (late()) break; let r; do r = j.it.next(); while (!r.done && r.value !== 'frame' && !late()); j.end = r.done; j.pic.show(); if (j.end) j.pic.count(); }
+  for (let i = jobs.length; i--;) if (jobs[i].end) jobs.splice(i, 1);
+  if (jobs.length) turn = requestAnimationFrame(tick);
 }
 
 /* ---------- Where you stand ---------- */
@@ -389,8 +427,9 @@ btn.addEventListener('click', e => {                  // the sheet is swapped li
 /* ---------- Start ---------- */
 for (const el of document.querySelectorAll('[data-pic]')) pics.push(new Picture(el));
 if (!pics[0].g) document.documentElement.classList.add('plain'); else
-Promise.race([document.fonts.load('20px "Cutive Mono"', KEYS.join('')), new Promise(r => setTimeout(r, 3000))]).then(() => {
-  measure(); label();
+Promise.race([document.fonts.load('20px "Cutive Mono"', KEYS.join('')), new Promise(r => setTimeout(r, 3000))]).then(async () => {
+  for (const it = measure(); ;) { const t = performance.now(); let r; do r = it.next(); while (!r.done && performance.now() - t < 8); if (r.done) break; await new Promise(r => setTimeout(r)); }
+  label();
   const io = new IntersectionObserver(es => { for (const e of es) { const p = pics.find(q => q.frame === e.target); p.seen = e.isIntersecting; if (p.seen) { p.s = stand; p.done || p.busy ? p.draw() : p.start(); } } label(); });
   // the typing starts before a sheet comes into view, so nobody meets a half-empty one
   const ahead = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { ahead.unobserve(e.target); pics.find(q => q.frame === e.target).start(); } }, { rootMargin: '0px 0px 85% 0px' });

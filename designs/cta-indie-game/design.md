@@ -38,7 +38,7 @@ avoid_when:
 - **The boat is the cursor.** It rows to wherever the pointer or finger is, with its own lamp. On load it crosses the bay once, which explains the idea before the sentence does.
 - **Then the same water from above.** Past the quay wall one puzzle fills the window's width in the same pixels: rocks with a wet face, the boat's lit trail with an eel, a ray and a shoal in it, currents, the lamp on the jetty. The facts lie on open water with no waves behind them.
 - **The last band is the water fully lit.** At the foot of the puzzle the light spreads, dot by dot, into the plankton colour that carries the launch-day email.
-- **Cheap.** The canvas is about 80,000 pixels, drawn at 30 frames a second only while the boat moves or the light fades; it stops 2.5 seconds later and off screen.
+- **Cheap.** The pictures are painted once as numbers in memory (`Pixels`), a few milliseconds at a time (`work`), first the bay and then the puzzle, so the page answers while it is being drawn. After that the canvas, about 80,000 pixels, runs at 30 frames a second only while the boat moves or the light fades; it stops 2.5 seconds later and off screen.
 
 ## Do not touch
 
