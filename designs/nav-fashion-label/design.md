@@ -3,7 +3,7 @@ title: The coat front is the menu
 section: nav
 subject: The site menu and one-page site of Hilván, a fictional label in Valdivia that cuts small runs from cloth left over at mills.
 aesthetic: "A sheet of dot-and-cross pattern paper the size of the window lies on green loden with a rust and blue windowpane check. Its cut edge, side seam and armhole, runs across the whole page, and each menu item hangs from a notch in it. Light geometric type, six real-looking cloths in full-width bolts."
-mode: mixed
+mode: light
 style: editorial
 fonts: 
   - Jost 300 to 600 (Google Fonts, variable), the only family. Light at 40 to 96px for headings, regular for the menu and text. A geometric face that sits well beside drafting lines.
@@ -12,7 +12,7 @@ libraries: []
 tags: [fashion, navigation, menu, sewing-pattern, textile, paper, sticky-header, svg, swatches, form, sans, green]
 use_when: 
   - The main menu deserves to be the picture of the first screen, and there are four to six destinations.
-  - The trade has a drawing of its own: a pattern, a chart, a plan, a score.
+  - "The trade has a drawing of its own: a pattern, a chart, a plan, a score."
   - A small run of products that differ first of all in their material.
 avoid_when: 
   - More than six top-level items, or names longer than three words.

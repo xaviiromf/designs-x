@@ -3,7 +3,7 @@ title: Quotes over a life-size keyboard
 section: testimonials
 subject: Three testimonials for a fictional piano workshop, each standing on a stretch of the piano it is about.
 aesthetic: "Three full-height panels in the felts of a piano: name-board red, bushing green, hammer cream. A quote in large old-style Didone type; under it a photograph-like keyboard at real size, edge to edge, with a tuning curve rising from its keys on thin strings."
-mode: mixed
+mode: dark
 style: editorial
 fonts: 
   - Old Standard TT 400, 700 and 400 italic (Google Fonts), the only family. Quotes at 33 to 74px in regular; the face of nineteenth-century scores and concert bills.
@@ -13,7 +13,7 @@ tags: [testimonials, quotes, music, piano, keyboard, craft, felt, red, serif, da
 use_when: 
   - A handful of strong quotes, each about one object that was repaired or made.
   - There is a before and after that can be measured.
-  - The object has a part everyone knows by hand: keys, strings, handles, tools.
+  - "The object has a part everyone knows by hand: keys, strings, handles, tools."
 avoid_when: 
   - More than five testimonials; each one takes a full screen.
   - Quotes longer than about 25 words.

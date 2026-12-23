@@ -3,10 +3,10 @@ title: One word set wider than the page
 section: footer
 subject: The footer of Smalt Type, a fictional type foundry in Porto, with an editable specimen of its newest family above the index.
 aesthetic: "Smalt blue and paper white, split across the page. On the blue, one word of a grotesque set so large that it runs off both sides and its descender sinks into the paper below. On the paper, a plain, well-spaced index in a text serif."
-mode: mixed
+mode: dark
 style: bold
 fonts: 
-  - Anybody 100 to 900, width 50 to 150 (Google Fonts, variable), standing in for the family on sale: the specimen, column heads and slider labels.
+  - "Anybody 100 to 900, width 50 to 150 (Google Fonts, variable), standing in for the family on sale: the specimen, column heads and slider labels."
   - Newsreader 300 to 500 (Google Fonts, variable, optical size), everything that is read.
 js: "Fits the edited word to the window at any width and weight, runs the two sliders, and opens every index link, the shop and the trial form in one dialog."
 libraries: []

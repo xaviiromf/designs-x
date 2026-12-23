@@ -11,7 +11,7 @@ js: "Draws the take as an SVG strip of tape; one button removes the struck words
 libraries: []
 tags: [about, portfolio, radio, podcast, audio, waveform, transcript, editing, slab-serif, paper, red, form, svg]
 use_when: 
-  - Someone whose work is cutting, choosing or correcting: editors, translators, producers.
+  - "Someone whose work is cutting, choosing or correcting: editors, translators, producers."
   - The introduction can be shown being made, not only read.
   - There is no audio to play, or it should not start the page.
 avoid_when: 

@@ -30,6 +30,9 @@ export const readDesignFile = (d: Design, name: string) => {
   return existsSync(f) ? readFileSync(f, 'utf8') : '';
 };
 export const hasPreview = (d: Design) => existsSync(designFile(d, 'preview.png'));
+/** The light picture for the catalogue, written by scripts/copy-designs.mjs. */
+export const cardPicture = (d: Design) =>
+  href(`designs/${d.id}/${existsSync(resolve('public/designs', d.id, 'card.webp')) ? 'card.webp' : 'preview.png'}`);
 
 /** library: needs GSAP, Lenis or another non-vanilla library; vanilla: plain JS; none: HTML and CSS only. */
 export const runtime = (d: Design) => (d.data.libraries.length ? 'library' : d.data.js.trim() === 'none' ? 'none' : 'vanilla');
