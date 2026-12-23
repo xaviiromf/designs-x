@@ -11,41 +11,42 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..500;1,7..72,400&family=National+Park:wght@400..600&display=swap">
 <style>
 :root {
-  /* Colour, by role. Material in brackets; contrast measured on --ground (white) and --surface. */
-  --ground: #FFFFFF;      /* white enamel park-gate sign */
-  --ink: #24513A;         /* Brunswick green railing paint: 9.08:1 on ground, 7.97:1 on surface */
-  --ink-soft: #56655B;    /* lichen: secondary text, axis labels, sun curves: 6.16:1 / 5.41:1 */
-  --accent: #B0246B;      /* cyclamen under the cedars: today, now, selected tier, Join, focus: 6.34:1 / 5.57:1 */
-  --on-accent: #FFFFFF;   /* label on cyclamen, 6.34:1 */
-  --daylight: #E4DA8C;    /* straw: fill of the daylight lens only, never text */
-  --surface: #EEF1EC;     /* limewash tint: dialog sheet, selected tier row, selected month */
-  --rule: #C3CCC6;        /* structural rules and hour gridlines only */
-  --backdrop: rgb(36 81 58 / .55);
+  /* Colour, by role: the sky over the garden, from night to noon. Contrast measured. */
+  --night: #0B2C22;       /* sun more than 18 degrees down; readout and index ground (white 15:1) */
+  --dusk-3: #12422F;      /* 18 to 12 degrees down */
+  --dusk-2: #1D6245;      /* 12 to 6 degrees down (white 7:1) */
+  --dusk-1: #7DB548;      /* 6 degrees down to sunrise */
+  --day: #D3E273;         /* daylight, gates shut */
+  --open: #FBE04A;        /* gates open */
+  --glass: #FFF5B8;       /* glasshouses open too */
+  --ground: #FFFFFF;
+  --ink: #0B2C22;         /* text on every light colour above (6:1 on --dusk-1, 11:1 on --open) */
+  --ink-soft: #365347;    /* secondary text on white and on the dialog */
+  --accent: #B0246B;      /* cyclamen: today, Join, focus on light grounds */
+  --on-accent: #FFFFFF;
+  --surface: #F6F8E4;     /* dialog sheet */
+  --rule: rgb(11 44 34 / .35);
+  --backdrop: rgb(11 44 34 / .7);
 
   --font-serif: 'Literata', Georgia, 'Times New Roman', serif;
   --font-sans: 'National Park', 'Segoe UI', system-ui, sans-serif;
 
   /* Type scale: 17px body, ratio 1.25. Leading beside each step. */
-  --step--1: .85rem;    --lh--1: 1.4;
-  --step-0: 1.0625rem;  --lh-0: 1.55;  --lh-serif: 1.6;
+  --step--1: .9375rem;  --lh--1: 1.35;
+  --step-0: 1.125rem;   --lh-0: 1.45;
   --step-1: 1.33rem;    --lh-1: 1.4;
   --step-2: 1.66rem;    --lh-2: 1.25;
-  --step-3: 2.07rem;    --lh-3: 1.2;
-  --step-4: clamp(2.4rem, 1.6rem + 3.6vw, 4rem); --lh-4: 1.05;
+  --step-3: clamp(2.5rem, 1.6rem + 2.6vw, 4rem);
+  --step-4: clamp(3rem, 1.6rem + 5vw, 6rem); --lh-4: .98;
 
   /* Spacing, 4-based */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
   --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
-  --ft-pad: clamp(80px, 10vh, 120px);   /* footer top padding */
   --gutter: 16px;
-  --max: 1320px;
   --measure: 62ch;
-  --measure-serif: 58ch;
   --r-label: 3px;     /* aluminium plant-label corners */
   --r-round: 50%;
-  --axis-w: 1.9rem;
   --fig-w: .63em;     /* National Park has no tnum: each digit of a time gets a cell this wide */
-  --plot-h: 260px;
   --target: 44px;
 
   /* Motion: three eases (the JS uses the same three by GSAP name) and the durations. */
@@ -62,23 +63,10 @@
   --dur-roll-fast: .2s;
   --dur-tick: .3s;
 }
-@media (min-width: 600px) { :root { --axis-w: 3.4rem; --plot-h: 340px; } }
-@media (min-width: 768px) { :root { --gutter: 24px; } }
-@media (min-width: 992px) { :root { --plot-h: clamp(300px, 38vh, 400px); } }
+@media (min-width: 768px) { :root { --gutter: 32px; } }
+@media (min-width: 1200px) { :root { --gutter: 48px; } }
 
-/* Lenis rules, inlined from lenis@1.3.26/dist/lenis.css */
-html.lenis, html.lenis body { height: auto; }
-.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
-.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
-.lenis.lenis-smooth iframe { pointer-events: none; }
-/* First-frame states for the load sequence: only when JS runs, never under reduced motion. */
-html.js [data-rv] { opacity: 0; }
-html.js .rule { transform: scaleX(0); }
-@media (prefers-reduced-motion: reduce) {
-  html.js [data-rv] { opacity: 1; }
-  html.js .rule { transform: none; }
-}
-
+html { scroll-behavior: smooth; }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
@@ -93,7 +81,7 @@ h2, h3, p, ul, dl, dd, figure, fieldset { margin: 0; }
 ul { padding: 0; list-style: none; }
 button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-::selection { background: var(--daylight); color: var(--ink); }
+::selection { background: var(--accent); color: #fff; }
 .vh {
   position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0;
   overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
@@ -102,22 +90,9 @@ button, input { font: inherit; color: inherit; }
 .t > span { display: inline-block; width: var(--fig-w); text-align: center; }
 i[lang] { font-family: var(--font-serif); font-style: italic; font-size: .97em; }
 
-/* Host page end: a stand-in for the last section of the page. Delete .host-end when composing. */
-.host-end {
-  position: relative; z-index: 2;
-  min-height: 16svh;
-  display: flex; align-items: flex-end;
-  padding: var(--s-7) var(--gutter);
-  background: var(--ink); color: var(--ground);
-}
-.host-end p { max-width: 40ch; font-size: var(--step-1); line-height: var(--lh-1); }
-@media (min-width: 992px) { .host-end p { margin-left: max(0px, calc((100% - var(--max)) / 2)); } }
-
 /* ---------- Footer frame ---------- */
-.ft { position: relative; z-index: 1; padding-top: var(--ft-pad); background: var(--ground); }
-html:has(dialog[open]) { overflow: clip; }   /* scroll lock that does not depend on Lenis */
-.ft__inner { max-width: var(--max); margin-inline: auto; padding: 0 var(--gutter) var(--s-7); }
-.ft h2 { font: 500 var(--step-2)/var(--lh-2) var(--font-serif); letter-spacing: -.005em; }
+html:has(dialog[open]) { overflow: clip; }
+.ft h2 { font: 400 var(--step-4)/var(--lh-4) var(--font-serif); letter-spacing: -.03em; }
 .ft h3 { font: 600 var(--step-0)/var(--lh-0) var(--font-sans); }
 
 /* ---------- Links and link-buttons: a painted 1px rule that turns into a 2px cyclamen one ---------- */
@@ -169,104 +144,93 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
 /* MI2: stacked labels in one masked cell */
 .roll { display: inline-grid; overflow: hidden; vertical-align: top; }
 .roll > * { grid-area: 1 / 1; }
-.btn-fill .roll { padding-block: .12em; }
+.btn-fill .roll { padding-block: .12em; text-wrap: balance; }
 
-/* ---------- Opening hours ---------- */
-.hours h2 { margin-bottom: var(--s-5); }
-.today-line {
-  font: 400 var(--step-4)/var(--lh-4) var(--font-serif);
-  letter-spacing: -.01em;
-  font-variant-numeric: tabular-nums;
+/* ---------- The year of daylight: x is the day of the year, y is the clock from 03:00 to 23:00 ---------- */
+.hours { background: var(--night); color: #fff; }
+.chart { position: relative; height: clamp(400px, calc(100svh - 236px), 860px); container-type: size; }
+.plot { position: absolute; inset: 0; overflow: hidden; touch-action: pan-y; cursor: crosshair; }
+.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sky path { transform-origin: 0 47%; }
+.k3 { fill: var(--dusk-3); } .k2 { fill: var(--dusk-2); } .k1 { fill: var(--dusk-1); } .k0 { fill: var(--day); }
+.kg { fill: var(--open); } .kh { fill: var(--glass); }
+.pick { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.hours h2 { position: absolute; z-index: 2; left: var(--gutter); top: 1.6cqh; font-size: clamp(1.5rem, 5.6cqh, 2.5rem); line-height: 1.2; letter-spacing: -.02em; pointer-events: none; }
+.now { position: absolute; z-index: 2; left: var(--gutter); top: calc(5 / 20 * 100%); display: flex; gap: 1.5vw; color: var(--ink); pointer-events: none; }
+.now__say { width: 7.6em; padding-top: 1.7cqh; font: 400 clamp(1.25rem, 4.4cqh, 2rem)/1.12 var(--font-serif); letter-spacing: -.015em; }
+.now__tail { display: block; margin-top: .5em; }
+.now__time { font: 400 min(51cqh, 27vw)/1 var(--font-serif); letter-spacing: -.055em; font-variant-numeric: lining-nums tabular-nums; margin-top: calc(min(51cqh, 27vw) * -.12); }
+.axis span, .names span { position: absolute; font-size: var(--step--1); line-height: 1; pointer-events: none; white-space: nowrap; }
+.axis span { left: 10px; top: calc((var(--h) - 3) / 20 * 100% + 5px); color: var(--ink); font-weight: 600; z-index: 1; }
+.axis .four { transform: translateY(-24px); }
+.axis .dark, .names .dark { color: #fff; }
+.names span { left: calc(var(--x) * 1%); top: calc((var(--h) - 3) / 20 * 100%); transform: translate(-50%, -50%); color: var(--ink); font-weight: 500; }
+.today { position: absolute; z-index: 1; top: 0; bottom: 0; left: calc(var(--x) * 1%); width: 3px; margin-left: -1.5px; background: var(--accent); pointer-events: none; }
+.today__date { position: absolute; bottom: 0; left: 0; padding: 7px 12px; background: var(--accent); color: #fff; font-size: var(--step--1); line-height: 1.2; font-weight: 600; white-space: nowrap; }
+.today.is-late .today__date { left: auto; right: 0; }
+.today i { position: absolute; left: -6px; top: calc(var(--y) * 1%); width: 15px; height: 15px; margin-top: -7px; border-radius: 50%; background: #fff; border: 4px solid var(--accent); }
+.aim { position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 0; border-top: 1.5px solid var(--ink); opacity: 0; pointer-events: none; }
+.aim b { position: absolute; left: 0; top: 0; padding: 5px 9px; background: #fff; color: var(--ink); font-size: var(--step--1); line-height: 1.2; font-weight: 600; white-space: nowrap; }
+.chart.is-aimed .aim { opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference) {   /* the day opens from noon, once */
+  .js .sky path { animation: dawn 1.1s var(--ease-out) backwards; }
+  .js .sky .k2 { animation-delay: .06s; } .js .sky .k1 { animation-delay: .12s; } .js .sky .k0 { animation-delay: .18s; }
+  .js .sky .kg { animation-delay: .3s; } .js .sky .kh { animation-delay: .4s; }
+  .js .today { animation: drop .7s var(--ease-out) .7s backwards; }
 }
-.today { margin-top: var(--s-6); max-width: var(--measure); }
-.today__date { color: var(--ink-soft); margin-bottom: var(--s-2); }
-.today__rows div { display: grid; grid-template-columns: 7.5em 1fr; padding-block: var(--s-1); }
-.today__rows dt { color: var(--ink-soft); }
-.today__note { margin-top: var(--s-4); color: var(--ink-soft); max-width: 40ch; }
+@keyframes dawn { from { transform: scaleY(0); } }
+@keyframes drop { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 -400px 0 -400px); } }
 
-.year { margin-top: var(--s-8); }
-.chart figcaption { color: var(--ink-soft); max-width: var(--measure); }
-.key { display: grid; grid-template-columns: repeat(2, max-content); gap: var(--s-1) var(--s-5); margin-top: var(--s-3); font-size: var(--step--1); line-height: var(--lh--1); color: var(--ink-soft); }
-.key li { display: inline-flex; align-items: center; gap: var(--s-2); }
-.key i { display: inline-block; width: 10px; height: 14px; font-style: normal; }
-.key__gate { background: var(--ink); }
-.key__glass { background: linear-gradient(90deg, var(--ink) 30%, var(--ground) 30% 70%, var(--ink) 70%); }
-.key__day { background: var(--daylight); border-block: 1.5px solid var(--ink-soft); }
-.key__now { height: 3px !important; width: 14px !important; background: var(--accent); }
-
-.chart__body {
-  display: grid; grid-template-columns: var(--axis-w) minmax(0, 1fr);
-  margin-top: var(--s-5); padding-top: .75em;
-}
-.axis { position: relative; grid-column: 1; grid-row: 1; font-size: var(--step--1); line-height: 1; color: var(--ink-soft); }
-.axis span { position: absolute; right: var(--s-2); top: calc(var(--h) / 18 * 100%); transform: translateY(-50%); }
-.axis span { transition: opacity var(--dur-dim) var(--ease-out); }
-.axis b { font-weight: 400; }
-.chart__body.is-probing .axis span { opacity: .7; }   /* lichen at .7 still reads 3.2:1 on white */
-.chart__body.is-probing .axis span.is-under { opacity: 0; }   /* the crosshair time label takes its place */
-@media (max-width: 599px) { .axis b { display: none; } }
-.plot { position: relative; grid-column: 2; grid-row: 1; height: var(--plot-h); touch-action: pan-y; }
-.plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.band { fill: var(--surface); }
-.grid { fill: var(--rule); }
-.lens { fill: var(--daylight); }
-.curve { fill: none; stroke: var(--ink-soft); stroke-width: 1.5; stroke-linecap: butt; }
-.gate { fill: var(--ink); }
-.lit { fill: var(--accent); }
-.slot, .cap, .under { fill: var(--ground); }   /* .under: a white bed under each bar, so a dimmed bar fades toward white, never into the straw */
-.tick { fill: var(--accent); stroke: var(--ground); stroke-width: 2; paint-order: stroke; }
-.bar { transition: opacity var(--dur-dim) var(--ease-out); }
-.plot[data-dim] .bar:not(.is-hot) { opacity: .45; }   /* HV7: the month being read keeps full ink */
-
-/* Crosshair (fine pointers only, built by the script) */
-.xh { position: absolute; inset: 0; pointer-events: none; visibility: hidden; opacity: 0; }
-.xh__row { position: absolute; left: 0; right: 0; top: 0; height: 0; }
-.xh__h { position: absolute; left: 0; right: 0; top: -.5px; height: 1px; background: var(--ink); }
-.xv { fill: var(--ink); visibility: hidden; opacity: 0; }   /* the vertical hairline sits under the bars, so it never cuts a slot */
-.xh__t {
-  position: absolute; right: 100%; top: 0; transform: translateY(-50%);
-  padding: 2px var(--s-2) 2px var(--s-1); background: var(--ground);
-  font-size: var(--step--1); line-height: 1.2; font-weight: 500; color: var(--ink); white-space: nowrap;
-}
-
-/* Month radios */
-.months { grid-column: 2; grid-row: 2; border: 0; padding: 0; min-width: 0; }
-.months__row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); }
-.mo {
-  position: relative; display: grid; place-items: center;
-  min-height: var(--target); cursor: pointer;
-  font-size: var(--step--1); color: var(--ink-soft);
-  transition: transform var(--dur-release) var(--ease-follow);
-}
+/* Month radios: as wide as the months are long */
+.months { border: 0; padding: 0; min-width: 0; }
+.months__row { display: grid; grid-template-columns: 31fr 28.25fr 31fr 30fr 31fr 30fr 31fr 31fr 30fr 31fr 30fr 31fr; }
+.mo { position: relative; display: grid; place-items: center; min-width: 0; min-height: var(--target); cursor: pointer; font-size: var(--step-0); }
 .mo input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.mo .u { z-index: 1; }
 .mo .m3 { display: none; }
+.mo .u::before { background: var(--open); }
 @media (min-width: 600px) { .mo .m3 { display: inline; } .mo .m1 { display: none; } }
-.mo:has(:checked) { background: var(--surface); color: var(--ink); font-weight: 600; }
-.mo:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; z-index: 2; }
-.mo:active { transform: scale(.96); transition-duration: var(--dur-press); }
+.mo:has(:checked) { background: var(--open); color: var(--ink); font-weight: 600; }
+.mo:has(:focus-visible) { outline: 3px solid #fff; outline-offset: -3px; z-index: 2; }
 
 /* Readout */
-.readout { margin-top: var(--s-6); }
-.ro__month { font: 400 var(--step-2)/var(--lh-2) var(--font-serif); }
-.ro__fields { display: grid; gap: var(--s-3) var(--s-5); margin-top: var(--s-3); grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); }
-.ro__fields dt { font-size: var(--step--1); line-height: var(--lh--1); color: var(--ink-soft); }
-.ro__fields dd { font-size: var(--step-1); line-height: var(--lh-1); }
-.ro__sub { display: block; font-size: var(--step-0); line-height: var(--lh-0); color: var(--ink-soft); }   /* always rendered, so every month has the same height */
-.ro__probe { margin-top: var(--s-4); min-height: calc(2 * var(--lh-0) * 1em); max-width: 34ch; text-wrap: pretty; }   /* the longest sentence fits two lines... */
-@media (min-width: 992px) and (max-width: 1239px) { .ro__probe { min-height: calc(3 * var(--lh-0) * 1em); } }   /* ...except in this narrow column */
-.admission { margin-top: var(--s-5); max-width: var(--measure); color: var(--ink-soft); }
+.readout { display: grid; gap: var(--s-5) 24px; padding: var(--s-5) var(--gutter) var(--s-6); }
+.ro__month { font: 400 var(--step-3)/1 var(--font-serif); letter-spacing: -.03em; }
+.ro__fields { display: grid; gap: var(--s-4) 24px; }
+.ro__fields dt, .ro__probe { font-size: var(--step-0); line-height: 1.35; }
+.ro__fields dt { color: var(--day); }
+.ro__fields dd { font-size: var(--step-1); line-height: 1.35; }
+.ro__sub { display: block; font-size: var(--step-0); }
+.ro__probe { min-height: 4.05em; text-wrap: balance; }
+.hours__foot { display: grid; gap: var(--s-3) 24px; padding: 0 var(--gutter) var(--s-7); }
+.hours__foot p { max-width: var(--measure); }
+@media (min-width: 992px) {
+  .readout { grid-template-columns: 3fr 9fr 3fr; padding-block: var(--s-5); min-height: 192px; }
+  .ro__fields { grid-template-columns: 1fr .85fr 1.45fr; }
+  .hours__foot { grid-template-columns: 3fr 9fr 3fr; }
+  .hours__foot .admission { grid-column: 2 / -1; }
+}
+@media (min-width: 992px) and (max-width: 1239px) { .now__time { font-size: min(51cqh, 25vw); } .names .gh { left: 92%; } }
+@media (max-width: 991px) {
+  .hours h2 { position: static; padding: 14px var(--gutter) 10px; font-size: 2rem; }
+  .chart { height: clamp(440px, calc(100svh - 170px), 640px); }
+  .now { left: 38px; display: block; }
+  .now__say { width: auto; max-width: 13em; padding-top: 10px; font-size: 1.375rem; }
+  .now__tail { display: inline; }
+  .names .gh { left: 50%; top: calc((15.75 - 3) / 20 * 100%); }
+  .now__time { font-size: min(31vw, 36cqh); margin-top: -.06em; }
+}
 
 /* ---------- Membership ---------- */
-.member { margin-top: var(--s-10); }
-.member__intro p { margin-top: var(--s-4); max-width: 40ch; }
+.member { padding: var(--s-9) var(--gutter); background: var(--dusk-1); --ink-soft: var(--ink); }
+.member__intro p { margin-top: var(--s-5); max-width: 32ch; font-size: var(--step-1); line-height: var(--lh-1); }
 .tiers { border: 0; padding: 0; margin: var(--s-6) 0 0; min-width: 0; }
 .tier {
   position: relative; display: grid; align-items: baseline;
   grid-template-columns: minmax(0, 1fr) auto 18px;
   grid-template-areas: "name price mark" "who who .";
   column-gap: var(--s-4); row-gap: 2px;
-  padding: var(--s-4) var(--s-3) var(--s-4) var(--s-4);
+  padding: var(--s-4) var(--s-4) var(--s-4) var(--s-4);
   cursor: pointer;
   transition: transform var(--dur-release) var(--ease-follow);
 }
@@ -280,11 +244,11 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
   transition: transform var(--dur-rule) var(--ease-follow);
 }
 @media (hover: hover) { .tier:hover::before { transform: scaleY(1); } }
-.tier:has(:checked) { background: var(--surface); }
+.tier:has(:checked) { background: var(--open); }
 .tier:has(:checked)::before { background: var(--accent); transform: scaleY(1); }
 .tier:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; z-index: 1; }
 .tier:active { transform: scale(.985); transition-duration: var(--dur-press); }
-.tier__name { grid-area: name; justify-self: start; font-size: var(--step-1); line-height: var(--lh-1); font-weight: 500; }
+.tier__name { grid-area: name; justify-self: start; font-size: var(--step-1); line-height: var(--lh-1); font-weight: 600; }
 .tier__who { grid-area: who; color: var(--ink-soft); }
 .tier__price { grid-area: price; text-align: right; font: 400 var(--step-3)/1 var(--font-serif); font-variant-numeric: tabular-nums; }
 .tier__mark {
@@ -300,8 +264,13 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
 .member__join .btn-fill { width: 100%; }
 @media (min-width: 600px) { .member__join .btn-fill { width: auto; } }
 
-/* ---------- Index ---------- */
-.index { margin-top: var(--s-10); display: grid; gap: var(--s-7) var(--s-5); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* ---------- Index: night again ---------- */
+.dark-end { background: var(--night); color: #fff; padding: var(--s-9) var(--gutter) var(--s-6); --ink: #fff; --ink-soft: #DCE9C8; --accent: var(--open); --rule: rgb(255 255 255 / .35); }
+.index { display: grid; gap: var(--s-7) var(--s-5); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.dark-end .field input { background: #fff; color: #0B2C22; border-radius: var(--r-label); }
+.dark-end .field input[aria-invalid="true"] { box-shadow: inset 0 0 0 3px var(--open); }
+.dark-end .field__rule { display: none; }
+.dark-end .btn-line { background: var(--open); border: 0; color: #0B2C22; }
 .grp h3 { margin-bottom: var(--s-2); }
 .grp p { max-width: 32ch; }
 .grp p + p { margin-top: var(--s-2); }
@@ -310,7 +279,7 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
 .grp--here p.contact { margin-top: var(--s-2); }
 .grp--here p.contact + p.contact { margin-top: 0; }
 .idx-col { display: grid; gap: var(--s-7); align-content: start; }
-.notes h2 { margin-bottom: var(--s-3); }
+.notes h2 { margin-bottom: var(--s-4); font-size: var(--step-3); }
 .notes__lead { max-width: 40ch; }
 .flowers { margin-top: var(--s-4); }
 .flowers li { padding-block: var(--s-1); max-width: 44ch; }
@@ -385,19 +354,8 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
   .grp--here { grid-column: 1 / -1; }
 }
 @media (min-width: 992px) {
-  /* Hours: the plot starts right under the today line; caption, key, readout and today's rows share the right column. */
-  .hours, .member, .index { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
-  .hours__top, .year, .chart { display: contents; }
-  .hours h2 { grid-column: 1 / 10; margin-bottom: var(--s-4); }
-  .today-line { grid-column: 1 / 10; grid-row: 2; }
-  .chart__body { grid-column: 1 / 10; grid-row: 3 / span 3; align-self: start; margin-top: var(--s-5); }
-  .chart figcaption { grid-column: 10 / 13; grid-row: 3; margin-top: var(--s-5); }
-  .key { grid-column: 10 / 13; grid-row: 4; }
-  .readout { grid-column: 10 / 13; grid-row: 5; }
-  .ro__fields { grid-template-columns: 1fr; }
-  .admission { grid-column: 1 / 10; grid-row: 6; margin-top: var(--s-6); align-self: start; }
-  .today { grid-column: 10 / 13; grid-row: 1 / 3; align-self: end; margin-top: 0; }   /* beside the answer it explains */
-  .member__intro { grid-column: 1 / 5; }
+  .member, .index { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .member__intro { grid-column: 1 / 6; }
   .member__list { grid-column: 6 / 13; }
   .tiers { margin-top: 0; }
   .grp--here { grid-column: 1 / 4; }
@@ -414,50 +372,21 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
 </head>
 <body id="top" tabindex="-1">
 
-<div class="host-end">
-  <p>Dogs on short leads are welcome on the outer paths. Bicycle racks are inside both gates.</p>
-</div>
-
 <footer class="ft" aria-labelledby="ft-name">
-  <div class="ft__inner">
-
     <section class="hours" id="hours" aria-labelledby="hours-h" tabindex="-1">
-      <h2 id="hours-h" data-rv>Opening hours</h2>
-      <div class="hours__top">
-        <div class="today-line" id="today-line" data-rv>
-          <p>Open today until&nbsp;18:00.</p>
-          <p>Last entry 17:30.</p>
+      <figure class="chart-wrap" style="margin:0">
+        <figcaption class="vh" id="chart-cap">A year of daylight at the garden, day by day. The gates open at 08:00 all year and close at or just before dusk; the glasshouses open at 10:00.</figcaption>
+        <h2 id="hours-h">Opening hours</h2>
+        <div class="chart" id="chart">
+          <div class="plot" id="plot">
+            <svg id="plot-svg" role="img" aria-labelledby="chart-cap" viewBox="0 0 365 1200" preserveAspectRatio="none"><g class="sky"></g><path class="pick"/></svg>
+            <div class="axis" aria-hidden="true"><span class="dark" style="--h:4">04</span><span style="--h:8">08</span><span style="--h:12">12</span><span style="--h:16" class="four">16</span><span class="dark" style="--h:20">20</span></div>
+            <div class="names" aria-hidden="true"><span style="--x:46;--h:6.6">Daylight</span><span style="--x:46;--h:18.6">Gates open</span><span class="gh" style="--x:87.3;--h:12.8">Glasshouses open</span><span class="dark" style="--x:46;--h:22.72">Twilight</span><span class="dark" style="--x:15;--h:21.3">Night</span></div>
+            <div class="today" id="today"><i></i><span class="today__date" id="today-date"></span></div>
+            <div class="aim" aria-hidden="true"><b></b></div>
+          </div>
+          <p class="now" id="now"><span class="now__say"><span id="now-lead">Opens every day at</span> <span class="now__tail" id="now-tail"></span></span> <span class="now__time" id="now-time">08:00</span></p>
         </div>
-        <div class="today">
-          <p class="today__date" id="today-date" data-rv>Today, Thursday 22 October</p>
-          <dl class="today__rows">
-            <div data-rv><dt>Gates</dt><dd id="today-gates">08:00 to 18:00</dd></div>
-            <div data-rv><dt>Glasshouses</dt><dd id="today-glass">10:00 to 16:30</dd></div>
-          </dl>
-          <p class="today__note" id="clock-note" data-rv>The clocks go back on Sunday 25 October. From then the gates close at 16:30.</p>
-        </div>
-      </div>
-
-      <div class="year">
-        <figure class="chart" id="chart">
-          <figcaption id="chart-cap">Gate and glasshouse hours for each month, against sunrise and sunset. Gates close at or just before dusk.</figcaption>
-          <ul class="key" aria-hidden="true">
-            <li><i class="key__gate"></i>Gates open</li>
-            <li><i class="key__glass"></i>Glasshouses open</li>
-            <li><i class="key__day"></i>Daylight</li>
-            <li><i class="key__now"></i>Now</li>
-          </ul>
-          <div class="chart__body">
-            <div class="axis" aria-hidden="true">
-              <span style="--h:0">04<b>:00</b></span>
-              <span style="--h:4">08<b>:00</b></span>
-              <span style="--h:8">12<b>:00</b></span>
-              <span style="--h:12">16<b>:00</b></span>
-              <span style="--h:16">20<b>:00</b></span>
-            </div>
-            <div class="plot" id="plot">
-              <svg id="plot-svg" role="img" aria-labelledby="chart-cap" preserveAspectRatio="xMinYMin meet"></svg>
-            </div>
             <fieldset class="months">
               <legend class="vh">Show hours for</legend>
               <div class="months__row">
@@ -475,9 +404,7 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
                 <label class="mo"><input type="radio" name="month" value="11" aria-label="December"><span class="u"><span class="m3">Dec</span><span class="m1">D</span></span></label>
               </div>
             </fieldset>
-          </div>
-        </figure>
-
+      </figure>
         <div class="readout" id="readout" aria-live="polite">
           <p class="ro__month"><span class="roll" data-ro="month"><span>October</span></span></p>
           <dl class="ro__fields">
@@ -487,8 +414,9 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
           </dl>
           <p class="ro__probe" id="probe">Now, 16:00: gates and glasshouses open.</p>
         </div>
+      <div class="hours__foot">
+        <p class="admission">The garden is free. Glasshouses £6, under-16s and members free. Closed on 25&nbsp;December. <span id="clock-note"></span></p>
       </div>
-      <p class="admission">The garden is free. Glasshouses £6, under-16s and members free. Closed on 25&nbsp;December.</p>
     </section>
 
     <section class="member" id="membership" aria-labelledby="member-h" tabindex="-1">
@@ -538,6 +466,7 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
       </div>
     </section>
 
+    <div class="dark-end">
     <section class="index" aria-labelledby="index-h">
       <h2 class="vh" id="index-h">Site index</h2>
       <div class="grp grp--here" id="getting-here" tabindex="-1">
@@ -580,8 +509,8 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
       <section class="notes" id="newsletter" aria-labelledby="notes-h" tabindex="-1">
         <h2 id="notes-h">Garden notes</h2>
         <p class="notes__lead">One email a month: what's in flower and what's on.</p>
-        <p class="flowers__k">In flower now</p>
-        <ul class="flowers">
+        <p class="flowers__k" id="flowers-k">In flower this autumn</p>
+        <ul class="flowers" id="flowers">
           <li><i lang="la">Colchicum autumnale</i> in the meadow by the River gate</li>
           <li><i lang="la">Cyclamen hederifolium</i> under the cedars</li>
           <li><i lang="la">Nerine bowdenii</i> along the Temperate House wall</li>
@@ -610,9 +539,9 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
       <p><span id="ft-name">Merrow Park Botanic Garden</span> is run by Dunmore City Council with the Friends of Merrow Park, registered charity 1102877.</p>
       <a class="lnk" href="#top">Back to top</a>
     </div>
-  </div>
+    </div>
 
-  <dialog class="sheet" id="join-dialog" aria-labelledby="join-h" data-lenis-prevent>
+  <dialog class="sheet" id="join-dialog" aria-labelledby="join-h">
     <div class="sheet__stack">
       <form id="join-form" novalidate>
         <h2 id="join-h">Join as Joint members</h2>
@@ -642,18 +571,13 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
     </div>
   </dialog>
 
-  <dialog class="sheet" id="topic-dialog" aria-labelledby="topic-h" data-lenis-prevent>
+  <dialog class="sheet" id="topic-dialog" aria-labelledby="topic-h">
     <h2 id="topic-h">Accessibility</h2>
     <p class="sheet__body" id="topic-body">Step-free paths reach every glasshouse from the River gate.</p>
     <button class="btn-line" type="button" data-close>Close</button>
   </dialog>
 </footer>
 
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/DrawSVGPlugin.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
 <script>
 (() => {
   /* ===== DATA: the garden's hours, in UK clock time. Edit here; everything else is computed. ===== */
@@ -678,6 +602,14 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
       { name: 'November',  gates: '16:00', glass: '15:30', sun: ['07:29', '16:12'] },
       { name: 'December',  gates: '15:45', glass: '15:30', sun: ['08:11', '15:50'] }
     ],
+    // the garden's place on the map: the sky on the chart is worked out from it
+    lat: 53, lon: -1.4,
+    flowers: {
+      winter: [['Hamamelis mollis', 'by the Main gate'], ['Helleborus niger', 'under the cedars'], ['Galanthus nivalis', 'in the meadow, from January']],
+      spring: [['Narcissus pseudonarcissus', 'in the meadow by the River gate'], ['Fritillaria meleagris', 'in the wet meadow, in April'], ['Magnolia stellata', 'along the Temperate House wall']],
+      summer: [['Digitalis purpurea', 'under the cedars'], ['Lavandula angustifolia', 'by the Main gate'], ['Nymphaea alba', 'on the pond']],
+      autumn: [['Colchicum autumnale', 'in the meadow by the River gate'], ['Cyclamen hederifolium', 'under the cedars'], ['Nerine bowdenii', 'along the Temperate House wall']]
+    },
     topics: {
       access: ['Accessibility', 'Step-free paths reach every glasshouse from the River gate. Three wheelchairs are free to borrow at the Main gate; call 01632 960418 to keep one for you.'],
       collections: ['Plant collections', 'About 6,200 kinds of plant in 14 collections, from the Palm House cycads to the Alpine House saxifrages. Every plant carries a label with its accession number.'],
@@ -689,14 +621,12 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
 
   const root = document.documentElement;
   root.classList.add('js');
-  const lateTimer = setTimeout(() => root.classList.remove('js'), 2500);   // libraries late or blocked: show the finished page
   const $ = (s, el = document) => el.querySelector(s);
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
-  const E = { out: 'expo.out', draw: 'power2.inOut', follow: 'power3.out', pop: 'back.out(2)' };   // mirrors --ease-*
+  const moves = () => !reduceMQ.matches;
+  const OUT = 'cubic-bezier(.16, 1, .3, 1)';   // mirrors --ease-out
   const dur = n => parseFloat(getComputedStyle(root).getPropertyValue('--dur-' + n)) || 0;
-  let live = false;     // GSAP motion is running (not reduced, libraries loaded)
-  let lenis = null;
 
   /* ===== Time ===== */
   const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -788,179 +718,118 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
     slot.append(next);
     const old = [...slot.children].slice(0, -1);
     old.forEach(n => n.setAttribute('aria-hidden', 'true'));   // the live region reads only the new value
-    if (!live || !cur || !cur.dataset.v) { old.forEach(n => n.remove()); return; }
-    gsap.killTweensOf(old);
-    gsap.fromTo(next, { yPercent: 100 }, { yPercent: 0, duration: d, ease: E.out });
-    gsap.to(old, { yPercent: -100, duration: d, ease: E.out, onComplete: () => old.forEach(n => n.remove()) });
+    if (!moves() || !cur || !cur.dataset.v) { old.forEach(n => n.remove()); return; }
+    const t = { duration: d * 1000, easing: OUT, fill: 'forwards' };
+    next.animate({ transform: ['translateY(100%)', 'none'] }, { ...t, fill: 'none' });
+    old.forEach(n => { n.animate({ transform: ['none', 'translateY(-100%)'] }, t).onfinish = () => n.remove(); });
   }
   const show = (el, on) => { el.inert = !on; el.style.display = on ? '' : 'none'; el.style.visibility = 'visible'; el.style.opacity = 1; };
-  function crossfade(from, to, focusEl) {   // CD9: out, swap while both are invisible (the cell takes the new panel's height), in
-    from.inert = true; to.inert = false;
-    const swap = () => { show(from, false); show(to, true); focusEl.focus({ preventScroll: true }); };
-    if (!live) return swap();
-    gsap.timeline()
-      .to(from, { opacity: 0, y: -4, duration: .15, ease: E.out, onComplete: () => { swap(); gsap.set(from, { clearProps: 'transform' }); } })
-      .fromTo(to, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: .25, ease: E.out, immediateRender: false });
+  function crossfade(from, to, focusEl) {   // the cell takes the new panel's height
+    show(from, false); show(to, true); focusEl.focus({ preventScroll: true });
+    if (moves()) to.animate({ opacity: [0, 1], transform: ['translateY(6px)', 'none'] }, { duration: 250, easing: OUT });
   }
 
   /* ===== Today ===== */
   let now = gardenNow();
-  const todayLine = $('#today-line');
-  let todayLineBusy = false;   // true while SplitText owns the line
+  const DAY = 864e5, doy = (y, m, d) => Math.round((Date.UTC(y, m, d) - Date.UTC(y, 0, 1)) / DAY);
+  const pc = min => (min - 180) / 12;                    // 03:00 is 0%, 23:00 is 100%
   function renderToday() {
-    const [a, b] = todayText(now), ps = $$('p', todayLine);
-    if (!todayLineBusy && (ps[0].textContent !== a || ps[1].textContent !== b)) { ps[0].textContent = a; ps[1].textContent = b; }
+    const [a, b] = todayText(now), T = /\s*(\d\d:\d\d)\.$/;
+    const main = T.test(a) ? a : b;                      // the sentence whose time is set large
+    $('#now-lead').textContent = (main === a ? '' : a + ' ') + main.replace(T, '');
+    $('#now-tail').textContent = main === a ? b : '';
+    $('#now-time').textContent = main.match(T)[1];
+    const t = $('#today'), x = (doy(now.y, now.m, now.d) + .5) / 365 * 100;
+    t.style.setProperty('--x', x); t.style.setProperty('--y', pc(now.min));
+    t.classList.toggle('is-late', x > 50);
+    $('i', t).hidden = now.min < 180 || now.min > 1380; $('i', t).style.display = $('i', t).hidden ? 'none' : '';
     $('#today-date').textContent = `Today, ${WD[weekday(now.y, now.m, now.d)]} ${now.d} ${DATA.months[now.m].name}`;
-    const h = hoursOn(now);
-    $('#today-gates').innerHTML = h ? fig(`${hhmm(h.open)} to ${hhmm(h.close)}`) : 'Closed';
-    $('#today-glass').innerHTML = h ? fig(`${hhmm(h.glass[0])} to ${hhmm(h.glass[1])}`) : 'Closed';
-    const note = clockNote(now), el = $('#clock-note');
-    el.textContent = note; el.hidden = !note;
+    $('#clock-note').textContent = clockNote(now);
+    const season = ['winter', 'spring', 'summer', 'autumn'][Math.floor((now.m + 1) % 12 / 3)];
+    $('#flowers-k').textContent = `In flower this ${season}`;
+    $('#flowers').innerHTML = DATA.flowers[season].map(([n, w]) => `<li><i lang="la">${n}</i> ${w}</li>`).join('');
   }
 
-  /* ===== The year chart ===== */
-  const NS = 'http://www.w3.org/2000/svg';
-  const svg = $('#plot-svg'), plot = $('#plot');
-  const mk = (tag, cls, parent = svg) => { const e = document.createElementNS(NS, tag); e.setAttribute('class', cls); parent.append(e); return e; };
-  const band = mk('rect', 'band');
-  const grid = [4, 8, 12, 16, 20].map(h => Object.assign(mk('rect', 'grid'), { h }));
-  const lens = mk('path', 'lens'), rise = mk('path', 'curve'), set = mk('path', 'curve');
-  const under = mk('g', 'under');   // never dimmed, so a .45 bar reads as pale green on straw and on white alike
-  const bars = [];
-  DATA.months.forEach((M, m) => (M.after ? [0, 1] : [null]).forEach(half => {
-    const g = mk('g', 'bar'); g.dataset.m = m;
-    // cap: a white hairline where sunrise crosses a bar that opens before it (January, December)
-    const early = !M.after && toMin(DATA.opens) < toMin(M.sun[0]);
-    bars.push({ m, half, g, u: mk('rect', '', under), gate: mk('rect', 'gate', g), slot: mk('rect', 'slot', g),
-      cap: early ? mk('rect', 'cap', g) : null, rise: toMin(M.sun[0]),
-      close: toMin(half ? M.after : M.gates), glass: toMin(M.glass) });
-  }));
-  const lit = mk('rect', 'lit'), tick = mk('rect', 'tick');
-  [band, lens, rise, set, lit, tick, ...grid, ...bars.flatMap(b => [b.u, b.gate, b.slot, b.cap].filter(Boolean))].forEach(e => e.setAttribute('data-rv', ''));
-  const monthInputs = $$('.mo input'), monthLabels = $$('.mo');
-
-  let geo = { W: 1, H: 1, cw: 1 };
-  const yOf = t => (t - 240) / 1080 * geo.H;             // 04:00 at the top, 22:00 at the bottom
-  const round = v => Math.round(v * 10) / 10;
-  function spline(pts, move = true) {   // Catmull-Rom through the points, as cubic Béziers
-    let d = move ? `M${round(pts[0][0])} ${round(pts[0][1])}` : `L${round(pts[0][0])} ${round(pts[0][1])}`;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-      d += `C${round(p1[0] + (p2[0] - p0[0]) / 6)} ${round(p1[1] + (p2[1] - p0[1]) / 6)} ${round(p2[0] - (p3[0] - p1[0]) / 6)} ${round(p2[1] - (p3[1] - p1[1]) / 6)} ${round(p2[0])} ${round(p2[1])}`;
-    }
-    return d;
+  /* ===== The year chart: sunrise and the three twilights for every day, from the garden's latitude ===== */
+  const plot = $('#plot'), chart = $('#chart');
+  function sun(n, alt) {   // UTC minutes when the sun passes alt degrees on day n, morning and evening
+    const R = Math.PI / 180, B = 2 * Math.PI * (n - 81) / 364.6;
+    const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+    const g = 2 * Math.PI / 365 * (n + .5);
+    const dec = .006918 - .399912 * Math.cos(g) + .070257 * Math.sin(g) - .006758 * Math.cos(2 * g) + .000907 * Math.sin(2 * g) - .002697 * Math.cos(3 * g) + .00148 * Math.sin(3 * g);
+    const noon = 720 - 4 * DATA.lon - eot;
+    const c = (Math.sin(alt * R) - Math.sin(DATA.lat * R) * Math.sin(dec)) / (Math.cos(DATA.lat * R) * Math.cos(dec));
+    const h = c <= -1 ? 720 : c >= 1 ? 0 : Math.acos(c) / R * 4;
+    return [noon - h, noon + h];
   }
-  const todayBar = () => bars.find(b => b.m === now.m && b.half === halfOf(now.m, now.d, now.y));
-  function barBox(b) {   // x and width of a bar (or one half of a split bar)
-    const bw = Math.max(6, Math.min(geo.cw * .46, 32)), x = b.m * geo.cw + (geo.cw - bw) / 2;
-    if (b.half === null) return [x, bw];
-    const w = (bw - 2) / 2; return [x + b.half * (w + 2), w];
-  }
-  function layout() {
-    const W = plot.clientWidth, H = plot.clientHeight;
-    if (!W || !H) return;
-    geo = { W, H, cw: W / 12 };
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    grid.forEach(r => { r.setAttribute('x', 0); r.setAttribute('y', Math.round(yOf(r.h * 60))); r.setAttribute('width', W); r.setAttribute('height', 1); });
-    const edge = i => yOf((toMin(DATA.months[0].sun[i]) + toMin(DATA.months[11].sun[i])) / 2);   // the year wraps: 1 January sits between December and January
-    // Runs of points for one curve. A split month ends a run at its centre (where its half-bars meet) and starts
-    // the next run an hour away, so the daylight steps with the clock exactly where the bars split.
-    const runs = i => {
-      const out = [[[0, edge(i)]]];
-      DATA.months.forEach((M, m) => {
-        const x = (m + .5) * geo.cw;
-        out.at(-1).push([x, yOf(toMin(M.sun[i]))]);
-        if (M.sunAfter) out.push([[x, yOf(toMin(M.sunAfter[i]))]]);
+  const r1 = v => Math.round(v * 10) / 10;
+  function drawYear() {
+    const y = now.y, bst = [doy(y, 2, lastSunday(y, 2)), doy(y, 9, lastSunday(y, 9))], add = n => n >= bst[0] && n < bst[1] ? 60 : 0;
+    const days = [...new Set([...Array(122).keys()].map(k => k * 3).concat(bst, 364))].sort((a, b) => a - b);
+    const band = alt => {   // one closed shape: along the mornings, back along the evenings
+      const top = [], foot = [];
+      days.forEach(n => {
+        if (bst.includes(n)) { const p = sun(n, alt), o = add(n - 1) - 180; top.push([n, p[0] + o]); foot.push([n, p[1] + o]); }
+        const p = sun(n, alt), o = add(n) - 180, x = n === 364 ? 365 : n; top.push([x, p[0] + o]); foot.push([x, p[1] + o]);
       });
-      out.at(-1).push([W, edge(i)]);
-      return out;
+      return 'M' + top.concat(foot.reverse()).map(p => r1(p[0]) + ' ' + r1(p[1])).join('L') + 'Z';
     };
-    const path = (rs, move = true) => rs.map((pts, k) => spline(pts, move && !k)).join('');
-    const r = runs(0), s = runs(1);
-    rise.setAttribute('d', path(r)); set.setAttribute('d', path(s));
-    lens.setAttribute('d', path(r) + path(s.map(p => [...p].reverse()).reverse(), false) + 'Z');
-    const top = yOf(toMin(DATA.opens)), set4 = (el, o) => Object.entries(o).forEach(([k, v]) => el.setAttribute(k, v));
-    for (const b of bars) {
-      const [x, w] = barBox(b), sw = Math.max(2, Math.round(w * .38));
-      const box = { x: round(x), y: round(top), width: round(w), height: round(yOf(b.close) - top) };
-      set4(b.gate, box); set4(b.u, box);
-      set4(b.slot, { x: round(x + (w - sw) / 2), y: round(yOf(toMin(DATA.glassOpens))), width: sw, height: round(yOf(Math.min(b.glass, b.close)) - yOf(toMin(DATA.glassOpens))) });
-      if (b.cap) set4(b.cap, { x: box.x, y: round(yOf(b.rise) - .5), width: box.width, height: 1 });
-    }
-    const tb = todayBar();
-    if (tb) { ['x', 'y', 'width', 'height'].forEach(k => lit.setAttribute(k, tb.gate.getAttribute(k))); tb.g.insertBefore(lit, tb.slot); }
-    lit.style.display = tb && hoursOn(now) ? '' : 'none';
-    placeTick(); placeBand();
-  }
-  function placeTick() {
-    const inPlot = now.min >= 240 && now.min <= 1320;
-    tick.style.display = inPlot ? '' : 'none';
-    Object.entries({ x: round(now.m * geo.cw + 3), y: round(yOf(now.min) - 1.5), width: round(geo.cw - 6), height: 3 }).forEach(([k, v]) => tick.setAttribute(k, v));
-  }
-  function placeBand() {
-    Object.entries({ x: round(sel * geo.cw), y: 0, width: round(geo.cw), height: geo.H }).forEach(([k, v]) => band.setAttribute(k, v));
+    const steps = which => {   // opening hours, month by month, with the closed days left out
+      let d = '', run = null;
+      for (let n = 0; n <= 365; n++) {
+        const h = n < 365 && hoursOn(addDays({ y, m: 0, d: 1 }, n)), v = h ? which(h) : null, key = v && v.join();
+        if (run && run.key !== key) { d += `M${run.from} ${run.v[0] - 180}H${n}V${run.v[1] - 180}H${run.from}Z`; run = null; }
+        if (v && !run) run = { from: n, key, v };
+      }
+      return d;
+    };
+    $('.sky').innerHTML = [['k3', band(-18)], ['k2', band(-12)], ['k1', band(-6)], ['k0', band(-.833)], ['kg', steps(h => [h.open, h.close])], ['kh', steps(h => h.glass)]]
+      .map(([c, d]) => `<path class="${c}" d="${d}"/>`).join('');
   }
 
   /* Readout and selection */
-  let sel = now.m, probing = null;
+  let sel = now.m, probing = false;
+  const monthInputs = $$('.mo input'), monthLabels = $$('.mo');
   const slots = Object.fromEntries($$('[data-ro]').map(el => [el.dataset.ro, el]));
-  const probe = $('#probe');
-  function idleText(m = sel) {   // the readout's last line when nothing is pointed at: that month at the current time
-    if (m !== now.m) return probeText(m, halfOf(m, 15, now.y), now.min, now.y);   // a radio reads the half with the 15th
-    const h = hoursOn(now), gates = h && now.min >= h.open && now.min < h.close, glass = gates && now.min >= h.glass[0] && now.min < h.glass[1];
-    return `Now, ${hhmm(now.min)}: ${!gates ? 'gates closed' : glass ? 'gates and glasshouses open' : 'gates open, glasshouses closed'}.`;
-  }
-  function renderReadout(m, d, half = leadHalf(m, now)) {
-    const L = monthLines(m, now.y, half ?? 0);
+  const probe = $('#probe'), readoutEl = $('#readout');
+  const state = (day, t) => {
+    const h = hoursOn(day), gates = h && t >= h.open && t < h.close, glass = gates && t >= h.glass[0] && t < h.glass[1];
+    return !gates ? 'gates closed' : glass ? 'gates and glasshouses open' : 'gates open, glasshouses closed';
+  };
+  const idleText = (m = sel) => m === now.m ? `Now, ${hhmm(now.min)}: ${state(now, now.min)}.` : probeText(m, halfOf(m, 15, now.y), now.min, now.y);
+  function renderReadout(m, d) {
+    const L = monthLines(m, now.y, leadHalf(m, now) ?? 0);
     for (const k of ['month', 'gates', 'glass', 'sun']) roll(slots[k], fig(L[k]), d);
   }
-  const setProbe = s => { probe.innerHTML = fig(s.replace(/ (\S+)$/, ' $1')); };   // no lone last word
-  const readoutEl = $('#readout');
+  const setProbe = s => { probe.innerHTML = fig(s); };
   const quiet = on => readoutEl.setAttribute('aria-live', on ? 'off' : 'polite');   // pointer previews are not announced
-  function setDim(m, half = null) {   // HV7: the month (or half-month) being read keeps its ink, the rest fade
-    if (m === null) { delete plot.dataset.dim; bars.forEach(b => b.g.classList.remove('is-hot')); return; }
-    plot.dataset.dim = '';
-    bars.forEach(b => b.g.classList.toggle('is-hot', b.m === m && (half === null || b.half === half)));
-  }
-  const restDim = () => setDim(sel === now.m ? null : sel);   // a chosen month other than today's keeps the emphasis
   function select(m, d) {
     sel = m;
     monthInputs[m].checked = true;
-    placeBand(); renderReadout(m, d);
-    setProbe(idleText());
-    if (!probing) restDim();
+    const a = doy(now.y, m, 1), b = m < 11 ? doy(now.y, m + 1, 1) : 365;
+    $('.pick').setAttribute('d', `M${a} -9V1209M${b} -9V1209`);
+    renderReadout(m, d); setProbe(idleText());
   }
   monthInputs.forEach((inp, m) => inp.addEventListener('change', () => select(m)));
-  let hoverMo = false;
-  monthLabels.forEach((lab, m) => {
-    lab.addEventListener('pointerenter', e => {   // a hovered month answers in the readout, as the crosshair does
-      if (e.pointerType !== 'mouse' || probing) return;
-      hoverMo = true; quiet(true); setDim(m);
-      renderReadout(m, dur('roll-fast')); setProbe(idleText(m));
-    });
-    lab.addEventListener('pointerleave', () => {
-      if (probing) return;
-      restDim();
-      if (hoverMo) { hoverMo = false; renderReadout(sel); setProbe(idleText()); quiet(false); }
-    });
-    const inp = monthInputs[m];
-    inp.addEventListener('focus', () => { if (inp.matches(':focus-visible')) setDim(m); });
-    inp.addEventListener('blur', () => { if (!probing) restDim(); });
-  });
-  // A tap or click on the plot selects the month under it. A finger drag selects only after 8px of sideways
-  // movement, so a vertical swipe that starts on the chart still scrolls the page (touch-action: pan-y).
-  const colAt = x => Math.max(0, Math.min(11, Math.floor(x / geo.cw)));
-  const plotX = e => e.clientX - plot.getBoundingClientRect().left;
-  const pick = e => { const m = colAt(plotX(e)); if (m !== sel) select(m, dur('roll-fast')); };
-  let drag = null;
-  plot.addEventListener('click', pick);
-  plot.addEventListener('pointerdown', e => { drag = e.pointerType === 'mouse' ? null : { x: e.clientX, on: false }; });
+  // Point at any day and hour: the line gives the time, the readout says what is open. A click or tap keeps the month.
+  const aim = $('.aim'), aimText = $('.aim b');
+  const at = e => {
+    const q = plot.getBoundingClientRect(), n = Math.max(0, Math.min(364, Math.floor((e.clientX - q.left) / q.width * 365)));
+    const y = Math.max(0, Math.min(q.height, e.clientY - q.top));
+    return { y, w: q.width, x: e.clientX - q.left, day: addDays({ y: now.y, m: 0, d: 1 }, n), t: Math.round((180 + y / q.height * 1200) / 10) * 10 };
+  };
   plot.addEventListener('pointermove', e => {
-    if (!drag) return;
-    if (!drag.on && Math.abs(e.clientX - drag.x) > 8) drag.on = true;
-    if (drag.on) pick(e);
+    if (e.pointerType !== 'mouse') return;
+    const p = at(e);
+    if (!probing) { probing = true; quiet(true); chart.classList.add('is-aimed'); }
+    aim.style.transform = `translateY(${p.y}px)`;
+    const right = p.x > p.w - 170;
+    aimText.style.transform = `translateX(${right ? p.x - 12 : p.x + 12}px)${right ? ' translateX(-100%)' : ''}`;
+    aimText.textContent = `${p.day.d} ${DATA.months[p.day.m].name}, ${hhmm(p.t)}`;
+    setProbe(`${p.day.d} ${DATA.months[p.day.m].name}, ${hhmm(p.t)}: ${state(p.day, p.t)}.`);
   });
-  ['pointerup', 'pointercancel'].forEach(t => plot.addEventListener(t, () => { drag = null; }));
+  plot.addEventListener('pointerleave', () => { if (!probing) return; probing = false; quiet(false); chart.classList.remove('is-aimed'); setProbe(idleText()); });
+  plot.addEventListener('click', e => { const m = at(e).day.m; if (m !== sel) select(m); });
 
   /* ===== Membership ===== */
   const joinBtn = $('#join-btn'), joinLabel = $('#join-label');
@@ -968,7 +837,7 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
   $$('.tier input').forEach(inp => inp.addEventListener('change', () => {
     roll(joinLabel, tierOf().dataset.join);
     const dot = inp.closest('.tier').querySelector('.tier__dot');
-    if (live) gsap.fromTo(dot, { scale: .6, opacity: 0 }, { scale: 1, opacity: 1, duration: .25, ease: E.pop, clearProps: 'all' });
+    if (moves()) dot.animate({ transform: ['scale(.5)', 'none'] }, { duration: 250, easing: OUT });
   }));
   function sizeJoin() {   // reserve the longest label: width from 600px up, height when full width and wrapping
     const cur = joinLabel.innerHTML; let w = 0, h = 0;
@@ -983,22 +852,13 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
   function openDialog(dlg, from) {
     opener = from;
     dlg.showModal();
-    lenis?.stop();
     requestAnimationFrame(() => { dlg.dataset.state = 'open'; });
-    if (!window.gsap) return;
-    gsap.killTweensOf(dlg);
-    if (live) gsap.fromTo(dlg, narrow.matches ? { yPercent: 100, autoAlpha: 1 } : { autoAlpha: 0, y: 16, scale: .98 },
-      { autoAlpha: 1, y: 0, yPercent: 0, scale: 1, duration: .45, ease: E.out });
-    else gsap.fromTo(dlg, { opacity: 0 }, { opacity: 1, duration: .15 });   // opacity only: visibility:hidden would drop showModal's focus
+    dlg.animate(moves() ? { opacity: [0, 1], transform: [narrow.matches ? 'translateY(100%)' : 'translateY(16px)', 'none'] } : { opacity: [0, 1] }, { duration: moves() ? 400 : 120, easing: OUT });
   }
   function closeDialog(dlg) {
     if (dlg.dataset.state === 'closing' || !dlg.open) return;
     dlg.dataset.state = 'closing';
-    const done = () => { dlg.close(); };
-    if (!window.gsap) return done();
-    gsap.killTweensOf(dlg);
-    if (live) gsap.to(dlg, narrow.matches ? { yPercent: 100, duration: .25, ease: E.draw, onComplete: done } : { autoAlpha: 0, y: 8, scale: .98, duration: .25, ease: E.draw, onComplete: done });
-    else gsap.to(dlg, { opacity: 0, duration: .15, onComplete: done });
+    dlg.animate({ opacity: [1, 0] }, { duration: 160 }).onfinish = () => dlg.close();
   }
   $$('dialog').forEach(dlg => {
     dlg.addEventListener('cancel', e => { e.preventDefault(); closeDialog(dlg); });   // Escape animates out too
@@ -1009,11 +869,8 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
     });
     dlg.addEventListener('close', () => {
       delete dlg.dataset.state;
-      if (window.gsap) gsap.set(dlg, { clearProps: 'all' });
-      lenis?.start();
       if (dlg.id === 'join-dialog') resetJoin();
       opener?.focus({ preventScroll: true });
-      lenis?.resize(); window.ScrollTrigger?.refresh();
     });
   });
   joinBtn.addEventListener('click', () => {
@@ -1036,7 +893,6 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
     const text = bad ? msg : '';
     if (err.textContent !== text) {
       err.textContent = text;
-      if (text && live) gsap.fromTo(err, { y: 4, opacity: 0 }, { y: 0, opacity: 1, duration: .25, ease: E.out });
     }
     return !bad;
   }
@@ -1055,7 +911,6 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
     joinForm.reset();
     $$('#join-form .field__err').forEach(p => { p.textContent = ''; });
     $$('#join-form input').forEach(i => { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); });
-    if (window.gsap) gsap.set([joinForm, joinDone], { clearProps: 'all' });
     show(joinForm, true); show(joinDone, false);
   }
   const notesForm = $('#notes-form'), notesDone = $('#notes-done'), notesEmail = $('#notes-email');
@@ -1067,183 +922,30 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
   });
   $('#notes-again').addEventListener('click', () => { notesForm.reset(); crossfade(notesDone, notesForm, notesEmail); });
 
-  /* ===== Anchors (NV6): eased glide, then focus moves to the target ===== */
+  /* ===== Anchors: native scroll, then focus moves to the target ===== */
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]');
     if (!a) return;
     const id = a.getAttribute('href').slice(1), target = id === 'top' ? document.body : document.getElementById(id);
     if (!target) return;
     e.preventDefault();
-    const y = id === 'top' ? 0 : target.getBoundingClientRect().top + scrollY - 16;
-    const land = () => target.focus({ preventScroll: true });
-    if (lenis) lenis.scrollTo(y, { duration: Math.min(1.3, .65 + Math.abs(y - scrollY) / 4000), onComplete: land });
-    else { scrollTo({ top: y, behavior: reduceMQ.matches ? 'auto' : 'smooth' }); land(); }
+    if (id === 'top') scrollTo({ top: 0 }); else target.scrollIntoView();
+    target.focus({ preventScroll: true });
   });
 
   /* ===== First render, then a minute clock (S4: instant updates, no ambient motion) ===== */
+  drawYear();
   renderToday();
-  layout();
   select(sel);
-  new ResizeObserver(layout).observe(plot);
   document.fonts.ready.then(sizeJoin);
   let joinW = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== joinW) { joinW = innerWidth; sizeJoin(); } });
   setInterval(() => {
     const was = now.m; now = gardenNow();
-    renderToday(); layout();
+    renderToday();
     if (was !== now.m && sel === was) select(now.m);
     else if (!probing) setProbe(idleText());
   }, 60000);
-
-  /* ===== Motion (GSAP + Lenis) ===== */
-  function initMotion() {
-    gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin);
-
-    const mm = gsap.matchMedia();
-    mm.add({
-      motion: '(prefers-reduced-motion: no-preference)',
-      reduce: '(prefers-reduced-motion: reduce)',
-      fine: '(hover: hover) and (pointer: fine)',
-      wide: '(min-width: 992px)'
-    }, ctx => {
-      const { motion, fine, wide } = ctx.conditions;
-      if (!motion) return;   // reduced: CSS shows final states, scroll stays native, swaps are instant
-      live = true;
-
-      lenis = new Lenis({ lerp: .1, smoothWheel: true, autoRaf: false });
-      lenis.on('scroll', ScrollTrigger.update);
-      const raf = t => lenis.raf(t * 1000);
-      gsap.ticker.add(raf);
-      gsap.ticker.lagSmoothing(0);
-
-      // S3 chart: hidden states now, the draw when it is due
-      const caps = bars.map(b => b.cap).filter(Boolean);
-      gsap.set(grid, { scaleX: 0, opacity: 1, transformOrigin: '0% 50%' });
-      // Bars (with their white beds), slots and today's bar all hang from their top edge (08:00, or 10:00 for the slots) and grow down.
-      gsap.set([...bars.flatMap(b => [b.u, b.gate, b.slot]), lit], { scaleY: 0, opacity: 1, transformOrigin: '50% 0%' });
-      gsap.set(caps, { autoAlpha: 0 });
-      gsap.set([rise, set], { drawSVG: '0%', opacity: 1 });
-      gsap.set(lens, { opacity: 0 });
-      let drawn = false;
-      function drawChart() {
-        if (drawn) return; drawn = true;
-        // Three beats, 2.1s in all: the two pens (0 to .75), the lens closing between them from midday (.6 to 1.05),
-        // then the gates hang month by month from next month round to today's, which lands last in cyclamen.
-        const tb = todayBar(), turn = b => [(b.m - now.m + 11) % 12, b === tb, b.half];
-        const order = [...bars].sort((a, b) => { const x = turn(a), y = turn(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });
-        const tl = gsap.timeline({ onComplete: () => { gsap.set([rise, set], { clearProps: 'strokeDasharray,strokeDashoffset' }); gsap.set(lens, { clearProps: 'clipPath' }); } })
-          .to(band, { autoAlpha: 1, duration: .4, ease: E.out }, 0)
-          .to(grid, { scaleX: 1, duration: .6, ease: E.out, stagger: .05 }, 0)
-          .fromTo([rise, set], { drawSVG: '0%' }, { drawSVG: '100%', duration: .75, ease: E.draw }, 0)
-          .fromTo(lens, { opacity: 1, clipPath: 'inset(48% 0% 48% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .45, ease: E.draw, immediateRender: false }, .6);
-        let t = .85;
-        order.forEach((b, i) => {
-          t = .85 + i * .045;
-          tl.to([b.u, b.gate, ...(b === tb ? [lit] : [])], { scaleY: 1, duration: .35, ease: E.out }, t)
-            .to(b.slot, { scaleY: 1, duration: .25, ease: E.out }, t + .15);
-          if (b.cap) tl.to(b.cap, { autoAlpha: 1, duration: .25, ease: E.out }, t + .15);
-        });
-        tl.fromTo(tick, { scaleX: 0, autoAlpha: 0, transformOrigin: '50% 50%' }, { scaleX: 1, autoAlpha: 1, duration: .2, ease: E.pop }, t + .45);
-      }
-
-      // S2 SC16: structural rules draw from the left as they arrive
-      gsap.set('.ft .rule', { scaleX: 0, transformOrigin: '0% 50%' });
-      ScrollTrigger.batch('.ft .rule', { start: 'top 90%', once: true,
-        onEnter: els => gsap.to(els, { scaleX: 1, duration: 1, ease: E.out, stagger: .06 }) });
-
-      // Page load: L1 to L5, after fonts (capped at 1s)
-      const fontsReady = Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1000))]);
-      fontsReady.then(() => ctx.add(() => {
-        const tl = gsap.timeline();
-        tl.fromTo('#hours-h', { y: 6, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .4, ease: E.out }, 0);
-        todayLineBusy = true;
-        // SplitText turns no-break spaces into breakable ones, so "until 18:00." would split differently from how it rests.
-        $$('p', todayLine).forEach(p => { p.innerHTML = p.textContent.replace(/(\S+) (\S+)/g, '<span class="nw">$1 $2</span>'); });
-        const split = SplitText.create($$('p', todayLine), { type: 'lines', mask: 'lines', aria: 'none' });
-        gsap.set(split.masks, { paddingBottom: '.25em', marginBottom: '-.25em' });   // room for Literata's descenders
-        gsap.set(todayLine, { autoAlpha: 1 });
-        tl.from(split.lines, { yPercent: 110, duration: 1, ease: E.out, stagger: .08,
-          onComplete: () => { split.revert(); todayLineBusy = false; renderToday(); } }, .1);
-        tl.fromTo(['#today-date', ...$$('.today__rows div')], { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .5, ease: E.out, stagger: .08 }, .45);
-        tl.fromTo('#clock-note', { autoAlpha: 0 }, { autoAlpha: 1, duration: .4, ease: E.out }, .6);
-        // Wide and wholly in view at load: the draw closes the sequence (done by 2.4s). Otherwise it waits until
-        // the whole plot is on screen, so nobody scrolls down to a chart that has already drawn.
-        if (wide && plot.getBoundingClientRect().bottom <= innerHeight) tl.add(drawChart, .3);
-        else ScrollTrigger.create({ trigger: plot, start: 'bottom 95%', once: true, onEnter: drawChart });
-      }));
-
-      // P1 crosshair: fine pointers only; the native cursor stays
-      let off = () => {};
-      if (fine) {
-        const xh = document.createElement('div');
-        xh.className = 'xh'; xh.setAttribute('aria-hidden', 'true');
-        xh.innerHTML = '<span class="xh__row"><span class="xh__h"></span><span class="xh__t"></span></span>';
-        plot.append(xh);
-        // The vertical hairline is drawn in the SVG under the bars: it shows above 08:00 and below closing, never through a slot.
-        const xv = document.createElementNS(NS, 'rect');
-        xv.setAttribute('class', 'xv'); xv.setAttribute('width', 1);
-        svg.insertBefore(xv, bars[0].g);
-        const xTo = gsap.quickTo(xv, 'x', { duration: .25, ease: E.follow });
-        const colX = p => { const b = bars.find(b => b.m === p.m && b.half === p.half), [x, w] = barBox(b); return x + w / 2 - .5; };
-        const chartBody = $('.chart__body'), row = $('.xh__row', xh), label = $('.xh__t', xh), axisLabels = $$('.axis span');
-        const yTo = gsap.quickTo(row, 'y', { duration: .15, ease: E.follow });
-        let rect = null, key = '';
-        const measure = () => { rect = plot.getBoundingClientRect(); xv.setAttribute('height', geo.H); };
-        const at = e => {
-          const x = Math.max(0, Math.min(geo.W - .01, e.clientX - rect.left)), y = Math.max(0, Math.min(geo.H, e.clientY - rect.top));
-          const m = colAt(x), half = DATA.months[m].after ? +(x - m * geo.cw >= geo.cw / 2) : null;
-          return { m, half, y, t: Math.max(240, Math.min(1320, Math.round((240 + y / geo.H * 1080) / 10) * 10)) };
-        };
-        const enter = e => {
-          if (e.pointerType !== 'mouse') return;
-          measure(); const p = at(e);
-          gsap.set(row, { y: p.y }); gsap.set(xv, { x: colX(p) });
-          gsap.to([xh, xv], { autoAlpha: 1, duration: .2, ease: E.out, overwrite: 'auto' });   // 'auto' keeps the quickTo tweens alive
-          if (hoverMo) { hoverMo = false; setDim(null); }
-          quiet(true);
-          probing = {}; chartBody.classList.add('is-probing'); move(e);
-        };
-        const move = e => {
-          if (!probing || e.pointerType !== 'mouse') return;
-          const p = at(e);
-          yTo(p.y); xTo(colX(p));
-          label.innerHTML = fig(hhmm(p.t));
-          axisLabels.forEach(s => s.classList.toggle('is-under', Math.abs(s.style.getPropertyValue('--h') / 18 * geo.H - p.y) < 14));
-          const k = p.m + '/' + p.half;
-          if (k !== key) { key = k; setDim(p.m, p.half); renderReadout(p.m, dur('roll-fast'), p.half); }
-          setProbe(probeText(p.m, p.half, p.t, now.y));
-        };
-        const leave = () => {
-          if (!probing) return;
-          probing = null; key = ''; chartBody.classList.remove('is-probing');
-          gsap.to([xh, xv], { autoAlpha: 0, duration: .2, ease: E.out, overwrite: 'auto' });   // 'auto' keeps the quickTo tweens alive
-          restDim();
-          renderReadout(sel);
-          setProbe(idleText());
-          quiet(false);
-        };
-        plot.addEventListener('pointerenter', enter);
-        plot.addEventListener('pointermove', move);
-        plot.addEventListener('pointerleave', leave);
-        addEventListener('resize', measure);
-        off = () => {
-          leave();
-          plot.removeEventListener('pointerenter', enter); plot.removeEventListener('pointermove', move);
-          plot.removeEventListener('pointerleave', leave); removeEventListener('resize', measure);
-          xh.remove(); xv.remove();
-        };
-      }
-
-      return () => {   // runs when a condition flips (e.g. reduced motion turned on)
-        off();
-        live = false;
-        gsap.ticker.remove(raf);
-        gsap.ticker.lagSmoothing(500, 33);
-        lenis.destroy(); lenis = null;
-        todayLineBusy = false;
-      };
-    });
-  }
 
   /* ===== Self-test: open index.html#selftest and read the console ===== */
   function runSelfTest() {
@@ -1279,19 +981,13 @@ button.lnk:active { transform: scale(.97); transition-duration: var(--dur-press)
     eq(todayText({ y: 2026, m: 2, d: 30, min: 18 * 60 }).join(' '), 'Open today until\u00a019:00. Last entry 18:30.', '30 March 18:00');
     eq(todayText({ y: 2026, m: 9, d: 24, min: 17 * 60 }).join(' '), 'Open today until\u00a018:00. Last entry 17:30.', '24 October 17:00');
     eq(todayText({ y: 2026, m: 9, d: 26, min: 17 * 60 }).join(' '), 'Closed now. Opens tomorrow at\u00a008:00.', '26 October 17:00');
+    // The sky worked out from the latitude agrees with the printed sunrise and sunset on the 15th.
+    DATA.months.forEach((M, m) => { const p = sun(doy(2026, m, 15), -.833), o = m > 2 && m < 10 ? 60 : 0;
+      M.sun.forEach((s, i) => { if (Math.abs(p[i] + o - toMin(s)) > 9) throw new Error(`${M.name} sun ${i}: ${hhmm(Math.round(p[i] + o))} for ${s}`); }); });
     console.log('SELFTEST PASS');
   }
   if (location.hash === '#selftest') { try { runSelfTest(); } catch (err) { console.log('SELFTEST FAIL ' + err.message); } }
 
-  addEventListener('DOMContentLoaded', () => {
-    const late = !root.classList.contains('js');
-    clearTimeout(lateTimer);
-    if (late || !window.gsap || !window.ScrollTrigger || !window.SplitText || !window.DrawSVGPlugin || !window.Lenis) {
-      root.classList.remove('js');   // blocked or late: the finished page, every control still works
-      return;
-    }
-    initMotion();
-  });
 })();
 </script>
 </body>

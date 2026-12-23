@@ -1,13 +1,14 @@
 ---
-title: Colony year rota
+title: On the shore in December
 section: team
 subject: The Otway Shore team (fictional), the rangers, researchers and caretaker of a Magellanic penguin colony on the shore of Seno Otway, an hour's drive from Punta Arenas in Magallanes.
-aesthetic: A ranger station's season board on burrow sand. Pale sand ground, the penguin's own blue-black for ink, tussock-grass green for who is on the shore, and the pink bare skin round a Magellanic penguin's eye for the month you choose. Four real photographs of the colony sit above the year, each pinned by a leader line to the day it was taken. One humanist sans.
+aesthetic: A Magellanic penguin standing at the full height of the window, and beside it the people who look after the colony, their names large, heavy when they are on the shore and light when they are away. Along the bottom the year is a tide with small penguins crowding the beach it leaves.
 mode: light
 style: patagonian
 fonts:
-  - Merriweather Sans, variable wght 400-800 and italic 400 (Google Fonts), the only family
-js: "Month buttons: choosing a month moves the highlighted column, marks each person as on the shore, on call or away, and rewrites one sentence saying what the penguins are doing and how many of the team are there. Opens on the current month. Plain JavaScript, instant from the keyboard."
+  - Sansita (Google Fonts, 400 and 800), a warm, slightly swelling sans, for the title, names and dates
+  - Merriweather Sans (Google Fonts, 400 and 700) for reading text
+js: "Month buttons on the tide: choosing a month changes the title, sets each name heavy or light, updates each person's status and rewrites one sentence about the colony and the team. Opens on the current month. Plain JavaScript."
 libraries: []
 tags: [rota, season, calendar, wildlife, seabirds, conservation, rangers, photographs, chile, field-research]
 use_when:
@@ -22,26 +23,23 @@ avoid_when:
 
 ## Why it works
 
-**The one bold idea: the team is laid on the colony's year.** One August-to-July axis, cut into 24 half-month columns, is shared by the penguins and the people. The penguins' row is a blue-black band (Arrive, Eggs, Chicks, Moult, mid September to mid April); under it each person has a tussock-green bar for the months they are on the shore, hatched for on call. Read down any column and you see who you would meet that month; read across and you see that the team swells and thins with the birds, down to one winter caretaker with the shore to himself. A rota is the true shape of a seasonal team, so the structure itself is the information.
+**The one bold idea: people and penguins share one year, and the year is a tide.** The band along the bottom is sea, high in winter and low in summer. Penguins stand on the beach it uncovers from September to April. The month buttons sit in the water; press one and the team changes above it.
 
-- **Photographs pinned to their dates.** Four research-grade iNaturalist photographs of Magellanic penguins, all observed at Seno Otway, sit above the axis. A thin leader runs from the middle of each one to a tick on the day it was taken (14 Nov, 26 Nov, 3 Feb, 18 Mar). The leaders converge inside the penguin band, so the pictures prove the season the band claims. The captions say what the bird is doing and credit the photographer, licence and record in the same line.
-- **Choosing a month answers a visitor's question.** Twelve month buttons (`aria-pressed`) move a rose column through the chart, rewrite each person's tag (On the shore, On call, Away) and rewrite one sentence: "December. Chicks are hatching in the burrows. Five of us are on the shore and one is on call." The sentence is `aria-live`. The page opens on the current month, worked out from the visitor's clock, because the usual question is "who will be there when I come?".
-- **Colours from the colony.** The ground is burrow sand from the burrow photograph, lifted to a pale warm grey (not cream: it is greyer and darker than default 1's ground). Ink is the penguin's blue-black back. On-shore bars are the tussock grass the burrows are dug under. The one accent is the bare pink skin round a Magellanic penguin's eye, deepened for the selected month and lifted for its column; it appears nowhere else.
-- **One family.** Merriweather Sans is a sturdy screen humanist with real italics, so species names can be set in italic as convention asks, and its figures stay clear at 13px in the captions. Headline 750, names 750, text 400.
-- **Quiet support.** No cards, no portraits, no icons. Rules between rows separate people (they encode rows); faint month lines sit only in the months area. On phones the names sit above full-width bars and the label blocks cover the month lines, so text never sits on a gridline. The penguins' band keeps its labels there in a smaller size ("Arr." on screen, "Arrive" for screen readers), and the month column starts at the buttons.
-
-Defaults checked: no cream-and-terracotta (1), no cards (4), no eyebrows or middle-dot meta strings (5), nothing lifts on hover (8). Hairline rules exist only between rows of a table-like list, not as broadsheet decoration (3).
-
-Signature check: team-structural-engineers also highlights a column when you choose a header, but its matrix is a sign-off register of people against jobs. Here the column is a month on a breeding-year axis that the penguins and the people share, it rewrites a sentence about what the colony is doing, and four dated photographs are pinned to that axis. The click is similar; what it answers is not.
+- **A penguin at full height.** One photograph, uncropped, from the crown to the feet, held still at the left while the names pass.
+- **Weight says who is here.** On the shore or on call, a name is Sansita 800 in feather black. Away, it is Sansita 400 in haze grey. No badges, no bars, and the same thing is written beside the role.
+- **The title answers the question.** "On the shore in December" changes with the month, and the sentence under it counts the team.
+- **Each person's dates are in words** at the end of their note, so the page works without the chart.
+- **Four pictures close the season**, uncropped and edge to edge, each under its real date.
+- **One warm colour, from the bare skin round the eye**, marks the chosen month and nothing else.
 
 ## Do not touch
 
-- **The shared column template.** `.frieze` and `.chart` use the same `grid-template-columns: var(--label) repeat(24, 1fr)`. The leader SVG's viewBox is 10 units per half month, so the ticks only land on the right day while both grids match. If you change the axis, recompute the leader endpoints (`x = (half-month index + fraction) * 10`).
-- **Dates from the records.** Each photograph's date is its iNaturalist observation date. Do not move a photo or its tick to suit the layout.
-- **Half-month bars.** `data-site` and `data-call` hold half-month indices (0 = 1 to 15 August, 23 = 16 to 31 July); the bar's `grid-column` is index + 2. Keep both in step; the script reads the data, the CSS draws the bar, and each bar carries a visually hidden sentence for screen readers.
-- **The status tag text.** It names the state in words; colour only repeats it.
-- **Keyboard.** A month chosen with Enter or Space (`event.detail === 0`) moves the column with no transition. Pointer clicks slide it in 0.18s (transform only).
-- **`[hidden] { display: none !important; }`** stays, though nothing uses it yet.
+- The tide sticks to the bottom of the names column. It must stay last in `.main` for that to work.
+- Birds are a drawing, not a count. The text never gives a number of penguins.
+- `data-site` and `data-call` are half months from 1 August. The status, the weight and the sentence all come from them.
+- The away grey is for large names only (4.3:1). Notes stay in ink.
+- The standing bird was photographed on Isla Magdalena, not at Seno Otway. The credit says so; keep it.
+- On phones the water is 760 px wide and scrolls to the chosen month.
 
 ## Photographs
 
@@ -61,32 +59,29 @@ All four were observed at Seno Otway, Magallanes. The palette tokens are sampled
 
 Lead photograph: `penguin-burrow-tussock.webp`.
 
+Added in the art direction pass: `img/penguin-standing-full.webp`, Magellanic penguin (*Spheniscus magellanicus*), Isla Magdalena, Strait of Magellan, 12 March 2016, Paul Asman, CC BY 4.0, https://www.inaturalist.org/photos/164201336. Uncropped, not recoloured. It is now the lead photograph.
+
+Colours now in use: `--ink` from its back feathers, `--ground` from its breast in shade, lifted, `--off` from the same feathers in haze, `--sea` from the sheen on its flipper, `--eye` from the bare skin round its eye, lifted. These replace the values listed above.
+
 ## Lineage
 
 Round 3 (December 2026), one of the first designs in the patagonian style. Built against the style's warning about cyan on a dark ground (default 12): this one is light, and its only blue is the blue-black of the penguin itself.
 
+Art direction pass, December 2026.
+
 ## Adapting
 
-Replace the people, the season band and the photographs, then re-sample the palette from the new photographs. A port replaces the photographs with the target project's own licensed images and re-samples the palette from them. Keep the photos' real dates and recompute the leader lines.
-
-- **Another season.** Change the twelve month buttons and `names` if the year should start elsewhere (a ski patrol might run June to May); the column maths stays the same.
-- **Copy.** Name, role (under 40 characters), one sentence of what a visitor would see them doing. Notes past three lines make the rows tall.
-- **The sentence.** `colony[]` holds one line per month about the subject; keep it plain and certain.
+1. Start with one upright portrait photograph that holds a whole animal, tool or building, about 2:3.
+2. Write people into `.person` with their half months; keep the names short enough for one line at `--t-name`.
+3. Redraw the tide: one height per month for the water and one number of figures for the beach. Snow, harvest or visitors work the same way.
+4. Rewrite the twelve colony sentences in the script.
 
 | Token | Role |
 |---|---|
-| `--sand` | Page ground |
-| `--sand-2` | Month lines, button hover |
-| `--rule` | Row rules, Away tag border |
-| `--ink` | Text, penguin band, axis rule, focus ring |
-| `--ink-2` | Secondary text and credits |
-| `--tussock` | On the shore bars and tag, On call hatching |
-| `--rose` | The chosen month button, text selection |
-| `--rose-tint` | The chosen month's column |
-| `--on-rose` | Text on `--rose` |
-| `--f-text` | Merriweather Sans and fallbacks |
-| `--t-xs` ... `--t-xxl` | Type scale, 13px captions to the fluid headline |
-| `--s-1` ... `--s-9` | Spacing scale, 4 to 104px |
-| `--label` | Width of the people column (0 on phones) |
-| `--bar` | Bar thickness |
-| `--max`, `--gutter` | Section width and side gutter |
+| `--ground`, `--ink` | Page; text and names on the shore |
+| `--off` | Names of people who are away |
+| `--sea`, `--sea-2` | Tide, focus; hovered month |
+| `--eye` | Chosen month, selection |
+| `--display`, `--font` | Sansita, Merriweather Sans |
+| `--t-h2`, `--t-name`, `--t-l`, `--t-b`, `--t-s` | Type scale |
+| `--bird`, `--gutter` | Width of the penguin; margin |
