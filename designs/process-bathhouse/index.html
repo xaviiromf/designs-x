@@ -55,9 +55,19 @@ h1 { font-size: var(--t-title); font-weight: 700; line-height: 1.1; letter-spaci
 .room { flex: 0 0 var(--panel); scroll-snap-align: center; scroll-snap-stop: always; min-width: 0; }
 .view { position: relative; height: calc(var(--rows) * var(--px)); overflow: hidden; }
 .view img { position: absolute; top: calc(var(--lift) * var(--px) * -1); left: 50%; width: calc(480 * var(--px)); height: calc(280 * var(--px)); max-width: none; margin-left: calc((-240 - var(--aim, 0) * var(--phone, 0)) * var(--px)); image-rendering: pixelated; }
-.live .view img { visibility: hidden; }
-canvas { position: absolute; top: calc(var(--lift) * var(--px) * -1); clip-path: inset(calc(var(--lift) * var(--px)) 0 calc((280 - var(--lift) - var(--rows)) * var(--px))); left: 50%; image-rendering: pixelated; pointer-events: none; visibility: hidden; }
-.live canvas { visibility: visible; }
+/* outside: the garden at both ends of the house, in the same picture */
+@media (min-width: 960px) {
+  .room:is(:first-of-type, :last-of-type) .view { overflow: visible; clip-path: inset(0 -100vw 0 -100vw); }
+  .room:is(:first-of-type, :last-of-type) .view::before { content: ""; position: absolute; top: calc(var(--lift) * var(--px) * -1); right: 100%; width: calc(240 * var(--px)); height: calc(280 * var(--px)); background: url(img/house.webp) 0 0 / calc(2880 * var(--px)) auto; image-rendering: pixelated; }
+  .room:last-of-type .view::before { right: auto; left: 100%; width: min(240 * var(--px), (100vw - var(--panel)) / 2); background-position-x: calc(-2640 * var(--px)); }
+}
+/* the same house with its moving parts, laid over the stills once it is drawn. On a wide screen it lies inside the
+   scroller and moves with it; on a phone, where a room is wider than its panel, the script pans it */
+.world { position: absolute; top: 0; left: 0; width: calc(4 * var(--panel) + 100vw); height: calc(var(--rows) * var(--px)); overflow: hidden; pointer-events: none; z-index: 1; }
+.world.pan { width: 100%; z-index: 2; }
+.world > div { position: absolute; top: calc(var(--lift) * var(--px) * -1); left: calc((100vw - var(--panel)) / 2 - 240 * var(--px)); width: calc(2880 * var(--px)); height: calc(280 * var(--px)); }
+.world.pan > div { left: 0; will-change: transform; }
+canvas { position: absolute; top: 0; image-rendering: pixelated; }
 
 .say { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: var(--s-2) var(--s-7); align-items: start; padding: var(--s-5) var(--s-6) var(--s-6); }
 h2 { font-size: var(--t-step); font-weight: 700; line-height: .98; letter-spacing: -.025em; text-wrap: balance; }
@@ -116,7 +126,6 @@ h2 { font-size: var(--t-step); font-weight: 700; line-height: .98; letter-spacin
   </header>
 
   <div class="walk" id="walk">
-    <canvas id="view" aria-hidden="true"></canvas>
     <div class="strip" id="strip" tabindex="0" role="region" aria-label="The bathhouse, room by room">
       <article class="room" id="shoes" data-now style="--aim: -6">
         <div class="view"><img src="img/shoes.webp" width="480" height="280" alt="Entrance hall in pixel art: glass doors, a doormat, a wooden step, a visitor in socks, shoes standing by a wall of lockers, and an attendant at the desk with two changing cabins behind."></div>
@@ -152,428 +161,98 @@ h2 { font-size: var(--t-step); font-weight: 700; line-height: .98; letter-spacin
     <button class="hold" type="button" id="hold" hidden>Stop the steam</button>
   </div>
 </main>
-<script src="vendor/pixelcore.min.js"></script>
 <script>
 (() => {
 'use strict';
-/* The stage: one pixelcore renderer drawing at art resolution (1 art px = 1 canvas px); CSS scales it by whole
-   device px. It draws only while visible, falls back to the still under the canvas, and changes scene by letting
-   every pixel cross once, in an ordered pattern. */
-function createStage({ canvas, W, H, make, still = false, fps = 30, onReady, onFreeze, before }) {
-  const X = window.PX; let r, scene, raf = 0, last = 0, clock = 0, seen = true, paused = false, ready = false, slow = 0, frozen = false, rush = 0, fence = null, sent = 0, took = 0;
-  if (!X) return null;
-  canvas.width = W; canvas.height = H;
-  try { r = X.createRenderer(canvas, { width: W, height: H, scale: 1, autoResize: false, quality: 'med', profile: false }); } catch { return null; }
-  if (!r) return null;
-  r.setAutoQuality({ floor: 'low', ceil: 'med' });
-  const gl = canvas.getContext('webgl2');
-  scene = make(X, r);
-  const draw = () => { before?.(scene); r.begin(scene.camera, clock); scene.render(r, clock); r.end(); if (fence) gl.deleteSync(fence); fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); sent = performance.now(); };
-  // never queue a frame behind one the GPU has not finished
-  const busy = () => { if (!fence) return false; if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return true; gl.deleteSync(fence); fence = null; took = performance.now() - sent; return false; };
-  const running = () => ready && seen && !document.hidden && !paused && !still && !frozen && !r.contextLost;
-  const loop = now => {
-    raf = 0; if (!running()) return;
-    const dt = now - last;
-    if ((dt >= 1000 / fps - 3 || now < rush) && !busy()) {
-      // a machine without a real GPU keeps the picture and drops the motion
-      if (took > 180) { if (++slow > 10) { frozen = true; canvas.dataset.frozen = ''; onFreeze?.(); } } else slow = Math.max(0, slow - 1);
-      clock += Math.min(dt, 60) / 1000; last = now; draw();
-    }
-    raf = requestAnimationFrame(loop);
-  };
-  const wake = () => { if (running() && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
-  new IntersectionObserver(e => { seen = e[0].isIntersecting; wake(); }).observe(canvas);
-  document.addEventListener('visibilitychange', wake);
-  canvas.addEventListener('webglcontextlost', () => { fence = null; canvas.style.visibility = 'hidden'; });
-  r.onContextRestored = () => { scene.restore(); settle(); canvas.style.visibility = ''; wake(); };
-  const settle = () => { for (let i = 0; i < 3; i++) draw(); r.finishLight?.(); draw(); };
-  // the veil: the old frame, erased in 16 held steps of an ordered pattern
-  const veil = document.createElement('canvas'), g = veil.getContext('2d'); veil.width = W; veil.height = H; veil.className = canvas.className; veil.hidden = true; veil.setAttribute('aria-hidden', 'true'); canvas.after(veil);
-  const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; let veilJob = 0;
-  const cross = () => { const id = ++veilJob; let n = 0, t0 = performance.now(); veil.hidden = false; g.globalCompositeOperation = 'destination-out';
-    const step = now => { if (id !== veilJob) return; const to = Math.min(16, Math.floor((now - t0) / 28));
-      for (; n < to; n++) { const k = B.indexOf(n), c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect((k % 4) * 2, (k >> 2) * 2, 2, 2); g.fillStyle = g.createPattern(c, 'repeat'); g.fillRect(0, 0, W, H); }
-      if (n < 16) requestAnimationFrame(step); else veil.hidden = true; }; requestAnimationFrame(step); };
-  const snap = () => { draw(); g.globalCompositeOperation = 'copy'; g.drawImage(canvas, 0, 0); veilJob++; };
-  return {
-    r, scene, wake,
-    /** bake what is needed first (sliced, off the first paint), then swap in one task and let the picture cross over */
-    async change(load, show, instant) {
-      if (await load(scene) === false) return; const soft = ready && 'on' in canvas.dataset && !instant && !still && !frozen;
-      if (soft) snap();
-      show(scene, clock); settle();
-      canvas.dataset.on = ''; if (!ready) { ready = true; onReady?.(); }
-      if (soft) cross(); wake();
-    },
-    /** draw on every frame for a while: something follows the hand */
-    hurry(ms = 200) { rush = performance.now() + ms; if (running() && !raf) wake(); },
-    /** hand over to the still underneath until the next change has been drawn */
-    hide() { delete canvas.dataset.on; veil.hidden = true; veilJob++; },
-    pause(v) { paused = v; wake(); }, redraw() { if (ready) draw(); },
-    get clock() { return clock; }, get ready() { return ready; }, get frozen() { return frozen; },
-  };
-}
-// KIT: a real height field, seen from a fixed camera, painted into a pixelcore PixelBuf (albedo, normal, depth, key shade).
-function KIT(PX) {
-  const { clamp01 } = PX, hash = PX.hash2;
-  // fast seeded gradient-free noise, 0..1
-  const P = new Uint8Array(512); { let s = 7919; for (let i = 0; i < 256; i++) P[i] = i; for (let i = 255; i > 0; i--) { s = (s * 1103515245 + 12345) & 0x7fffffff; const j = s % (i + 1), t = P[i]; P[i] = P[j]; P[j] = t; } P.copyWithin(256, 0, 256); }
-  const ns = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y); let u = x - xi, v = y - yi; u = u * u * u * (u * (u * 6 - 15) + 10); v = v * v * v * (v * (v * 6 - 15) + 10);
-    const X = xi & 255, Y = yi & 255, a = P[P[X] + Y], b = P[P[(X + 1) & 255] + Y], c = P[P[X] + ((Y + 1) & 255)], d = P[P[(X + 1) & 255] + ((Y + 1) & 255)];
-    return (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) / 255; };
-  const fbm = (x, y, o = 5, g = .5) => { let s = 0, a = 1, n = 0; for (let i = 0; i < o; i++) { s += a * ns(x + i * 17.3, y - i * 9.1); n += a; a *= g; x *= 2.03; y *= 2.03; } return s / n; };
-  const ridged = (x, y, o = 5, g = .5) => { let s = 0, a = 1, n = 0, w = 1; for (let i = 0; i < o; i++) { let r = 1 - Math.abs(2 * ns(x + i * 13.7, y + i * 7.9) - 1); r *= r; s += a * r * w; n += a; w = Math.min(1, r * 1.6); a *= g; x *= 2.07; y *= 2.07; } return s / n; };
-  const mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-
-  /** world: { f, hy (horizon row), W, H, cx }. o: { x0,x1,z0,z1,n, h(x,z), paint(ctx)→colour, z(d)→0..1, sun:[x,y,z] toward the sun, reach } */
-  function* terrain(pb, cam, o) {
-    const due = o.due || (() => false), N = o.n || 384, G = new Float32Array(N * N), dx = (o.x1 - o.x0) / (N - 1), dz = (o.z1 - o.z0) / (N - 1);
-    for (let j = 0; j < N; j++) { for (let i = 0; i < N; i++) G[j * N + i] = o.h(o.x0 + i * dx, o.z0 + j * dz); if ((j & 7) === 0 && due()) yield; }
-    const at = (x, z) => { let u = (x - o.x0) / dx, v = (z - o.z0) / dz; u = u < 0 ? 0 : u > N - 1.001 ? N - 1.001 : u; v = v < 0 ? 0 : v > N - 1.001 ? N - 1.001 : v;
-      const i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i; return (G[k] * (1 - a) + G[k + 1] * a) * (1 - b) + (G[k + N] * (1 - a) + G[k + N + 1] * a) * b; };
-    const { W, H, f, hy, cx } = cam, dist = new Float32Array(W * H), sun = o.sun, q = o.q || 5;
-    const C = { x: 0, z: 0, h: 0, nx: 0, ny: 0, nz: 0, sx: 0, sy: 0, slope: 0 };
-    const shadeAt = (x, z, h) => { if (!sun) return 0; const hl = Math.hypot(sun[0], sun[2]) || 1e-6, ux = sun[0] / hl, uz = sun[2] / hl, rise = sun[1] / hl; let s = 0;
-      const st = o.step || dx * 1.5; for (let d = st * 1.5, k = 0; k < (o.reach || 40); k++, d += st * (1 + k * .06)) { const px = x + ux * d, pz = z + uz * d; if (px < o.x0 || px > o.x1 || pz < o.z0 || pz > o.z1) break;
-        const over = at(px, pz) - (h + rise * d); if (over > s) s = over; } return s; };
-    for (let sx = 0; sx < W; sx++) {
-      if ((sx & 7) === 0 && due()) yield;
-      let top = H, z = o.z0; const k = (sx + .5 - cx) / f;
-      while (z < o.z1 && top > 0) {
-        const x = k * z, h = at(x, z) + (o.bump ? o.bump(x, z, at) : 0), sy = Math.round(hy - f * h / z);
-        if (sy < top) {
-          const e = Math.max(dx, z / f * (o.soft || 2.4)), hx = (at(x + e, z) - at(x - e, z)) / (2 * e), hz = (at(x, z + e) - at(x, z - e)) / (2 * e), l = Math.hypot(hx, hz, 1);
-          C.x = x; C.z = z; C.h = h; C.slope = Math.hypot(hx, hz); C.sx = sx;
-          C.nx = Math.round(-hx / l * q) / q; C.ny = Math.round(-1 / l * q) / q; C.nz = hz / l;
-          const sh = shadeAt(x, z, h), key = sh > (o.pen || 0) ? 1 : 0; C.key = key;
-          for (let y = Math.max(0, sy); y < top; y++) { C.sy = y; const col = o.paint(C); if (col == null) continue;
-            pb.brush({ z: o.zd(z), nx: C.nx, ny: C.ny, occ: key ? 255 : 0, emis: 0, ztest: false }).put(sx, y, col); dist[y * W + sx] = z; }
-          top = Math.max(0, sy);
-        }
-        z += Math.max(o.dz || 1, z * (o.zk || .0035));
-      }
-    }
-    pb.brush({ nx: 0, ny: 0, occ: 0, ztest: true });
-    return { at, dist, shadeAt, project: (x, z, h) => [cx + f * x / z, hy - f * (h ?? at(x, z)) / z, f / z] };
-  }
-  // conifer: h px tall, tiers with a lit and a shade flank
-  function conifer(pb, x, y, h, ramp, body, seed, zz, shade, sunX) {
-    const w = Math.max(1, h * .23 + (hash(x, y, seed) - .5)), X = Math.round(x), Y = Math.round(y);
-    for (let r = 0; r < h; r++) { const t = r / h, tier = h > 9 ? (r % 4) / 4 : 0, hw = Math.max(0, w * Math.pow(t, .85) * (.8 + .35 * tier) + (hash(r, X, seed) - .5) * (h > 8 ? 1.1 : .4));
-      const yy = Y - Math.round(h) + r; for (let i = -Math.round(hw); i <= Math.round(hw); i++) { const side = hw < .6 ? 0 : i / hw;
-        pb.brush({ z: zz, nx: side * .75, ny: -.35 - .3 * (1 - t), occ: shade ? 255 : 0, ztest: false });
-        pb.put(X + i, yy, PX.rampAt(ramp, body + (side * sunX > .45 ? 1 : side * sunX < -.35 ? -1 : 0) + (tier > .7 ? -1 : 0))); } }
-    pb.brush({ nx: 0, ny: 0, occ: 0, ztest: true });
-  }
-  // palette from hex string
-  const pal = s => { const a = []; for (let i = 0; i < s.length; i += 6) a.push(parseInt(s.slice(i, i + 6), 16)); return a; };
-  return { ns, fbm, ridged, mix, ss, terrain, conifer, pal, hash };
-}
-// TRACE: a doll's-house room traced once in one-point perspective. Metres; the front plane is z = 0, the eye is 7 m
-// in front of it. Light is counted per pixel (window and lamp samples with shadow rays, short occlusion rays), then held
-// in even steps with an ordered seam, so the result is flat tones and not a gradient.
-function TRACE(PX, o) {
-  const { S, FLOOR, EYE = 1.5, D = 7 } = o, B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const LIN = new Float32Array(256); for (let i = 0; i < 256; i++) LIN[i] = Math.pow(i / 255, 2.2);
-  const enc = v => v <= 0 ? 0 : v >= 1 ? 255 : Math.round(255 * Math.pow(v, 1 / 2.2));
-  let P = [], N = 0; const H = { t: 0, i: -1, nx: 0, ny: 0, nz: 0 };
-  // nearest hit of prims (all convex), from outside
-  function cast(ox, oy, oz, dx, dy, dz, tmax, any) {
-    let best = tmax, id = -1, bn = 0, bs = 0; const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz;
-    for (let i = 0; i < N; i++) { const p = P[i]; if (any && p.ghost) continue;
-      if (p.t === 0) { let a = (p.x0 - ox) * ix, b = (p.x1 - ox) * ix, n = 0, lo = Math.min(a, b), hi = Math.max(a, b);
-        a = (p.y0 - oy) * iy; b = (p.y1 - oy) * iy; let l2 = Math.min(a, b), h2 = Math.max(a, b); if (l2 > lo) { lo = l2; n = 1; } if (h2 < hi) hi = h2;
-        a = (p.z0 - oz) * iz; b = (p.z1 - oz) * iz; l2 = Math.min(a, b); h2 = Math.max(a, b); if (l2 > lo) { lo = l2; n = 2; } if (h2 < hi) hi = h2;
-        if (lo > 1e-4 && lo < hi && lo < best) { if (any) return true; best = lo; id = i; bn = n; } }
-      else if (p.t === 1) { const x = ox - p.x, z = oz - p.z, a = dx * dx + dz * dz, b = x * dx + z * dz, c = x * x + z * z - p.r * p.r, q = b * b - a * c;
-        if (q > 0) { const t = (-b - Math.sqrt(q)) / a, y = oy + dy * t; if (t > 1e-4 && t < best && y > p.y0 && y < p.y1) { if (any) return true; best = t; id = i; bn = 3; }
-          const tc = ((dy < 0 ? p.y1 : p.y0) - oy) * iy; if (tc > 1e-4 && tc < best) { const X = x + dx * tc, Z = z + dz * tc; if (X * X + Z * Z < p.r * p.r) { if (any) return true; best = tc; id = i; bn = 1; } } } }
-      else if (p.t === 3) { let lo = -1e9, hi = 1e9, n = -1; for (let k = 0; k < p.f.length; k++) { const f = p.f[k], dn = f[0] * dx + f[1] * dy + f[2] * dz, dd = f[3] - f[0] * ox - f[1] * oy - f[2] * oz; if (Math.abs(dn) < 1e-9) { if (dd < 0) { hi = -1; break; } continue; } const t = dd / dn; if (dn < 0) { if (t > lo) { lo = t; n = k; } } else if (t < hi) hi = t; }
-        if (lo > 1e-4 && lo < hi && lo < best) { if (any) return true; best = lo; id = i; bn = 10 + n; } }
-      else { const x = (ox - p.x) / p.rx, y = (oy - p.y) / p.ry, z = (oz - p.z) / p.rz, ex = dx / p.rx, ey = dy / p.ry, ez = dz / p.rz, a = ex * ex + ey * ey + ez * ez, b = x * ex + y * ey + z * ez, c = x * x + y * y + z * z - 1, q = b * b - a * c;
-        if (q > 0) { const t = (-b - Math.sqrt(q)) / a; if (t > 1e-4 && t < best) { if (any) return true; best = t; id = i; bn = 4; } } }
-    }
-    if (any) return false; H.t = best; H.i = id; if (id < 0) return false;
-    const p = P[id]; H.nx = H.ny = H.nz = 0;
-    if (bn >= 10) { const f = p.f[bn - 10]; H.nx = f[0]; H.ny = f[1]; H.nz = f[2]; } else if (bn === 0) H.nx = dx > 0 ? -1 : 1; else if (bn === 1) H.ny = dy > 0 ? -1 : 1; else if (bn === 2) H.nz = dz > 0 ? -1 : 1;
-    else if (bn === 3) { H.nx = (ox + dx * best - p.x) / p.r; H.nz = (oz + dz * best - p.z) / p.r; }
-    else { let a = (ox + dx * best - p.x) / (p.rx * p.rx), b = (oy + dy * best - p.y) / (p.ry * p.ry), c = (oz + dz * best - p.z) / (p.rz * p.rz), l = Math.hypot(a, b, c); H.nx = a / l; H.ny = b / l; H.nz = c / l; }
-    return true;
-  }
-  // the shell: inside of a box, each face with its own material; a material may return null (an opening)
-  function shell(R, ox, oy, oz, dx, dy, dz, tmax) {
-    const tx = dx > 0 ? (R.x1 - ox) / dx : dx < 0 ? (R.x0 - ox) / dx : 1e9, ty = dy > 0 ? (R.y1 - oy) / dy : dy < 0 ? (R.y0 - oy) / dy : 1e9, tz = dz > 0 ? (R.z1 - oz) / dz : 1e9;
-    const t = Math.min(tx, ty, tz); if (t >= tmax) return false; H.t = t; H.nx = H.ny = H.nz = 0;
-    if (t === tx) { H.nx = dx > 0 ? -1 : 1; H.i = dx > 0 ? -2 : -3; } else if (t === ty) { H.ny = dy > 0 ? -1 : 1; H.i = dy > 0 ? -4 : -5; } else { H.nz = -1; H.i = -6; } return true;
-  }
-  const AO = [[0, 1, .01], [.8, .5, .3], [-.8, .5, .3], [.3, .5, -.8], [-.3, .5, .8], [.02, .2, 1]].map(v => { const l = Math.hypot(...v); return v.map(x => x / l); });
-  /** E at a point: ambient x occlusion + every light sample */
-  const E = [0, 0, 0];
-  function light(R, x, y, z, nx, ny, nz) {
-    x += nx * .012; y += ny * .012; z += nz * .012; let ao = 0;
-    for (const a of AO) { let ax, ay, az; if (Math.abs(ny) > .7) { ax = a[0]; ay = a[1] * Math.sign(ny); az = a[2]; } else if (Math.abs(nx) > Math.abs(nz)) { ax = a[1] * Math.sign(nx); ay = a[0]; az = a[2]; } else { ax = a[0]; ay = a[2]; az = a[1] * Math.sign(nz); }
-      if (cast(x, y, z, ax, ay, az, .9, true)) ao++; else { const X = x + ax * .7, Y = y + ay * .7, Z = z + az * .7; if (X < R.x0 || X > R.x1 || Y < R.y0 || Y > R.y1 || Z > R.z1) ao += .6; } }
-    const A = 1 - ao / AO.length * .75, up = ny > .5 ? 1.12 : ny < -.5 ? .82 : 1; E[0] = R.amb[0] * A * up; E[1] = R.amb[1] * A * up; E[2] = R.amb[2] * A * up;
-    for (const L of R.lights) { const lx = L[0] - x, ly = L[1] - y, lz = L[2] - z, d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2); let c = (lx * nx + ly * ny + lz * nz) / d; if (c <= 0) continue;
-      let w = L[6]; if (L[7]) { const e = -(lx * L[7] + ly * L[8] + lz * L[9]) / d; if (e <= 0) continue; w *= e; } // an area sample faces one way
-      w *= c / (.5 + d2); if (w < .012) continue; if (cast(x, y, z, lx / d, ly / d, lz / d, d - .03, true)) continue; E[0] += L[3] * w; E[1] += L[4] * w; E[2] += L[5] * w; }
-    if (R.sun) { const s = R.sun, c = nx * s[0] + ny * s[1] + nz * s[2]; if (c > .02 && s[6](x, y, z) && !cast(x, y, z, s[0], s[1], s[2], 20, true)) { E[0] += s[3] * c; E[1] += s[4] * c; E[2] += s[5] * c; } }
-  }
-  const M = { x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, px: 0, c: 0, em: 0, gl: 0, dx: 0, dy: 0, dz: 0, back: false };
-  // colour of what a ray meets, linear, into O
-  const O = [0, 0, 0];
-  function shade(R, ox, oy, oz, dx, dy, dz, depth) {
-    let h = cast(ox, oy, oz, dx, dy, dz, 1e6, false), t = h ? H.t : 1e6, sx = H.nx, sy = H.ny, sz = H.nz, id = H.i;
-    if (shell(R, ox, oy, oz, dx, dy, dz, t)) { t = H.t; sx = H.nx; sy = H.ny; sz = H.nz; id = H.i; }
-    M.x = ox + dx * t; M.y = oy + dy * t; M.z = oz + dz * t; M.nx = sx; M.ny = sy; M.nz = sz; M.em = 0; M.gl = 0; M.dx = dx; M.dy = dy; M.dz = dz; M.px = (D + Math.max(0, M.z)) / (D * S); M.t = t;
-    const m = id >= 0 ? P[id].m : R.face[id === -2 ? 'right' : id === -3 ? 'left' : id === -4 ? 'top' : id === -5 ? 'floor' : 'back'];
-    const c = m(M); let em = M.em, gl = depth ? 0 : M.gl; const X = M.x, Y = M.y, Z = M.z, NX = M.nx, NY = M.ny, NZ = M.nz, r = LIN[c >> 16 & 255], g = LIN[c >> 8 & 255], b = LIN[c & 255];
-    if (em >= 1) { O[0] = r; O[1] = g; O[2] = b; }
-    else { light(R, X, Y, Z, NX, NY, NZ); const k = 1 - em; let l = Math.max(E[0], E[1], E[2], 1e-3); const q = Math.log2(l) * 2.6 + bay, f = Math.pow(2, Math.floor(q + .5) / 2.6) / l; O[0] = r * (E[0] * f * k + em); O[1] = g * (E[1] * f * k + em); O[2] = b * (E[2] * f * k + em); }
-    if (gl > 0) { const dn = dx * NX + dy * NY + dz * NZ, a = O[0], b2 = O[1], c2 = O[2], w = Math.min(1, gl + (1 - gl) * Math.pow(1 - Math.abs(dn), 4) * .7), j = M.jx || 0; shade(R, X + NX * .01, Y + NY * .01, Z + NZ * .01, dx - 2 * dn * NX + j, dy - 2 * dn * NY, dz - 2 * dn * NZ, 1); O[0] = a * (1 - w) + O[0] * w; O[1] = b2 * (1 - w) + O[1] * w; O[2] = c2 * (1 - w) + O[2] * w; }
-    { const m = Math.max(O[0], O[1], O[2]); if (m > 1) { const k = 1 / m; O[0] = O[0] * k; O[1] = O[1] * k + (1 - k) * .10; O[2] = O[2] * k + (1 - k) * .16; } }
-    return { z: Z, nx: NX, ny: NY, em };
-  }
-  let bay = 0;
-  /** trace room R into pb: its centre column is cx; rows y0..y1 */
-  function* room(pb, R, cx, x0, x1, y0, y1, due) {
-    P = R.prims; N = P.length; const ey = R.eye || EYE;
-    for (let sy = y0; sy < y1; sy++) { if (due()) { yield; P = R.prims; N = P.length; }
-      for (let sx = x0; sx < x1; sx++) { const fx = (sx + .5 - cx) / S, fy = (FLOOR - sy - .5) / S; if (R.clip && !R.clip(fx, fy)) continue;
-        bay = (B4[(sy & 3) * 4 + (sx & 3)] / 16 - .47) * .42; M.sx = sx; M.sy = sy; const dx = fx, dy = fy - ey, dz = D, l = Math.hypot(dx, dy, dz), s = shade(R, fx, fy, 0, dx / l, dy / l, dz / l, 0);
-        pb.brush({ z: R.zmap ? R.zmap(s.z) : .44 + Math.min(6, s.z) * .02, nx: s.nx * .8, ny: -s.ny * .8, occ: 0, emis: s.em > 1 ? .9 : 0, ztest: false }).put(sx, sy, enc(O[0]) << 16 | enc(O[1]) << 8 | enc(O[2])); } }
-  }
-  const box = (x0, y0, z0, x1, y1, z1, m, g) => ({ t: 0, x0, y0, z0, x1, y1, z1, m, ghost: g }), cyl = (x, z, r, y0, y1, m, g) => ({ t: 1, x, z, r, y0, y1, m, ghost: g }), ell = (x, y, z, rx, ry, rz, m, g) => ({ t: 2, x, y, z, rx, ry, rz, m, ghost: g });
-  /** a glazed opening as a grid of facing samples */
-  const pane = (x0, x1, y0, y1, z0, z1, nx, ny, nz, col, w, a, b) => { const L = []; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) { const u = (i + .5) / a, v = (j + .5) / b, X = x0 === x1 ? x0 : x0 + (x1 - x0) * u, Z = x0 === x1 ? z0 + (z1 - z0) * u : z0, Y = y0 === y1 ? y0 : y0 + (y1 - y0) * v; L.push([X, Y, y0 === y1 ? z0 + (z1 - z0) * v : Z, col[0], col[1], col[2], w / (a * b), nx, ny || 1e-9, nz]); } return L; };
-  /** convex solid from planes [nx, ny, nz, d] with outward normals */
-  const solid = (f, m) => ({ t: 3, f: f.map(p => { const l = Math.hypot(p[0], p[1], p[2]); return p.map(v => v / l); }), m });
-  const at = (cx, x, y, z) => [cx + S * x * D / (D + z), FLOOR - S * (EYE + (y - EYE) * D / (D + z)), D / (D + z)];
-  return { room, box, cyl, ell, pane, solid, at, cast, H, use(p) { P = p; N = p.length; } };
-}
-const SCENE = { W: 800, H: 280, WORLD: 2880, first: 'day', make(PX, r, opt) {
-  const W = 2880, H = 280, S = 50, FLOOR = 234, RW = 480, X0 = 240, K = KIT(PX), { ns, fbm, ridged, ss, hash } = K, { rampFrom, rampAt, Z } = PX;
-  const TR = TRACE(PX, { S, FLOOR }), { box, cyl, ell, pane, at } = TR, GROUND = 0xa8e4e2, cxOf = i => X0 + RW * i + RW / 2;
-  const mul = (c, f) => { const a = v => Math.max(0, Math.min(255, Math.round(v * f))); return a(c >> 16 & 255) << 16 | a(c >> 8 & 255) << 8 | a(c & 255); };
-  const ln = (v, s, w) => Math.floor(v / s) !== Math.floor((v + w) / s);
-  let layers, back;
-  // ---- the hillside outside, in autumn: one picture behind every window
-  const VW = 480, VH = 280, V = { px: new Uint32Array(VW * VH) };
-  function* view(due) {
-    const pb = new PX.PixelBuf(VW, VH), SKY = [0x7fb7e6, 0x9ccaee, 0xbcdff4, 0xdcf0f6], HILL = rampFrom([0x3c4f7c, 0x6c84a8, 0x9fb6c6, 0xc8d6d0], 8), GRASS = rampFrom([0x2f5a34, 0x5a8c3c, 0x97b44a, 0xd4d070], 9);
-    const LEAF = [rampFrom([0x5c1c1c, 0x9c3420, 0xd8582a, 0xf49a4a], 7), rampFrom([0x6c3c14, 0xb06c1c, 0xe8a42c, 0xfcd868], 7), rampFrom([0x24402c, 0x47703a, 0x86a04a, 0xc8cc70], 7), rampFrom([0x702418, 0xb84a24, 0xec8038, 0xfcc068], 7)];
-    PX.skyGradient(pb, 0, 0, VW, 190, SKY, { seam: 4, warp: 5, seed: 2 }); const cam = { W: VW, H: VH, f: 420, hy: 158, cx: 240 }, sun = [-.6, .6, -.5];
-    const lam = C => { const l = Math.hypot(...sun); return C.key ? -1.6 : Math.round((C.nx * sun[0] - C.ny * sun[1] - C.nz * sun[2] * -1) / l * 3.4 - 1.4); };
-    yield* K.terrain(pb, cam, { x0: -3800, x1: 3800, z0: 2300, z1: 5200, n: 300, h: (x, z) => -60 + 900 * ridged(x / 1700 + 2.2, z / 1700, 5) * ss(2300, 3600, z) + 120 * fbm(x / 300, z / 300, 3), sun, due, reach: 20, pen: 5, zd: () => .8, paint: C => rampAt(HILL, 4 + lam(C)) });
-    const near = (x, z) => -30 + 210 * ss(200, 1700, Math.abs(x + 120) * .8 + z * .75) * (.55 + .6 * fbm(x / 420 + 7, z / 420, 4)) + 14 * fbm(x / 60, z / 60, 2);
-    const T = yield* K.terrain(pb, cam, { x0: -1500, x1: 1500, z0: 60, z1: 2300, n: 360, h: near, sun, due, reach: 20, pen: 4, zd: () => .7, paint: C => rampAt(GRASS, 4 + lam(C) + (ns(C.x / 7, C.z / 16) > .62 ? 1 : ns(C.x / 5 + 40, C.z / 12) > .7 ? -1 : 0)) });
-    const L = []; for (let i = 0; i < 2600; i++) { const z = 330 + 1950 * Math.pow(hash(i, 1, 7), .8), x = (hash(i, 2, 7) - .5) * 1.25 * z; if (fbm(x / 200, z / 200, 2) < .34) continue; L.push([z, x, i]); } L.sort((a, b) => b[0] - a[0]);
-    for (const [z, x, i] of L) { const p = T.project(x, z), sx = Math.round(p[0]), sy = Math.round(p[1]), R = Math.max(1.5, (10 + 8 * hash(i, 3, 1)) * p[2]); if (sx < -9 || sx >= VW + 9 || sy < 0 || sy >= VH + 20) continue; const d = T.dist[Math.min(VH - 1, sy) * VW + Math.max(0, Math.min(VW - 1, sx))]; if (d && z > d * 1.12 + 40) continue; crown(pb, sx, sy, R, LEAF[hash(i, 4, 1) * 4 | 0], i, z > 1300 ? 1 : 0); if (due()) yield; }
-    for (let i = 0; i < VW * VH; i++) V.px[i] = pb.albedo[i * 4] << 16 | pb.albedo[i * 4 + 1] << 8 | pb.albedo[i * 4 + 2];
-  }
-  // a broadleaf crown: lobes with a lit upper left and a dark foot
-  function crown(pb, x, y, R, ramp, sd, haze, z = .69) { const cy = y - R * 1.15; pb.brush({ z, ztest: false, occ: 0, nx: 0, ny: 0, emis: 0 }); if (R > 4 && z > .6) for (let k = 0; k < R * .8; k++) pb.put(x, y - k, 0x4a3428);
-    for (let j = -Math.ceil(R); j <= R; j++) for (let i = -Math.ceil(R * 1.1); i <= R * 1.1; i++) { const u = i / (R * 1.08), v = j / R, d = u * u + v * v + (ns((x + i) / 3.1 + sd, (cy + j) / 3.1) - .5) * .55; if (d > 1) continue;
-      const l = -u * .55 - v * .8 + (ns((x + i) / 2.6 + sd * 3, (cy + j) / 2.3) - .5) * 1.5; pb.put(x + i, Math.round(cy + j), rampAt(ramp, 3 + haze + (l > .75 ? 2 : l > .2 ? 1 : l < -.55 ? -2 : l < -.1 ? -1 : 0))); } }
-  const outside = (m, f = 1) => { m.em = 1; const sx = Math.max(0, Math.min(VW - 1, Math.round(240 + S * 7 * (m.x + m.dx / m.dz * 0) / (7 + m.z)))), sy = Math.max(0, Math.min(VH - 1, Math.round(FLOOR - S * (1.5 + (m.y - 1.5) * 7 / (7 + m.z))))); const c = V.px[sy * VW + sx]; return f === 1 ? c : mul(c, f); };
-  // ---- materials
-  const wood = (c, dir, w = .16, o = {}) => m => { const a = dir === 'x' ? m.y : dir === 'v' ? (Math.abs(m.nx) > .5 ? m.z : m.x) : dir === 'z' ? m.x : m.z, b = dir === 'x' ? m.x : dir === 'v' ? m.y : dir === 'z' ? m.z : m.x, i = Math.floor(a / w), n = hash(i, 3, 7), g = ns(b * 2.4 + i * 9, a * 26);
-    if (o.gl) m.gl = o.gl; if (ln(a, w, m.px)) return mul(c, .62); return mul(c, (n > .7 ? 1.1 : n < .25 ? .88 : 1) * (g > .66 ? .9 : g < .24 ? 1.08 : 1)); };
-  const flat = c => () => c, plaster = c => m => mul(c, ns(m.x * 1.3 + m.z, m.y * 1.7) > .62 ? 1.05 : 1);
-  const tile = (c, g, s = .15, o = {}) => m => { const a = Math.abs(m.nx) > .5 ? m.z : m.x, b = Math.abs(m.ny) > .5 ? m.z : m.y; m.gl = o.gl || 0; if (ln(a, s, m.px) || (ln(b, s, m.px * (Math.abs(m.ny) > .5 ? 2.4 : 1)))) return g; const n = hash(Math.floor(a / s), Math.floor(b / s), o.sd || 5); return o.alt && n > .8 ? o.alt : mul(c, n > .72 ? 1.05 : n < .16 ? .93 : 1); };
-  const stone = (c, sx = .7, sy = .28) => m => { const j = Math.floor(m.y / sy), a = m.x + (j & 1 ? sx * .4 : 0) + hash(j, 2, 3) * .3, i = Math.floor(a / sx), n = hash(i, j, 9); if (ln(m.y, sy, .021) || ln(a, sx, .021)) return mul(c, .55); return mul(c, .86 + .28 * n + (ns(m.x * 9, m.y * 12) - .5) * .16); };
-  const lampM = c => m => { m.em = 2; return m.ny > .35 ? 0xe9a94a : m.ny < -.3 || (Math.abs(m.nz) > .1 && m.nx < .45 && m.nx > -.6) ? 0xfffbe6 : 0xffdc8c; };
-  // a side wall with a doorway toward the next room; the light beyond is that room's
-  const sideWall = (inner, beyond, trim, open = [.95, 2.45, 2.25]) => m => { const [a, b, h] = open; if (m.z > a && m.z < b && m.y < h && m.y > 0) { m.em = 1; const k = ss(b, a, m.z), up = m.y / h; return beyond(m, k, up); } if (m.z > a - .1 && m.z < b + .1 && m.y < h + .1) return trim; return inner(m); };
-  const glow = (c1, c2) => (m, k, u) => (u < .06 ? c1 : (u + k * .3 + (PX.hash2(m.sx & 3, m.sy & 3, 1) - .5) * .12) > .72 ? c2 : c1);
-  const TEAL = 0x2f9c94, WHITE = 0xf4f3ea, HONEY = 0xd99a58, OAK = 0xb97842, DARKW = 0x7a4a2c, CEDAR = 0xe3ad6c, YEL = 0xffcf24, VERM = 0xe8492c, BLUE = 0x2b5da8, STONEC = 0x9aa3a8;
-  const DAY = [1, 1.02, 1.06], WARM = [1, .70, .42];
-  const window4 = (x0, x1, y0, y1, frame, nx, ny, wall, f = 1) => m => { if (m.x > x0 && m.x < x1 && m.y > y0 && m.y < y1) { const w = (x1 - x0) / nx, h = (y1 - y0) / ny, a = (m.x - x0) % w, b = (m.y - y0) % h, e = .045; if (a < e || a > w - e || b < e || b > h - e) return frame; return outside(m, f); } if (m.x > x0 - .1 && m.x < x1 + .1 && m.y > y0 - .1 && m.y < y1 + .1) return frame; return wall(m); };
-  const beams = (c, d) => m => { if (((m.x + 50) % 1.2) < .22) { return d; } return wood(c, 'z', .3)(m); };
-  const R0 = { x0: -4.7, x1: 4.7, y0: 0, y1: 3.3, z0: -.001, z1: 5 };
-  // ---- 1 shoes
-  const shoesFloor = m => { if (m.x < -1.35) { m.gl = .1; const j = Math.floor(m.z / .6), a = m.x + (j & 1) * .3; if (ln(a, .75, m.px) || ln(m.z, .6, m.px * 2)) return 0x6f7f86; return mul(0xa3b2b4, .92 + .16 * hash(Math.floor(a / .75), j, 4)); } return wood(HONEY, 'z', .22)(m); };
-  const locker = m => { const a = m.x + .55, b = m.y - .34, s = .36, i = Math.floor(a / s), j = Math.floor(b / s), u = a - i * s, v = b - j * s; if (m.nz > -.5) return DARKW; if (u < .03 || v < .03) return 0x8a5630; const n = hash(i, j, 17); if (n > .86) return v < .12 ? 0x553a2c : 0x3c2a26;
-    if (u > .25 && u < .30 && v > .15 && v < .22) return n < .4 ? VERM : 0xf6d878; return mul(CEDAR, .94 + .12 * hash(i, j, 3)); };
-  const shoe = (x, z, c, y = 0) => [ell(x, y + .05, z, .13, .06, .055, flat(c)), ell(x, y + .05, z + .14, .13, .06, .055, flat(c)), ell(x - .06, y + .09, z, .055, .06, .05, flat(c)), ell(x - .06, y + .09, z + .14, .055, .06, .05, flat(c))];
-  const cabin = m => { const a = m.x - 2.62, w = 1.0, i = Math.floor(a / w), u = a - i * w; if (i < 0 || i > 1 || m.y > 2.3) return wallA(m); if (u < .07 || u > .93 || m.y > 2.22) return DARKW; if (m.y > 1.95) return 0x3c2a26; if (u > .8 && u < .86 && m.y > 1.05 && m.y < 1.17) return 0xf6d878; return ln(m.y, .13, m.px) ? 0x9a6234 : mul(CEDAR, .96); };
-  const wallA = m => m.y < 1.05 ? (m.y > 1 ? DARKW : wood(OAK, 'v', .2)(m)) : plaster(0xf3ead2)(m);
-  const rooms = [
-    { ...R0, amb: [.50, .53, .60], face: { floor: shoesFloor, top: beams(0xc08a54, DARKW), back: window4(-4.1, -1.9, 1.2, 2.7, DARKW, 4, 2, cabin), right: sideWall(wallA, glow(0x8fd2cc, 0xd6f2ea), DARKW), left: m => { if (m.z > .8 && m.z < 3.4 && m.y < 2.6) { const e = (m.z - .8) % .65; if (e < .05 || m.y % 1.3 < .05) return DARKW; m.em = 1; return m.y > 1.6 ? 0xeaf6fa : 0xcfe6ee; } return wallA(m); } },
-      lights: [...pane(-4.6, -4.6, .3, 2.5, .9, 3.3, 1, 0, 0, DAY, 9, 3, 3), ...pane(-4, -2, 1.3, 2.6, 4.95, 4.95, 0, 0, -1, DAY, 5, 3, 2), [1.2, 2.55, 2.2, ...WARM, 1.5], [3.6, 2.55, 2.6, ...WARM, 1.2]],
-      prims: [box(-1.35, 0, 0, 4.7, .2, 5, m => m.ny > .5 ? wood(HONEY, 'z', .22)(m) : wood(DARKW, 'x', .1)(m)), box(-.55, .2, 4.35, 2.33, 2.36, 5, locker), box(-.65, 2.36, 4.25, 2.43, 2.44, 5, flat(DARKW)),
-        box(-.75, .56, 2.9, .95, .64, 3.35, wood(CEDAR, 'x', .1)), box(-.65, .2, 2.95, -.55, .56, 3.3, flat(OAK)), box(.75, .2, 2.95, .85, .56, 3.3, flat(OAK)),
-        box(2.75, .2, 3.0, 4.7, 1.22, 3.5, m => m.ny > .5 ? CEDAR : m.y > 1.12 ? DARKW : wood(0xc9844a, 'v', .24)(m)), box(2.65, 1.22, 2.92, 4.7, 1.28, 3.58, flat(CEDAR)),
-        ...[0, 1, 2, 3, 4].map(i => cyl(2.95 + i * .14, 3.2, .05, 1.28, 1.42 + (i % 2) * .05, flat([YEL, TEAL, CEDAR, TEAL, WHITE][i]))), box(4.0, 1.28, 3.1, 4.4, 1.44, 3.4, flat(WHITE)), box(3.98, 1.44, 3.08, 4.42, 1.52, 3.42, flat(0xf0bc54)),
-        ...shoe(1.35, 3.6, 0x6e3a22, .2), ...shoe(1.8, 3.9, 0x3c4a3c, .2), ...shoe(2.2, 3.9, 0x9a5a2c, .2), box(-3.3, 0, 1.2, -1.75, .03, 2.7, m => ln(m.x, .12, m.px) ? 0x2f6a5c : 0x3f8a74),
-        cyl(-1.75, 4.6, .16, 0, .6, wood(0x3f6f9c, 'v', .1)), cyl(-1.8, 4.6, .02, .5, 1.05, flat(YEL)), cyl(-1.7, 4.55, .02, .5, 1.0, flat(0x1f3d63)), ell(-1.8, .72, 4.6, .05, .25, .05, flat(YEL)), ell(-1.7, .74, 4.55, .05, .24, .05, flat(0x25508a)),
-        cyl(1.2, 2.2, .012, 2.6, 3.3, flat(0x3a2a22), 1), ell(1.2, 2.52, 2.2, .24, .16, .24, lampM(0xffe9b0), 1), cyl(3.6, 2.6, .012, 2.6, 3.3, flat(0x3a2a22), 1), ell(3.6, 2.52, 2.6, .24, .16, .24, lampM(0xffe9b0), 1),
-        cyl(-4.35, 4.5, .22, 0, .42, flat(0xd8623a)), ell(-4.35, .85, 4.5, .34, .42, .34, m => ns(m.x * 14, m.y * 14 + m.z * 9) > .5 ? 0x4f9a4c : 0x2f6e40)] },
-    // ---- 2 wash
-    { ...R0, amb: [.44, .50, .53], face: { floor: m => { return tile(0xb9d8d2, 0x86aeab, .3, { gl: .22, sd: 3 })(m); }, top: m => { if (((m.x + 50) % 1.6) < .1) return 0xb8d4d0; return 0xeaf4f0; },
-        back: m => { if (m.y > 2.35 && m.y < 3.1 && Math.abs(m.x) < 4.4) { const a = (m.x + 4.4) % 1.1; if (a < .06 || m.y < 2.41 || m.y > 3.04) return 0x4c7f80; m.em = 1; return ns(m.x * 3, m.y * 3) > .55 ? 0xe6f7f4 : 0xd2efee; } if (m.y > 1.95 && m.y < 2.1) return tile(0x1f7f7c, 0x17605f, .15)(m); if (m.y < .3) return tile(TEAL, 0x1f716c, .15)(m); return tile(WHITE, 0xc3d9d4, .15, { gl: .06 })(m); },
-        right: sideWall(m => m.y > 1.95 && m.y < 2.1 ? 0x1f7f7c : m.y < .3 ? tile(TEAL, 0x1f716c, .15)(m) : tile(WHITE, 0xc3d9d4, .15, { gl: .06 })(m), glow(0xc98a50, 0xf2cf94), 0xcfe3dd), left: sideWall(m => m.y > 1.95 && m.y < 2.1 ? 0x1f7f7c : m.y < .3 ? tile(TEAL, 0x1f716c, .15)(m) : tile(WHITE, 0xc3d9d4, .15, { gl: .06 })(m), glow(0xc98a50, 0xe9b878), 0xcfe3dd) },
-      lights: [...pane(-4.3, 4.3, 2.45, 3.0, 4.95, 4.95, 0, -.5, -.86, DAY, 12, 6, 1), [-2, 3.05, 1.6, 1, .95, .84, 1.3], [2, 3.05, 1.6, 1, .95, .84, 1.3]],
-      prims: [...[-3.4, -2, -.6, .8].flatMap((x, i) => [box(x - .42, 1.12, 4.9, x + .42, 1.8, 5, m => { if (m.nz > -.5 || m.x < x - .38 || m.x > x + .38 || m.y < 1.16 || m.y > 1.76) return 0x5f8f90; m.gl = .5; return 0x9fd4dc; }), box(x - .5, .62, 4.62, x + .5, .7, 5, flat(WHITE)), box(x - .06, .78, 4.8, x + .06, .86, 5, flat(0xdfe8ea)), box(x - .025, .7, 4.72, x + .025, .8, 4.84, flat(0xb6c6cc)),
-          cyl(x + .3, 4.75, .05, .7, .92, flat([YEL, TEAL, 0xd98a3c, TEAL][i])), cyl(x + .18, 4.76, .045, .7, .86, flat(WHITE)), cyl(x, 4.1, .19, .26, .32, flat(CEDAR)), cyl(x, 4.1, .16, 0, .26, wood(OAK, 'v', .08)), ...(i % 2 ? [cyl(x + .42, 4.0, .2, 0, .2, flat(YEL))] : [])]),
-        // the visitor's place, nearer to us
-        box(1.72, 0, 1.0, 1.98, 1.35, 2.7, m => m.ny > .5 ? WHITE : m.y > 1.2 ? tile(0x1f7f7c, 0x17605f, .15)(m) : tile(WHITE, 0xb7d2cd, .15)(m)), box(1.5, .78, 1.75, 1.72, .84, 1.85, flat(0xc8d6da)), box(1.5, .68, 1.76, 1.55, .8, 1.84, flat(0xa9bcc2)),
-        cyl(1.35, 1.8, .24, 0, .2, m => m.ny > .5 ? 0xbfeef0 : YEL), cyl(1.86, 1.2, .06, 1.35, 1.6, flat(YEL)), cyl(1.86, 1.4, .05, 1.35, 1.54, flat(TEAL)), cyl(1.86, 2.4, .06, 1.35, 1.58, flat(WHITE)),
-        // the tub stack, rinsed and upside down
-        ...[[-4.2, 0], [-3.72, 0], [-3.24, 0], [-3.96, .21], [-3.48, .21], [-3.72, .42]].map(([x, y]) => cyl(x + .1, 2.95, .22, y, y + .2, m => m.ny > .5 ? 0xffe27a : m.y - y < .04 ? 0xffe27a : YEL)),
-        cyl(3.4, 4.3, .2, 0, .3, wood(OAK, 'v', .08)), cyl(3.4, 4.3, .22, .3, .36, flat(CEDAR)), box(3.0, 1.5, 4.9, 4.2, 1.56, 5, flat(0x7fa6a6)), ...[0, 1, 2].map(i => box(3.05 + i * .02, 1.56 + i * .1, 4.72, 3.5 - i * .02, 1.65 + i * .1, 5, m => ln(m.y, .1, m.px) ? 0xa8742c : [0xf0bc54, 0xead4a8, 0xf0bc54][i])), ...[0, 1].map(i => box(3.68, 1.56 + i * .1, 4.72, 4.12, 1.65 + i * .1, 5, flat([0xead4a8, 0xd98a3c][i])))] },
-    // ---- 3 soak
-    { ...R0, y0: -.95, pool: true, amb: [.50, .52, .52], face: { floor: m => poolBody(m), top: beams(0xcf955a, 0x8a5430),
-        back: window4(-3.1, 3.5, .75, 2.75, DARKW, 5, 1, m => m.y < -.08 ? poolBody(m) : m.y < .5 ? stone(STONEC, .5, .2)(m) : wood(CEDAR, 'x', .2)(m)),
-        right: sideWall(m => m.y < -.08 ? poolBody(m) : wood(CEDAR, 'x', .2)(m), glow(0x9dc4b4, 0xdff0ea), DARKW, [.95, 2.45, 2.15]), left: sideWall(m => m.y < 0 ? poolBody(m) : wood(CEDAR, 'x', .2)(m), glow(0xb9dcd6, 0xe8f8f2), DARKW) },
-      lights: [...pane(-3, 3.4, .8, 2.7, 4.95, 4.95, 0, 0, -1, DAY, 20, 5, 2), [-3.7, 2.2, 3, ...WARM, .8], [4.0, 2.0, 1.4, ...WARM, .8]],
-      prims: [box(-4.7, -.95, 0, -2.75, 0, 5, m => m.ny > .5 ? wood(HONEY, 'z', .2, { gl: .08 })(m) : m.y > -.1 ? DARKW : tile(TEAL, 0x1f716c, .15)(m)), box(4.45, -.95, 0, 4.7, .0, 5, m => m.ny > .5 ? 0x9aa3a8 : poolBody(m)), box(-2.75, -.95, 4.6, 4.45, .04, 5, stone(STONEC, .45, .2)),
-        box(-2.75, -.95, .002, 4.45, -.1, 4.6, m => water(m)),
-        ell(3.9, .1, 4.2, .75, .6, .6, m => rock(m)), ell(3.2, 0, 4.5, .6, .42, .5, m => rock(m)), ell(4.5, .15, 3.7, .5, .45, .7, m => rock(m)), box(2.75, .52, 4.0, 3.9, .6, 4.16, wood(OAK, 'x', .1)), box(2.75, .6, 4.0, 3.9, .68, 4.03, flat(DARKW)),
-        box(-4.3, 1.55, 2.9, -4.25, 1.6, 3.9, flat(DARKW), 1), cyl(-3.4, 4.2, .2, 0, .32, m => m.ny > .5 ? 0x9fe0dc : wood(OAK, 'v', .08)(m)), cyl(-4.2, 3.2, .16, 2.1, 2.45, lampM(0xffe2a0), 1), cyl(4.4, 1.0, .14, 1.9, 2.25, lampM(0xffe2a0), 1),] },
-    // ---- 4 cool down
-    { ...R0, x0: -4.7, x1: 40, z1: 60, amb: [.62, .68, .76], face: { floor: outside, back: outside, right: outside, top: m => m.x < 4.75 && m.z < 3.6 ? beams(0xb9814c, 0x6f452a)(m) : outside(m), left: m => m.z > 3.7 ? outside(m) : sideWall(wood(OAK, 'x', .2), glow(0xe0b070, 0xffe2a8), DARKW, [.95, 2.45, 2.15])(m) }, sun: null,
-      lights: [...pane(-4.4, 4.4, .6, 2.9, 5.5, 5.5, 0, 0, -1, DAY, 18, 6, 2), ...pane(4.6, 4.6, .4, 2.8, .4, 3.4, -1, 0, 0, DAY, 7, 2, 2)],
-      prims: [box(-4.7, -.2, 0, 4.7, .004, 3.7, m => m.ny > .5 ? wood(0xc79a68, 'z', .2)(m) : wood(DARKW, 'x', .1)(m)), box(-4.7, 2.98, 3.5, 4.7, 3.3, 3.7, wood(OAK, 'x', .16)), ...[-2.0, 1.2, 4.5].map(x => box(x - .09, 0, 3.5, x + .09, 3, 3.68, wood(OAK, 'v', .09))),
-        box(-4.7, .86, 3.54, 4.5, .94, 3.64, flat(HONEY)), box(-4.7, .3, 3.56, 4.5, .36, 3.62, flat(OAK)), ...Array.from({ length: 23 }, (_, i) => box(-4.5 + i * .4, .36, 3.57, -4.46 + i * .4, .86, 3.61, flat(HONEY))),
-        box(-1.3, .4, 2.0, 1.1, .48, 2.55, wood(CEDAR, 'x', .12)), box(-1.15, 0, 2.1, -1.0, .4, 2.5, flat(OAK)), box(.8, 0, 2.1, .95, .4, 2.5, flat(OAK)), box(-1.3, .98, 2.5, 1.1, 1.06, 2.56, flat(CEDAR)), box(-1.3, .78, 2.5, 1.1, .86, 2.56, flat(CEDAR)), box(-1.2, .48, 2.5, -1.12, 1.06, 2.56, flat(OAK)), box(.92, .48, 2.5, 1.0, 1.06, 2.56, flat(OAK)),
-        cyl(2.9, 2.3, .55, 0, .78, m => m.ny > .5 ? (Math.hypot(m.x - 2.9, m.z - 2.3) > .46 ? CEDAR : ns(m.x * 5, m.z * 9) > .6 ? 0xe8fbff : 0x7fc4dc) : Math.abs(m.y - .2) < .035 || Math.abs(m.y - .62) < .035 ? 0x5b6468 : wood(HONEY, 'v', .12)(m)), cyl(3.62, 1.5, .16, 0, .24, flat(TEAL)),
-        box(-3.5, 1.72, 2.95, -2.3, 1.76, 2.99, flat(DARKW)), box(-3.5, 0, 2.95, -3.45, 1.72, 2.99, flat(DARKW)), box(-2.35, 0, 2.95, -2.3, 1.72, 2.99, flat(DARKW))] },
-    // ---- 5 rest
-    { ...R0, amb: [.44, .36, .33], face: { floor: m => Math.hypot((m.x + .4) / 3.1, (m.z - 2.1) / 1.35) < 1 ? (Math.hypot((m.x + .4) / 2.9, (m.z - 2.1) / 1.18) > 1 ? 0xf2d9a0 : ln(m.x + m.z, .5, m.px * 2) ? 0xa92f2a : 0xc8402f) : wood(0xb87642, 'z', .22, { gl: .07 })(m), top: beams(0xb67c48, 0x6e4228), back: window4(-3.9, -2.1, 1.0, 2.6, DARKW, 3, 2, m => m.y < 1 ? (m.y > .95 ? DARKW : wood(OAK, 'v', .2)(m)) : plaster(0xf0cf98)(m), .82),
-        right: m => m.y < 1 ? (m.y > .95 ? DARKW : wood(OAK, 'v', .2)(m)) : plaster(0xf0cf98)(m), left: sideWall(m => m.y < 1 ? (m.y > .95 ? DARKW : wood(OAK, 'v', .2)(m)) : plaster(0xf0cf98)(m), glow(0xb7d8dc, 0xe6f4f4), DARKW) },
-      lights: [...pane(-3.8, -2.2, 1.1, 2.5, 4.95, 4.95, 0, 0, -1, DAY, 5, 2, 2), [-1.35, 1.78, 3.2, 1, .66, .36, 2], [2.75, 1.78, 3.0, 1, .66, .36, 2], [.7, 2.62, 1.4, 1, .72, .44, 2.6], [3.9, .5, 3.1, 1, .45, .2, 1]],
-      prims: [...chair(-.9, 1.55, 2.5, 0x2f7f86), ...chair(1.35, 1.75, 2.6, 0xe0a23a), ...chair(3.0, 1.2, 2.1, 0x2f7f86),
-        cyl(.2, 1.9, .36, .46, .52, flat(CEDAR)), cyl(.2, 1.9, .05, 0, .46, flat(DARKW)), cyl(.08, 1.9, .09, .52, .86, m => m.y < .74 ? 0x9adbe4 : 0xe2f6f8), cyl(.33, 1.8, .045, .52, .66, flat(0xc6eef2)), cyl(.42, 2.0, .045, .52, .66, flat(0xc6eef2)),
-        cyl(-1.35, 3.5, .02, 0, 1.6, flat(0x3c2a22), 1), cyl(-1.35, 3.5, .14, 0, .04, flat(0x3c2a22)), cyl(-1.35, 3.5, .24, 1.6, 1.98, lampM(0xffe6a4), 1), cyl(2.75, 3.3, .02, 0, 1.6, flat(0x3c2a22), 1), cyl(2.75, 3.3, .14, 0, .04, flat(0x3c2a22)), cyl(2.75, 3.3, .24, 1.6, 1.98, lampM(0xffe6a4), 1),
-        cyl(.7, 1.4, .012, 2.7, 3.3, flat(0x3a2a22), 1), ell(.7, 2.62, 1.4, .26, .17, .26, lampM(0xfff0c0), 1),
-        box(-.8, 0, 4.55, 2.1, 2.1, 5, m => shelf(m)), box(-.9, 2.1, 4.5, 2.2, 2.17, 5, flat(DARKW)), box(-.5, 2.17, 4.7, -.1, 2.42, 4.95, flat(TEAL)), cyl(1.5, 4.75, .11, 2.17, 2.5, flat(VERM)), ell(1.5, 2.68, 4.75, .2, .22, .18, m => ns(m.x * 16, m.y * 16) > .45 ? 0x5fa04e : 0x35703e),
-        // tiled stove
-        box(3.75, 0, 3.4, 4.7, 1.7, 4.5, m => { if (m.nz < -.5 && m.x > 3.95 && m.x < 4.5 && m.y > .28 && m.y < .72) { if (m.x < 4.0 || m.x > 4.45 || m.y < .33 || m.y > .67) return 0x33262a; m.em = 1; return ns(m.x * 11, m.y * 8) > .5 ? 0xffc04a : 0xf0702a; } return tile(0x2f9c94, 0x1d6a66, .19, { gl: .1, alt: 0xf4ead0 })(m); }), box(3.68, 1.7, 3.33, 4.7, 1.8, 4.57, flat(WHITE)), cyl(4.2, 3.95, .1, 1.8, 3.3, flat(0x4a4450)),
-        ...(() => { const c = [2.95, 2.3]; return [cyl(-3.0 + 0 * c[0], 4.4, .2, 0, .4, flat(BLUE)), ell(-3.0, .95, 4.4, .42, .55, .35, m => ns(m.x * 11 + m.z * 5, m.y * 9) > .5 ? 0x57964a : 0x2f6a3c)]; })()] },
-  ];
-  function chair(x, z, w, c) { const m = m => ln(m.y + m.z * .3, .3, m.px) ? mul(c, .8) : c, a = .36; return [box(x - a, .1, z, x + a, .44, z + .75, m), box(x - a, .44, z + .58, x + a, 1.18, z + .8, m), box(x - a - .12, .1, z, x - a, .66, z + .8, flat(mul(c, .9))), box(x + a, .1, z, x + a + .12, .66, z + .8, flat(mul(c, .9))), box(x - a - .1, 0, z + .04, x - a, .1, z + .12, flat(DARKW)), box(x + a, 0, z + .04, x + a + .1, .1, z + .12, flat(DARKW))]; }
-  function shelf(m) { if (m.nz > -.5) return OAK; const j = Math.floor((m.y - .06) / .5), v = m.y - .06 - j * .5, u = m.x + .8; if (v < .05 || m.y < .06 || (u % .95) < .05) return OAK; const i = Math.floor(u / .062), n = hash(i, j, 12), hgt = .24 + .16 * n; if (hash(Math.floor(u / .5), j, 4) > .82) return 0x5a3a26; if (v > .05 + hgt) return 0x4c3022; if (ln(u, .062, .008)) return 0x3c2a26; return [0xb8402e, 0x2d6a86, 0xe0b040, 0x3d8a6a, 0xe9dcc0, 0x7a3f58, 0x2f4478][n * 7 | 0]; }
-  function rock(m) { const n = fbm(m.x * 3.1 + m.z, m.y * 3.7 + m.z * 2, 3); return mul(0x8d8f98, n > .58 ? 1.2 : n < .42 ? .74 : 1); }
-  function poolBody(m) { m.em = .25; return tile(0x3fc0b4, 0x2a968e, .2)(m); }
-  // the pool: from above it mirrors the room over teal; in the front section one looks into it
-  function water(m) {
-    if (m.ny > .5) { m.nx = (ns(m.x * 3.1, m.z * 5) - .5) * .07; m.nz = (ns(m.x * 4 + 9, m.z * 9) - .5) * .10; const l = Math.hypot(m.nx, 1, m.nz); m.nx /= l; m.ny = 1 / l; m.nz /= l; m.gl = .34; m.em = .3; return 0x2fb3aa; }
-    const y = m.y + .1, x = m.x; m.em = 1; // section: steps, bathers' bench, tiles and falling light, darker with depth
-    const step = x < -1.95 ? (x < -2.35 ? -.28 : -.55) : x > 3.75 ? -.45 : -.76; if (y < step) { const ed = y > step - .035; return ed ? 0x8fe6d6 : tile(0x238c88, 0x1a6f70, .15)({ ...m, x, y: m.y, ny: 0, nx: 0 }); }
-    const k = -y / .8, w = fbm(x * 1.6 + y * 1.2, y * .5 + 3, 3), v = k + (w - .5) * .55 + (hash(m.sx & 3, m.sy & 3, 2) - .5) * .06; return y > -.03 ? 0xd8fff2 : v < .2 ? 0x7fe0d0 : v < .45 ? 0x55c9bd : v < .75 ? 0x37aea8 : 0x2a9696;
-  }
-  // ---- the building around the rooms, drawn flat like a section
-  function shellOf(P) {
-    const y = v => FLOOR - v * S, G = {}, put = (x, yy, c, z = .43) => { P.brush({ z, nx: 0, ny: 0, occ: 0, emis: 0, ztest: false }).put(x, yy, c); }, L = X0, Rr = X0 + RW * 5, end = X0 + RW * 4;
-    // foundation: stone courses with the hot-water main running through them to the pool
-    for (let x = L - 6; x < Rr + 6; x++) for (let yy = FLOOR; yy < H; yy++) { const u = (x - X0) / S, v = (FLOOR - yy) / S, pool = x >= cxOf(2) - 2.75 * S && x < cxOf(2) + 4.45 * S; if (pool && v > -.95) continue;
-      const m = { x: u, y: v, px: .02 }; let c = yy < FLOOR + 2 ? 0xe8bd80 : yy < FLOOR + 6 ? 0x7a4a2c : stone(0xb7a48e, .62, .26)(m); if (yy >= H - 2) c = 0x6a5a56; put(x, yy, c); }
-    // the garden at both ends: turf over earth, a maple, a path of slabs to the door
-    const SOIL = rampFrom([0x4a3026, 0x7c5238, 0xb07c50, 0xd8ac78], 7), TURF = rampFrom([0x2f5a34, 0x5a8c3c, 0x97b44a, 0xd4d070], 7);
-    for (const [a, b] of [[0, L - 6], [Rr + 6, W]]) { for (let x = a; x < b; x++) { const slab = a === 0 && x > 150, g = Math.round(2 + 3 * ns(x / 3, 8)); for (let yy = FLOOR + 2 - (slab ? 2 : hash(x, 5, 1) > .5 ? 2 : 0); yy < H; yy++) { const d = yy - FLOOR - 2; put(x, yy, slab && d < 8 ? (d < 1 ? 0xe2e4de : x % 26 === 0 ? 0x6f7f86 : d > 6 ? 0x6f7f86 : 0xb4bebc) : d < 5 + g ? rampAt(TURF, d < 1 ? 5 : d < 3 ? 4 : d < 5 ? 3 : 2) : rampAt(SOIL, 3 + (ns(x / 9, yy / 4) > .6 ? 1 : ns(x / 7 + 9, yy / 5) < .3 ? -1 : 0) - (d > 30 ? 1 : 0))); } } }
-    const maple = (x, base, sc, k) => { const T = rampFrom([0x3a2420, 0x6c4632, 0xa87a54], 6), cr = [[-26, -78, 24], [22, -86, 25], [0, -104, 27], [-40, -58, 16], [40, -62, 17], [4, -70, 26]]; for (let j = 0; j < 66 * sc; j++) { const w = 4 * sc + (j < 6 ? (6 - j) * .8 : 0) + Math.sin(j / 9) * .6, bend = Math.round(Math.sin(j / 26) * 5 * sc); for (let i = -Math.round(w); i <= w; i++) put(x + bend + i, base - j, rampAt(T, i < -w * .3 ? 4 : i > w * .4 ? 1 : 3)); }
-      const LF = k ? rampFrom([0x6c3c14, 0xb06c1c, 0xe8a42c, 0xfcd868], 7) : rampFrom([0x5c1c1c, 0x9c3420, 0xd8582a, 0xf49a4a], 7); for (const [a, b, q] of cr) crown(P, Math.round(x + a * sc), Math.round(base + (b + q * 1.15) * sc), q * sc, LF, a + 60, 0, .43);
-      for (let i = 0; i < 46; i++) put(Math.round(x + (hash(i, 1, 8) - .5) * 130 * sc), base + 1 + (hash(i, 2, 8) * 3 | 0), rampAt(LF, 3 + (hash(i, 3, 8) * 3 | 0))); };
-    maple(174, FLOOR, .84, 0); maple(60, FLOOR + 2, 1.15, 1); maple(Rr + 66, FLOOR + 2, .9, 1); maple(Rr + 170, FLOOR + 2, 1.15, 0);
-    const pipe = (a, b, yy) => { for (let x = a; x < b; x++) for (let j = 0; j < 7; j++) { const f = (x - a) % 60 < 5; put(x, yy + j - (f ? 0 : 0), f ? [0x8a3a22, 0xf0a060, 0xf8c890, 0xd87a44, 0xb85a30, 0x8a3a22, 0x5c2820][j] : [0x5c2820, 0xe89058, 0xf4b880, 0xc86a3a, 0xa84e2a, 0x7a3420, 0x4a2220][j], .425); } };
-    pipe(L + 40, cxOf(2) - 2.75 * S | 0, FLOOR + 22); pipe(cxOf(2) + 4.45 * S | 0, Rr - 60, FLOOR + 22);
-    // cut walls and the ceiling line
-    for (let i = 0; i <= 5; i++) { const x = X0 + RW * i, w = i === 0 || i === 5 ? 7 : 5; for (let yy = y(3.3) | 0; yy < FLOOR; yy++) for (let k = -w; k < w; k++) { if (i === 5 && 0) continue; put(x + k, yy, k === -w || k === w - 1 ? 0x7a4a2c : (yy % 7 === 0 || (k + (Math.floor(yy / 7) & 1) * 4 + 40) % 8 === 0) ? 0xc9a47c : 0xf0d9b4); } }
-    const TILE = rampFrom([0x6c2320, 0xb3402a, 0xe0683c, 0xf6a468], 7);
-    const roof = (a, b, base, h, over, sl = 1, sr = 1) => { for (let yy = base - h; yy < base; yy++) { const k = (yy - base + h) / h, in_ = Math.round((1 - k) * h * .9); for (let x = a - (sl ? over - in_ : 0); x < b + (sr ? over - in_ : 0); x++) { const j = base - yy, row = j / 7 | 0, u = ((x + (row & 1) * 5) % 10 + 10) % 10, v = j % 7; let t = v === 0 ? 1 : u === 0 ? 2 : u < 4 ? 5 : 4; t += hash(Math.floor((x + (row & 1) * 5) / 10), row, 3) > .8 ? -1 : 0; if (yy < base - h + 3) t = 6 - (yy - base + h); put(x, yy, rampAt(TILE, t)); } }
-      for (let x = a - (sl ? over : 0); x < b + (sr ? over : 0); x++) for (let j = 0; j < 4; j++) put(x, base + j, [0xf6d9a8, 0xb97842, 0x7a4a2c, 0x5a3420][j]); };
-    const top = (y(3.3) | 0) - 4; roof(L, X0 + RW * 2, top, 30, 12, 1, 0); roof(end, Rr, top, 30, 12, 0, 1); roof(X0 + RW * 3, end, top, 18, 0, 0, 0); roof(X0 + RW * 2, X0 + RW * 3, top, 42, 10, 0, 0);
-    // the steam vent over the pool, a chimney over the stove
-    const vx = cxOf(2); for (let yy = top - 62; yy < top - 40; yy++) for (let x = vx - 46; x < vx + 46; x++) { const e = x === vx - 46 || x === vx + 45, s = (yy - top + 62) % 5; put(x, yy, e ? 0x7a4a2c : s < 2 ? 0x5a3a2c : s === 2 ? 0xf0c890 : 0xc98a50); } roof(vx - 46, vx + 46, top - 62, 10, 6);
-    const kx = cxOf(4) + 176; for (let yy = top - 52; yy < top - 14; yy++) for (let x = kx - 11; x < kx + 11; x++) put(x, yy, yy < top - 48 ? 0xf0d9b4 : (yy % 5 === 0 || (x + ((yy / 5 | 0) & 1) * 4) % 8 === 0) ? 0x9a5a44 : x > kx + 4 ? 0xb86a4a : 0xd8805c);
-  }
-  // a robe on its peg: shoulders, two sleeves, a collar that shows the lining, a tied belt
-  function robeOn(P, x, y, sd, z) { const C = rampFrom([0x8a6a4c, 0xc8a878, 0xead4a8, 0xfff0d0], 6), put = (i, j, k) => P.brush({ z, nx: 0, ny: 0, occ: 0, emis: 0, ztest: true }).put(x + i, y + j, rampAt(C, k)); put(0, -2, 0); put(0, -1, 0);
-    for (let j = 0; j < 42; j++) { const w = j < 3 ? 2 + j * 1.6 : 6 + j * .07, body = Math.round(w), slv = j > 2 && j < 25 ? Math.round(body + 1 + Math.min(4, 1 + j * .16)) : 0;
-      for (let i = -Math.max(body, slv); i <= Math.max(body, slv); i++) { const a = Math.abs(i), edge = a === Math.max(body, slv) || j === 41; let k = i < -2 ? 4 : i > 3 ? 2 : 3; if (slv && a === body) k = 1; if (edge) k = 1; if (j < 13 && a < (13 - j) * .28) k = 1; else if (j < 15 && a < (15 - j) * .28 + 1) k = 5; if (j > 18 && a < body && (i + sd) % 5 === 0 && j % 9 > 1) k -= 1; if (j > 17 && j < 20 && a < body) k = 1; if (j >= 20 && j < 30 && (i === 1 || i === 3)) k = 1; if (j === 24 && a > body) k = 1; put(i, j, Math.max(0, k)); } } }
-  // ---- people
-  const SKIN = rampFrom([0x6a3426, 0xa8644a, 0xdc9c78, 0xf8ceaa], 6), SKIN2 = rampFrom([0x3a201c, 0x6a4030, 0xa06a4c, 0xd09a74], 6), HAIR = rampFrom([0x1c1418, 0x3c2824, 0x6a4430], 5), GREY = rampFrom([0x5c5c68, 0x9a9aa4, 0xdcdce0], 5), COAT = rampFrom([0x7c1c1c, 0xc0382a, 0xec6a44, 0xfca47c], 6), JEANS = rampFrom([0x14203c, 0x2a4270, 0x4c6a9c, 0x84a0c4], 6), ROBE = rampFrom([0x8a6a4c, 0xc8a878, 0xead4a8, 0xfff0d0], 6), APRON = rampFrom([0x14403c, 0x23706a, 0x3fa096, 0x84d0c0], 6), SOCK = rampFrom([0x8a7a6a, 0xd8c8a8, 0xfff4dc], 5), TOWEL = rampFrom([0x7c6a5c, 0xb8a48c, 0xdccbb0, 0xf6ead2], 6), OUT = 0x2a1a1e;
-  const who = o => PX.createBiped({ H: 72, head: .2, build: .9, skin: SKIN, hair: HAIR, outline: OUT, face: true, folds: 3, name: 'p', ...o });
-  // from behind on a low stool: bare back, a towel wrapped round the waist and over the stool
-  const TU = new Float64Array(8), TV = new Float64Array(8), wrap = o => who({ sleeve: 'long', folds: 0, hem: .42, parts: { towel: { ramp: TOWEL, layer: 'body', pattern: (u, v) => v > 19 ? 1 : v < 9 && v > 7 ? -1 : Math.abs(u - 3) < .8 ? -1 : 0 } }, add(f, J, l) { if (l !== 'body') return; const v = J.hipV, t = f.part.towel; f.solid(1.35); TU[0] = -8; TV[0] = v + 7; TU[1] = 8; TV[1] = v + 7; TU[2] = 9.5; TV[2] = v - 9; TU[3] = -9.5; TV[3] = v - 9; f.poly(TU, TV, 4, t); f.solid(0); }, ...o });
-  const cast = { street: who({ top: COAT, legs: JEANS, hem: .4, shoes: SOCK }), robe: who({ top: ROBE, legs: SKIN, shoes: SKIN, hem: .16, belt: true }), wash: wrap({ top: SKIN, legs: SKIN, shoes: SKIN }), wash2: wrap({ top: SKIN2, skin: SKIN2, legs: SKIN2, shoes: SKIN2, hair: GREY }),
-    soak: who({ top: SKIN, legs: SKIN, folds: 0, shadow: false }), clerk: who({ top: APRON, legs: JEANS, shoes: SOCK, skin: SKIN2, hair: GREY, H: 70 }), b1: who({ top: SKIN2, legs: SKIN2, skin: SKIN2, folds: 0, shadow: false }), b2: who({ top: SKIN, legs: SKIN, hair: GREY, folds: 0, shadow: false }), r1: who({ top: ROBE, legs: SKIN2, shoes: SKIN2, skin: SKIN2, hem: .16, belt: true, H: 71 }) };
-  const SOAK = 53; /* px of a bather under the surface: only head and shoulders show */ let vis = { i: 0, x: 0, walk: 0, dir: 1, turn: 1 };
-  const person = (R, i, x, y, z, set) => { const p = R.pose; p.legs = 'stand'; p.hands[0] = p.hands[1] = p.hands[2] = p.hands[3] = NaN; p.bow = 0; p.nod = 0; p.look = 0; p.turn = 1; p.bob = 0; p.breath = 0; p.seat = 0; p.blink = 0; p.yaw = NaN; p.crouch = -2; p.sink = 0; set(p); if (p.legs === 'sit') p.crouch = 0; const q = at(cxOf(i), x, y, z); R.build(); R.draw(r, Math.round(q[0]), Math.round(q[1]) + (p.sink || 0), .44 + z * .02); };
-  const STAND = [-.6, .8, .6, -.15, -.92]; // where the visitor stops in each room, metres from its middle
-  return { camera: { x: 0, y: 0 }, W, H, STAND, cxOf, RW,
-    load() { return back ||= (async () => { back = await PX.bakeSceneAsync({ budgetMs: 12, seed: 3, view: [W, H], size: [W, H], layers: [{ name: 'sky', z: Z.SKY, parallax: 1 }, { name: 'play', z: Z.SURFACE, parallax: 1 }], stages: [
-      { name: 'ground', paint(c) { c.layers.sky.brush({ z: 1, mat: { unlit: true }, ztest: false }).rect(0, 0, W, H, GROUND); } }, { name: 'view', *paint(c) { yield* view(() => c.due()); } },
-      ...rooms.map((R, i) => ({ name: 'r' + i, *paint(c) { const x = cxOf(i); yield* TR.room(c.layers.play, R, x, x - 235, x + 235 + (i === 3 ? 0 : 0), FLOOR - 3.3 * S | 0, R.pool ? H : FLOOR, () => c.due()); } })), { name: 'shell', paint(c) { shellOf(c.layers.play); for (const [n, x, y, z, k] of [[3, -3.2, 1.72, 2.95, 0], [3, -2.65, 1.72, 2.95, 2], [1, 3.45, 1.42, 4.8, 1]]) { const q = at(cxOf(n), x, y, z); robeOn(c.layers.play, Math.round(q[0]), Math.round(q[1]) + 2, k, n === 1 ? .52 : .455); } } }] }); return back; })(); },
-    show() { r.setLayers(back.layers); env.palette = opt && opt.palette === false ? null : PAL ? (this.pal ||= K.pal(PAL)) : null; r.setEnvironment(env); }, restore() { this.show(); }, vis,
-    render(r, t) {
-      const n = vis.i, breathe = Math.sin(t * 1.5) > 0 ? 1 : 0;
-      person(cast.clerk, 0, 3.45, .2, 3.9, p => { p.turn = -1; p.breath = breathe; p.blink = (t % 4) < .12 ? 1 : 0; });
-      const scrub = p => { p.legs = 'sit'; p.seat = 15; p.yaw = -Math.PI / 2; p.breath = breathe; };
-      person(cast.wash2, 1, -2.0, 0, 3.5, p => { scrub(p); p.hands[0] = 3; p.hands[1] = 40 + (Math.sin(t * 5) > 0 ? 2 : 0); });
-      person(cast.b2, 2, 2.6, -.1, 2.6, p => { p.sink = SOAK; p.turn = -1; p.blink = (t % 5) < 1.2 ? 1 : 0; }); person(cast.b1, 2, -.9, -.1, 3.7, p => { p.sink = SOAK; p.blink = (t % 6) < .2 ? 1 : 0; });
-      person(cast.r1, 4, 1.35, 0, 1.72, p => { p.legs = 'sit'; p.seat = 19; p.blink = 1; p.nod = .3; p.breath = breathe; p.turn = -1; });
-      // indoors past the desk everyone is barefoot in a robe; the robe comes off to wash and to soak
-      const v = vis, wet = n === 2 && v.x > -2.7, dress = n === 0 ? cast.street : wet ? cast.soak : n === 1 && !v.walk ? cast.wash : cast.robe;
-      person(dress, n, v.x, n === 0 ? (v.x > -1.35 ? .2 : 0) : wet ? -.1 : 0, n === 1 && !v.walk ? 3.5 : n === 3 ? 1.75 : n === 4 ? 1.5 : 1.6, p => { p.turn = v.dir; if (wet) p.sink = Math.round(Math.min(SOAK, 40 + 26 * (v.x + 2.7))); p.blink = (t % 3.7) < .12 ? 1 : 0; if (v.walk) { p.legs = 'walk'; p.stride = v.walk; } else { if (!wet) p.breath = breathe; if (n === 1) { scrub(p); p.hands[2] = 3; p.hands[3] = 43 + (Math.sin(t * 5 + 2) > 0 ? 2 : 0); } if (n === 3) { p.legs = 'sit'; p.seat = 18; p.bow = -.06; p.turn = 1; } if (n === 4) { p.legs = 'sit'; p.seat = 20; p.bow = -.08; p.turn = 1; p.hands[0] = 11; p.hands[1] = 37; } } });
-      // a ring of light where each body meets the water
-      const ring = (x, z) => { const q = at(cxOf(2), x, -.1, z), X = Math.round(q[0]), Y = Math.round(q[1]), k = Math.floor(t * 2) % 3; r.fx.style({ blend: 'alpha', lit: false, gain: 1, z: .44 + z * .02 - .006 }); r.fx.rect(X - 10, Y, 20, 1, 0xe6fff8, .95); r.fx.rect(X - 14 - k, Y + 1, 9, 1, 0xc8f6ec, .85); r.fx.rect(X + 5 + k, Y + 1, 9, 1, 0xc8f6ec, .85); r.fx.rect(X - 8, Y + 3, 16, 1, 0x1f8f8a, .5); };
-      ring(2.6, 2.6); ring(-.9, 3.7); if (wet) ring(v.x, 1.6);
-      // steam and falling water
-      const fx = r.fx, P2 = cxOf(2), h = at(P2, 2.75, .52, 4.08), wl = at(P2, 2.6, -.1, 4.08);
-      fx.style({ blend: 'alpha', lit: false, gain: 1, z: .515 }); for (let k = 0; k < 5; k++) { const yy = h[1] + ((t * 46 + k * 9) % (wl[1] - h[1])); fx.rect(Math.round(h[0]) - 5, Math.round(h[1]), 5, Math.round(wl[1] - h[1]), 0x9fe6e2, .3); fx.rect(Math.round(h[0]) - 5 + k, Math.round(yy), 1, 5, 0xf0fffb, .9); }
-      fx.style({ blend: 'alpha', lit: false, gain: 1, z: .47 }).veilStyle(STEAM); for (const [a, z, b, w] of [[-1.9, 4.2, 70, .42], [.3, 4.3, 96, .36], [2.9, 4.1, 104, .5]]) { const q = at(P2, a, -.05, z); fx.style({ blend: 'alpha', lit: false, gain: 1, z: .44 + z * .02 }); fx.plume(q[0], q[1] + 6, q[0] + 16 * Math.sin(t * .3 + a), q[1] - b, 30, 50, 0xf4fffb, w, 12, .7, 0, t * 9); }
-      { const q = at(P2, 0, -.1, 4.4); fx.style({ blend: 'alpha', lit: false, gain: 1, z: .52 }).veilStyle(MIST).veilRect(q[0] - 125, q[1] - 14, 300, 24, 0xf4fffb, .5, -t * 5, 0); }
-      fx.style({ blend: 'alpha', lit: false, gain: 1, z: .52 }).veilStyle(STEAM); { const q = at(cxOf(1), 0, 0, 4); fx.plume(q[0], q[1], q[0] + 20, q[1] - 120, 60, 120, 0xffffff, .34, 0, .6, 0, t * 6); }
-      fx.style({ blend: 'alpha', lit: false, gain: 1, z: .9 }).veilStyle(STEAM); fx.plume(P2, 34, P2 + 60, -30, 26, 50, 0xffffff, .8, 14, .4, 0, t * 9);
-    } };
-}, };
-const STEAM = { levels: 3, cell: [15, 12], grain: .75, edge: .6, shade: .2, light: [-.6, -.8], wrap: 0, seed: 2 };
-const MIST = { levels: 3, cell: [34, 8], grain: .8, edge: .9, wrap: 0, seed: 5 };
-const env = { palette: null, ambient: { near: [1, 1, 1], far: [1, 1, 1], form: .12 }, gi: { sky: [0, 0, 0], skyBelow: 0 }, bloom: { threshold: 1.02, intensity: .8 }, litClamp: 1 };
-const PAL = '251b203623281b2a4c3c2a261c371e442e2852311f2345255d2c2a26415d4a3c3f71201c5b38232b4272234f4c623f2973342a6a3d245646482c56303c4b6f872d236d452c2c5181285b5933613577472b863f4c315a8f7451312b6464993429814d2b5a5d5f6d5d133b6d3a97422a8a542f974653805b3930706d3d68967d5b673166b1b13f30965934437a3d696c71b046227d6c36367b788e653eab4d5c9e5e327e7062c1422a4477ac9669426c7b5f84706c60769b897617538744a864372a8884787b819d7246ca5229b16936a76c6790796cdb4026a672456880a758898c4c86c242975cb273269c7d592e9590bb6e3b6e8e72da5136b07847cf62366698476f89b29e871b828a8cb87958df5d2fee49309f8678c5753eb18252be796fbc7f4a30a29c50a48055a75897946f669e9b8c9496ce7b427ba246789f7e7e96b6ea6941dc773ac08a56aa93824aaca4d88625939f9fdc834474b050cf8c51d8856375aa9da1a178ee7746c8925ab99e1f6fb08cbd9a8338b8b291b24bea8843dd9629dd945495b09974b7aaa4a9acb8a590c9a173ed8c71d69d6365b2eeec924d95b3b359c2baaab85f9cb2c5cbae219bbb85dca363ea9c5781c75cd3a49dee9a75c3af97b9b2aaa9b7b796c65596bfaee9a8375fcdb2a6c65de1ad6ceca9627dc9c5dbb27fcdb8a0cebd68e4aea3eeac85b7c86746d6cfeab26cedb431b1c7a6b9c1c3c4bfb4a8c8c7e6b883ecb872aed359aed0907fdaa8e1c425d6c1a788d6d2ecbba178e478eebf78ebc44fecc1834ee4d9bfceceb6d5b5bbdb5d95e1a8ddcab0eec784eac893d1cdc6a7d7eebedd8481e4e0e2d275bfd7d6eed226a6dfddced9b0eecf94c2e564e4d3b7d3d8d5adeab590ebe8d2e1a0c7e0deeedc7fe8dac0eedbaaaeeae8e5dfd1dce2e0dded74cde8e6ede3c6dbecebeee8d9e8edeb';
-
-/* ---- page ---- */
-const $ = id => document.getElementById(id), strip = $('strip'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id), walk = $('walk'), strip = $('strip'), hold = $('hold'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rooms = [...document.querySelectorAll('.room')], links = [...document.querySelectorAll('.rooms a')], aims = rooms.map(r => +r.style.getPropertyValue('--aim'));
-let held = false, byKey = false, now = 0, glide = 0;
+let held = false, byKey = false, now = 0, glide = 0, live = false;
 addEventListener('keydown', () => { byKey = true; }, true); addEventListener('pointerdown', () => { byKey = false; }, true);
 
 // whole device px per art px
 const dpr = () => devicePixelRatio || 1, wide = matchMedia('(min-width: 1921px), (min-width: 1680px) and (min-height: 1200px)');
-let px = 2; const fit = () => { px = Math.round((wide.matches ? 3 : 2) * dpr()) / dpr(); document.documentElement.style.setProperty('--px', px + 'px'); };
+let px = 2, panel = 0; const fit = () => { px = Math.round((wide.matches ? 3 : 2) * dpr()) / dpr(); document.documentElement.style.setProperty('--px', px + 'px'); panel = rooms[0].offsetWidth; };
 fit();
 
-// the camera is the scroll position; between two rooms the visitor walks out of one door and in at the next
-const canvas = $('view'), W = Math.min(1280, Math.ceil(Math.max(innerWidth, screen.width) / px / 32) * 32); let stage = null, lastX = 0, step = 0;
-const progress = () => Math.max(0, Math.min(4, strip.scrollLeft / rooms[0].offsetWidth));
-const follow = sc => {
-  const p = progress(), i = Math.min(3, Math.floor(p)), f = p - i, phone = innerWidth < 480 * px ? 1 : 0, eye = k => sc.cxOf(k) + aims[k] * phone, v = sc.vis;
-  sc.camera.x = Math.round(eye(i) + (eye(i + 1) - eye(i)) * f - W / 2);
-  const stop = Math.abs(p - Math.round(p)) < .015;
-  if (stop) { v.i = Math.round(p); v.x = sc.STAND[v.i]; v.walk = 0; lastX = p; return; }
-  const u = Math.max(0, Math.min(1, (f - .03) / .94)); if (u < .5) { v.i = i; v.x = sc.STAND[i] + (5.2 - sc.STAND[i]) * u * 2; } else { v.i = i + 1; v.x = -5.2 + (sc.STAND[i + 1] + 5.2) * (u - .5) * 2; }
-  if (p !== lastX) v.dir = p > lastX ? 1 : -1; step += Math.abs(p - lastX) * 7.5; v.walk = step % 1 || .001; lastX = p;
+/* ---- the pictures: all rendered beforehand, lit and in one palette (scene/README.md) ---- */
+const got = {}, asked = {};
+// a bitmap is unpacked off the main thread and stays unpacked; opened from disk there is no fetch, so an <img> does it
+const pic = async src => { if (location.protocol !== 'file:') return createImageBitmap(await (await fetch(src)).blob()); const im = new Image(); im.src = src; await im.decode(); return im; };
+const load = (...names) => Promise.all(names.map(n => asked[n] ||= pic(`img/${n}.webp`).then(p => { got[n] = p; if (live) paint(); }, () => { delete asked[n]; })));
+
+// ten ticks a second; every moving thing says which frame of its strip shows at tick n
+let n = 15, dir = 1, home = 0; // home: the room the visitor has settled in, -1 while walking
+const breath = () => n % 42 < 21 ? 1 : 0, shut = (every, long) => n % every < long ? 1 : 0, hand = o => (n + o) % 12 < 6 ? 1 : 0, ring = () => Math.floor(n / 5) % 3, left = () => dir < 0 ? 1 : 0;
+// [sheet, x and y in the room, w, h, top row in the sheet, frames per row, frame now, is it the visitor?], back to front
+const CAST = [
+  [['shoes-cast', 341, 128, 23, 38, 0, 4, () => breath() * 2 + shut(40, 1)], ['shoes-cast', 203, 136, 28, 77, 38, 8, () => left() * 4 + breath() * 2 + shut(37, 1), 1]],
+  [['steam-wash', 178, 5, 155, 202, 0, 26, () => n % 72], ['wash-cast', 156, 148, 35, 62, 0, 4, () => breath() * 2 + hand(0)], ['wash-cast', 250, 148, 35, 62, 62, 4, () => breath() * 2 + hand(4), 1]],
+  [['steam-vent', 286, 0, 56, 23, 0, 72, () => n % 72], ['steam-pool', 117, 102, 266, 108, 0, 15, () => n % 72], ['soak-cast', 322, 190, 5, 22, 48, 6, () => n % 6],
+    ['soak-cast', 195, 189, 32, 24, 0, 6, () => shut(60, 2) * 3 + ring()], ['soak-cast', 319, 195, 32, 24, 24, 6, () => shut(50, 12) * 3 + ring()], ['soak-cast', 248, 202, 32, 24, 70, 12, () => left() * 6 + shut(37, 1) * 3 + ring(), 1]],
+  [['cool-cast', 220, 155, 38, 65, 0, 4, () => breath() * 2 + shut(37, 1), 1]],
+  [['rest-cast', 375, 187, 15, 11, 0, 16, () => (n >> 1) % 16], ['rest-cast', 272, 154, 37, 66, 11, 2, breath], ['rest-cast', 187, 155, 41, 66, 77, 4, () => breath() * 2 + shut(37, 1), 1]],
+];
+
+/* ---- the house: one small canvas per room at art size, the visitor in one of their own ---- */
+const X0 = 240, RW = 480, world = document.createElement('div'), house = document.createElement('div'); world.className = 'world'; world.setAttribute('aria-hidden', 'true'); world.append(house);
+const sheet = (x, w, h) => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = w; c.height = h; c.style.cssText = `left:calc(${x} * var(--px));width:calc(${w} * var(--px));height:calc(${h} * var(--px))`; house.append(c); return g; };
+let views, body, eye = X0 + RW / 2;
+const paint = () => {
+  const half = innerWidth / px / 2;
+  views.forEach((v, i) => {
+    if (X0 + RW * i > eye + half || X0 + RW * (i + 1) < eye - half) return; // not on screen
+    const list = CAST[i].filter(c => got[c[0]] && (!c[8] || home === i)).map(c => [c, c[7]()]), key = list.map(([c, f]) => c[0] + c[5] + ':' + f).join();
+    if (key === v.key) return; v.key = key;
+    v.g.drawImage(got.house, X0 + RW * i, 0, RW, 280, 0, 0, RW, 280);
+    for (const [[s, x, y, w, h, top, cols], f] of list) v.g.drawImage(got[s], f % cols * w, top + Math.floor(f / cols) * h, w, h, x, y, w, h);
+  });
 };
-if (!still) {
-  canvas.style.cssText = `width:calc(${W} * var(--px));height:calc(${SCENE.H} * var(--px));margin-left:calc(${-W / 2} * var(--px))`;
-  stage = createStage({ canvas, W, H: SCENE.H, still, fps: 24, make(X, r) { const sc = SCENE.make(X, r), draw = sc.render; sc.render = (R, t) => draw(R, t); return sc; },
-    before: follow, onReady() { $('walk').classList.add('live'); $('hold').hidden = false; }, onFreeze() { $('walk').classList.remove('live'); $('hold').hidden = true; } });
-  if (stage) stage.change(sc => sc.load(), sc => sc.show(), true);
-}
-$('hold').onclick = e => { held = !held; stage.pause(held); e.target.textContent = held ? 'Start the steam' : 'Stop the steam'; };
-const mark = () => { const i = Math.round(progress()); if (i === now && rooms[i].dataset.now !== undefined) return; now = i; rooms.forEach((r, k) => r.toggleAttribute('data-now', k === i)); links.forEach((a, k) => k === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')); };
-strip.addEventListener('scroll', () => { mark(); if (stage) { if (held) stage.redraw(); else stage.hurry(160); } }, { passive: true });
+
+/* ---- the walk: scroll position in, picture out. Between two rooms the visitor leaves by one door and comes in at the next ---- */
+const STAND = [-.6, .8, .6, -.15, -.92], NEAR = .814, W = 48, H = 84; // metres from the middle of the room; size of a metre where they walk; one sprite
+let lastP = 0, step = 0;
+const progress = () => Math.max(0, Math.min(4, strip.scrollLeft / panel));
+const follow = () => {
+  const p = progress(), i = Math.min(3, Math.floor(p)), f = p - i, pan = panel < RW * px ? 1 : 0, at = k => X0 + RW * k + RW / 2 + aims[k] * pan;
+  eye = Math.round(at(i) + (at(i + 1) - at(i)) * f); if (pan) house.style.transform = `translateX(${innerWidth / 2 - eye * px}px)`;
+  if (Math.abs(p - lastP) > 1e-4) dir = p > lastP ? 1 : -1; step += Math.abs(p - lastP) * 7.5; lastP = p;
+  home = Math.abs(p - Math.round(p)) < .015 ? Math.round(p) : -1; body.canvas.hidden = home >= 0; if (home >= 0) return;
+  const u = Math.max(0, Math.min(1, (f - .03) / .94)), r = u < .5 ? i : i + 1, x = u < .5 ? STAND[i] + (5.2 - STAND[i]) * u * 2 : -5.2 + (STAND[r] + 5.2) * (u - .5) * 2;
+  // street clothes in the hall, a robe further in, off again at the pool's edge
+  const wet = r === 2 && x > -2.7, sprite = got[r === 0 ? 'walk-street' : wet ? 'walk-soak' : 'walk-robe']; if (!sprite) { body.canvas.hidden = true; return; }
+  const cx = Math.round(X0 + RW * r + RW / 2 + x * 50 * NEAR), foot = r === 0 && x > -1.35 ? 212 : wet ? 224 : 220, l = cx - W / 2, t = foot - 80 + (wet ? Math.round(Math.min(53, 40 + 26 * (x + 2.7))) : 0);
+  body.clearRect(0, 0, W, H); body.drawImage(sprite, Math.floor(step * 16) % 16 * W, dir < 0 ? H : 0, W, H, 0, 0, W, H);
+  body.globalCompositeOperation = 'destination-out'; body.drawImage(got.front, l, t - 130, W, H, 0, 0, W, H); body.globalCompositeOperation = 'source-over'; // what stands nearer hides them
+  if (wet) { const y = foot - t, k = ring(); for (const [a, b, w, c] of [[14, 0, 20, '#e6fff8f2'], [10 - k, 1, 9, '#c8f6ecd9'], [29 + k, 1, 9, '#c8f6ecd9'], [16, 3, 16, '#1f8f8a80']]) { body.fillStyle = c; body.fillRect(a, y + b, w, 1); } }
+  body.canvas.style.transform = `translate(${l * px}px, ${t * px}px)`;
+};
+
+/* ---- time: a timer only while something on screen moves by itself ---- */
+let timer = 0, seen = true;
+const wake = () => { const on = live && seen && !held && !document.hidden; if (on && !timer) timer = setInterval(() => { n++; paint(); }, 100); else if (!on && timer) { clearInterval(timer); timer = 0; } };
+const place = () => { const pan = panel < RW * px; world.classList.toggle('pan', pan); (pan ? walk : strip).prepend(world); if (!pan) house.style.transform = ''; };
+const need = i => { load('walk-robe', 'walk-soak', ...rooms.map(r => r.id + '-cast')); if (i < 3) load('steam-wash'); if (i > 0 && i < 4) load('steam-pool', 'steam-vent'); };
+const open = async () => {
+  await load('house', 'front', 'walk-street', rooms[now].id + '-cast', ...(now === 1 ? ['steam-wash'] : now === 2 ? ['steam-pool', 'steam-vent'] : []));
+  if (!got.house || !got.front) return; // the stills stay
+  for (const x of [0, X0 + RW * 5]) sheet(x, X0, 280).drawImage(got.house, x, 0, X0, 280, 0, 0, X0, 280);
+  views = rooms.map((r, i) => ({ g: sheet(X0 + RW * i, RW, 280), key: null })); body = sheet(0, W, H);
+  lastP = progress(); follow(); views.forEach((v, i) => v.g.drawImage(got.house, X0 + RW * i, 0, RW, 280, 0, 0, RW, 280)); paint(); place(); live = true; hold.hidden = false;
+  new IntersectionObserver(e => { seen = e[0].isIntersecting; wake(); }).observe(walk); document.addEventListener('visibilitychange', wake); wake();
+  (window.requestIdleCallback || setTimeout)(() => need(now));
+};
+hold.onclick = () => { held = !held; wake(); hold.textContent = held ? 'Start the steam' : 'Stop the steam'; };
+
+const mark = () => { const i = Math.round(progress()); if (i === now && rooms[i].dataset.now !== undefined) return; now = i; rooms.forEach((r, k) => r.toggleAttribute('data-now', k === i)); links.forEach((a, k) => k === i ? a.setAttribute('aria-current', 'step') : a.removeAttribute('aria-current')); if (live) need(i); };
+strip.addEventListener('scroll', () => { mark(); if (live) { follow(); paint(); } }, { passive: true });
 
 // going to a room: the scroll itself is the walk, and any touch, wheel or key takes it over
 const stopGlide = () => { if (glide) { cancelAnimationFrame(glide); glide = 0; strip.style.scrollSnapType = ''; } };
 const go = i => {
-  stopGlide(); const from = strip.scrollLeft, to = i * rooms[0].offsetWidth;
-  if (byKey || still || !stage || !stage.ready || stage.frozen) { strip.style.scrollSnapType = 'none'; strip.scrollLeft = to; strip.style.scrollSnapType = ''; return; }
-  const T = Math.min(1400, 500 + 400 * Math.abs(to - from) / rooms[0].offsetWidth), t0 = performance.now(); strip.style.scrollSnapType = 'none';
-  const tick = t => { const k = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - k, 2.4); strip.scrollLeft = from + (to - from) * e; if (k < 1) glide = requestAnimationFrame(tick); else { glide = 0; strip.scrollLeft = to; strip.style.scrollSnapType = ''; } };
+  stopGlide(); const from = strip.scrollLeft, to = i * panel; if (live) need(i);
+  if (byKey || still || !live) { strip.style.scrollSnapType = 'none'; strip.scrollLeft = to; strip.style.scrollSnapType = ''; return; }
+  const T = Math.min(1400, 500 + 400 * Math.abs(to - from) / panel), t0 = performance.now(); strip.style.scrollSnapType = 'none';
+  const tick = t => { const k = Math.max(0, Math.min(1, (t - t0) / T)), e = 1 - Math.pow(1 - k, 2.4); strip.scrollLeft = from + (to - from) * e; if (k < 1) glide = requestAnimationFrame(tick); else { glide = 0; strip.scrollLeft = to; strip.style.scrollSnapType = ''; } };
   glide = requestAnimationFrame(tick);
 };
 for (const ev of ['wheel', 'touchstart', 'pointerdown', 'keydown']) strip.addEventListener(ev, e => { if (!e.target.closest('a')) stopGlide(); }, { passive: true });
@@ -581,8 +260,9 @@ document.addEventListener('click', e => { const a = e.target.closest('a[href^="#
 strip.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); go(Math.max(0, Math.min(4, now + d))); } });
 // tabbing to a room's link shows that room whole
 strip.addEventListener('focusin', e => { const i = rooms.indexOf(e.target.closest('.room')); if (byKey && i >= 0) go(i); });
-addEventListener('resize', () => { const i = now; fit(); stopGlide(); strip.scrollLeft = i * rooms[0].offsetWidth; if (stage) stage.redraw(); });
-const start = rooms.findIndex(r => '#' + r.id === location.hash); if (start > 0) strip.scrollLeft = start * rooms[0].offsetWidth; mark();
+addEventListener('resize', () => { const i = now; fit(); stopGlide(); strip.scrollLeft = i * panel; if (live) { place(); follow(); paint(); } });
+const start = rooms.findIndex(r => '#' + r.id === location.hash); if (start > 0) strip.scrollLeft = start * panel; mark();
+if (!still) open();
 })();
 </script>
 </body>
