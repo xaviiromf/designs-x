@@ -21,7 +21,7 @@ Point the agent at `llms.txt`, or clone this repo and tell the agent to read `SK
 designs/<slug>/index.html   the design, opens directly in a browser; <slug> is <section>-<subject>
 designs/<slug>/design.md    metadata and design notes
 designs/<slug>/preview.png  1440x900 capture of the top of the section
-designs/<slug>/img/         photographs, only in the photographic styles (see Photographs in PRINCIPLES.md)
+designs/<slug>/img/         photographs (see Photographs in PRINCIPLES.md)
 designs/<slug>/vendor/      an open-source engine and its licence, only where a design draws with one (see Engines in PRINCIPLES.md)
 PRINCIPLES.md               the taste behind the collection
 SKILL.md                    instructions for agents using a local clone
