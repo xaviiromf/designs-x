@@ -44,8 +44,8 @@ button, input, select { font: inherit; color: inherit; border-radius: 0; }
 .isle:has(.reply:not([hidden])) .ask { visibility: hidden; }
 .art { position: absolute; left: 50%; bottom: 0; width: calc(960 * var(--px)); height: calc(540 * var(--px)); margin-left: calc(var(--aim) * var(--px) * -1); z-index: -1; }
 .art img, .art canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; }
-.art canvas { visibility: hidden; }
-.art canvas[data-on] { visibility: visible; }
+#view { visibility: hidden; }
+#view[data-on] { visibility: visible; }
 
 /* ---- the sentence stands beside the tower ---- */
 .ask, .reply { position: absolute; top: var(--s-6); left: calc(var(--tower) + 68px); right: var(--s-6); max-width: 900px; }
@@ -113,7 +113,7 @@ select:hover { background-size: 100% 6px, .42em auto; }
 </head>
 <body>
 <main class="isle" id="isle">
-  <div class="art"><img id="still" src="img/9.webp" width="960" height="540" alt="Vey Island from above in pixel art: a white lighthouse with a red band, the long keeper's house, a path down to the jetty, and open sea all round."><canvas id="view" width="960" height="540" aria-hidden="true"></canvas></div>
+  <div class="art"><img id="still" src="img/9.webp" width="960" height="540" alt="Vey Island from above in pixel art: a white lighthouse with a red band, the long keeper's house, a path down to the jetty, and open sea all round."><canvas id="view" width="960" height="540" aria-hidden="true"></canvas><canvas id="veil" width="960" height="540" aria-hidden="true" hidden></canvas></div>
 
   <form class="ask" id="ask" novalidate>
     <div class="say"><h1>Stay in the keeper’s house on Vey</h1> for <label><span class="vh">Nights</span><select id="nights" name="nights"><option value="3">3 nights</option><option value="4" selected>4 nights</option><option value="7">7 nights</option><option value="10">10 nights</option><option value="14">14 nights</option></select></label> in <label><span class="vh">Month</span><select id="month" name="month"><option value="0">January</option><option value="1">February</option><option value="2">March</option><option value="3">April</option><option value="4">May</option><option value="5">June</option><option value="6">July</option><option value="7">August</option><option value="8" selected>September</option><option value="9">October</option><option value="10">November</option><option value="11">December</option></select></label></div>
@@ -143,366 +143,168 @@ select:hover { background-size: 100% 6px, .42em auto; }
   </section>
   <button class="hold" type="button" id="hold" hidden>Stop the sea</button>
 </main>
-<script src="vendor/pixelcore.min.js"></script>
 <script>
 (() => {
-'use strict';
-/* The stage: one pixelcore renderer drawing at art resolution (1 art px = 1 canvas px); CSS scales it by whole
-   device px. It draws only while visible, falls back to the still under the canvas, and changes scene by letting
-   every pixel cross once, in an ordered pattern. */
-function createStage({ canvas, W, H, make, still = false, fps = 30, onReady, onFreeze, before }) {
-  const X = window.PX; let r, scene, raf = 0, last = 0, clock = 0, seen = true, paused = false, ready = false, slow = 0, frozen = false, rush = 0, fence = null, sent = 0, took = 0;
-  if (!X) return null;
-  canvas.width = W; canvas.height = H;
-  try { r = X.createRenderer(canvas, { width: W, height: H, scale: 1, autoResize: false, quality: 'med', profile: false }); } catch { return null; }
-  if (!r) return null;
-  r.setAutoQuality({ floor: 'low', ceil: 'med' });
-  const gl = canvas.getContext('webgl2');
-  scene = make(X, r);
-  const draw = () => { before?.(scene); r.begin(scene.camera, clock); scene.render(r, clock); r.end(); if (fence) gl.deleteSync(fence); fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); sent = performance.now(); };
-  // never queue a frame behind one the GPU has not finished
-  const busy = () => { if (!fence) return false; if (gl.getSyncParameter(fence, gl.SYNC_STATUS) !== gl.SIGNALED) return true; gl.deleteSync(fence); fence = null; took = performance.now() - sent; return false; };
-  const running = () => ready && seen && !document.hidden && !paused && !still && !frozen && !r.contextLost;
-  const loop = now => {
-    raf = 0; if (!running()) return;
-    const dt = now - last;
-    if ((dt >= 1000 / fps - 3 || now < rush) && !busy()) {
-      // a machine without a real GPU keeps the picture and drops the motion
-      if (took > 180) { if (++slow > 10) { frozen = true; canvas.dataset.frozen = ''; onFreeze?.(); } } else slow = Math.max(0, slow - 1);
-      clock += Math.min(dt, 60) / 1000; last = now; draw();
-    }
-    raf = requestAnimationFrame(loop);
-  };
-  const wake = () => { if (running() && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
-  new IntersectionObserver(e => { seen = e[0].isIntersecting; wake(); }).observe(canvas);
-  document.addEventListener('visibilitychange', wake);
-  canvas.addEventListener('webglcontextlost', () => { fence = null; canvas.style.visibility = 'hidden'; });
-  r.onContextRestored = () => { scene.restore(); settle(); canvas.style.visibility = ''; wake(); };
-  const settle = () => { for (let i = 0; i < 3; i++) draw(); r.finishLight?.(); draw(); };
-  // the veil: the old frame, erased in 16 held steps of an ordered pattern
-  const veil = document.createElement('canvas'), g = veil.getContext('2d'); veil.width = W; veil.height = H; veil.className = canvas.className; veil.hidden = true; veil.setAttribute('aria-hidden', 'true'); canvas.after(veil);
-  const B = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; let veilJob = 0;
-  const cross = () => { const id = ++veilJob; let n = 0, t0 = performance.now(); veil.hidden = false; g.globalCompositeOperation = 'destination-out';
-    const step = now => { if (id !== veilJob) return; const to = Math.min(16, Math.floor((now - t0) / 28));
-      for (; n < to; n++) { const k = B.indexOf(n), c = document.createElement('canvas'); c.width = c.height = 8; c.getContext('2d').fillRect((k % 4) * 2, (k >> 2) * 2, 2, 2); g.fillStyle = g.createPattern(c, 'repeat'); g.fillRect(0, 0, W, H); }
-      if (n < 16) requestAnimationFrame(step); else veil.hidden = true; }; requestAnimationFrame(step); };
-  const snap = () => { draw(); g.globalCompositeOperation = 'copy'; g.drawImage(canvas, 0, 0); veilJob++; };
-  return {
-    r, scene, wake,
-    /** bake what is needed first (sliced, off the first paint), then swap in one task and let the picture cross over */
-    async change(load, show, instant) {
-      if (await load(scene) === false) return; const soft = ready && 'on' in canvas.dataset && !instant && !still && !frozen;
-      if (soft) snap();
-      show(scene, clock); settle();
-      canvas.dataset.on = ''; if (!ready) { ready = true; onReady?.(); }
-      if (soft) cross(); wake();
-    },
-    /** draw on every frame for a while: something follows the hand */
-    hurry(ms = 200) { rush = performance.now() + ms; if (running() && !raf) wake(); },
-    /** hand over to the still underneath until the next change has been drawn */
-    hide() { delete canvas.dataset.on; veil.hidden = true; veilJob++; },
-    pause(v) { paused = v; wake(); }, redraw() { if (ready) draw(); },
-    get clock() { return clock; }, get ready() { return ready; }, get frozen() { return frozen; },
-  };
-}
-// KIT: a real height field, seen from a fixed camera, painted into a pixelcore PixelBuf (albedo, normal, depth, key shade).
-function KIT(PX) {
-  const { clamp01 } = PX, hash = PX.hash2;
-  // fast seeded gradient-free noise, 0..1
-  const P = new Uint8Array(512); { let s = 7919; for (let i = 0; i < 256; i++) P[i] = i; for (let i = 255; i > 0; i--) { s = (s * 1103515245 + 12345) & 0x7fffffff; const j = s % (i + 1), t = P[i]; P[i] = P[j]; P[j] = t; } P.copyWithin(256, 0, 256); }
-  const ns = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y); let u = x - xi, v = y - yi; u = u * u * u * (u * (u * 6 - 15) + 10); v = v * v * v * (v * (v * 6 - 15) + 10);
-    const X = xi & 255, Y = yi & 255, a = P[P[X] + Y], b = P[P[(X + 1) & 255] + Y], c = P[P[X] + ((Y + 1) & 255)], d = P[P[(X + 1) & 255] + ((Y + 1) & 255)];
-    return (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) / 255; };
-  const fbm = (x, y, o = 5, g = .5) => { let s = 0, a = 1, n = 0; for (let i = 0; i < o; i++) { s += a * ns(x + i * 17.3, y - i * 9.1); n += a; a *= g; x *= 2.03; y *= 2.03; } return s / n; };
-  const ridged = (x, y, o = 5, g = .5) => { let s = 0, a = 1, n = 0, w = 1; for (let i = 0; i < o; i++) { let r = 1 - Math.abs(2 * ns(x + i * 13.7, y + i * 7.9) - 1); r *= r; s += a * r * w; n += a; w = Math.min(1, r * 1.6); a *= g; x *= 2.07; y *= 2.07; } return s / n; };
-  const mix = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp01((x - a) / (b - a)); return x * x * (3 - 2 * x); };
-
-  /** world: { f, hy (horizon row), W, H, cx }. o: { x0,x1,z0,z1,n, h(x,z), paint(ctx)→colour, z(d)→0..1, sun:[x,y,z] toward the sun, reach } */
-  function* terrain(pb, cam, o) {
-    const due = o.due || (() => false), N = o.n || 384, G = new Float32Array(N * N), dx = (o.x1 - o.x0) / (N - 1), dz = (o.z1 - o.z0) / (N - 1);
-    for (let j = 0; j < N; j++) { for (let i = 0; i < N; i++) G[j * N + i] = o.h(o.x0 + i * dx, o.z0 + j * dz); if ((j & 7) === 0 && due()) yield; }
-    const at = (x, z) => { let u = (x - o.x0) / dx, v = (z - o.z0) / dz; u = u < 0 ? 0 : u > N - 1.001 ? N - 1.001 : u; v = v < 0 ? 0 : v > N - 1.001 ? N - 1.001 : v;
-      const i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i; return (G[k] * (1 - a) + G[k + 1] * a) * (1 - b) + (G[k + N] * (1 - a) + G[k + N + 1] * a) * b; };
-    const { W, H, f, hy, cx } = cam, dist = new Float32Array(W * H), sun = o.sun, q = o.q || 5;
-    const C = { x: 0, z: 0, h: 0, nx: 0, ny: 0, nz: 0, sx: 0, sy: 0, slope: 0 };
-    const shadeAt = (x, z, h) => { if (!sun) return 0; const hl = Math.hypot(sun[0], sun[2]) || 1e-6, ux = sun[0] / hl, uz = sun[2] / hl, rise = sun[1] / hl; let s = 0;
-      const st = o.step || dx * 1.5; for (let d = st * 1.5, k = 0; k < (o.reach || 40); k++, d += st * (1 + k * .06)) { const px = x + ux * d, pz = z + uz * d; if (px < o.x0 || px > o.x1 || pz < o.z0 || pz > o.z1) break;
-        const over = at(px, pz) - (h + rise * d); if (over > s) s = over; } return s; };
-    for (let sx = 0; sx < W; sx++) {
-      if ((sx & 7) === 0 && due()) yield;
-      let top = H, z = o.z0; const k = (sx + .5 - cx) / f;
-      while (z < o.z1 && top > 0) {
-        const x = k * z, h = at(x, z) + (o.bump ? o.bump(x, z, at) : 0), sy = Math.round(hy - f * h / z);
-        if (sy < top) {
-          const e = Math.max(dx, z / f * (o.soft || 2.4)), hx = (at(x + e, z) - at(x - e, z)) / (2 * e), hz = (at(x, z + e) - at(x, z - e)) / (2 * e), l = Math.hypot(hx, hz, 1);
-          C.x = x; C.z = z; C.h = h; C.slope = Math.hypot(hx, hz); C.sx = sx;
-          C.nx = Math.round(-hx / l * q) / q; C.ny = Math.round(-1 / l * q) / q; C.nz = hz / l;
-          const sh = shadeAt(x, z, h), key = sh > (o.pen || 0) ? 1 : 0; C.key = key;
-          for (let y = Math.max(0, sy); y < top; y++) { C.sy = y; const col = o.paint(C); if (col == null) continue;
-            pb.brush({ z: o.zd(z), nx: C.nx, ny: C.ny, occ: key ? 255 : 0, emis: 0, ztest: false }).put(sx, y, col); dist[y * W + sx] = z; }
-          top = Math.max(0, sy);
-        }
-        z += Math.max(o.dz || 1, z * (o.zk || .0035));
-      }
-    }
-    pb.brush({ nx: 0, ny: 0, occ: 0, ztest: true });
-    return { at, dist, shadeAt, project: (x, z, h) => [cx + f * x / z, hy - f * (h ?? at(x, z)) / z, f / z] };
-  }
-  // conifer: h px tall, tiers with a lit and a shade flank
-  function conifer(pb, x, y, h, ramp, body, seed, zz, shade, sunX) {
-    const w = Math.max(1, h * .23 + (hash(x, y, seed) - .5)), X = Math.round(x), Y = Math.round(y);
-    for (let r = 0; r < h; r++) { const t = r / h, tier = h > 9 ? (r % 4) / 4 : 0, hw = Math.max(0, w * Math.pow(t, .85) * (.8 + .35 * tier) + (hash(r, X, seed) - .5) * (h > 8 ? 1.1 : .4));
-      const yy = Y - Math.round(h) + r; for (let i = -Math.round(hw); i <= Math.round(hw); i++) { const side = hw < .6 ? 0 : i / hw;
-        pb.brush({ z: zz, nx: side * .75, ny: -.35 - .3 * (1 - t), occ: shade ? 255 : 0, ztest: false });
-        pb.put(X + i, yy, PX.rampAt(ramp, body + (side * sunX > .45 ? 1 : side * sunX < -.35 ? -1 : 0) + (tier > .7 ? -1 : 0))); } }
-    pb.brush({ nx: 0, ny: 0, occ: 0, ztest: true });
-  }
-  // palette from hex string
-  const pal = s => { const a = []; for (let i = 0; i < s.length; i += 6) a.push(parseInt(s.slice(i, i + 6), 16)); return a; };
-  return { ns, fbm, ridged, mix, ss, terrain, conifer, pal, hash };
-}
-// TRACE: a doll's-house room traced once in one-point perspective. Metres; the front plane is z = 0, the eye is 7 m
-// in front of it. Light is counted per pixel (window and lamp samples with shadow rays, short occlusion rays), then held
-// in even steps with an ordered seam, so the result is flat tones and not a gradient.
-function TRACE(PX, o) {
-  const { S, FLOOR, EYE = 1.5, D = 7 } = o, B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const LIN = new Float32Array(256); for (let i = 0; i < 256; i++) LIN[i] = Math.pow(i / 255, 2.2);
-  const enc = v => v <= 0 ? 0 : v >= 1 ? 255 : Math.round(255 * Math.pow(v, 1 / 2.2));
-  let P = [], N = 0; const H = { t: 0, i: -1, nx: 0, ny: 0, nz: 0 };
-  // nearest hit of prims (all convex), from outside
-  function cast(ox, oy, oz, dx, dy, dz, tmax, any) {
-    let best = tmax, id = -1, bn = 0, bs = 0; const ix = 1 / dx, iy = 1 / dy, iz = 1 / dz;
-    for (let i = 0; i < N; i++) { const p = P[i]; if (any && p.ghost) continue;
-      if (p.t === 0) { let a = (p.x0 - ox) * ix, b = (p.x1 - ox) * ix, n = 0, lo = Math.min(a, b), hi = Math.max(a, b);
-        a = (p.y0 - oy) * iy; b = (p.y1 - oy) * iy; let l2 = Math.min(a, b), h2 = Math.max(a, b); if (l2 > lo) { lo = l2; n = 1; } if (h2 < hi) hi = h2;
-        a = (p.z0 - oz) * iz; b = (p.z1 - oz) * iz; l2 = Math.min(a, b); h2 = Math.max(a, b); if (l2 > lo) { lo = l2; n = 2; } if (h2 < hi) hi = h2;
-        if (lo > 1e-4 && lo < hi && lo < best) { if (any) return true; best = lo; id = i; bn = n; } }
-      else if (p.t === 1) { const x = ox - p.x, z = oz - p.z, a = dx * dx + dz * dz, b = x * dx + z * dz, c = x * x + z * z - p.r * p.r, q = b * b - a * c;
-        if (q > 0) { const t = (-b - Math.sqrt(q)) / a, y = oy + dy * t; if (t > 1e-4 && t < best && y > p.y0 && y < p.y1) { if (any) return true; best = t; id = i; bn = 3; }
-          const tc = ((dy < 0 ? p.y1 : p.y0) - oy) * iy; if (tc > 1e-4 && tc < best) { const X = x + dx * tc, Z = z + dz * tc; if (X * X + Z * Z < p.r * p.r) { if (any) return true; best = tc; id = i; bn = 1; } } } }
-      else if (p.t === 3) { let lo = -1e9, hi = 1e9, n = -1; for (let k = 0; k < p.f.length; k++) { const f = p.f[k], dn = f[0] * dx + f[1] * dy + f[2] * dz, dd = f[3] - f[0] * ox - f[1] * oy - f[2] * oz; if (Math.abs(dn) < 1e-9) { if (dd < 0) { hi = -1; break; } continue; } const t = dd / dn; if (dn < 0) { if (t > lo) { lo = t; n = k; } } else if (t < hi) hi = t; }
-        if (lo > 1e-4 && lo < hi && lo < best) { if (any) return true; best = lo; id = i; bn = 10 + n; } }
-      else { const x = (ox - p.x) / p.rx, y = (oy - p.y) / p.ry, z = (oz - p.z) / p.rz, ex = dx / p.rx, ey = dy / p.ry, ez = dz / p.rz, a = ex * ex + ey * ey + ez * ez, b = x * ex + y * ey + z * ez, c = x * x + y * y + z * z - 1, q = b * b - a * c;
-        if (q > 0) { const t = (-b - Math.sqrt(q)) / a; if (t > 1e-4 && t < best) { if (any) return true; best = t; id = i; bn = 4; } } }
-    }
-    if (any) return false; H.t = best; H.i = id; if (id < 0) return false;
-    const p = P[id]; H.nx = H.ny = H.nz = 0;
-    if (bn >= 10) { const f = p.f[bn - 10]; H.nx = f[0]; H.ny = f[1]; H.nz = f[2]; } else if (bn === 0) H.nx = dx > 0 ? -1 : 1; else if (bn === 1) H.ny = dy > 0 ? -1 : 1; else if (bn === 2) H.nz = dz > 0 ? -1 : 1;
-    else if (bn === 3) { H.nx = (ox + dx * best - p.x) / p.r; H.nz = (oz + dz * best - p.z) / p.r; }
-    else { let a = (ox + dx * best - p.x) / (p.rx * p.rx), b = (oy + dy * best - p.y) / (p.ry * p.ry), c = (oz + dz * best - p.z) / (p.rz * p.rz), l = Math.hypot(a, b, c); H.nx = a / l; H.ny = b / l; H.nz = c / l; }
-    return true;
-  }
-  // the shell: inside of a box, each face with its own material; a material may return null (an opening)
-  function shell(R, ox, oy, oz, dx, dy, dz, tmax) {
-    const tx = dx > 0 ? (R.x1 - ox) / dx : dx < 0 ? (R.x0 - ox) / dx : 1e9, ty = dy > 0 ? (R.y1 - oy) / dy : dy < 0 ? (R.y0 - oy) / dy : 1e9, tz = dz > 0 ? (R.z1 - oz) / dz : 1e9;
-    const t = Math.min(tx, ty, tz); if (t >= tmax) return false; H.t = t; H.nx = H.ny = H.nz = 0;
-    if (t === tx) { H.nx = dx > 0 ? -1 : 1; H.i = dx > 0 ? -2 : -3; } else if (t === ty) { H.ny = dy > 0 ? -1 : 1; H.i = dy > 0 ? -4 : -5; } else { H.nz = -1; H.i = -6; } return true;
-  }
-  const AO = [[0, 1, .01], [.8, .5, .3], [-.8, .5, .3], [.3, .5, -.8], [-.3, .5, .8], [.02, .2, 1]].map(v => { const l = Math.hypot(...v); return v.map(x => x / l); });
-  /** E at a point: ambient x occlusion + every light sample */
-  const E = [0, 0, 0];
-  function light(R, x, y, z, nx, ny, nz) {
-    x += nx * .012; y += ny * .012; z += nz * .012; let ao = 0;
-    for (const a of AO) { let ax, ay, az; if (Math.abs(ny) > .7) { ax = a[0]; ay = a[1] * Math.sign(ny); az = a[2]; } else if (Math.abs(nx) > Math.abs(nz)) { ax = a[1] * Math.sign(nx); ay = a[0]; az = a[2]; } else { ax = a[0]; ay = a[2]; az = a[1] * Math.sign(nz); }
-      if (cast(x, y, z, ax, ay, az, .9, true)) ao++; else { const X = x + ax * .7, Y = y + ay * .7, Z = z + az * .7; if (X < R.x0 || X > R.x1 || Y < R.y0 || Y > R.y1 || Z > R.z1) ao += .6; } }
-    const A = 1 - ao / AO.length * .75, up = ny > .5 ? 1.12 : ny < -.5 ? .82 : 1; E[0] = R.amb[0] * A * up; E[1] = R.amb[1] * A * up; E[2] = R.amb[2] * A * up;
-    for (const L of R.lights) { const lx = L[0] - x, ly = L[1] - y, lz = L[2] - z, d2 = lx * lx + ly * ly + lz * lz, d = Math.sqrt(d2); let c = (lx * nx + ly * ny + lz * nz) / d; if (c <= 0) continue;
-      let w = L[6]; if (L[7]) { const e = -(lx * L[7] + ly * L[8] + lz * L[9]) / d; if (e <= 0) continue; w *= e; } // an area sample faces one way
-      w *= c / (.5 + d2); if (w < .012) continue; if (cast(x, y, z, lx / d, ly / d, lz / d, d - .03, true)) continue; E[0] += L[3] * w; E[1] += L[4] * w; E[2] += L[5] * w; }
-    if (R.sun) { const s = R.sun, c = nx * s[0] + ny * s[1] + nz * s[2]; if (c > .02 && s[6](x, y, z) && !cast(x, y, z, s[0], s[1], s[2], 20, true)) { E[0] += s[3] * c; E[1] += s[4] * c; E[2] += s[5] * c; } }
-  }
-  const M = { x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, px: 0, c: 0, em: 0, gl: 0, dx: 0, dy: 0, dz: 0, back: false };
-  // colour of what a ray meets, linear, into O
-  const O = [0, 0, 0];
-  function shade(R, ox, oy, oz, dx, dy, dz, depth) {
-    let h = cast(ox, oy, oz, dx, dy, dz, 1e6, false), t = h ? H.t : 1e6, sx = H.nx, sy = H.ny, sz = H.nz, id = H.i;
-    if (shell(R, ox, oy, oz, dx, dy, dz, t)) { t = H.t; sx = H.nx; sy = H.ny; sz = H.nz; id = H.i; }
-    M.x = ox + dx * t; M.y = oy + dy * t; M.z = oz + dz * t; M.nx = sx; M.ny = sy; M.nz = sz; M.em = 0; M.gl = 0; M.dx = dx; M.dy = dy; M.dz = dz; M.px = (D + Math.max(0, M.z)) / (D * S); M.t = t;
-    const m = id >= 0 ? P[id].m : R.face[id === -2 ? 'right' : id === -3 ? 'left' : id === -4 ? 'top' : id === -5 ? 'floor' : 'back'];
-    const c = m(M); let em = M.em, gl = depth ? 0 : M.gl; const X = M.x, Y = M.y, Z = M.z, NX = M.nx, NY = M.ny, NZ = M.nz, r = LIN[c >> 16 & 255], g = LIN[c >> 8 & 255], b = LIN[c & 255];
-    if (em >= 1) { O[0] = r; O[1] = g; O[2] = b; }
-    else { light(R, X, Y, Z, NX, NY, NZ); const k = 1 - em; let l = Math.max(E[0], E[1], E[2], 1e-3); const q = Math.log2(l) * 2.6 + bay, f = Math.pow(2, Math.floor(q + .5) / 2.6) / l; O[0] = r * (E[0] * f * k + em); O[1] = g * (E[1] * f * k + em); O[2] = b * (E[2] * f * k + em); }
-    if (gl > 0) { const dn = dx * NX + dy * NY + dz * NZ, a = O[0], b2 = O[1], c2 = O[2], w = Math.min(1, gl + (1 - gl) * Math.pow(1 - Math.abs(dn), 4) * .7), j = M.jx || 0; shade(R, X + NX * .01, Y + NY * .01, Z + NZ * .01, dx - 2 * dn * NX + j, dy - 2 * dn * NY, dz - 2 * dn * NZ, 1); O[0] = a * (1 - w) + O[0] * w; O[1] = b2 * (1 - w) + O[1] * w; O[2] = c2 * (1 - w) + O[2] * w; }
-    { const m = Math.max(O[0], O[1], O[2]); if (m > 1) { const k = 1 / m; O[0] = O[0] * k; O[1] = O[1] * k + (1 - k) * .10; O[2] = O[2] * k + (1 - k) * .16; } }
-    return { z: Z, nx: NX, ny: NY, em };
-  }
-  let bay = 0;
-  /** trace room R into pb: its centre column is cx; rows y0..y1 */
-  function* room(pb, R, cx, x0, x1, y0, y1, due) {
-    P = R.prims; N = P.length; const ey = R.eye || EYE;
-    for (let sy = y0; sy < y1; sy++) { if (due()) { yield; P = R.prims; N = P.length; }
-      for (let sx = x0; sx < x1; sx++) { const fx = (sx + .5 - cx) / S, fy = (FLOOR - sy - .5) / S; if (R.clip && !R.clip(fx, fy)) continue;
-        bay = (B4[(sy & 3) * 4 + (sx & 3)] / 16 - .47) * .42; M.sx = sx; M.sy = sy; const dx = fx, dy = fy - ey, dz = D, l = Math.hypot(dx, dy, dz), s = shade(R, fx, fy, 0, dx / l, dy / l, dz / l, 0);
-        pb.brush({ z: R.zmap ? R.zmap(s.z) : .44 + Math.min(6, s.z) * .02, nx: s.nx * .8, ny: -s.ny * .8, occ: 0, emis: s.em > 1 ? .9 : 0, ztest: false }).put(sx, sy, enc(O[0]) << 16 | enc(O[1]) << 8 | enc(O[2])); } }
-  }
-  const box = (x0, y0, z0, x1, y1, z1, m, g) => ({ t: 0, x0, y0, z0, x1, y1, z1, m, ghost: g }), cyl = (x, z, r, y0, y1, m, g) => ({ t: 1, x, z, r, y0, y1, m, ghost: g }), ell = (x, y, z, rx, ry, rz, m, g) => ({ t: 2, x, y, z, rx, ry, rz, m, ghost: g });
-  /** a glazed opening as a grid of facing samples */
-  const pane = (x0, x1, y0, y1, z0, z1, nx, ny, nz, col, w, a, b) => { const L = []; for (let i = 0; i < a; i++) for (let j = 0; j < b; j++) { const u = (i + .5) / a, v = (j + .5) / b, X = x0 === x1 ? x0 : x0 + (x1 - x0) * u, Z = x0 === x1 ? z0 + (z1 - z0) * u : z0, Y = y0 === y1 ? y0 : y0 + (y1 - y0) * v; L.push([X, Y, y0 === y1 ? z0 + (z1 - z0) * v : Z, col[0], col[1], col[2], w / (a * b), nx, ny || 1e-9, nz]); } return L; };
-  /** convex solid from planes [nx, ny, nz, d] with outward normals */
-  const solid = (f, m) => ({ t: 3, f: f.map(p => { const l = Math.hypot(p[0], p[1], p[2]); return p.map(v => v / l); }), m });
-  const at = (cx, x, y, z) => [cx + S * x * D / (D + z), FLOOR - S * (EYE + (y - EYE) * D / (D + z)), D / (D + z)];
-  return { room, box, cyl, ell, pane, solid, at, cast, H, use(p) { P = p; N = p.length; } };
-}
-const SKY = (() => {
-  // ---- the twelve months, all seen at six in the evening
-  const lat = 57.5 * Math.PI / 180, DAYS = [15, 46, 74, 105, 135, 166, 196, 227, 258, 288, 319, 349];
-  const sun = mo => { const n = DAYS[mo], dec = -23.44 * Math.PI / 180 * Math.cos(2 * Math.PI * (n + 10) / 365), B = 2 * Math.PI * (n - 81) / 364, eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B), summer = mo > 2 && mo < 9 ? 1 : 0, noon = 12 + summer + (6.6 * 4 - eot) / 60, half = Math.acos((Math.sin(-.0145) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))) * 12 / Math.PI, H18 = (18 - noon) * Math.PI / 12;
-    return { rise: noon - half, set: noon + half, elev: Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H18)) * 180 / Math.PI }; };
-  // sky light, sun colour, sea tones (deep to crest), swell 0..3, grass, weather
-  const G = { green: [0x2f5c36, 0x5a8a40, 0x92b050, 0xccd47c], lush: [0x26583a, 0x44803e, 0x76a648, 0xb4cc68], gold: [0x54582c, 0x8f8a3a, 0xc8ac4e, 0xeed488], rust: [0x5c4a28, 0xa0763a, 0xcc984c, 0xecc880], pale: [0x47553c, 0x778250, 0xa8aa6c, 0xd2ce98] };
-  const M = [
-    { sky: [.13, .19, .34], sea: [0x08182e, 0x0c223c, 0x12304c, 0x1b4260, 0x2c5a78, 0x5a8aa2, 0xb8d4de], swell: 3, grass: G.pale, snow: 1, wx: 'gale' },
-    { sky: [.17, .22, .36], sea: [0x0c1e38, 0x112a48, 0x183a5a, 0x24506e, 0x386c88, 0x6c9ab0, 0xc4dce4], swell: 2.4, grass: G.pale, snow: .55, wx: 'shower' },
-    { sky: [.42, .44, .60], sun: [1.0, .56, .34], sea: [0x1c4462, 0x245472, 0x306884, 0x427f98, 0x629cb0, 0x94c0ca, 0xf0f0e6], swell: 1.8, grass: G.pale, wx: 'shower' },
-    { sky: [.50, .56, .68], sun: [1.05, .82, .56], sea: [0x145272, 0x186284, 0x207698, 0x328eac, 0x56a9c0, 0x90ccd6, 0xffffff], swell: 1.2, grass: G.green, wx: 'clear' },
-    { sky: [.52, .60, .70], sun: [1.1, .95, .72], sea: [0x0c6080, 0x107494, 0x188aa6, 0x2ca2b8, 0x58bcca, 0x98dade, 0xffffff], swell: .5, grass: G.green, pink: 1, wx: 'clear' },
-    { sky: [.54, .62, .70], sun: [1.12, 1.0, .80], sea: [0x0a6c84, 0x0e8098, 0x1896a8, 0x2eaeba, 0x5ec8cc, 0xa2e2de, 0xffffff], swell: .3, grass: G.lush, pink: .7, wx: 'clear' },
-    { sky: [.62, .68, .72], sun: [.62, .60, .54], sea: [0x3a7684, 0x4a8792, 0x5c98a0, 0x72aaae, 0x90bfbe, 0xb4d4ce, 0xf4f8f2], swell: .3, grass: G.lush, wx: 'fog' },
-    { sky: [.50, .56, .66], sun: [1.12, .84, .54], sea: [0x0f5e74, 0x127286, 0x1c8898, 0x349fa8, 0x62b8b8, 0xa0d6ca, 0xfff6e0], swell: .7, grass: G.gold, wx: 'clear' },
-    { sky: [.48, .46, .58], sun: [1.42, .80, .42], sea: [0x0e5560, 0x146872, 0x1e7c84, 0x3a9292, 0x72aca0, 0xe0c89c, 0xfff2d8], swell: .9, grass: G.gold, wx: 'clear' },
-    { sky: [.44, .40, .54], sun: [1.7, .74, .40], sea: [0x1c3c58, 0x244a66, 0x305c76, 0x467488, 0x6c8c98, 0xb49a94, 0xf6cfae], swell: 2, grass: G.rust, wx: 'shower' },
-    { sky: [.13, .18, .33], sea: [0x081a30, 0x0c243e, 0x12324e, 0x1b4562, 0x2c5e7a, 0x5a8ca4, 0xb8d4de], swell: 2.7, grass: G.rust, wx: 'gale' },
-    { sky: [.13, .19, .36], sea: [0x0a1c3a, 0x0e264a, 0x14345c, 0x1e4870, 0x305f88, 0x5e8cb0, 0xc0d8ea], swell: 1.4, grass: G.pale, wx: 'clear' } ];
-  return { sun, months: M };
-})();
-const SCENE = { W: 960, H: 540, first: '8', make(PX, r, opt) {
-  const W = 960, H = 540, K = KIT(PX), { ns, fbm, ridged, ss, mix, hash } = K, { rampFrom, rampAt, Z } = PX, TR = TRACE(PX, { S: 1, FLOOR: 0 }), { box, cyl, ell, solid } = TR;
-  // the camera looks down at the island: the horizon is far above the frame, verticals stay vertical
-  const F = 1170, HC = 173, HY = -322, CX = 480, ZC = 300, IX = 0, proj = (x, y, z) => [CX + F * x / z, HY + F * (HC - y) / z, F / z];
-  const LIN = v => Math.pow(v / 255, 2.2), ENC = v => v <= 0 ? 0 : v >= 1 ? 255 : Math.round(255 * Math.pow(v, 1 / 2.2)), B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-  const mul = (c, f) => { const a = v => Math.max(0, Math.min(255, Math.round(v * f))); return a(c >> 16 & 255) << 16 | a(c >> 8 & 255) << 8 | a(c & 255); }, lerpC = (a, b, t) => { const f = s => Math.round((a >> s & 255) + ((b >> s & 255) - (a >> s & 255)) * t); return f(16) << 16 | f(8) << 8 | f(0); };
-  // ---- the ground: metres inside (+) or outside (-) the shoreline
-  const shore = (x, z) => { const u = (x - IX) / 62, v = (z - ZC) / 40, a = Math.atan2(v, u), q = Math.hypot(u, v), R = 1 + .10 * Math.sin(a * 2 + .6) + .07 * Math.sin(a * 3 + 2) + (ns(x / 13 + 3, z / 13) - .5) * .30 + (ns(x / 5, z / 5 + 9) - .5) * .12; let d = (R - q) * 44;
-    for (const [sx, sz, sr] of [[-78, 292, 6.5], [-86, 300, 3.8], [70, 332, 6], [80, 326, 3], [12, 246, 3.4], [-46, 247, 4.6]]) { const e = sr - Math.hypot(x - sx, (z - sz) * 1.4) + (ns(x / 2.2, z / 2.2) - .5) * 3; if (e > d) d = e; } return d; };
-  const ground = (x, z) => { const d = shore(x, z); if (d < 0) return 0; const u = (x - IX) / 60, isl = Math.hypot((x - IX) / 62, (z - ZC) / 40) < 1.35, soft = ss(-.1, .55, u) * ss(ZC + 14, ZC - 18, z), cliff = mix(3.2, 17, soft); if (!isl) return Math.min(3.4, d * .7) + ns(x / 1.6, z / 1.6) * 1.2;
-    const top = 8.5 + 4.5 * Math.exp(-(((x + 27) / 17) ** 2 + ((z - ZC - 4) / 14) ** 2)) - 3 * ss(.1, .9, u) + 2.2 * (fbm(x / 22 + 4, z / 22, 3) - .5); let h = top * Math.pow(ss(0, cliff, d), .8); const flat = (cx, cz, rx, rz, y) => { const e = Math.hypot((x - cx) / rx, (z - cz) / rz); h = mix(y, h, ss(.75, 1.25, e)); };
-    flat(LX, LZ, 8, 7, LY); flat(HX, HZ - 1, 13, 8, HYY); return h + (d < cliff ? (ridged(x / 5, z / 5 + h / 6, 3) - .4) * 2.2 * ss(0, 2, d) * ss(cliff * 1.3, cliff * .4, d) : 0); };
-  const LX = -28, LZ = 306, LY = 13, HX = 6, HZ = 304, HYY = 10; // tower, house
-  const PATH = [[44, 268], [38, 276], [30, 284], [20, 291], [8, 295.5], [-6, 295], [-18, 296], [-26, 300]], pathD = (x, z) => { let b = 99; for (let i = 0; i < PATH.length - 1; i++) { const [a, c] = PATH[i], [e, g] = PATH[i + 1], X = e - a, Y = g - c, t = Math.max(0, Math.min(1, ((x - a) * X + (z - c) * Y) / (X * X + Y * Y))), d = Math.hypot(x - a - X * t, z - c - Y * t); if (d < b) b = d; } return b + (ns(x, z) - .5) * .7; };
-  // ---- built things, in metres
-  const WHITE = 0xf6f1e4, RED = 0xd23a26, SLATE = 0x6d7c92, STONE = 0xb3aca2, WOOD = 0xb98454, IRON = 0x33404f, m = c => () => c;
-  const slab = (x0, x1, z0, z1, y) => box(x0, y - 3, z0, x1, y, z1, p => p.ny > .5 ? (hash(Math.floor(p.x / 1.6), Math.floor(p.z / 1.3), 4) > .6 ? 0xc4bdb0 : STONE) : mul(STONE, hash(Math.floor((p.x + p.z) / 1.4), Math.floor(p.y / .7), 6) > .5 ? .92 : .78));
-  const tower = () => { const L = [], n = 9, h = 24; for (let i = 0; i < n; i++) { const t = i / n, R = mix(3.9, 2.35, Math.pow(t, .85)); L.push(cyl(LX, LZ, R, LY + h * t, LY + h * (i + 1) / n, p => { const y = p.y - LY; if (p.nx < -.1 && p.nx > -.42 && p.nz < 0 && ((y - 2) % 6.2 + 6.2) % 6.2 < 1.5 && y > 5) return p.lit ? 0xffd98a : 0x3d4a5c; if (p.nx > -.2 && p.nx < .22 && y < 2.4 && p.nz < 0) return RED; return y > 9.6 && y < 15.4 ? RED : WHITE; })); }
-    const T = LY + h; L.push(cyl(LX, LZ, 3.5, T, T + .7, m(IRON)), cyl(LX, LZ, 3.45, T + .7, T + 1.6, p => (Math.floor(Math.atan2(p.nz, p.nx) * 7) & 1) ? IRON : null), cyl(LX, LZ, 1.75, T + .7, T + 1.4, m(WHITE)), cyl(LX, LZ, 1.7, T + 1.4, T + 4.1, p => { const a = Math.atan2(p.nz, p.nx) * 5; if (a - Math.floor(a) < .22 || p.y > T + 3.9) return IRON; p.em = p.lit ? 1 : .35; return p.lit ? 0xfff3b0 : 0xbfe0e2; }), cyl(LX, LZ, 2.2, T + 4.1, T + 4.4, m(RED)), ell(LX, T + 4.4, LZ, 2.05, 1.7, 2.05, m(RED)), cyl(LX, LZ, .22, T + 5.8, T + 7.4, m(IRON))); return L; };
-  const gable = (x0, x1, z0, z1, y, rise, mm) => { const zc = (z0 + z1) / 2, hw = (z1 - z0) / 2 + .5; return solid([[0, -1, 0, -y], [-1, 0, 0, -(x0 - .4)], [1, 0, 0, x1 + .4], [0, hw, -rise, hw * (y + rise) - rise * zc], [0, hw, rise, hw * (y + rise) + rise * zc]], mm); };
-  const slate = p => { const j = Math.floor(p.y / .55), n = hash(Math.floor(p.x / 1.1 + (j & 1) * .5), j, 8); if (Math.abs(p.nx) > .7) return WHITE; return mul(SLATE, n > .7 ? 1.14 : n < .25 ? .86 : 1); };
-  const windowed = (x0, step, w, y0, h, door) => p => { if (p.nz > -.6) return p.ny > .5 ? STONE : WHITE; const u = ((p.x - x0) % step + step) % step, i = Math.floor((p.x - x0) / step); if (i === door && u < w && p.y < HYY + 2.3) return u < .12 || u > w - .12 ? 0x7a2014 : RED; if (i !== door && u < w && p.y > y0 && p.y < y0 + h) { if (u < .16 || u > w - .16 || p.y > y0 + h - .16 || p.y < y0 + .16) return 0xffffff; p.em = p.lit ? 1 : 0; return p.lit ? 0xffc860 : 0x44566c; } return p.y < HYY + .4 ? 0x9fa6a8 : WHITE; };
-  const house = () => { const y = HYY, a = HX - 8, b = HX + 8, z0 = HZ - 3, z1 = HZ + 3; return [box(a, y - 2, z0, b, y + 3.6, z1, windowed(a + 1.1, 2.9, 1.25, y + 1.15, 1.45, 2)), gable(a, b, z0, z1, y + 3.6, 2.9, slate),
-    box(a + .4, y + 5, HZ - .7, a + 1.8, y + 7.9, HZ + .7, p => p.y > y + 7.4 ? STONE : WHITE), box(b - 1.8, y + 5, HZ - .7, b - .4, y + 7.9, HZ + .7, p => p.y > y + 7.4 ? STONE : WHITE), cyl(a + 1.1, HZ, .28, y + 7.9, y + 8.6, m(0xc06a40)), cyl(b - 1.1, HZ, .28, y + 7.9, y + 8.6, m(0xc06a40)),
-    box(b + 1, y - 3, HZ - 1.6, b + 6, y + 2.2, HZ + 2.4, p => p.nz < -.6 && p.x > b + 2.4 && p.x < b + 3.9 && p.y < y + 1.7 ? 0x3a6a8e : p.ny > .5 ? SLATE : 0xe9e2d2), gable(b + 1, b + 6, HZ - 1.6, HZ + 2.4, y + 2.2, 1.7, slate),
-    // the walled garden and a bench
-    ...[[a - 11, a - 3, HZ - 5, HZ - 4.4], [a - 11, a - 3, HZ + 3.4, HZ + 4]].map(([p, q, u, v]) => box(p, y - 4, u, q, y + .8, v, m(STONE))), box(a - 11, y - 4, HZ - 5, a - 10.4, y + .8, HZ + 4, m(STONE)), box(a - 3.6, y - 4, HZ - 5, a - 3, y + .8, HZ + 4, m(STONE)),
-    box(a + 9.6, y + .5, z0 - 1.1, a + 12, y + .7, z0 - .6, m(WOOD))]; };
-  const jetty = n => { const L = [slab(38, 47, 247, 268, 2.6), slab(44, 56, 243, 249, 2.6), box(47, -1, 249, 48, 1.4, 262, m(0x8a8378)), box(47.8, -1, 249, 48.8, .6, 262, m(0x8a8378)), cyl(54.6, 244.4, .35, 2.6, 3.6, m(IRON)), cyl(45.2, 244.4, .35, 2.6, 3.6, m(IRON)), box(54, 2.6, 247, 54.4, 6.4, 247.4, m(WHITE)), box(53.8, 6.4, 246.8, 54.6, 7.1, 247.6, p => { p.em = p.lit ? 1 : 0; return p.lit ? 0x8effc0 : 0x3f9a6a; })];
-    for (let i = 0; i < Math.min(9, n + 1); i++) { const k = i % 3, j = Math.floor(i / 3), c = [0xe0b04a, 0x2f8a80, 0xb9743c][(i * 2 + j) % 3]; L.push(box(39 + k * 1.9, 2.6 + (j === 2 ? 1.5 : 0), 256 + (j % 2) * 2.2, 40.6 + k * 1.9, 4 + (j === 2 ? 1.5 : 0), 257.6 + (j % 2) * 2.2, p => p.ny > .5 ? mul(c, 1.12) : ((p.y * 3) % 1) < .22 ? mul(c, .7) : c)); } return L; };
-  // the boat rides at the jetty in the summer half year and is hauled out for the winter
-  const boat = (x, y, z) => [ell(x, y + .3, z, 5.4, 1.7, 1.9, p => p.y > y + 1.1 ? 0xf0dcae : p.y > y + .75 ? 0xe8a63a : 0x1f6a56), box(x - 4, y + 1.3, z - 1.3, x + 3.8, y + 1.75, z + 1.3, m(0xcfa070)), box(x - 3, y + 1.7, z - 1, x - .2, y + 3.7, z + 1, p => p.ny > .5 ? 0xe8a63a : p.y > y + 2.5 && p.y < y + 3.3 ? 0x33485c : WHITE), cyl(x + 1.6, z, .1, y + 1.7, y + 5.4, m(WOOD))];
-  const hauled = () => { const x = 38.5, z = 270.5, y = Math.max(...[-4, -2, 0, 2, 4].map(k => ground(x + k, z))) + 1.5; return [...boat(x, y, z), ...[-3, 0, 3].map(k => box(x + k - .3, y - 4, z - 1.9, x + k + .3, y - .3, z + 1.7, m(0x8a6238))), box(x - 4.4, y - 4, z - 1.95, x + 4.4, y - 1.05, z - 1.5, m(0x8a6238))]; };
-  const flock = Array.from({ length: 11 }, (_, i) => [12 + 34 * hash(i, 1, 5), 284 + 22 * hash(i, 2, 5)]).filter(([x, z]) => shore(x, z) > 9 && pathD(x, z) > 3 && Math.abs(x - HX) > 10 | z < HZ - 7);
-  const sheep = () => flock.flatMap(([x, z], i) => { const y = ground(x, z), s = i & 1 ? 1 : -1; return [ell(x, y + .95, z, 1.05, .66, .6, m(0xfaf6ea)), ell(x + s * 1.1, y + 1.15, z, .36, .36, .34, m(0x3c3638)), box(x - .6, y - .3, z - .2, x - .4, y + .6, z, m(0x3c3638)), box(x + .4, y - .3, z - .2, x + .6, y + .6, z, m(0x3c3638))]; });
-  // one shirt or sheet on the line for every night of the stay
-  const line = n => { const x0 = HX - 6, z = HZ - 13.5, y = ground(x0 + 6, z), L = [box(x0, y - 2, z, x0 + .25, y + 3.2, z + .25, m(WOOD)), box(x0 + 13, y - 2, z, x0 + 13.25, y + 3.2, z + .25, m(WOOD))]; for (let i = 0; i < Math.min(8, n); i++) L.push(box(x0 + .7 + i * 1.55, y + 1.3 + (i & 1) * .3, z + .05, x0 + 1.9 + i * 1.55, y + 3.05, z + .15, p => { const u = (p.x - x0 - .7 - i * 1.55) / 1.2, v = (p.y - y - 1.3) / 1.75; return i & 1 ? (Math.abs(u - .5) < .13 && v < .72 ? null : 0x2f8a80) : (Math.abs(u - .5) > .27 && v < .5 ? null : [0xf0dcae, 0xe8a63a][i >> 1 & 1]); })); return L; };
-  const { sun, months: M } = SKY;
-  // ---- geometry, worked out once
-  const g = { z: new Float32Array(W * H), h: new Float32Array(W * H), sd: new Float32Array(W * H), wx: new Float32Array(W * H), nx: new Float32Array(W * H), ny: new Float32Array(W * H), nz: new Float32Array(W * H), id: new Int16Array(W * H) }; let terr, built, seaList;
-  const HALF = [46, 260]; // only this box of the world holds land
-  function* geometry(due) {
-    const pb = new PX.PixelBuf(W, H); g.id.fill(-1); // -1 sea, 0 land, 1.. built
-    terr = yield* K.terrain(pb, { W, H, f: F, hy: HY, cx: CX, hc: HC }, { x0: -100, x1: 100, z0: 230, z1: 352, n: 420, h: (x, z) => ground(x, z) - HC, due, dz: .16, zk: .0001, soft: .2, q: 24, zd: () => .5, paint: C => { const i = C.sy * W + C.sx, d = shore(C.x, C.z); if (d <= 0) return null; g.id[i] = 0; g.z[i] = C.z; g.h[i] = HC - (C.sy - HY) / F * C.z; g.wx[i] = C.x; g.sd[i] = d; g.nx[i] = C.nx; g.ny[i] = -C.ny; g.nz[i] = -C.nz; return 0; } });
-    for (let y = 0; y < H; y++) { for (let x = 0; x < W; x++) { const i = y * W + x; if (g.id[i] === 0) continue; const z = F * HC / (y + .5 - HY), X = (x + .5 - CX) / F * z; g.z[i] = z; g.wx[i] = X; g.sd[i] = shore(X, z); } if (due()) yield; }
-    seaList = []; }
-  // ---- colour of a land pixel for a month
-  function landColor(i, Mo, night) { const x = g.wx[i], z = g.z[i], h = g.h[i], d = g.sd[i], slope = 1 - g.ny[i], n = ns(x / 2.1, z / 1.6), n2 = fbm(x / 9, z / 9, 3);
-    const rock = () => { const a = ns(x / 1.7 + h * .4, h / 1.1), b = ns(x / 5, h / 2.6 + z / 7); return h < 1.1 + n ? (a > .5 ? 0x4a4a3c : 0x5d5a44) : a > .66 ? 0xc9bba6 : a < .3 ? 0x7d7470 : b > .55 ? 0xb0a292 : 0x9b8f86; };
-    if (slope > .30 + n * .14 || d < 1.6 + n * 1.5 || h < 2.6) { if (h < 1.6 && slope < .2 && x > 20 && x < 44 && z < 276) return n > .5 ? 0xe6d6ae : 0xd6c294; return Mo.snow && slope < .34 && n < Mo.snow * .8 && h > 3 ? 0xe8f0f8 : rock(); }
-    if (pathD(x, z) < 1.05) return n > .6 ? 0xd8c8a4 : n < .3 ? 0xa89878 : 0xc4b28e;
-    if (x > HX - 18.4 && x < HX - 11.4 && z > HZ - 4.4 && z < HZ + 3.4) return Math.floor(z / 1.1) & 1 ? 0x6b4c34 : Mo.swell < 1.3 && Mo.sun ? 0x4f9a44 : 0x8a6a48;
-    if (Mo.snow && n2 + n * .3 < .28 + Mo.snow * .5) return 0xeaf2fa; if (Mo.pink && n > .62 && n2 > .42 && d < 12) return n > .74 ? 0xf6a0c4 : 0xe27aa8;
-    const GR = Mo.ramp ||= rampFrom(Mo.grass, 8); return rampAt(GR, 4 + (n2 > .58 ? 1 : n2 < .4 ? -1 : 0) + (n > .7 ? 1 : n < .26 ? -1 : 0)); }
-  let layers = null, land, sea, cur = 8, nights = 4, seaIdx, seaA, seaB, seaN, foam, calm, tones, lamp = 0, geo = null, cacheKey = '';
-  const lights = [];
-  function* light(mo, nn, due) { const Mo = M[mo], S = sun(mo), night = S.elev < -1; lamp = night ? 1 : S.elev < 6 ? 1 : 0; const winter = mo < 2 || mo > 9, prims = [...tower(), ...house(), ...jetty(nn), ...(winter ? hauled() : boat(31, 0, 252)), ...(mo > 2 && mo < 10 ? sheep() : []), ...(Mo.wx === 'clear' && Mo.sun ? line(nn) : [])]; TR.use(prims);
-    const el = Math.max(7, S.elev) * Math.PI / 180, az = -2.86, sd = [Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az) * 1.6]; { const l = Math.hypot(...sd); sd[0] /= l; sd[1] /= l; sd[2] /= l; }
-    const hot = lamp ? [[HX - 4, HYY + 2, HZ - 5, 1, .62, .28, 26], [HX + 5, HYY + 2, HZ - 5, 1, .62, .28, 26], [54.2, 7, 246, .4, 1, .7, 10], [LX, LY + 27, LZ - 3, 1, .85, .5, 60]] : [];
-    // shadow of the ground on a point
-    const veiled = (x, y, z) => { for (let k = 0, s = .7; k < 46; k++, s += .8 + k * .03) { const X = x + sd[0] * s, Y = y + sd[1] * s, Zz = z + sd[2] * s; if (Y > 17) return false; if (Math.abs(X) < 99 && Zz > 231 && Zz < 351 && terr.at(X, Zz) + HC > Y + .25) return true; } return false; };
-    const px = { x: 0, y: 0, z: 0, nx: 0, ny: 0, nz: 0, em: 0, lit: lamp }, sk = Mo.sky.map(v => v * (night ? 1 : .84)), su = Mo.sun && !night ? Mo.sun.map(v => v * .74) : [.16, .22, .34], buf = land; buf.albedo.fill(0); buf.aux.fill(0); const near = new Uint8Array(W * H), inside = (sx, sy) => sx > 180 && sx < 760 && sy > 100 && sy < 520;
-    for (let sy = 40; sy < H; sy++) { if (due()) { yield; TR.use(prims); } for (let sx = 110; sx < 860; sx++) { const i = sy * W + sx, isl = g.id[i] === 0, ox = 0, dx = (sx + .5 - CX) / F, dy = (HY - sy - .5) / F; let t = isl ? g.z[i] : 1e6, c, nx, ny, nz, X, Y, ZZ; px.em = 0;
-        let hit = false; if (sx > 290 && sx < 810) { TR.cast(0, HC, 0, dx, dy, 1, t, false); if (TR.H.i >= 0 && TR.H.t < t) { t = TR.H.t; X = dx * t; Y = HC + dy * t; ZZ = t; if (Y > -.05) { nx = TR.H.nx; ny = TR.H.ny; nz = TR.H.nz; Object.assign(px, { x: X, y: Y, z: ZZ, nx, ny, nz }); c = prims[TR.H.i].m(px); if (c != null) hit = true; } } }
-        if (!hit) { if (!isl) continue; c = landColor(i, Mo, night); t = g.z[i]; X = g.wx[i]; Y = g.h[i]; ZZ = t; nx = g.nx[i]; ny = g.ny[i]; nz = g.nz[i]; }
-        const bay = (B4[(sy & 3) * 4 + (sx & 3)] / 16 - .47) * .4; let r0 = LIN(c >> 16 & 255), g0 = LIN(c >> 8 & 255), b0 = LIN(c & 255);
-        if (px.em < 1 || !hit) { const px0 = X + nx * .06, py0 = Y + ny * .06 + .03, pz0 = ZZ + nz * .06, sh = .62 + .38 * Math.max(0, ny) - .12 * Math.max(0, nx), cs = nx * sd[0] + ny * sd[1] + nz * sd[2]; let kk = 0; if (cs > 0 && !TR.cast(px0, py0, pz0, sd[0], sd[1], sd[2], 90, true) && !veiled(px0, py0, pz0)) kk = Math.min(1, cs * 1.25 + .12); let ao = 1; if (TR.cast(px0, py0, pz0, 0, 1, .01, 3, true)) ao -= .3; if (TR.cast(px0, py0, pz0, .7, .5, -.5, 2.2, true)) ao -= .15;
-          let e0 = sk[0] * sh * ao + su[0] * kk, e1 = sk[1] * sh * ao + su[1] * kk, e2 = sk[2] * sh * ao + su[2] * kk; for (const L of hot) { const a = L[0] - X, b = L[1] - Y, q = L[2] - ZZ, d2 = a * a + b * b + q * q, w = L[6] / (6 + d2) * Math.max(.15, (a * nx + b * ny + q * nz) / Math.sqrt(d2)) * (night ? .9 : .25); if (w > .02) { e0 += L[3] * w; e1 += L[4] * w; e2 += L[5] * w; } }
-          const l = Math.max(e0, e1, e2), f = Math.pow(2, Math.floor(Math.log2(l) * 2.4 + bay + .5) / 2.4) / l; r0 *= e0 * f; g0 *= e1 * f; b0 *= e2 * f; const mx = Math.max(r0, g0, b0); if (mx > 1) { r0 /= mx; g0 = g0 / mx + (1 - 1 / mx) * .1; b0 = b0 / mx + (1 - 1 / mx) * .15; } }
-        const q = v => Math.min(255, Math.round(ENC(v) / 5) * 5), em = hit && px.em >= 1; buf.brush({ z: Z.PROP, occ: 0, emis: em ? .7 : 0, nx: 0, ny: 0, ztest: false }).put(sx, sy, q(r0) << 16 | q(g0) << 8 | q(b0)); near[i] = 1; } }
-    // the sea only needs the pixels nothing covers
-    const L = []; for (let i = 0; i < W * H; i++) if (!near[i]) L.push(i); seaIdx = new Int32Array(L); seaA = new Float32Array(L.length); seaN = new Float32Array(L.length); foam = new Float32Array(L.length); seaB = new Float32Array(L.length); calm = new Uint8Array(L.length);
-    for (let k = 0; k < L.length; k++) { const i = L[k], x = g.wx[i], z = g.z[i], d = -g.sd[i]; seaA[k] = x; seaN[k] = z; foam[k] = d; // the shadow of island and tower on the water, shoals, slow patches
-      let v = 2.35 + (fbm(x / 60 + 3, z / 34, 3) - .5) * 3.2 + (d < 9 ? (9 - d) / 9 * 1.7 : 0) - ss(330, 520, z) * .9; if (Mo.sun && d < 60 && x > -90 && x < 110 && (TR.cast(x, .05, z, sd[0], sd[1], sd[2], 140, true) || veiled(x, .05, z))) v -= 1.25; { const sx = i % W, sy = i / W | 0, e = ns(sx / 14, sy / 7) * 26; calm[k] = sx > 340 + e && sy < 262 - e ? 2 : 6; } // quiet water where the question is written
-      seaB[k] = v + (B4[((i / W | 0) & 3) * 4 + (i % W & 3)] / 16 - .47) * .5; if ((k & 8191) === 0 && due()) { yield; TR.use(prims); } }
-    tones = Mo.sea; }
-  // a tile of noise for the waves, sampled every frame
-  const NT = 256, tile = new Float32Array(NT * NT); for (let y = 0; y < NT; y++) for (let x = 0; x < NT; x++) { const u = x / NT, v = y / NT, w = (a, b) => ns(a * 32, b * 32), f = (o) => { const a = w(u + o, v), b = w(u + o - 1 + 1, v); return a; }; tile[y * NT + x] = f(0); }
-  { const S = 20; for (let y = 0; y < NT; y++) for (let k = 0; k < S; k++) { const t = k / S, a = tile[y * NT + NT - S + k], b = tile[y * NT + k]; tile[y * NT + NT - S + k] = a * (1 - t) + tile[y * NT + (S - 1 - k)] * t; } for (let x = 0; x < NT; x++) for (let k = 0; k < S; k++) { const t = k / S; tile[(NT - S + k) * NT + x] = tile[(NT - S + k) * NT + x] * (1 - t) + tile[(S - 1 - k) * NT + x] * t; } }
-  const N = (x, y) => tile[((y | 0) & 255) * NT + ((x | 0) & 255)];
-  let lastSea = -1;
-  function waves(t) { const tick = Math.floor(t * 12); if (tick === lastSea) return; lastSea = tick; const T = tick / 12, Mo = M[cur], sw = Mo.swell, A = sea.albedo, n = seaIdx.length, col = tones.map(c => [c >> 16 & 255, c >> 8 & 255, c & 255]), glit = Mo.sun && Mo.wx !== 'fog' ? 1 : 0;
-    const big = .7 + sw * .55, cap = .93 - sw * .055, surf = 1.6 + sw * 1.5;
-    for (let k = 0; k < n; k++) { const x = seaA[k], z = seaN[k], d = foam[k]; // swell from the left, chop across it
-      const a = N(x * 1.5 + z * .9 - T * 7, z * 4.4 + x * .5) - .5, b = N(x * 3.6 - T * 5 + 90, z * 9 + T * 3 + 40) - .5; let v = seaB[k] + a * 2.1 * big + b * 1.5, c;
-      if (d < surf + 6) { const w = Math.sin(d * 1.15 + T * 1.7 + a * 5), e = d + a * 2.4 + b * 2.4; if (e < surf * .3 + .5 * Math.sin(T * 1.1 + x * .15)) c = 6; else if (w > .8 - sw * .08 && e < surf + 2.2 && b > -.2) c = b > 0 ? 6 : 5; else if (e < surf + 1.5) v += 1.2; }
-      if (c === undefined) { if (sw > 1 && a > .26 - sw * .035 && b > .1 && N(x * .5 - T * 2 + 30, z * .9 + 11) > .8 - sw * .13) c = a + b > .5 ? 6 : 5; else { c = v < 0 ? 0 : v >= 4.4 ? 4 : v | 0; if (glit) { const g1 = Math.abs(x + 95 + (z - 330) * .55); if (g1 < 90 && a + b > .52 + g1 * .004) c = g1 < 60 ? 6 : 5; } if (c === 4 && a + b > .72) c = 5; } }
-      if (c > calm[k]) c = calm[k]; const o = seaIdx[k] * 4, q = col[c]; A[o] = q[0]; A[o + 1] = q[1]; A[o + 2] = q[2]; }
-    r.updateLayerRect('sea', 0, 0, W, H); }
-  const env = { palette: null, ambient: { near: [1, 1, 1], far: [1, 1, 1], form: 0 }, gi: { sky: [0, 0, 0], skyBelow: 0 }, bloom: { threshold: 1.02, intensity: 1.1, radius: 5 }, litClamp: 1 };
-  const run = async it => { let t0 = performance.now(); const due = () => performance.now() - t0 > 10, gen = it(due); for (;;) { const s = gen.next(); if (s.done) return; await new Promise(f => setTimeout(f)); t0 = performance.now(); } };
-  let job = 0;
-  return { camera: { x: 0, y: 0 }, W, H, sun, months: M, proj,
-    /** month 0..11, nights: the ground is worked out once, the light for every choice */
-    async load(k, nn = 4) { const mo = +k, me = ++job; geo ||= run(geometry); await geo; if (me !== job) return false; land = new PX.PixelBuf(W, H); sea = new PX.PixelBuf(W, H); sea.brush({ z: .6, occ: 0, mat: { unlit: true }, ztest: false }).rect(0, 0, W, H, M[mo].sea[2]); const keep = lamp; await run(d => light(mo, nn, d)); if (me !== job) return false; this.next = { mo, nn, land, sea, idx: seaIdx, a: seaA, b: seaB, n: seaN, f: foam, c: calm, tones, lamp }; return true; },
-    show() { const x = this.next; cur = x.mo; nights = x.nn; ({ land, sea, tones, lamp } = x); seaIdx = x.idx; seaA = x.a; seaB = x.b; seaN = x.n; foam = x.f; calm = x.c; lastSea = -1; layers = [sea.toLayer('sea', .6), land.toLayer('land', Z.PROP)]; r.setLayers(layers); r.setEnvironment(env); }, restore() { this.show(); },
-    render(r, t) { waves(t); const fx = r.fx, Mo = M[cur], S = sun(cur), T = proj(LX, LY + 26.8, LZ), dark = S.elev < -1;
-      // smoke from the kitchen chimney, leaning with the wind
-      const ch = proj(HX - 6.9, HYY + 8.8, HZ), wind = 10 + Mo.swell * 16; fx.style({ blend: 'alpha', lit: false, gain: 1, z: 0 }).veilStyle(SMOKE).plume(ch[0], ch[1] + 1, ch[0] + 26 + wind * 1.3, ch[1] - 40 + wind * .45, 2, 11, dark ? 0x5a6a86 : 0xf4f0ea, .8, 9, .7, 0, t * 10);
-      if (lamp) { const a = t * .5 + .45; for (const s of [0, Math.PI]) { const c = Math.cos(a + s), q = Math.sin(a + s), e = proj(LX + c * 210, LY + 26, LZ + q * 120); fx.style({ blend: 'add', lit: false, gain: 1, z: q > .35 ? .5 : 0 }).veilStyle(BEAM).plume(T[0], T[1], e[0], e[1], 2, 58, 0xffeeb0, dark ? .22 : .1, 0, .95, 0, 0); } fx.style({ blend: 'add', lit: false, gain: 1, z: 0 }).veilStyle(BEAM).veil?.(T[0], T[1], 20, 20, 0xffe6a0, .4); }
-      if (Mo.wx === 'fog') { fx.style({ blend: 'alpha', lit: false, gain: 1, z: 0 }).veilStyle(FOG); for (const [x, y, rx, ry, a] of FOGS) fx.veil(x + 14 * Math.sin(t * .11 + x), y, rx, ry, 0xe4ecea, a, -t * 5 + x, 0); }
-      if (Mo.wx === 'shower' || Mo.wx === 'gale') { const n = Mo.wx === 'gale' ? 260 : 130; fx.style({ blend: 'alpha', lit: false, gain: 1, z: 0 }); for (let i = 0; i < n; i++) { const sp = 300 + 120 * hash(i, 1, 3), y = (hash(i, 2, 3) * 620 + t * sp) % 620 - 40, x = ((hash(i, 3, 3) * 1100 + y * .5 + (Mo.wx === 'gale' ? t * 60 : 0)) % 1100) - 40; for (let k = 0; k < 5; k++) fx.rect(Math.round(x + k * .5), Math.round(y + k), 1, 1, dark ? 0x9fc0dc : 0xeaf4fa, .5); } }
-      // seabirds in the breeding months
-      if (cur > 2 && cur < 8) { r.batch.style({ z: 0, occ: 0, emis: 0, outline: null, shade: 'flat' }); for (let i = 0; i < 9; i++) { const a = t * (.22 + .1 * hash(i, 1, 9)) + i * 1.7, R = 46 + 60 * hash(i, 2, 9), p = proj(-20 + R * Math.cos(a), 26 + 12 * hash(i, 3, 9), 298 + R * .45 * Math.sin(a)), x = Math.round(p[0]), y = Math.round(p[1]), f = Math.floor(t * 3 + i) % 4; for (let k = -3; k <= 3; k++) r.batch.rect(x + k, y - (f === 0 ? Math.abs(k) >> 1 : f === 2 ? -(Math.abs(k) >> 1) : Math.abs(k) === 1 ? 1 : 0), 1, 1, Math.abs(k) === 3 ? 0x3a4654 : 0xffffff); } }
-    } };
-} };
-const SMOKE = { levels: 3, cell: [8, 7], grain: .8, edge: .5, shade: .2, light: [-.7, -.7], wrap: 0, seed: 2 }, BEAM = { levels: 4, cell: [80, 80], grain: .15, edge: .95, wrap: 0, seed: 7 }, FOG = { levels: 5, cell: [52, 16], grain: .9, edge: .95, dither: 1, wrap: 0, seed: 5 };
-// banks of sea fog: they lie on the water round the island and only lap at its foot
-const FOGS = [[60, 330, 150, 34, .75], [300, 505, 210, 30, .8], [560, 528, 190, 26, .75], [860, 420, 150, 40, .8], [880, 300, 130, 26, .6], [150, 440, 130, 30, .7], [420, 455, 150, 22, .5], [30, 250, 120, 20, .5]];
-
-/* ---- page ---- */
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches, root = document.documentElement.style;
 let byKey = false; addEventListener('keydown', () => { byKey = true; }, true); addEventListener('pointerdown', () => { byKey = false; }, true);
 
+/* ---- the picture ----
+   Everything was rendered beforehand with pixelcore (see scene/). Here it is only put together:
+   the sea under the lit island, then smoke, birds, rain, fog and the lamp, twelve times a second. */
+const W = 960, H = 540, TAU = Math.PI * 2, TICK = 1000 / 12;
+// one row a month: sea tones from trough to foam, swell, weather, the lamp's strength at six, smoke sheet
+const MONTHS = [
+  ['08182e 0c223c 12304c 1b4260 2c5a78 5a8aa2 b8d4de', 3, 'gale', .22, 'gale'], ['0c1e38 112a48 183a5a 24506e 386c88 6c9ab0 c4dce4', 2.4, 'shower', .22, 'gale'],
+  ['1c4462 245472 306884 427f98 629cb0 94c0ca f0f0e6', 1.8, 'shower', .1, 'fresh'], ['145272 186284 207698 328eac 56a9c0 90ccd6 ffffff', 1.2, 'clear', 0, 'fresh'],
+  ['0c6080 107494 188aa6 2ca2b8 58bcca 98dade ffffff', .5, 'clear', 0, 'calm'], ['0a6c84 0e8098 1896a8 2eaeba 5ec8cc a2e2de ffffff', .3, 'clear', 0, 'calm'],
+  ['3a7684 4a8792 5c98a0 72aaae 90bfbe b4d4ce f4f8f2', .3, 'fog', 0, 'calm'], ['0f5e74 127286 1c8898 349fa8 62b8b8 a0d6ca fff6e0', .7, 'clear', 0, 'day'],
+  ['0e5560 146872 1e7c84 3a9292 72aca0 e0c89c fff2d8', .9, 'clear', 0, 'day'], ['1c3c58 244a66 305c76 467488 6c8c98 b49a94 f6cfae', 2, 'shower', .22, 'dusk'],
+  ['081a30 0c243e 12324e 1b4562 2c5e7a 5a8ca4 b8d4de', 2.7, 'gale', .22, 'gale'], ['0a1c3a 0e264a 14345c 1e4870 305f88 5e8cb0 c0d8ea', 1.4, 'clear', .22, 'dusk']
+].map(([sea, swell, sky, lamp, smoke]) => ({ sea: sea.split(' '), swell, sky, lamp, smoke }));
+// sheet of 8 x 4 frames: frame size, and where it sits from the chimney
+const SMOKE = { gale: [112, 15, -2, -13], dusk: [92, 23, -2, -21], fresh: [88, 25, -2, -23], day: [71, 31, -2, -29], calm: [60, 37, -2, -35] };
+// parts of the island that change with the nights (crates on the jetty, washing on the line): x, y, w, h in the sheet, place
+const STAY = [{ 14: [[0, 540, 9, 11, 674, 439]] },
+  { 14: [[0, 540, 9, 11, 674, 439]] },
+  { 3: [[0, 540, 9, 11, 664, 439]], 7: [[0, 551, 26, 11, 656, 439]], 10: [[0, 562, 27, 11, 656, 439]] },
+  { 3: [[0, 540, 30, 9, 502, 330], [30, 540, 23, 11, 664, 439]], 7: [[0, 551, 46, 10, 508, 330], [46, 551, 36, 11, 656, 439]], 10: [[0, 562, 52, 10, 508, 330], [52, 562, 36, 11, 656, 439]] },
+  { 3: [[0, 540, 22, 10, 502, 330], [22, 540, 19, 11, 664, 439]], 7: [[0, 551, 36, 11, 508, 330], [36, 551, 36, 11, 657, 439]], 10: [[0, 562, 40, 11, 508, 330], [40, 562, 37, 14, 657, 439]] },
+  { 3: [[0, 540, 21, 11, 502, 330], [21, 540, 17, 11, 664, 439]], 7: [[0, 551, 33, 11, 508, 330], [33, 551, 36, 12, 657, 439]], 10: [[0, 563, 40, 11, 508, 330], [40, 563, 37, 15, 657, 439]] },
+  { 3: [[0, 540, 17, 11, 664, 439]], 7: [[0, 551, 37, 12, 656, 439]], 10: [[0, 563, 38, 15, 656, 439]] },
+  { 3: [[0, 540, 25, 10, 502, 330], [25, 540, 20, 11, 664, 439]], 7: [[0, 551, 37, 10, 508, 330], [37, 551, 36, 11, 656, 439]], 10: [[0, 562, 45, 10, 508, 330], [45, 562, 36, 11, 656, 439]] },
+  { 3: [[0, 540, 4, 6, 502, 330], [4, 540, 30, 7, 522, 330], [34, 540, 27, 12, 664, 438]], 7: [[0, 552, 75, 9, 508, 329], [75, 552, 25, 11, 657, 439]], 10: [[0, 563, 84, 9, 508, 329], [84, 563, 26, 11, 657, 439]] },
+  { 3: [[0, 540, 9, 11, 664, 439]], 7: [[0, 551, 24, 11, 657, 439]], 10: [[0, 562, 26, 11, 657, 439]] },
+  { 14: [[0, 540, 9, 11, 674, 439]] },
+  { 14: [[0, 540, 9, 11, 674, 439]] }];
+const FOG = [[0, 251, 61, -116, -33], [61, 379, 46, -180, -23], [107, 271, 47, -110, -23], [154, 253, 73, -120, -39], [227, 197, 48, -100, -25], [275, 245, 53, -128, -25], [328, 247, 41, -108, -21], [369, 209, 31, -96, -15]];
+const FOG_AT = [[60, 330], [300, 505], [560, 528], [860, 420], [880, 300], [150, 440], [420, 455], [30, 250]];
+
+const player = (() => {
+  const make = (w, h, o) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', o)]; };
+  const view = $('view'), out = view.getContext('2d'), veil = $('veil'), old = veil.getContext('2d');
+  // a point of the world (x across, y up, z away) on the picture
+  const at = (x, y, z) => [480 + 1170 * x / z, -322 + 1170 * (173 - y) / z];
+  const [CHX, CHY] = at(-.9, 18.8, 304), LAMP = at(-28, 39.8, 306), rnd = (i, k) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+  const pause = () => new Promise(f => setTimeout(f));
+
+  // ---- files, fetched once; decoding happens off the page's thread
+  const files = new Map(), get = n => { if (!files.has(n)) files.set(n, fetch(`img/${n}.webp`).then(r => { if (!r.ok) throw Error(n); return r.blob(); }).catch(e => { files.delete(n); throw e; })); return files.get(n); };
+  const picture = async n => createImageBitmap(await get(n), { premultiplyAlpha: 'default', colorSpaceConversion: 'none' });
+  // the numbers in a grey or RGB sheet, read a slice at a time so no task runs long
+  const numbers = async (bmp, step, keep) => { const [, c] = make(bmp.width, step, { willReadFrequently: true }); for (let y = 0; y < bmp.height; y += step) { c.drawImage(bmp, 0, -y); keep(c.getImageData(0, 0, bmp.width, step).data, y); await pause(); } bmp.close(); };
+
+  // ---- the sea: per pixel a resting level and two waves (phase and height); a frame is a few table lookups
+  const HW = W / 2, N = HW * H, level = new Uint8Array(N), waveA = new Uint8Array(N), waveB = new Uint8Array(N), shore = new Uint8Array(N);
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], TOP = [.4732, .4337], WARM = 1.25;
+  const frame = new ImageData(W, H), px = new Uint32Array(frame.data.buffer), OFF = 512, tables = { a: new Int16Array(256), b: new Int16Array(256), fa: new Float32Array(256), fb: new Float32Array(256) };
+  const loadSea = async () => { const part = [level, waveA, waveB, shore]; await numbers(await picture('sea'), 90, (d, y) => { const to = part[y / H | 0], o = y % H * HW; for (let i = 0, n = d.length >> 2; i < n; i++) to[o + i] = d[i * 4]; }); };
+  const rowZ = new Float32Array(H); for (let y = 0; y < H; y++) rowZ[y] = 1170 * 173 / (y + 322.5);
+
+  // what one month adds to the shared sea: shadow and quiet water, and lists of the pixels that can break or glitter
+  const settle = async (m, bmp) => { const M = MONTHS[m], base = new Int16Array(N), caps = [], glints = [], surf = [], reach = 1.6 + M.swell * 1.5 + 6;
+    const tone = M.sea.map(h => 255 << 24 | parseInt(h.slice(4), 16) << 16 | parseInt(h.slice(2, 4), 16) << 8 | parseInt(h.slice(0, 2), 16)), lut = new Uint32Array(4096);
+    for (let i = 0; i < 2048; i++) { const v = (i - OFF) / 32, c = v < 0 ? 0 : v > 5.7 ? 5 : v > 4 ? 4 : v | 0; lut[i] = tone[c]; lut[i + 2048] = tone[Math.min(c, 2)]; }
+    await numbers(bmp, 36, (d, y0) => { for (let y = y0; y < y0 + 36; y++) for (let x = 0; x < W; x++) { const i = y * W + x, o = (i - y0 * W) * 4, h = i >> 1, quiet = d[o + 2] & 64;
+      if (!(x & 1)) { base[h] = (level[h] - 24) * 4 + OFF - (d[o + 2] & 128 ? 40 : 0) + (quiet ? 2048 : 0); if (shore[h] < 255 && shore[h] / 12 - 3 < reach && !quiet) surf.push(h); }
+      if (quiet) continue; if (d[o] < 255) caps.push(i, d[o]);
+      if (d[o + 1] < 255) { const z = rowZ[y], g = Math.abs((x + .5 - 480) / 1170 * z + 95 + (z - 330) * .55); glints.push(i, d[o + 1], g < 60 ? 6 : 5); } } });
+    return { M, base, tone, lut, caps: new Int32Array(caps), glints: new Int32Array(glints), surf: new Int32Array(surf) }; };
+
+  const waves = (S, t) => { const k = 2.1 * (.7 + S.M.swell * .55); for (let i = 0; i < 256; i++) { const p = (i >> 4) / 16 * TAU, h = (i & 15) / 15 * WARM, a = h * TOP[0] * Math.cos(TAU * t / 3.6 + p), b = h * TOP[1] * Math.cos(TAU * t / 2.4 + p); tables.fa[i] = a; tables.fb[i] = b; tables.a[i] = a * k * 32; tables.b[i] = b * 48; } };
+  const strip = (S, y0, y1, x0, x1) => { const { base, lut } = S, { a, b } = tables; for (let y = y0; y < y1; y++) { const r = (y & 3) * 4, b0 = BAYER[r] - 7.5, b1 = BAYER[r + 1] - 7.5, b2 = BAYER[r + 2] - 7.5, b3 = BAYER[r + 3] - 7.5;
+    for (let h = y * HW + (x0 >> 1), e = y * HW + (x1 >> 1), o = h * 2; h < e; h += 2, o += 4) { let v = base[h] + a[waveA[h]] + b[waveB[h]]; px[o] = lut[v + b0 | 0]; px[o + 1] = lut[v + b1 | 0]; v = base[h + 1] + a[waveA[h + 1]] + b[waveB[h + 1]]; px[o + 2] = lut[v + b2 | 0]; px[o + 3] = lut[v + b3 | 0]; } } };
+  const sparkle = (S, part) => { const { caps, glints, tone } = S, { fa, fb } = tables;
+    for (let k = part * 2; k < caps.length; k += 4) { const i = caps[k], h = i >> 1, a = fa[waveA[h]]; if (a > caps[k + 1] / 24 - 1 && fb[waveB[h]] > 0) px[i] = tone[a + fb[waveB[h]] > .42 ? 6 : 5]; }
+    for (let k = part * 3; k < glints.length; k += 6) { const i = glints[k], h = i >> 1; if (fa[waveA[h]] + fb[waveB[h]] > glints[k + 1] / 24 - 1) px[i] = tone[glints[k + 2]]; } };
+  const sway = new Float32Array(HW), breakers = (S, t) => { const { surf, tone, M } = S, { fa, fb } = tables, edge = 1.6 + M.swell * 1.5, crest = .8 - M.swell * .08; for (let i = 0; i < HW; i++) sway[i] = edge * .3 + .5 * Math.sin(t * 1.1 + i * .075);
+    for (let k = 0; k < surf.length; k++) { const h = surf[k], d = shore[h] / 12 - 3, a = fa[waveA[h]], b = fb[waveB[h]], e = d + (a + b) * 2.4; let c = 0;
+      if (e < sway[h % HW]) c = 6; else if (e < edge + 2.2 && b > -.2 && Math.sin(d * 1.15 + t * 1.7 + a * 5) > crest) c = b > 0 ? 6 : 5; if (c) px[h * 2] = px[h * 2 + 1] = tone[c]; } };
+
+  // ---- the lamp: two beams, dithered in four steps like the rest of the picture
+  const dots = [0, 1, 2, 3].map(k => { const [c, g] = make(2, 2); g.fillStyle = '#ffdf98'; g.fillRect([0, 1, 1, 0][k], [0, 1, 0, 1][k], 1, 1); return out.createPattern(c, 'repeat'); });
+  const beam = (t, turn, strength) => { const a = t * .5 + .45 + turn, [ex, ey] = at(-28 + 210 * Math.cos(a), 39, 306 + 120 * Math.sin(a)), dx = ex - LAMP[0], dy = ey - LAMP[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+    out.globalCompositeOperation = 'screen'; out.globalAlpha = strength / 2;
+    for (let m = 1; m <= 4; m++) for (let k = 0; k < 4; k++) { const q = (m - (k + .5) / 4) / 4, end = Math.min(1, (1.1 - q) / .95); if (end <= 0) continue; out.fillStyle = dots[k]; out.beginPath();
+      for (let j = 0; j <= 16; j++) { const s = end * (j < 9 ? j : 16 - j) / 8, w = (2 + 56 * s) * Math.max(0, 1.1 - q - .95 * s) * (j < 9 ? 1 : -1); out.lineTo(LAMP[0] + dx * s + nx * w, LAMP[1] + dy * s + ny * w); } out.fill(); }
+    out.globalAlpha = 1; out.globalCompositeOperation = 'source-over'; };
+  const lampGlow = () => { out.globalCompositeOperation = 'screen'; out.globalAlpha = .09; for (let m = 1; m <= 4; m++) for (let k = 0; k < 4; k++) { out.fillStyle = dots[k]; out.beginPath(); out.arc(LAMP[0], LAMP[1], 16 * Math.min(1, 1.6 - (m - (k + .5) / 4) / 4), 0, TAU); out.fill(); } out.globalAlpha = 1; out.globalCompositeOperation = 'source-over'; };
+
+  // ---- rain and seabirds are a few pixels each
+  const [bird, bg] = make(21, 5);
+  [0, 1, 2].forEach(f => { for (let k = -3; k <= 3; k++) { bg.fillStyle = Math.abs(k) === 3 ? '#3a4654' : '#fff'; bg.fillRect(f * 7 + 3 + k, 2 - (f === 0 ? Math.abs(k) >> 1 : f === 2 ? -(Math.abs(k) >> 1) : Math.abs(k) === 1 ? 1 : 0), 1, 1); } });
+  // a drop is five pixels on a slant; all of them are one shape, filled once
+  const DROPS = Array.from({ length: 260 }, (_, i) => [rnd(i, 3) * 1100, rnd(i, 2) * 620, 300 + 120 * rnd(i, 1)]);
+  const rain = (M, t) => { const gale = M.sky === 'gale', n = gale ? 260 : 130; out.beginPath(); for (let i = 0; i < n; i++) { const [x0, y0, v] = DROPS[i], y = Math.round((y0 + t * v) % 620 - 40), x = Math.round((x0 + y * .5 + (gale ? t * 60 : 0) + 1100) % 1100 - 40); out.rect(x, y, 1, 1); out.rect(x + 1, y + 1, 1, 2); out.rect(x + 2, y + 3, 1, 2); }
+    out.fillStyle = M.lamp > .1 ? '#9fc0dc80' : '#eaf4fa80'; out.fill(); };
+  const birds = t => { for (let i = 0; i < 9; i++) { const a = t * (.22 + .1 * rnd(i, 1)) + i * 1.7, R = 46 + 60 * rnd(i, 2), p = at(-20 + R * Math.cos(a), 26 + 12 * rnd(i, 3), 298 + R * .45 * Math.sin(a)); out.drawImage(bird, [0, 7, 14, 7][Math.floor(t * 3 + i) % 4], 0, 7, 5, Math.round(p[0]) - 3, Math.round(p[1]) - 2, 7, 5); } };
+
+  // ---- a month: island, marks on the water, smoke; put on show when all of it is decoded
+  const [land, lg] = make(W, H); let S = null, sheet = null, fogs = null, job = 0, seaReady = null, box = [0, 0, W, H];
+  const dress = n => { lg.clearRect(0, 0, W, H); lg.drawImage(sheet, 0, 0, W, H, 0, 0, W, H); for (const [x, y, w, h, X, Y] of STAY[S.m][n === 14 && !STAY[S.m][14] ? 10 : n] ?? []) { lg.clearRect(X, Y, w, h); lg.drawImage(sheet, x, y, w, h, X, Y, w, h); } };
+  const compose = t => { out.putImageData(frame, 0, 0, box[0], box[1], box[2] - box[0], box[3] - box[1]); const M = S.M, turns = M.lamp ? [0, Math.PI].map(s => [s, Math.sin(t * .5 + .45 + s) > .35]) : [];
+    for (const [s, behind] of turns) if (behind) beam(t, s, M.lamp); out.drawImage(land, 0, 0);
+    const [w, h, x, y] = SMOKE[M.smoke], f = Math.floor(t * 80 / 7) & 31; out.drawImage(S.smoke, (f & 7) * w, (f >> 3) * h, w, h, Math.round(CHX) + x, Math.round(CHY) + 1 + y, w, h);
+    for (const [s, behind] of turns) if (!behind) beam(t, s, M.lamp); if (M.lamp) lampGlow();
+    if (M.sky === 'fog') { out.globalAlpha = .8; FOG.forEach(([v, fw, fh, fx, fy], i) => out.drawImage(fogs, 0, v, fw, fh, Math.round(FOG_AT[i][0] + fx + 26 * Math.sin(t * .13 + i * 2.1)), FOG_AT[i][1] + fy, fw, fh)); out.globalAlpha = 1; }
+    if (M.sky === 'shower' || M.sky === 'gale') rain(M, t); if (S.m > 2 && S.m < 8) birds(t); };
+  const STEPS = 8, work = (S, step, t) => { const q = box[3] - box[1]; if (step === 0) waves(S, t); if (step < 5) strip(S, box[1] + (q * step / 5 | 0), box[1] + (q * (step + 1) / 5 | 0), box[0], box[2]); else if (step < 7) sparkle(S, step - 5); else breakers(S, t); };
+  const whole = t => { for (let k = 0; k < STEPS; k++) work(S, k, t); compose(t); };
+
+  // only the part of the picture that is on the page needs a sea
+  const measure = () => { const a = view.getBoundingClientRect(), b = $('isle').getBoundingClientRect(), k = W / a.width, cut = (v, max) => Math.max(0, Math.min(max, v));
+    box = [cut(Math.floor((b.left - a.left) * k) & ~3, W), cut(Math.floor((b.top - a.top) * k), H), cut(Math.ceil((b.right - a.left) * k) + 3 & ~3, W), cut(Math.ceil((b.bottom - a.top) * k), H)]; };
+
+  // ---- the clock: a frame is worked out in small steps, a few per screen refresh, then shown on the beat
+  let time = 0, last = 0, raf = 0, step = 0, held = still, asked = still, torn = false, seen = true, next = 0;
+  const loop = now => { raf = requestAnimationFrame(loop); if (step === STEPS) { if (now < next) return; compose(time); next = Math.max(next + TICK, now + TICK / 2); step = 0; last = now; return; }
+    const slow = now - last > 14; last = now; if (!step) time += TICK / 1000; for (let k = slow ? 2 : 1; k-- && step < STEPS;) work(S, step++, time); };
+  const run = () => { const on = S && !held && seen && !document.hidden; if (on && !raf) { step = 0; last = next = performance.now(); raf = requestAnimationFrame(loop); } else if (!on && raf) { cancelAnimationFrame(raf); raf = 0; } };
+  new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; run(); }).observe(view); document.addEventListener('visibilitychange', run);
+
+  // ---- the change: the old picture is eaten away in sixteen dithered steps
+  let fade = 0; const holes = BAYER.map((_, k) => { const [c, g] = make(8, 8), i = BAYER.indexOf(k); g.fillRect((i & 3) * 2, (i >> 2) * 2, 2, 2); return old.createPattern(c, 'repeat'); });
+  const cover = () => { clearTimeout(fade); old.globalCompositeOperation = 'copy'; old.drawImage(view, 0, 0); veil.hidden = false; }, uncover = k => { if (k > 15) { veil.hidden = true; return; } old.globalCompositeOperation = 'destination-out'; old.fillStyle = holes[k]; old.fillRect(0, 0, W, H); fade = setTimeout(uncover, 28, k + 1); };
+
+  const show = async (m, n, instant) => { const me = ++job; seaReady ??= loadSea(); await seaReady.catch(e => { seaReady = null; throw e; }); if (me !== job) return;
+    let fresh = null; if (!S || S.m !== m) { const M = MONTHS[m], [isle, mark, smoke, fog] = await Promise.all([picture(`land-${m + 1}`), picture(`mark-${m + 1}`), picture(`smoke-${M.smoke}`), M.sky === 'fog' && !fogs ? picture('fog') : fogs]); if (me !== job) return; const s = await settle(m, mark); if (me !== job) return; fresh = { ...s, m, smoke, isle, fog }; }
+    const first = !S; if (fresh) { held = torn = true; run(); if (first) measure(); for (let k = 0; k < STEPS; k++) { work(fresh, k, time); await pause(); if (me !== job) { held = asked; return; } } held = asked; }
+    if (!first && !instant) cover(); if (fresh) { S = fresh; sheet = fresh.isle; fogs = fresh.fog; }
+    dress(n); if (!fresh && (torn || !raf)) whole(time); else compose(time); step = 0; torn = false; view.dataset.on = ''; if (!first && !instant) uncover(0); else { clearTimeout(fade); veil.hidden = true; } run(); return true; };
+  // a file that fails puts the still picture back; the next change tries again
+  const attempt = async (...a) => { const mine = job + 1; try { return await show(...a); } catch (e) { if (mine !== job) return; S = null; run(); throw e; } };
+  return { show: attempt, ahead: m => { for (const n of [`land-${m + 1}`, `mark-${m + 1}`, `smoke-${MONTHS[m].smoke}`]) get(n).catch(() => {}); }, hold(v) { held = asked = v; run(); },
+    crop() { if (S) { measure(); if (!raf) whole(time); } } };
+})();
+
 // whole device px per art px; the picture starts where the question ends
-const fit = () => { const d = devicePixelRatio || 1; const w = innerWidth; root.setProperty('--px', Math.round((w > 1920 ? 3 : w > 1180 ? 2 : w > 960 ? 1.5 : w > 760 ? 1.4 : 1) * d) / d + 'px'); root.setProperty('--top', $('ask').offsetHeight + 'px'); };
+const fit = () => { const d = devicePixelRatio || 1; const w = innerWidth; root.setProperty('--px', Math.round((w > 1920 ? 3 : w > 1180 ? 2 : w > 960 ? 1.5 : w > 760 ? 1.4 : 1) * d) / d + 'px'); root.setProperty('--top', $('ask').offsetHeight + 'px'); player.crop(); };
 fit(); addEventListener('resize', fit); document.fonts?.ready.then(fit);
 
 // what each month is like: share of boats called off, spare days, one line of weather
 const YEAR = [['Half are called off for swell.', 7, 'Gales and sleet; the lamp is your evening light.'], ['One in three is called off for swell.', 7, 'Showers off the sea, some snow on the grass.'], ['One in four is called off for swell.', 4, 'Bright spells between showers.'], ['One in eight is called off for swell.', 3, 'Cold wind, clear air, seabirds arriving.'],
   ['Hardly any are called off.', 3, 'Dry and breezy, thrift in flower.'], ['Hardly any are called off.', 3, 'Calm, and light until late.'], ['One in ten waits for fog to lift.', 3, 'Warm, with sea fog most mornings and some evenings.'], ['One in twelve is called off for swell.', 3, 'Clear, with cool nights.'],
   ['One in ten is called off for swell.', 3, 'Mostly clear, wind from the west.'], ['One in four is called off for swell.', 4, 'Showers and short, low sun.'], ['One in three is called off for swell.', 7, 'Gales, dark by the time you light the stove.'], ['One in four is called off for swell.', 7, 'Cold and clear between storms.']];
-const NAMES = [...$('month').options].map(o => o.text), hex = c => '#' + c.toString(16).padStart(6, '0'), clock = h => { const m = Math.round(h * 60); return String(m / 60 | 0).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
-const X = window.PX, stage = createStage({ canvas: $('view'), W: SCENE.W, H: SCENE.H, make: SCENE.make, still, fps: 12, onReady() { $('hold').hidden = still; }, onFreeze() { $('hold').hidden = true; } });
+const NAMES = [...$('month').options].map(o => o.text);
+// sun up and down on Vey in the middle of each month
+const SUN = [['08:58', '16:13'], ['08:02', '17:20'], ['06:48', '18:24'], ['06:20', '20:33'], ['05:06', '21:39'], ['04:27', '22:26'], ['04:50', '22:14'], ['05:52', '21:09'], ['07:00', '19:41'], ['07:06', '17:17'], ['08:15', '16:08'], ['09:04', '15:41']];
 const month = () => +$('month').value, winter = m => m < 2 || m > 9;
 const allowed = () => winter(month()) ? [7, 14] : [3, 4, 7, 10, 14];
 
-const tell = () => { const m = month(), n = +$('nights').value, y = YEAR[m], s = SKY.sun(m);
+const tell = () => { const m = month(), n = +$('nights').value, y = YEAR[m], s = SUN[m];
   $('f-head').textContent = `${NAMES[m]} at six in the evening`; $('f-boat').textContent = winter(m) ? 'One boat a week, Saturday 10:15' : 'Boats on Tuesday and Saturday, 10:15'; $('f-swell').textContent = y[0] + (winter(m) ? ' Stays are 7 or 14 nights.' : '');
-  $('f-sun').textContent = `Sun up ${clock(s.rise)}, down ${clock(s.set)}`; $('f-sky').textContent = y[2]; $('f-food').textContent = `Bring food for ${n + y[1]} days`; $('f-why').textContent = `Your ${n} nights, and ${y[1]} more in case the boat cannot land.`;
-  const c = SKY.months[m].sea, dim = (v, f) => [16, 8, 0].reduce((a, k) => a << 8 | Math.round((v >> k & 255) * f), 0); root.setProperty('--sea', hex(c[1])); root.setProperty('--deep', hex(dim(c[0], m === 6 ? .5 : .78))); };
-const paint = instant => { const m = month(), n = +$('nights').value; if (stage) stage.change(sc => sc.load(m, n), sc => sc.show(), instant); else $('still').src = `img/${m + 1}.webp`; };
+  $('f-sun').textContent = `Sun up ${s[0]}, down ${s[1]}`; $('f-sky').textContent = y[2]; $('f-food').textContent = `Bring food for ${n + y[1]} days`; $('f-why').textContent = `Your ${n} nights, and ${y[1]} more in case the boat cannot land.`;
+  const c = MONTHS[m].sea; root.setProperty('--sea', '#' + c[1]); root.setProperty('--deep', '#' + c[0].match(/../g).map(v => Math.round(parseInt(v, 16) * (m === 6 ? .5 : .78)).toString(16).padStart(2, '0')).join('')); };
+// until the sea is ready, and wherever it cannot be drawn, the month's still picture does the work
+let ready = false, shown = 0; const poster = async m => { const me = ++shown, p = new Image(); p.src = `img/${m + 1}.webp`; try { await p.decode(); } catch { return; } if (me === shown) $('still').src = p.src; };
+const paint = instant => { const m = month(), n = +$('nights').value; if (!ready && !$('still').src.endsWith(`/${m + 1}.webp`)) poster(m); else shown++;
+  player.show(m, n, instant).then(done => { if (!done) return; if (!ready) { ready = true; $('hold').hidden = still; } if (moved) (window.requestIdleCallback ?? setTimeout)(() => { player.ahead((m + 1) % 12); player.ahead((m + 11) % 12); }); }).catch(() => { delete $('view').dataset.on; ready = false; $('hold').hidden = true; poster(m); }); };
+let moved = false;
 // a winter month may stretch the stay to the next boat; the nights asked for come back with the summer boats
 let asked = 4; const options = () => { const list = allowed(), had = asked, sel = list.includes(had) ? had : list.find(v => v >= had) || list.at(-1); if (list.length !== $('nights').options.length) $('nights').replaceChildren(...list.map(v => new Option(`${v} nights`, v, false, v === sel))); $('nights').value = sel; };
-$('month').onchange = () => { options(); tell(); paint(byKey); fit(); };
+$('month').onchange = () => { moved = true; options(); tell(); fit(); paint(byKey); };
 $('nights').onchange = () => { asked = +$('nights').value; tell(); paint(byKey); };
 asked = +$('nights').value; options(); tell(); paint(true);
-$('hold').onclick = e => { const stop = e.target.textContent === 'Stop the sea'; stage.pause(stop); e.target.textContent = stop ? 'Start the sea' : 'Stop the sea'; };
+$('hold').onclick = e => { const stop = e.target.textContent === 'Stop the sea'; player.hold(stop); e.target.textContent = stop ? 'Start the sea' : 'Stop the sea'; };
 
 const OUT = { 3: ['Saturday', 'Tuesday'], 4: ['Tuesday', 'Saturday'], 7: ['Saturday', 'Saturday'], 10: ['Saturday', 'Tuesday'], 14: ['Saturday', 'Saturday'] };
 $('ask').onsubmit = e => { e.preventDefault(); const f = $('mail'), ok = f.value.trim() && f.checkValidity(); $('err').hidden = !!ok; f.setAttribute('aria-invalid', !ok);
