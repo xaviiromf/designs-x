@@ -184,7 +184,7 @@ const PET = {
   newt: [{ a: '#ff6a3d', y: '#ffd94d', w: '#fff6e6', e: '#1c0a45' }, ['....kkkk', '...kaaaa', '..kwkaaa', '..kekaaa', '..kaaaaa', 'kk.kkaaa', 'kakkaaay', '.kaaaaay', '..kkaaaa', '...kaaay', 'k.kkaaay', 'kkaaaaaa', '.kaakkay', '.kk..kaa', '......ka', '.......k']],
   mouse: [{ a: '#cdb8ac', p: '#ff9db0', w: '#fff6e6', e: '#1c0a45' }, ['.kkk....', 'kaaak...', 'kappakkk', 'kappaaaa', '.kaaaaaa', '..kaaeea', '..kaaeea', '..kpaaaa', 'k..kaaap', '.kkkaaak', '..kaaaaa', '.kaaawww', '.kaapwww', '.kaakwww', '..kkkkkk', '........']],
   dish: [{ w: '#f1ebff', b: '#93a0d6', e: '#1c0a45', p: '#ff6b57' }, ['...kkkkk', '.kkwwwww', '.kwwwwww', 'kwwbbbbb', 'kwbwwwww', 'kwbwweww', 'kwbwweww', 'kwbwwwww', '.kwbwwkk', '.kwwbbbb', '..kkwwww', '....kkkk', '....kk..', '....kk..', '...pkk..', '..pppk..']] };
-const pet = n => { const [c, rows] = PET[n]; let o = ''; rows.forEach((r, y) => { const f = r + [...r].reverse().join(''); for (let x = 0; x < 16;) { const h = f[x]; let e = x + 1; while (f[e] === h) e++; if (h !== '.') o += `<path fill="${h === 'k' ? '#1c0a45' : c[h]}" d="M${x} ${y}H${e}V${y + 1}H${x}Z"/>`; x = e; } }); return o; };
+const pet = n => { const [c, rows] = PET[n], by = {}; rows.forEach((r, y) => { const f = r + [...r].reverse().join(''); for (let x = 0; x < 16;) { const h = f[x]; let e = x + 1; while (f[e] === h) e++; if (h !== '.') by[h] = (by[h] || '') + `M${x} ${y}H${e}V${y + 1}H${x}Z`; x = e; } }); return Object.keys(by).map(h => `<path fill="${h === 'k' ? '#1c0a45' : c[h]}" d="${by[h]}"/>`).join(''); };
 
 /* ---------- A capsule big enough to see into: base, creatures, lid ---------- */
 const SERIES = { Pond: ['pond', 'beetle', 'newt', 'frog'], Attic: ['attic', 'mouse', 'lamp', 'moth'], Rooftop: ['rooftop', 'pigeon', 'dish', 'cat'] };
@@ -226,7 +226,7 @@ const fill = () => { const [c, p, who, meta, q] = S[at]; $('#half').style.setPro
 const go = i => { at = (i + 9) % 9; turn += 360; $('#crank').style.setProperty('--r', turn + 'deg'); clearTimeout(busy); if (calm.matches) return fill(); open.classList.add('shut'); busy = setTimeout(() => { fill(); busy = setTimeout(() => open.classList.remove('shut'), 180); }, 190); };
 $('#row').innerHTML = S.map(([, p, who]) => `<li><button type="button" aria-label="Read ${who}’s story"><svg class="px" viewBox="0 0 16 16" aria-hidden="true">${pet(p)}</svg><span>${who.split(' ')[0]}</span></button></li>`).join('');
 $('#row').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; go($$('#row button').indexOf(b)); box.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' }); });
-$('#crank').addEventListener('click', () => go(at + 1)); fill(); draw(); let rt; new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(draw, 100); }).observe(box);
+$('#crank').addEventListener('click', () => go(at + 1)); fill(); draw(); const dims = () => box.clientWidth + 'x' + box.clientHeight + 'x' + innerHeight; let rt, was = dims(); new ResizeObserver(() => { if (dims() === was) return; was = dims(); clearTimeout(rt); rt = setTimeout(draw, 100); }).observe(box);
 
 /* ---------- What is inside, and the subscription ---------- */
 const dlg = $('#inside'); $('#inside-open').addEventListener('click', () => dlg.showModal()); $('#close').addEventListener('click', () => dlg.close()); dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });

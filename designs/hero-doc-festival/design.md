@@ -40,7 +40,7 @@ avoid_when:
 - Use a real archival picture with one clear subject and an empty third. Say what it is and who made it.
 - If your picture is a different shape, change the hull ratio in `.frame img { top }`: distance from the top of the picture to the line the sentence must clear, divided by its width.
 - Films are `details` elements: date and time, title, director and country, then synopsis, venue and language.
-- Under 820 px the whole ship is shown and fades into `--ice`, and the masts move under the list of cinemas.
+- From 600 to 820 px the opening is one window high: the hull hangs just above the two-line title and the mast tops are cut by the top edge. Under 600 px the whole ship is shown and fades into `--ice`. Under 820 px the masts move under the list of cinemas.
 
 | Token | Role |
 |---|---|

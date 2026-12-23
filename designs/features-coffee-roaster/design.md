@@ -103,7 +103,7 @@ GSAP 3.15 (ScrollTrigger) on Lenis 1.3.26, all inside `gsap.matchMedia` with fiv
 | `--rule`, `--rule-strong`, `--grid` | Panel dividers, field and card rules, plot grid |
 | `--font-stencil`, `--font-text` | Stick No Bills and Rethink Sans |
 | `--step--1` to `--step-3`, `--step-stamp`, `--step-closing` | Perfect-fourth scale from 17px; the panel figures and the closing sit outside it |
-| `--space-1` to `--space-9`, `--gutter`, `--max`, `--panel-w` | Spacing, page edge, panel width (55vw desktop, 62vw tablet, 86vw phone) |
+| `--space-1` to `--space-9`, `--gutter`, `--max`, `--panel-w` | Spacing, page edge, panel width (55vw desktop, 62vw tablet, 86vw phone). On phones the pouches, figures and cards fill that width, so all six panels end near the same line |
 | `--r-btn`, `--r-paper`, `--r-plate`, `--r-dialog`, `--shadow-paper` | Radius per kind of object; one hard shadow for paper |
 | `--ease`, `--dur-in`, `--dur-out`, `--dur-press`, `--dur-release` | Motion |
 

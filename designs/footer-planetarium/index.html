@@ -206,7 +206,8 @@ const GREEK = 'αβγδεζηθικλμνξοπρστυφχψω', RAD = Math.PI 
 const bin = atob(DATA.stars), N = bin.length / 7, stars = new Array(N);                         // brightest first
 for (let i = 0; i < N; i++) { const o = i * 7, b = k => bin.charCodeAt(o + k); const ra = (b(0) << 8 | b(1)) / 65535 * 360 * RAD, de = ((b(2) << 8 | b(3)) / 65535 * 180 - 90) * RAD; stars[i] = { ra, sd: Math.sin(de), cd: Math.cos(de), m: b(4) / 30 - 2, g: b(5) ? GREEK[b(5) - 1] : '·', c: b(6), alt: 0, az: 0 }; }
 const cons = DATA.cons.map(([id, name, en, rank, lines], i) => ({ i, id, name, en, rank, lines, all: [...new Set(lines.flat())] }));
-const milky = new Uint8Array(180 * 90); { let k = 0; for (let i = 0; i < DATA.mw.length; i += 2) { const n = DATA.mw.charCodeAt(i + 1) - 96, v = +DATA.mw[i]; for (let j = 0; j < n; j++) milky[k++] = v * 28; }
+// Unpacked when the browser is idle, or at the latest when the lamps go out: under the street lights nothing needs it
+let milky = null; function unfold() { if (milky) return; milky = new Uint8Array(180 * 90); let k = 0; for (let i = 0; i < DATA.mw.length; i += 2) { const n = DATA.mw.charCodeAt(i + 1) - 96, v = +DATA.mw[i]; for (let j = 0; j < n; j++) milky[k++] = v * 28; }
   for (let n = 0; n < 2; n++) { const o = milky.slice(); for (let y = 1; y < 89; y++) for (let x = 0; x < 180; x++) { let s = 0; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) s += o[(y + a) * 180 + (x + b + 180) % 180]; milky[y * 180 + x] = s / 9; } } }    // softened, so that it has no outline
 
 /* ---------- Where things are ---------- */
@@ -236,14 +237,22 @@ const cv = $('#sky'), g = cv.getContext('2d'), sky = $('.sky'), still = matchMed
 const TOWN = 3, DOME = 6; let W = 0, H = 0, dpr = 1, R = 1, look = 0, limit = TOWN, dark = 0, when = 0, later = 0, planets = [], up = [], picked = null, hover = null, keyed = false, visible = true;
 const pal = {}; for (const k of ['town', 'town-ink', 'town-soft', 'town-dim', 'dome', 'dome-ink', 'dome-soft', 'dome-dim']) pal[k] = getComputedStyle(document.documentElement).getPropertyValue('--' + k).trim();
 const mix = (a, b, k) => { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * k)).join()})`; };
-const now = () => later || Date.now(), fmt = o => new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, ...o }), clock = t => fmt({ hour: '2-digit', minute: '2-digit' }).format(t);
+const now = () => later || Date.now(), made = {}, fmt = o => made[JSON.stringify(o)] ??= new Intl.DateTimeFormat('en-GB', { timeZone: ZONE, ...o }), clock = t => fmt({ hour: '2-digit', minute: '2-digit' }).format(t);
 const POINTS = ['North', 'North-east', 'East', 'South-east', 'South', 'South-west', 'West', 'North-west'], point = az => POINTS[Math.round(rev(az / RAD) / 45) % 8], turn = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 // Letters that would run into each other: two stars of like brightness both give way, a fainter one gives way to a brighter one
 let fit = new Float32Array(N); const byDec = [...Array(N).keys()].sort((a, b) => stars[a].sd - stars[b].sd);
+const PX = Float64Array.from(byDec, i => stars[i].cd * Math.cos(stars[i].ra)), PY = Float64Array.from(byDec, i => stars[i].cd * Math.sin(stars[i].ra)), PZ = Float64Array.from(byDec, i => stars[i].sd), size1 = new Float32Array(N);
 function settle() {
-  for (let i = 0; i < N; i++) fit[i] = sizeOf(stars[i].m); const E = .31, reach = 2 * E * sizeOf(-1) / R; const pairs = [];
-  for (let a = 0; a < N; a++) { const i = byDec[a], s = stars[i]; if (s.sd < -.62) continue; for (let b = a + 1; b < N; b++) { const j = byDec[b], t = stars[j]; if (t.sd - s.sd > reach) break; const d = R * Math.acos(Math.min(1, s.sd * t.sd + s.cd * t.cd * Math.cos(s.ra - t.ra))); if (d < E * (fit[i] + fit[j])) pairs.push([Math.min(i, j), Math.max(i, j), d]); } }
+  for (let i = 0; i < N; i++) fit[i] = sizeOf(stars[i].m); const E = .31, reach = 2 * E * sizeOf(-1) / R, most = sizeOf(stars[0].m); const pairs = [];
+  for (let a = 0; a < N; a++) size1[a] = fit[byDec[a]];
+  for (let a = 0; a < N; a++) {
+    const x = PX[a], y = PY[a], z = PZ[a], f = size1[a]; if (z < -.62) continue; const far = Math.min(reach, E * (f + most) / R) + 1e-9;
+    for (let b = a + 1; b < N && PZ[b] - z <= far; b++) {      // the straight line between two stars is quick, and never longer than the arc
+      const u = x - PX[b], v = y - PY[b], w = z - PZ[b], t = E * (f + size1[b]) / R; if (u * u + v * v + w * w > t * t + 1e-9) continue;
+      const i = byDec[a], j = byDec[b], s = stars[i], q = stars[j], d = R * Math.acos(Math.min(1, s.sd * q.sd + s.cd * q.cd * Math.cos(s.ra - q.ra))); if (d < E * (fit[i] + fit[j])) pairs.push([Math.min(i, j), Math.max(i, j), d]);
+    }
+  }
   const twin = ([i, j, d]) => stars[j].m - stars[i].m < 1.1 && d > 5, k = new Float32Array(N).fill(1); for (const p of pairs) if (twin(p)) { const q = p[2] / (E * (fit[p[0]] + fit[p[1]])); k[p[0]] = Math.min(k[p[0]], q); k[p[1]] = Math.min(k[p[1]], q); }
   for (let i = 0; i < N; i++) fit[i] *= Math.max(k[i], .3); pairs.sort((a, b) => a[0] - b[0] || a[1] - b[1]); for (const p of pairs) if (!twin(p)) fit[p[1]] = Math.min(fit[p[1]], p[2] / .28 - fit[p[0]] * .93);
   for (let i = 0; i < N; i++) if (fit[i] < 7) fit[i] = fit[i] < 2.5 ? 0 : 7;
@@ -269,7 +278,7 @@ const hash = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 66826526
 function measureRamp() { const c = document.createElement('canvas'); c.width = c.height = 40; const x = c.getContext('2d', { willReadFrequently: true }), list = [...'·ιτνγσουπχκεαλρζηδξφθψωβμ']; const ink = list.map(ch => { x.clearRect(0, 0, 40, 40); x.font = `700 28px ${FACE}`; x.fillText(ch, 6, 28); const d = x.getImageData(0, 0, 40, 40).data; let s = 0; for (let i = 3; i < d.length; i += 4) s += d[i]; return [ch, s]; }).sort((a, b) => a[1] - b[1]); const top = ink.at(-1)[1]; ramp = ink.map(([ch, s]) => [ch, s / top]); }
 const tone = v => { let lo = 0, hi = ramp.length - 1; while (lo < hi) { const m = lo + hi >> 1; ramp[m][1] < v ? lo = m + 1 : hi = m; } return ramp[lo][0]; };
 function grid(k, ink) {
-  const cols = Math.ceil(W / CW), rows = Math.ceil(H / CH), st = sidereal(when); g.fillStyle = ink; g.font = font = `700 ${CH - 4}px ${FACE}`; g.textAlign = 'center';
+  if (k >= .5) unfold(); const cols = Math.ceil(W / CW), rows = Math.ceil(H / CH), st = sidereal(when); g.fillStyle = ink; g.font = font = `700 ${CH - 4}px ${FACE}`; g.textAlign = 'center';
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     const x = (c + .5) * CW, y = H - (r + .5) * CH, n = hash(c, r); let v; if (y < 11 || hidden(x, y, 7, 8)) continue;
     if (k < .5) { const h = 1 - (r + .5) * CH / (H * .62); if (h <= 0) continue; v = (h * h * .95 + (n - .5) * .34) * (1 - 2 * k); }
@@ -358,7 +367,9 @@ done.querySelector('button').addEventListener('click', () => { done.hidden = tru
 hours();
 function size() { const b = sky.getBoundingClientRect(); W = b.width; H = b.height; dpr = Math.min(2, devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); const half = W < 600 ? 44 : W < 1000 ? 56 : 66; R = W / 2 / (2 * Math.tan(half * RAD / 2)); scale = Math.max(.56, Math.min(1.25, W / 1300)); settle(); }
 if (!g) document.documentElement.classList.add('plain'); else {
-  const go = () => { measureRamp(); compute(); look = brightest(); size(); names(); words(); draw(); place(); document.documentElement.classList.add('live'); new ResizeObserver(() => { size(); words(); draw(); place(); }).observe(sky); new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) paint(); }).observe(sky); setInterval(() => { if (document.hidden || later) return; hours(); compute(); paint(); words(); }, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden && !later) { hours(); compute(); paint(); words(); } }); };
+  const rest = () => new Promise(r => setTimeout(r));     // each step in its own task; the drawn still stands until the sky is ready, then they change places at once
+  const go = async () => { measureRamp(); await rest(); compute(); look = brightest(); await rest(); size(); await rest(); names(); words(); draw(); place(); document.documentElement.classList.add('live'); (window.requestIdleCallback || setTimeout)(unfold);
+    new ResizeObserver(() => { const b = sky.getBoundingClientRect(); if (b.width === W && b.height === H) return; size(); words(); draw(); place(); }).observe(sky); new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) paint(); }).observe(sky); setInterval(() => { if (document.hidden || later) return; hours(); compute(); paint(); words(); }, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden && !later) { hours(); compute(); paint(); words(); } }); };
   Promise.race([Promise.all([document.fonts.load(`900 40px Vollkorn`, 'αβγδ·'), document.fonts.load(`700 15px Vollkorn`, 'αβγδ·')]), new Promise(r => setTimeout(r, 2500))]).then(go);
 }
 

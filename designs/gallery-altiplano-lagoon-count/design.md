@@ -29,7 +29,7 @@ avoid_when:
 - **Pink ground.** The colour of a James's flamingo between breast and wing, in one flat field, against blue water, green bofedal and grey rock. Text is lagoon navy, 8:1.
 - **Edge to edge, never cropped.** Rows are justified by aspect ratio with no gaps, alternating pairs and full-width photographs, so dots in percentages stay on their animals at every size.
 - **Colour means group.** Pink, bill yellow and vicuña tan dots are the three columns of the count.
-- **The last photograph shares its row with the invitation** to the February count.
+- **The last photograph shares its row with the invitation** to the February count, whose two dates are set as large as the counts.
 
 Defaults considered: default 6 (big number, small label) is the subject here; the number is the sum of the dots on the page and there is no gradient.
 

@@ -58,7 +58,7 @@ avoid_when:
 | Constellation steps forward, the rest steps back | response | Hover, tap, or its name | Immediate | Immediate |
 | Button frame | response | Hover | 0.12 s | None |
 
-The sky is redrawn once a minute, and otherwise only when something changes and it is on screen.
+The sky is redrawn once a minute, and otherwise only when something changes and it is on screen. At load the work is cut into short tasks behind the still, and star pairs are compared by straight distance first, by arc only when close; the Milky Way is unpacked when the browser is idle.
 
 ## Photographs
 

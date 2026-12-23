@@ -34,7 +34,7 @@ avoid_when:
 ## Do not touch
 
 - The scale: 365 units across, 1200 minutes down from 03:00. `--h` on the axis and names is a clock hour; `--x` is a percentage of the year.
-- The number starts at 08:00 on the chart (`.now` top is 5/20) and must stay inside the cream and yellow. Under 992 px the status line fills the yellow band from 08 to 10 and the number stands in the cream below it.
+- The number starts at 08:00 on the chart (`.now` top is 5/20) and must stay inside the cream and yellow. The status line beside it starts below 10:00, wholly on the cream. Under 992 px it fills the yellow band from 08 to 10 and the number stands in the cream below it.
 - The order of the six fills in `drawYear()`: each is drawn over the last.
 - `sun()` is checked against the printed sunrise and sunset by `#selftest`. Change `lat` and `lon` together with the month table.
 - The garden's own time zone (Europe/London) decides open and closed, not the visitor's.
