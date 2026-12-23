@@ -1,551 +1,221 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noctiluca, a puzzle game about a harbour at night</title>
+<meta name="description" content="Noctiluca by Lowwater. Wishlist it on Steam and play the first bay free.">
 <meta name="color-scheme" content="dark">
-<title>Wishlist Noctiluca</title>
+<meta name="theme-color" content="#0B3A52">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Handjet:ELGR,ELSH,wght@1..2,0..16,100..900&family=Host+Grotesk:wght@300..800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400..800&display=swap">
 <style>
   :root {
     /* Colour: a harbour at night, plankton light, one boat lamp */
-    --night: #0A1C26;       /* harbour water; page ground */
-    --pool: #17394A;        /* lattice dots, dialog surface; decorative only (1.43:1) */
-    --foam: #E4EFEA;        /* text (14.8:1 on night) */
-    --kelp: #93ADA4;        /* secondary text, input and button outlines (7.3:1) */
-    --spark: #7CDDF2;       /* Noctiluca light: sparks, focus rings, hover labels only */
-    --lamp: #FFC86B;        /* boat lamp: only the Wishlist button */
-    --bloom: #FF9C8F;       /* errors only (8.6:1) */
-    --grid-line: var(--pool);
-    --glow-1: rgba(124, 221, 242, .18);   /* the four light steps the canvas reads */
-    --glow-2: rgba(124, 221, 242, .38);
-    --glow-3: rgba(124, 221, 242, .62);
-    --glow-4: rgba(124, 221, 242, .9);
-    --mark-rest: #1E4A5C;   /* the risen name's resting glow (1.8:1 on night; aria-hidden decoration) */
-    --lamp-glow: #FFEFCC;   /* the lamp turned up: Wishlist hover (night text on it 15.3:1) */
-    --scrim: rgb(10 28 38 / .78);
-    --grid-raised: #1F4558;  /* lattice dots on the dialog's pool ground */
-    --grain-a: .06;          /* film grain over the water, never over text or fields */
+    --night: #0B3A52;       /* the top of the sky; page ground before the drawing */
+    --quay: #08283A;        /* the quay: ground for the menu and the demo */
+    --quay-2: #11405A;      /* fields, the game board's frame, button faces */
+    --foam: #F2F4E1;        /* text (13:1 on the quay) */
+    --kelp: #A9CBD0;        /* secondary text (8:1) */
+    --glow: #3FE5D2;        /* plankton light: focus on the quay, the launch band */
+    --lamp: #FFC247;        /* boat lamp: only the Wishlist button */
+    --lamp-hi: #FFDD8C;
+    --ink: #07222F;         /* text on lamp and glow */
+    --fault: #8A1532;       /* errors, on the glow (5.4:1) */
 
-    /* Type */
-    --font-display: "Handjet", "Arial Narrow", sans-serif;
-    --font-text: "Host Grotesk", system-ui, sans-serif;
-    --modules: "ELSH" 2, "ELGR" 1;   /* square Handjet modules, one per board cell */
-    --t-small: 13px;
-    --t-body: 17px;
-    --t-lede: 22.5px;
-    --t-h3: 30px;
-    --t-h2: clamp(48px, 7.4vw, 108px);
-    --lh-body: 1.55;
-    --lh-lede: 1.45;
+    /* Type: one text face. The title is drawn, pixel by pixel, in the script. */
+    --font-text: "Hanken Grotesk", system-ui, sans-serif;
+    --t-body: 18px;
+    --t-small: 16px;
+    --t-lede: clamp(18px, 1.55vw, 22px);
+    --t-h: clamp(32px, 3.6vw, 54px);
 
-    /* Space: the board. Every step is a whole or half 12px cell (approximate on phones, where the cell is 8px). */
-    --cell: 12px;
-    --s1: 6px; --s2: 12px; --s3: 24px; --s4: 36px;
-    --s5: 48px; --s6: 72px; --s7: 96px; --s8: 144px;
-    --notch: 4px;           /* pixel corner on buttons */
-    --tap: 48px;            /* button and field height */
-    --hit: 44px;            /* minimum target for text actions and the checkbox row */
-    --max-w: 1296px;        /* content width, 108 cells */
-
-    /* Motion (CSS transitions and the script read these) */
-    --d-press: .12s;
-    --d-release: .45s;
-    --d-fill-in: .45s;
-    --d-fill-out: .35s;
-    --d-strip: .32s;
-    --d-row: .3s;
-    --d-dim: .25s;
-    --d-err: .25s;
-    --d-tick: .3s;
-    --d-pop: .25s;
-    --d-line: .4s;
-    --d-backdrop: .3s;
-    --d-dlg-in: .55s;
-    --d-dlg-out: .35s;
-    --d-clip: .6s;
-    --d-rules: .8s;
-    --d-wake: 1.4s;          /* opening wake across the first screen */
-    --d-mark-wake: 1.2s;     /* the one crossing over the dormant name */
-    --d-grain: .8s;
-    --d-burst: .3s;
-    --half-water: .15s;      /* light half-life in open water */
-    --half-mark: .45s;       /* light half-life on the letter cells */
-    --ease-out: cubic-bezier(.16, 1, .3, 1);      /* expo.out */
-    --ease-line: cubic-bezier(.65, 0, .35, 1);
-    --ease-tick: cubic-bezier(.25, .46, .45, .94); /* power2.out */
-  }
-  @media (max-width: 599px) {
-    :root { --cell: 8px; --t-body: 16px; }
-  }
-
-  /* Lenis rules, inlined from lenis@1.3.26/dist/lenis.css */
-  html.lenis, html.lenis body { height: auto; }
-  .lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
-  .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
-  .lenis.lenis-smooth iframe { pointer-events: none; }
-
-  /* Hidden only when the script runs, and only until the load sequence takes over. */
-  html.js:not(.go) [data-rv] { opacity: 0; }
-  html.js:not(.go) .h2 { visibility: hidden; }
-  html.js:not(.go) .actions .btn { clip-path: inset(0 100% 0 0); }
-  @media (prefers-reduced-motion: reduce) {
-    html.js:not(.go) [data-rv] { opacity: 1; }
-    html.js:not(.go) .h2 { visibility: visible; }
-    html.js:not(.go) .actions .btn { clip-path: none; }
+    /* Space */
+    --gut: clamp(16px, 4vw, 64px);
+    --tap: 52px;
+    --notch: 4px;
+    --max-w: 1240px;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
-  html { background: var(--night); }
+  html { background: var(--quay); scroll-behavior: smooth; }
   body {
-    margin: 0;
-    background: var(--night);
-    color: var(--foam);
-    font: 400 var(--t-body)/var(--lh-body) var(--font-text);
+    margin: 0; background: var(--quay); color: var(--foam);
+    font: 400 var(--t-body)/1.5 var(--font-text);
     -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
   }
-  :focus-visible { outline: 2px solid var(--spark); outline-offset: 3px; }
-  ::selection { background: var(--spark); color: var(--night); }
-  .vh {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
-    overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
-  }
+  h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+  :focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; }
+  ::selection { background: var(--glow); color: var(--ink); }
+  .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* ---------- The board ---------- */
-  .cta {
-    position: relative;
-    overflow: clip;
-    isolation: isolate;
-    padding-block: var(--s7) 0;   /* the wordmark band is the bottom edge */
-    padding-inline: max(var(--s3), (100% - var(--max-w)) / 2);
-    padding-inline: round(down, max(var(--s3), (100% - var(--max-w)) / 2), var(--cell));
-    background: var(--night) radial-gradient(circle, var(--grid-line) 0 1px, transparent 1.5px) 0 0 / var(--cell) var(--cell);
+  /* ---------- The title screen ---------- */
+  .screen {
+    position: relative; overflow: clip;
+    display: grid; grid-template-rows: minmax(300px, 1fr) auto;
+    min-height: max(100svh, 560px);
+    background: var(--night);
   }
-  .water {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
-    z-index: 0;
-    pointer-events: none;
+  .bay { position: absolute; left: 0; top: 0; image-rendering: pixelated; touch-action: pan-y; cursor: crosshair; }
+  .title { position: relative; align-self: center; text-align: center; font: 800 clamp(56px, 13vw, 190px)/1 var(--font-text); pointer-events: none; }
+  .is-drawn .title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .quay {
+    position: relative; grid-row: 2;
+    display: grid; justify-items: center; gap: 22px;
+    padding: 34px var(--gut) 34px;
+    background: var(--quay); text-align: center;
   }
-  .grain {
-    position: absolute; inset: -128px;
-    z-index: 0;
-    pointer-events: none;
-    opacity: var(--grain-a);
-    animation: grain var(--d-grain) steps(4) infinite;
-  }
-  .is-away .grain { animation-play-state: paused; }
-  @keyframes grain { to { transform: translate(-128px, 96px); } }
-  .wrap { position: relative; z-index: 1; container-type: inline-size; }
+  .is-drawn .quay { background: none; pointer-events: none; }
+  .is-drawn .quay > * { pointer-events: auto; }
+  .lede { max-width: 62ch; font-size: var(--t-lede); line-height: 1.4; text-wrap: balance; }
+  .menu { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr); }
-  @media (min-width: 960px) {
-    .layout {
-      grid-template-columns: round(down, 100cqw * 7 / 12, var(--cell)) minmax(0, 1fr);
-      grid-template-rows: auto 1fr auto;
-      column-gap: round(down, 100cqw / 12, var(--cell));
-      min-height: calc(100svh - var(--s7) - var(--s4));
-    }
-    .copy { grid-column: 1; grid-row: 1; }
-    .studio { grid-column: 1; grid-row: 3; }
-    .panel { grid-column: 2; grid-row: 1 / 4; align-self: start; }
-  }
-
-  /* ---------- Copy ---------- */
-  .h2 {
-    margin: 0;
-    font: 700 var(--t-h2)/1 var(--font-display);
-    font-variation-settings: var(--modules);
-    letter-spacing: 0;
-    text-wrap: balance;
-  }
-  .lede {
-    margin: var(--s4) 0 0;
-    max-width: 52ch;
-    font-size: var(--t-lede);
-    line-height: var(--lh-lede);
-  }
-  .note {
-    margin: var(--s4) 0 0;
-    max-width: 56ch;
-    color: var(--kelp);
-  }
-  .actions {
-    display: flex; flex-wrap: wrap; gap: var(--s2);
-    margin-top: var(--s5);
-  }
-  .hint { margin: var(--s3) 0 0; color: var(--kelp); }
-  .studio { margin: var(--s2) 0 0; max-width: 56ch; }
-
-  /* ---------- Buttons: pixel-cornered tiles ---------- */
-  .btn, .demo {
-    --corners: polygon(0 var(--notch), var(--notch) var(--notch), var(--notch) 0, calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch), 100% calc(100% - var(--notch)), calc(100% - var(--notch)) calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, var(--notch) 100%, var(--notch) calc(100% - var(--notch)), 0 calc(100% - var(--notch)));
-  }
   .btn {
-    display: inline-block;
-    padding: 0; border: 0; background: none;
-    color: inherit; text-decoration: none;
-    font: 600 var(--t-body)/1.2 var(--font-text);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
+    --corners: polygon(0 var(--notch), var(--notch) var(--notch), var(--notch) 0, calc(100% - var(--notch)) 0, calc(100% - var(--notch)) var(--notch), 100% var(--notch), 100% calc(100% - var(--notch)), calc(100% - var(--notch)) calc(100% - var(--notch)), calc(100% - var(--notch)) 100%, var(--notch) 100%, var(--notch) calc(100% - var(--notch)), 0 calc(100% - var(--notch)));
+    display: inline-block; padding: 0; border: 0; background: none;
+    color: var(--foam); font: 700 var(--t-body)/1.2 var(--font-text); text-decoration: none;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
-  .face { display: block; padding: var(--bw); background: var(--rim); clip-path: var(--corners); }
-  .inner {
-    position: relative;
-    display: flex; align-items: center;
-    min-height: calc(var(--tap) - 2 * var(--bw));
-    padding: 0 var(--s3);
-    background: var(--ground);
-    clip-path: var(--corners);
-    overflow: hidden;
-    isolation: isolate;
-  }
-  .fill {
-    position: absolute; left: 0; top: 0; width: 0; height: 0;
-    z-index: -1;
-    background: var(--fill);
-    transform: scale(0);
-    pointer-events: none;
-  }
-  .label { position: relative; color: var(--ink); }
-  .btn-lamp { --bw: 0px; --rim: var(--lamp); --ground: var(--lamp); --fill: var(--lamp-glow); --ink: var(--night); }
-  .btn-line { --bw: 2px; --rim: var(--kelp); --ground: var(--night); --fill: var(--pool); --ink: var(--foam); }
-  .btn-line.is-hot { --ink: var(--spark); }
-  /* Colour changes are instant everywhere; only the GSAP fill square moves. Without the motion layer
-     (reduced motion, blocked CDN) the fill is a plain colour swap. */
-  html:not(.fx) .btn:hover .inner, html:not(.fx) .btn:focus-visible .inner { background: var(--fill); }
-  html:not(.fx) .btn-line:hover, html:not(.fx) .btn-line:focus-visible { --ink: var(--spark); }
-  /* Touch: :active, plus .is-tap from the press handler where :active is unreliable. */
-  @media (hover: none) {
-    .btn:active .inner, .btn.is-tap .inner { background: var(--fill); }
-    .btn-line:active, .btn-line.is-tap { --ink: var(--spark); }
-  }
+  .btn > span:not(.vh) { display: grid; place-items: center; min-height: var(--tap); padding: 0 26px; background: var(--quay-2); clip-path: var(--corners); }
+  .btn:hover > span:not(.vh), .btn:focus-visible > span:not(.vh) { background: var(--glow); color: var(--ink); }
+  .btn:active > span { transform: translateY(2px); }
+  .btn-lamp > span:not(.vh) { background: var(--lamp); color: var(--ink); }
+  .btn-lamp:hover > span:not(.vh), .btn-lamp:focus-visible > span:not(.vh) { background: var(--lamp-hi); }
 
-  /* ---------- Underlined text actions (HV2) ---------- */
-  .u {
-    position: relative;
-    display: inline-block;
-    min-width: var(--hit);
-    padding: 10px 0;
-    border: 0;
-    color: var(--foam);
-    font: inherit; line-height: 1.4;
-    text-decoration: none;
-    cursor: pointer;
-    background: linear-gradient(var(--kelp), var(--kelp)) 0 100% / 100% 1px no-repeat content-box;
-    -webkit-tap-highlight-color: transparent;
+  /* ---------- The demo ---------- */
+  .demo-part {
+    display: grid; gap: 36px clamp(32px, 6vw, 96px); align-items: center;
+    width: min(100% - 2 * var(--gut), var(--max-w)); margin: 0 auto;
+    padding: clamp(40px, 7vw, 96px) 0 clamp(56px, 8vw, 112px);
   }
-  /* The spark line sweeps with transform: scaleX from the entry side, back toward the exit side. */
-  .u::after {
-    content: "";
-    position: absolute; left: 0; right: 0; bottom: 10px;
-    height: 2px;
-    background: var(--spark);
-    transform: scaleX(0);
-    transform-origin: var(--ux, 0%) 50%;
-    transition: transform var(--d-line) var(--ease-line);
-  }
-  .u.is-on::after { transform: scaleX(1); }
-  html:not(.fx) .u:hover, html:not(.fx) .u:focus-visible { color: var(--spark); }
-  html:not(.fx) .u:hover::after, html:not(.fx) .u:focus-visible::after { transform: scaleX(1); transition: none; }
-  @media (hover: none) {
-    .u:active, .u.is-tap { color: var(--spark); }
-    .u:active::after, .u.is-tap::after { transform: scaleX(1); transition: none; }
-  }
+  .demo-part > *, .band-in > * { min-width: 0; }
+  .board { display: block; image-rendering: pixelated; max-width: 100%; }
+  .h { font: 800 var(--t-h)/1.02 var(--font-text); letter-spacing: -.02em; text-wrap: balance; }
+  .demo-text p { margin-top: 20px; max-width: 44ch; }
+  .demo-text .soft { color: var(--kelp); }
+  @media (min-width: 980px) { .demo-part { grid-template-columns: auto minmax(0, 1fr); } }
 
-  /* ---------- The tray ---------- */
-  .panel {
-    position: relative;
-    margin-top: var(--s6);
-    padding: var(--s3) 0 var(--s3) var(--s3);
-  }
-  @media (min-width: 960px) { .panel { margin-top: 0; } }
-  .rule { position: absolute; background: var(--kelp); transform-origin: 0 0; }
-  .rule-top { left: 0; right: 0; top: 0; height: 2px; }
-  .rule-left { left: 0; top: 0; bottom: 0; width: 2px; }
-  .rule-mid { position: relative; display: block; height: 2px; margin: var(--s4) 0 var(--s3) calc(-1 * var(--s3)); }
-  .panel h3, .done h3 {
-    margin: 0;
-    font: 600 var(--t-h3)/1.15 var(--font-text);
-    letter-spacing: -.01em;
-    max-width: 40ch;
-  }
-  .facts {
-    display: grid;
-    gap: var(--s1);
-    margin: var(--s3) 0 0;
-  }
-  .facts > div { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: var(--s2); }
-  .facts dt { font-weight: 600; }
-  .facts dd { margin: 0; font-variant-numeric: tabular-nums; }
-  @media (max-width: 599px) {
-    .panel { padding-left: var(--s2); }
-    .rule-mid { margin-left: calc(-1 * var(--s2)); }
-    .facts > div { grid-template-columns: 6.5em minmax(0, 1fr); }
-  }
+  .u { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: 700 var(--t-body)/1.3 var(--font-text); text-decoration: underline 2px; text-underline-offset: 5px; cursor: pointer; }
+  .u:hover { text-decoration-thickness: 4px; }
 
-  /* ---------- Launch email ---------- */
+  /* ---------- Launch day: the water, fully lit ---------- */
+  .band { position: relative; background: var(--glow); color: var(--ink); }
+  .band :focus-visible { outline-color: var(--ink); }
+  .band-in { display: grid; gap: 28px clamp(32px, 6vw, 96px); width: min(100% - 2 * var(--gut), var(--max-w)); margin: 0 auto; padding: clamp(48px, 6vw, 88px) 0 clamp(32px, 4vw, 48px); }
+  @media (min-width: 980px) { .band-in { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
   .swap { display: grid; }
-  .swap > * { grid-area: 1 / 1; align-self: start; }
-  .swap > .is-off { visibility: hidden; }
-  .lbl { display: block; margin-top: var(--s3); font-weight: 600; }
-  .field { margin-top: var(--s1); }
-  .field input {
-    display: block;
-    width: 100%; height: var(--tap);
-    padding: 0 var(--s2);
-    border: 2px solid var(--kelp);
-    border-radius: 0;
-    background: var(--night);
-    color: var(--foam);
-    font: inherit;
-    appearance: none;
+  .swap > * { grid-area: 1 / 1; }
+  .is-off { visibility: hidden; }
+  .lbl { display: block; font-weight: 700; }
+  .line { display: grid; gap: 12px; margin-top: 8px; }
+  @media (min-width: 620px) { .line { grid-template-columns: minmax(0, 1fr) auto; } }
+  .line input {
+    width: 100%; height: var(--tap); padding: 0 16px;
+    border: 0; border-radius: 0; box-shadow: inset 0 0 0 3px var(--ink);
+    background: #C9FBF2; color: var(--ink); font: 500 var(--t-body)/1 var(--font-text); appearance: none;
   }
-  .field input:hover { border-color: var(--foam); }
-  .field input:focus { border-color: var(--spark); }
-  .field input:focus:not(:focus-visible) { outline: none; } /* keyboard focus keeps the spark outline as well */
-  .strip { clip-path: inset(0 100% 0 0); }
-  .field .strip { margin-top: 3px; transition: clip-path var(--d-strip) steps(16, end); }
-  .field input:focus + .strip { clip-path: inset(0); }
-  .err {
-    min-height: calc(var(--t-small) * 1.45);
-    margin: var(--s1) 0 0;
-    color: var(--bloom);
-    font-size: var(--t-small); line-height: 1.45; font-weight: 500;
-    opacity: 0;
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path var(--d-err) var(--ease-out), opacity var(--d-err);
-  }
-  .err.is-on { opacity: 1; clip-path: inset(0); }
-  .check {
-    position: relative;
-    display: flex; gap: var(--s2); align-items: flex-start;
-    min-height: var(--hit);
-    margin-top: var(--s1);
-    padding: 10px 0;
-    cursor: pointer;
-  }
-  .check input {
-    flex: none;
-    width: var(--s3); height: var(--s3);
-    margin: 0;
-    border: 2px solid var(--kelp);
-    border-radius: 0;
-    background: var(--night);
-    appearance: none;
-    cursor: pointer;
-  }
-  .check:hover input { border-color: var(--foam); }
-  .check input:checked { border-color: var(--spark); background: var(--spark); }
-  .check svg {
-    position: absolute; left: 0; top: 10px; width: var(--s3); height: var(--s3); pointer-events: none;
-    clip-path: inset(0 100% 0 0);   /* the tick is uncovered left to right, so it reads as drawn */
-    transition: clip-path var(--d-tick) var(--ease-tick);
-  }
-  .check path { fill: none; stroke: var(--night); stroke-width: 2.5; stroke-linecap: square; }
-  .check input:checked + svg { clip-path: inset(0); }
-  .check span { padding-top: 0; }
-  .form-hint { margin: var(--s1) 0 0; color: var(--kelp); font-size: var(--t-small); line-height: 1.45; max-width: 40ch; }
-  .launch .btn { margin-top: var(--s3); }
-  .done p { margin: var(--s2) 0 0; max-width: 40ch; }
-  .done b { font-weight: 600; overflow-wrap: anywhere; }
-  .done .u { margin-top: var(--s1); }
-  .done h3:focus { outline: none; } /* focus lands here only to announce the result; it is not a control */
-
-  /* ---------- Wordmark band (the canvas draws it in cells; the text is the no-JS fallback) ---------- */
-  /* 110vw wide and centred on the section, so the word bleeds off both sides and its feet off the bottom. */
-  .mark {
-    width: 110vw;
-    margin: var(--s6) 0 -.05em calc(50% - 55vw);
-    color: var(--pool);
-    font: 800 calc(110vw / 3.32)/.8 var(--font-display);
-    font-variation-settings: var(--modules);
-    text-transform: uppercase;
-    white-space: nowrap;
-    user-select: none;
-  }
-  .is-drawn .mark { margin-bottom: 0; overflow: hidden; color: transparent; } /* the script sets its height in whole cells */
-  @media (max-width: 599px) {
-    .mark { font-size: calc(110vw / 1.79); }
-    .mark span { display: block; }
-  }
+  .line input[aria-invalid] { box-shadow: inset 0 0 0 3px var(--fault); }
+  .band .btn > span:not(.vh) { background: var(--ink); color: var(--foam); }
+  .band .btn:hover > span:not(.vh), .band .btn:focus-visible > span:not(.vh) { background: #104A5C; }
+  .err { min-height: 1.5em; margin-top: 6px; color: var(--fault); font-weight: 700; font-size: var(--t-small); }
+  .check { display: flex; gap: 14px; align-items: center; min-height: 44px; cursor: pointer; }
+  .check input { flex: none; width: 26px; height: 26px; margin: 0; border: 3px solid var(--ink); border-radius: 0; background: #C9FBF2; appearance: none; cursor: pointer; }
+  .check input:checked { background: var(--ink) linear-gradient(var(--glow), var(--glow)) 50% / 10px 10px no-repeat; }
+  .done .h { font-size: clamp(28px, 2.6vw, 40px); }
+  .done p { margin-top: 10px; }
+  .done h3:focus { outline: none; }
+  .studio { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 32px; margin-top: 20px; }
 
   /* ---------- Demo dialog ---------- */
-  .demo {
-    width: min(560px, 100% - 2 * var(--s3));
-    max-width: none;
-    margin: auto;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--foam);
-    max-height: calc(100dvh - 2 * var(--s3));
-    overflow-y: auto;
-    overscroll-behavior: contain;   /* short viewports scroll inside the dialog; the page stays still */
-    --notch: var(--cell);   /* a bigger tile, the same stepped corner */
-  }
-  .demo::backdrop { background: var(--scrim); }
-  .demo[open]::backdrop { animation: scrim-in var(--d-backdrop) linear both; }
-  .demo.is-closing::backdrop { animation: scrim-out var(--d-dlg-out) linear both; }
-  @keyframes scrim-in { from { opacity: 0; } }
-  @keyframes scrim-out { to { opacity: 0; } }
-  .dlg-rim { padding: 2px; background: var(--kelp); clip-path: var(--corners); }
-  .dlg {
-    padding: var(--s4);
-    clip-path: var(--corners);
-    background: var(--pool) radial-gradient(circle, var(--grid-raised) 0 1px, transparent 1.5px) 0 0 / var(--cell) var(--cell);
-  }
-  .dlg-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); }
-  .dlg h2 { margin: 0; font: 600 var(--t-h3)/1.15 var(--font-text); letter-spacing: -.01em; }
-  .dlg-intro { margin: var(--s2) 0 var(--s3); max-width: 46ch; }
-  .stores { list-style: none; margin: 0; padding: 0; }
-  .stores li + li { border-top: 2px solid var(--night); }
-  .store {
-    position: relative;
-    display: block;
-    padding: var(--s3) 0 calc(var(--s3) + 4px);
-    color: var(--foam);
-    text-decoration: none;
-    transition: opacity var(--d-dim);
-    -webkit-tap-highlight-color: transparent;
-  }
-  .store-name { display: block; font: 600 var(--t-lede)/1.25 var(--font-text); }
-  .store-meta { display: block; margin-top: 2px; color: var(--kelp); font-variant-numeric: tabular-nums; }
-  .strip, .store::before {
-    display: block;
-    height: 6px;
-    background: radial-gradient(circle, var(--spark) 0 2px, transparent 2.5px) 0 0 / var(--cell) 100% repeat-x;
-  }
-  .store .strip, .store::before { position: absolute; left: 0; right: 0; bottom: 0; }
-  .store .strip { transition: clip-path var(--d-row) steps(10, end); }
-  /* The resting strip at 30% steps in with each row as the dialog opens, so the rows read as tiles. */
-  .store::before { content: ""; opacity: .3; }
-  .demo[open] .store::before { animation: strip-in var(--d-row) steps(10, end) .3s both; }
-  .demo[open] li + li .store::before { animation-delay: .35s; }
-  @keyframes strip-in { from { clip-path: inset(0 100% 0 0); } }
-  .store:hover .strip, .store:focus-visible .strip, .store:active .strip, .store.is-tap .strip { clip-path: inset(0); }
-  @media (hover: hover) {
-    .stores:has(.store:hover) .store:not(:hover) { opacity: .45; }
-  }
-  .stores:has(.store:focus-visible) .store:not(:focus-visible) { opacity: .45; }
-  @media (hover: none) { .store:active .strip, .store.is-tap .strip { transition: none; } }
+  .demo { width: min(560px, 100% - 32px); margin: auto; padding: 32px; border: 0; background: var(--foam); color: var(--ink); max-height: calc(100dvh - 32px); overflow-y: auto; }
+  .demo::backdrop { background: rgb(8 40 58 / .82); }
+  .demo :focus-visible { outline-color: var(--ink); }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+  .dlg-head h2 { font: 800 32px/1.1 var(--font-text); letter-spacing: -.01em; }
+  .demo > p { margin: 10px 0 20px; }
+  .stores { list-style: none; display: grid; gap: 10px; }
+  .store { display: block; padding: 16px 18px; background: var(--ink); color: var(--foam); text-decoration: none; }
+  .store b { display: block; font-size: 20px; }
+  .store:hover, .store:focus-visible { background: #104A5C; }
 
-  /* ---------- Narrow screens ---------- */
   @media (max-width: 599px) {
-    .cta { padding-top: var(--s6); }
-    .actions { display: grid; }
-    .actions .inner, .launch .inner { justify-content: center; }
-    .launch .btn { display: block; }
-    .panel h3, .done h3, .dlg h2 { font-size: var(--t-lede); }
-    .dlg { padding: var(--s3); }
-    .lede { font-size: var(--t-body); line-height: 1.5; }
+    .quay { padding: 26px var(--gut) 28px; gap: 18px; }
+    .menu, .menu .btn, .line .btn { width: 100%; }
+    .menu { gap: 10px; }
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { transition-duration: 0s !important; }
-    .grain { animation: none; }
-    .demo[open]::backdrop, .demo.is-closing::backdrop, .demo[open] .store::before { animation: none; }
-  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
 
 <section class="cta" aria-labelledby="cta-title">
-  <canvas class="water" aria-hidden="true"></canvas>
-  <div class="grain" aria-hidden="true"></div>
-  <div class="wrap">
-    <div class="layout">
-      <div class="copy">
-        <h2 class="h2" id="cta-title">Wishlist Noctiluca, then play the first bay tonight.</h2>
-        <p class="lede" data-rv>Noctiluca is a puzzle game about a harbour at night. The water only lights up where something moves, so every push of your boat shows you a little more of the currents. The free demo is Bay One: 24 puzzles, about an hour.</p>
-        <div class="actions">
-          <a class="btn btn-lamp" href="https://store.steampowered.com/" target="_blank" rel="noopener"><span class="face"><span class="inner"><span class="fill"></span><span class="label">Wishlist on Steam<span class="vh"> (opens in a new tab)</span></span></span></span></a>
-          <button class="btn btn-line" id="demo-open" type="button" aria-haspopup="dialog" aria-controls="demo"><span class="face"><span class="inner"><span class="fill"></span><span class="label">Play the free demo</span></span></span></button>
-        </div>
-        <p class="hint" id="hint" data-rv hidden></p>
-        <p class="note" data-rv>The full game comes out in spring 2027 for Windows, macOS and Linux, and it plays on Steam Deck. When you wishlist it, Steam emails you on launch day and shows Noctiluca to more players.</p>
+  <div class="screen" id="screen">
+    <canvas class="bay" id="bay" aria-hidden="true"></canvas>
+    <h2 class="title" id="cta-title">Noctiluca</h2>
+    <div class="quay" id="quay">
+      <p class="lede">A puzzle game about a harbour at night, where the water only lights up when something moves. Drag across the bay and see what is asleep in it.</p>
+      <div class="menu">
+        <a class="btn btn-lamp" href="https://store.steampowered.com/" target="_blank" rel="noopener"><span>Wishlist on Steam</span><span class="vh"> (opens in a new tab)</span></a>
+        <button class="btn" id="demo-open" type="button" aria-haspopup="dialog" aria-controls="demo"><span>Play the free demo</span></button>
       </div>
-
-      <div class="panel" id="panel">
-        <span class="rule rule-top" aria-hidden="true"></span>
-        <span class="rule rule-left" aria-hidden="true"></span>
-        <h3 data-rv>In the demo</h3>
-        <dl class="facts">
-          <div data-rv><dt>Puzzles</dt><dd>24, all of Bay One</dd></div>
-          <div data-rv><dt>Playtime</dt><dd>About an hour</dd></div>
-          <div data-rv><dt>Your save</dt><dd>Carries into the full game</dd></div>
-          <div data-rv><dt>Controls</dt><dd>Keyboard, mouse or controller</dd></div>
-          <div data-rv><dt>Languages</dt><dd>English, Spanish, Portuguese</dd></div>
-        </dl>
-        <span class="rule rule-mid" aria-hidden="true"></span>
-        <div class="swap">
-          <form class="launch" id="launch" aria-labelledby="launch-title">
-            <h3 id="launch-title" data-rv>Get an email on launch day</h3>
-            <label class="lbl" for="email" data-rv>Email address</label>
-            <div class="field" data-rv>
-              <input id="email" name="email" type="email" autocomplete="email" spellcheck="false" required>
-              <span class="strip" aria-hidden="true"></span>
-            </div>
-            <p class="err" id="email-err" aria-live="polite"></p>
-            <label class="check" data-rv>
-              <input type="checkbox" name="playtest">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg>
-              <span>Also invite me to the Bay Two playtest in March 2027</span>
-            </label>
-            <p class="form-hint" data-rv>One email at launch, and one for the playtest if you tick the box. Nothing else.</p>
-            <button class="btn btn-line" id="launch-submit" type="submit" data-rv><span class="face"><span class="inner"><span class="fill"></span><span class="label">Email me on launch day</span></span></span></button>
-          </form>
-          <div class="done is-off" id="done" inert>
-            <h3 id="done-title" tabindex="-1">You're on the list.</h3>
-            <p>We'll email <b id="done-mail">ana@example.com</b> on launch day.</p>
-            <p id="done-play" hidden>We'll send your Bay Two playtest invite in March.</p>
-            <button class="u" id="again" type="button">Use a different email</button>
-          </div>
-        </div>
-      </div>
-
-      <p class="studio" data-rv>Noctiluca is made by Lowwater, two people in Hobart.<br><a class="u" href="https://discord.com/" target="_blank" rel="noopener">Talk to us on Discord<span class="vh"> (opens in a new tab)</span></a></p>
     </div>
-    <p class="mark" aria-hidden="true">Nocti<span>luca</span></p>
+  </div>
+
+  <div class="demo-part">
+    <canvas class="board" id="board" role="img" aria-label="A puzzle from the first bay, seen from above: a rowing boat, the lit trail of its last four moves, rocks, two buoys and a jetty with a lamp to reach."></canvas>
+    <div class="demo-text">
+      <h3 class="h">The first bay is free</h3>
+      <p>Bay One has 24 puzzles and lasts about an hour. Every push of the boat lights the currents next to it, and the save carries into the full game.</p>
+      <p class="soft">Keyboard, mouse or controller. English, Spanish and Portuguese.</p>
+      <p class="soft">The full game comes out in spring 2027 for Windows, macOS and Linux, and plays on Steam Deck.</p>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="band-in">
+      <h3 class="h" id="launch-title">One email on launch day</h3>
+      <div class="swap">
+        <form class="launch" id="launch" aria-labelledby="launch-title">
+          <label class="lbl" for="email">Email address</label>
+          <div class="line">
+            <input id="email" name="email" type="email" autocomplete="email" spellcheck="false" required>
+            <button class="btn" id="launch-submit" type="submit"><span>Email me on launch day</span></button>
+          </div>
+          <p class="err" id="email-err" aria-live="polite"></p>
+          <label class="check"><input type="checkbox" name="playtest"><span>Also invite me to the Bay Two playtest in March 2027</span></label>
+        </form>
+        <div class="done is-off" id="done" inert>
+          <h3 class="h" id="done-title" tabindex="-1">You're on the list</h3>
+          <p>We'll email <b id="done-mail">ana@example.com</b> on launch day.</p>
+          <p id="done-play" hidden>We'll send your Bay Two playtest invite in March.</p>
+          <button class="u" id="again" type="button">Use a different email</button>
+        </div>
+      </div>
+      <p class="studio"><span>Noctiluca is made by Lowwater, two people in Hobart.</span><a class="u" href="https://discord.com/" target="_blank" rel="noopener">Talk to us on Discord<span class="vh"> (opens in a new tab)</span></a></p>
+    </div>
   </div>
 </section>
 
-<dialog class="demo" id="demo" aria-labelledby="demo-title" data-lenis-prevent>
-  <div class="dlg-rim"><div class="dlg">
-    <div class="dlg-head" data-row>
-      <h2 id="demo-title">Play the free demo</h2>
-      <button class="u" id="demo-close" type="button">Close</button>
-    </div>
-    <p class="dlg-intro" data-row>Bay One is free on both stores. Your demo save carries into the full game on the same store.</p>
-    <ul class="stores">
-      <li data-row><a class="store" href="https://store.steampowered.com/" target="_blank" rel="noopener"><span class="store-name">Get the demo on Steam</span><span class="store-meta">Windows, macOS, Linux, Steam Deck. 412 MB</span><span class="vh"> (opens in a new tab)</span><span class="strip" aria-hidden="true"></span></a></li>
-      <li data-row><a class="store" href="https://itch.io/" target="_blank" rel="noopener"><span class="store-name">Get the demo on itch.io</span><span class="store-meta">Windows, macOS, Linux. DRM-free download, 398 MB</span><span class="vh"> (opens in a new tab)</span><span class="strip" aria-hidden="true"></span></a></li>
-    </ul>
-  </div></div>
+<dialog class="demo" id="demo" aria-labelledby="demo-title">
+  <div class="dlg-head">
+    <h2 id="demo-title">Play the free demo</h2>
+    <button class="u" id="demo-close" type="button">Close</button>
+  </div>
+  <p>Your demo save carries into the full game on the same store.</p>
+  <ul class="stores">
+    <li><a class="store" href="https://store.steampowered.com/" target="_blank" rel="noopener"><b>Get the demo on Steam</b>Windows, macOS, Linux, Steam Deck. 412 MB<span class="vh"> (opens in a new tab)</span></a></li>
+    <li><a class="store" href="https://itch.io/" target="_blank" rel="noopener"><b>Get the demo on itch.io</b>Windows, macOS, Linux. DRM-free download, 398 MB<span class="vh"> (opens in a new tab)</span></a></li>
+  </ul>
 </dialog>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/SplitText.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.min.js"></script>
 <script>
 (() => {
-  const root = document.documentElement;
-  const $ = (s, el = document) => el.querySelector(s);
-  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const lib = !!(window.gsap && window.ScrollTrigger && window.SplitText && window.Lenis);
-  if (lib) root.classList.add('js'); // CDN blocked: no class, everything is visible and still works
+  const $ = (s) => document.querySelector(s);
 
-  const sec = $('.cta'), canvas = $('.water'), hint = $('#hint'), panel = $('#panel');
-  const form = $('#launch'), email = $('#email'), err = $('#email-err'), submit = $('#launch-submit');
-  const done = $('#done'), doneTitle = $('#done-title'), doneMail = $('#done-mail'), donePlay = $('#done-play'), again = $('#again');
-  const dlg = $('#demo'), openBtn = $('#demo-open'), closeBtn = $('#demo-close');
-  let lenis = null, fx = null; // fx: hooks set by the motion branch; null means instant
-
-  /* ---------- Launch email (works without the libraries) ---------- */
+  /* ---------- Launch email ---------- */
+  const form = $('#launch'), email = $('#email'), err = $('#email-err');
+  const done = $('#done'), doneTitle = $('#done-title'), doneMail = $('#done-mail'), donePlay = $('#done-play');
   form.noValidate = true;
   const check = () => {
     const v = email.value.trim();
@@ -554,20 +224,15 @@
     return '';
   };
   const showError = (msg) => {
-    err.textContent = msg; // cleared too, so assistive tech never finds a stale message
-    err.classList.toggle('is-on', !!msg);
+    err.textContent = msg;
     if (msg) { email.setAttribute('aria-invalid', 'true'); email.setAttribute('aria-describedby', 'email-err'); }
     else { email.removeAttribute('aria-invalid'); email.removeAttribute('aria-describedby'); }
   };
   const swap = (toDone) => {
     const from = toDone ? form : done, to = toDone ? done : form;
-    const finish = () => {
-      from.classList.add('is-off'); from.inert = true;
-      to.classList.remove('is-off'); to.inert = false;
-      (toDone ? doneTitle : email).focus();
-      if (toDone) fx?.success(); // the water answers from the confirmation and carries down to the name
-    };
-    fx ? fx.swap(from, to, toDone, finish) : finish();
+    from.classList.add('is-off'); from.inert = true;
+    to.classList.remove('is-off'); to.inert = false;
+    (toDone ? doneTitle : email).focus();
   };
   form.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -579,575 +244,265 @@
     swap(true);
   });
   email.addEventListener('input', () => { if (email.hasAttribute('aria-invalid') && !check()) showError(''); });
-  again.addEventListener('click', () => { if (!done.classList.contains('is-off')) swap(false); });
+  $('#again').addEventListener('click', () => swap(false));
 
-  /* ---------- Demo dialog ---------- */
-  let closing = false, downOn = null;
-  // Recover from any close, even one the browser forces (a second Escape is not cancelable) mid-tween.
-  const settle = () => { closing = false; dlg.classList.remove('is-closing'); fx?.dialogReset(); };
-  openBtn.addEventListener('click', () => {
-    if (dlg.open) return;
-    settle();
-    dlg.showModal();
-    lenis?.stop();
-    fx?.dialogIn(openBtn);
-  });
-  const closeDialog = () => {
-    if (!dlg.open || closing) return;
-    closing = true;
-    const end = () => { closing = false; dlg.classList.remove('is-closing'); dlg.close(); openBtn.focus(); };
-    if (fx) { dlg.classList.add('is-closing'); fx.dialogOut(openBtn, end); } else end();
-  };
-  closeBtn.addEventListener('click', closeDialog);
-  dlg.addEventListener('cancel', (e) => { e.preventDefault(); closeDialog(); });
-  // Close on a backdrop click only when the press also started on the backdrop (not a text selection overshoot).
+  /* ---------- Demo dialog: Escape, Close and a press on the backdrop ---------- */
+  const dlg = $('#demo');
+  let downOn = null;
+  $('#demo-open').addEventListener('click', () => { if (!dlg.open) dlg.showModal(); });
+  $('#demo-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('pointerdown', (e) => { downOn = e.target; });
-  dlg.addEventListener('click', (e) => { if (e.target === dlg && downOn === dlg) closeDialog(); });
-  dlg.addEventListener('close', () => { settle(); lenis?.start(); });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg && downOn === dlg) dlg.close(); });
 
-  if (!lib) return;
+  /* ================= The bay =================
+     One low-resolution canvas scaled up. Two pictures of the same water are painted once: dark, and lit with
+     everything that is under the surface. A light value per pixel decides which of the two shows, through a
+     4x4 ordered pattern. The loop runs only while the boat or the light moves. */
+  const screen = $('#screen'), quay = $('#quay'), cv = $('#bay'), g = cv.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  const C = {
+    sky: ['#0B3A52', '#0F4C63', '#15616F', '#1F7C7E'], star: '#BFE9DF', moon: '#FFF0B8', moonLo: '#F2CF7E',
+    hill: '#0D4256', hill2: '#0A3247', window: '#FFC247',
+    sea: '#0A3348', sea2: '#0E4159', sea3: '#135068',
+    lit: ['#12A79F', '#1FC7BB', '#3FE5D2', '#A6FBEA'], deep: '#0B5E6B', deep2: '#0F7C82', pale: '#7CF3E2',
+    face: '#F2F4E1', faceLo: '#CFE5D3', side: '#06202E', coral: '#FF6B57', coralLo: '#B93A3A',
+    quay: '#08283A', stone: '#1B5068', stoneHi: '#2F7488', stoneLo: '#0E3A4F'
+  };
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); return x; };
+  const rnd = (s) => () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  // Draw a vector shape, keep only whole pixels, paint them one colour.
+  const stampShape = (x, w, h, colour, fn) => {
+    const t = mk(w, h); t.fillStyle = t.strokeStyle = colour; fn(t);
+    const d = t.getImageData(0, 0, w, h), p = d.data;
+    for (let i = 3; i < p.length; i += 4) p[i] = p[i] > 127 ? 255 : 0;
+    t.putImageData(d, 0, 0); x.drawImage(t.canvas, 0, 0);
+  };
 
-  /* ---------- The water: a lattice of plankton that sparks where something moves (CU5) ---------- */
-  const read = (n) => getComputedStyle(root).getPropertyValue(n).trim();
-  const mark = $('.mark');
-  const water = (() => {
-    const g = canvas.getContext('2d');
-    const WORD = 'NOCTILUCA';
-    let BLEED = 2; // the word is laid from column -2 to cols + 2 (-1 to cols + 1 on phones), so both edges crop it
-    let W = 0, H = 0, cell = 12, cols = 0, rows = 0, hw = .15, hm = .45, glow = [], rest = '';
-    let heat = new Float32Array(0), ink = new Uint8Array(0);
-    let mask = new Uint8Array(0), span = 0, bandRows = 0, top = 0, lead = 3, L = [], edges = [], prog = 1, off = 0;
+  /* The title: nine letters on a grid of one cap height. O is the moon, I is the lighthouse. */
+  const GL = {
+    N: [.8, (t, a, s) => { t.fillRect(0, 0, s, a); t.fillRect(.8 * a - s, 0, s, a); t.beginPath(); t.moveTo(0, 0); t.lineTo(s * 1.15, 0); t.lineTo(.8 * a, a); t.lineTo(.8 * a - s * 1.15, a); t.fill(); }],
+    O: [1, (t, a) => { t.beginPath(); t.arc(a / 2, a / 2, a / 2, 0, 7); t.fill(); }],
+    C: [.8, (t, a, s) => { t.lineWidth = s; t.beginPath(); t.arc(a / 2, a / 2, a / 2 - s / 2, .75, Math.PI * 2 - .75); t.stroke(); }],
+    T: [.78, (t, a, s) => { t.fillRect(0, 0, .78 * a, s); t.fillRect(.39 * a - s / 2, 0, s, a); }],
+    I: [.34, (t, a) => { t.beginPath(); t.moveTo(.07 * a, 0); t.lineTo(.27 * a, 0); t.lineTo(.34 * a, a); t.lineTo(0, a); t.fill(); }],
+    L: [.6, (t, a, s) => { t.fillRect(0, 0, s, a); t.fillRect(0, a - s, .6 * a, s); }],
+    U: [.8, (t, a, s) => { t.fillRect(0, 0, s, a * .6); t.fillRect(.8 * a - s, 0, s, a * .6); t.lineWidth = s; t.beginPath(); t.arc(.4 * a, .6 * a, .4 * a - s / 2, 0, Math.PI); t.stroke(); }],
+    A: [.92, (t, a, s) => { t.beginPath(); t.moveTo(.46 * a - s * .62, 0); t.lineTo(.46 * a + s * .62, 0); t.lineTo(.92 * a, a); t.lineTo(.92 * a - s * 1.1, a); t.lineTo(.46 * a, s * 1.1); t.lineTo(s * 1.1, a); t.lineTo(0, a); t.fill(); t.fillRect(.22 * a, a * .62, .48 * a, s * .8); }]
+  };
+  const GAP = .12, wide = (w) => [...w].reduce((n, c) => n + GL[c][0], 0) + GAP * (w.length - 1);
 
-    function build(p = prog) {
-      prog = p;
-      cell = parseFloat(read('--cell')) || 12;
-      hw = parseFloat(read('--half-water')) || .15;
-      hm = parseFloat(read('--half-mark')) || .45;
-      glow = [1, 2, 3, 4].map((i) => read(`--glow-${i}`));
-      rest = read('--mark-rest');
-      W = sec.offsetWidth;
-      cols = Math.ceil(W / cell);
-      BLEED = cell < 12 ? 1 : 2; // phones: one cell, so the L of LUCA keeps its stem
+  let k = 4, W = 0, H = 0, hy = 0, qy = 0;           // art pixel size; screen size, horizon and quay edge in art pixels
+  let base, over, dark, lit, light, seen, img, out;   // pictures and fields
+  const boat = { x: 0, y: 0, tx: 0, ty: 0, dir: 1 };
+  let raf = 0, last = 0, still = 0, script = null;
 
-      // The name is cells, not text: Handjet 800 sampled at 4x4 per cell, letter by letter, each letter's ink
-      // snapped to whole cells, the cap height on whole rows, each line sized on its own to fill the full section
-      // plus two cells each side. Phones (8px cells) stack it as NOCTI / LUCA, night / light; LUCA is shorter
-      // as a word, so it comes out taller, and both lines still crop at the edges.
-      const S = 4, FACE = read('--font-display'), o = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-      o.font = `800 100px ${FACE}`;
-      const asc = o.measureText(WORD).actualBoundingBoxAscent;
-      const glyph = (ch) => { const m = o.measureText(ch); return { ch, l: m.actualBoundingBoxLeft, w: m.actualBoundingBoxLeft + m.actualBoundingBoxRight }; };
-      const lines = (cell < 12 ? ['NOCTI', 'LUCA'] : [WORD]).map((t) => [...t].map(glyph));
-      const gap = 2;
-      const widthOf = (line, em) => line.map((q) => Math.max(1, Math.round(q.w * em / 100)));
-      const total = (ws) => ws.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
-      span = cols + 2 * BLEED;
-      let y = 0;
-      L = lines.map((line) => {
-        let cap = 400, em = 0;
-        do { cap--; em = cap / asc * 100; } while (cap > 5 && total(widthOf(line, em)) > span);
-        const l = { line, cap, em, y };
-        y += cap + lead;
-        return l;
-      });
-      bandRows = y - lead;
-      const cap = L[L.length - 1].cap;
-      // The band reserves its height above the bottom edge, minus the feet of the last line that bleed off it:
-      // about half the bottom stroke (8% of the cap; one row on phones), so L and U keep enough foot to read.
-      const crop = cell < 12 ? 1 : Math.max(1, Math.round(cap * .08));
-      mark.style.height = (bandRows - crop) * cell + 'px';
+  function build() {
+    const w = screen.clientWidth, h = screen.clientHeight, q = quay.offsetTop;
+    k = w < 700 ? 3 : Math.max(4, Math.round(w / 380));
+    W = Math.ceil(w / k); H = Math.ceil(h / k); qy = Math.round(q / k);
+    cv.width = W; cv.height = H; cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px';
+    g.imageSmoothingEnabled = false;
+    const rows = W < 200 ? ['NOCTI', 'LUCA'] : ['NOCTILUCA'];
+    const lead = 1.16, cap = Math.floor(Math.min(...rows.map((r) => W * (rows.length > 1 ? .86 : .78) / wide(r)), qy * (rows.length > 1 ? .27 : .4)));
+    hy = Math.round(rows.length > 1 ? qy * .6 : qy * .53);
+    const foot = hy + Math.round(cap * .24), s = Math.max(4, Math.round(cap * .235));
+    const R = rnd(7), S = mk(W, H), D = mk(W, H), T = mk(W, H), O = mk(W, H);
+    const r = (x, c, a, b, u, v) => { x.fillStyle = c; x.fillRect(Math.round(a), Math.round(b), u, v); };
 
-      H = sec.offsetHeight;
-      rows = Math.ceil(H / cell);
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      heat = new Float32Array(cols * rows); ink = new Uint8Array(cols * rows);
-      top = Math.floor(H / cell) + crop - bandRows; // counted up from the bottom edge, so the crop is exact
-
-      o.canvas.width = span * S; o.canvas.height = bandRows * S;
-      o.fillStyle = '#fff';
-      L.forEach(({ line, cap, em, y }) => {
-        o.font = `800 ${em * S}px ${FACE}`;
-        const ws = widthOf(line, em), gaps = line.length - 1, spare = span - total(ws);
-        const base = (y + cap) * S;
-        let x = 0;
-        line.forEach((q, i) => {
-          o.setTransform(ws[i] / (q.w * em / 100), 0, 0, 1, x * S, 0); // snap each letter's ink to whole cells
-          o.fillText(q.ch, q.l * em / 100 * S, base);
-          x += ws[i] + gap + Math.floor(spare / gaps) + (i < spare % gaps ? 1 : 0);
-        });
-      });
-      const px = o.getImageData(0, 0, span * S, bandRows * S).data, need = S * S * 255 * .45, stride = span * S;
-      mask = new Uint8Array(span * bandRows);
-      for (let cy = 0; cy < bandRows; cy++) {
-        for (let cx = 0; cx < span; cx++) {
-          let a = 0;
-          for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) a += px[((cy * S + y) * stride + cx * S + x) * 4 + 3];
-          if (a > need) mask[cy * span + cx] = 1;
-        }
-      }
-      // The rising edge: the top ink cell of every column, per line.
-      edges = [];
-      for (const { cap, y } of L) {
-        for (let cx = 0; cx < span; cx++) {
-          for (let cy = y; cy < y + cap; cy++) if (mask[cy * span + cx]) { edges.push(cy * span + cx); break; }
-        }
-      }
-      off = -1;
-      rise(prog, 0);
+    /* Sky: four flat tones meeting in an ordered pattern, a few stars, the lighthouse beam. */
+    for (let y = 0; y < hy; y++) {
+      const t = y / hy * 3.2, i = Math.min(3, Math.floor(t)), f = t - i;
+      r(S, C.sky[i], 0, y, W, 1);
+      if (i < 3 && f > .55) { S.fillStyle = C.sky[i + 1]; for (let x = 0; x < W; x++) if ((f - .55) / .45 > (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16) S.fillRect(x, y, 1, 1); }
     }
+    for (let i = 0; i < W * hy / 420; i++) { const x = R() * W, y = R() * hy * .72; r(S, C.star, x, y, 1, 1); if (R() > .86) { r(S, C.star, x - 1, y, 3, 1); r(S, C.star, x, y - 1, 1, 3); } }
 
-    // The name rises one whole row at a time: p 0 is fully below the edge, p 1 is risen.
-    // e > 0 lights the letters' top edge as it climbs.
-    function rise(p, e) {
-      prog = p;
-      const o = Math.round((1 - p) * bandRows);
-      if (o === off) return false;
-      off = o;
-      ink.fill(0);
-      for (let cy = 0; cy < bandRows; cy++) {
-        const r = top + cy + off;
-        if (r < 0 || r >= rows) continue;
-        for (let cx = 0; cx < span; cx++) {
-          const c = cx - BLEED;
-          if (c >= 0 && c < cols && mask[cy * span + cx]) ink[r * cols + c] = 1;
-        }
-      }
-      if (e) edges.forEach((k) => {
-        const r = top + Math.floor(k / span) + off, c = k % span - BLEED;
-        if (r >= 0 && r < rows && c >= 0 && c < cols && heat[r * cols + c] < e) heat[r * cols + c] = e;
-      });
-      return true;
-    }
-
-    // Water lets go in a 0.15s half-life; a letter cell holds three times longer.
-    function step(dt) {
-      const kw = Math.pow(.5, dt / hw), km = Math.pow(.5, dt / hm);
-      let alive = false;
-      for (let i = 0; i < heat.length; i++) {
-        const h = heat[i];
-        if (!h) continue;
-        let n = h * (ink[i] ? km : kw);
-        if (n < .04) n = 0; else alive = true;
-        heat[i] = n;
-      }
-      return alive;
-    }
-
-    // Flat square cells, one per lattice point: the resting name first, then four light steps over it.
-    function draw() {
-      g.clearRect(0, 0, W, H);
-      const s = cell - 2;
-      g.fillStyle = rest;
-      for (let r = 0, i = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) if (ink[i]) g.fillRect(c * cell + 1, r * cell + 1, s, s);
-      for (let r = 0, i = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++, i++) {
-          const h = heat[i];
-          if (h < .06) continue;
-          g.fillStyle = glow[h > .75 ? 3 : h > .5 ? 2 : h > .25 ? 1 : 0];
-          g.fillRect(c * cell + 1, r * cell + 1, s, s);
-        }
-      }
-    }
-
-    // Chebyshev falloff: the wake is a square around each disturbance, stepped like the board.
-    const lift = (r, c, d, R, k = 1) => { const v = k * (1 - d / (R + 1)), i = r * cols + c; if (v > heat[i]) heat[i] = v; };
-    function stamp(x, y, R) {
-      const fx = x / cell - .5, fy = y / cell - .5, n = Math.ceil(R);
-      for (let r = Math.max(0, Math.round(fy) - n); r <= Math.min(rows - 1, Math.round(fy) + n); r++) {
-        for (let c = Math.max(0, Math.round(fx) - n); c <= Math.min(cols - 1, Math.round(fx) + n); c++) {
-          const d = Math.max(Math.abs(c - fx), Math.abs(r - fy));
-          if (d <= R) lift(r, c, d, R);
-        }
-      }
-    }
-    // A wake around a rectangle: a focused control disturbs the water along its edges, never under its text.
-    function ring(x0, y0, x1, y1, R) {
-      const c0 = x0 / cell - .5, c1 = x1 / cell - .5, r0 = y0 / cell - .5, r1 = y1 / cell - .5, n = Math.ceil(R);
-      for (let r = Math.max(0, Math.floor(r0) - n); r <= Math.min(rows - 1, Math.ceil(r1) + n); r++) {
-        for (let c = Math.max(0, Math.floor(c0) - n); c <= Math.min(cols - 1, Math.ceil(c1) + n); c++) {
-          const d = Math.max(c0 - c, 0, c - c1, r0 - r, 0, r - r1);
-          if (d > .5 && d <= R) lift(r, c, d, R);
-        }
-      }
-    }
-    // A path stamped every half cell, so a fast hand leaves a continuous trail.
-    function trail(x0, y0, x1, y1, R) {
-      const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / (cell * .5)));
-      for (let k = 1; k <= n; k++) stamp(x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n, R);
-    }
-    // Bow wave: scrolling pushes the water at the viewport's leading edge. Every row the edge swept since the
-    // last frame lights across the full width at heat h, with one half-lit row either side.
-    function sweep(ya, yb, h) {
-      const ra = Math.floor(Math.min(ya, yb) / cell) - 1, rb = Math.floor(Math.max(ya, yb) / cell) + 1;
-      for (let r = Math.max(0, ra); r <= Math.min(rows - 1, rb); r++) {
-        const k = r === ra || r === rb ? .5 : 1;
-        for (let c = 0; c < cols; c++) lift(r, c, 0, 1, h * k);
-      }
-    }
-    const clear = () => g.clearRect(0, 0, W, H);
-    return {
-      build, rise, step, draw, stamp, ring, trail, sweep, clear,
-      get cell() { return cell; },
-      // Each line of the name in section px, where it sits now.
-      get bands() { return L.map(({ cap, y }) => [(top + off + y) * cell, (top + off + y + cap) * cell]); }
-    };
-  })();
-
-  // MD4: one 128px noise tile, made once; no image file.
-  const grain = $('.grain'), tile = document.createElement('canvas');
-  tile.width = tile.height = 128;
-  const tg = tile.getContext('2d'), noise = tg.createImageData(128, 128);
-  for (let i = 0; i < noise.data.length; i += 4) noise.data[i] = noise.data[i + 1] = noise.data[i + 2] = Math.random() * 255, noise.data[i + 3] = 255;
-  tg.putImageData(noise, 0, 0);
-  grain.style.backgroundImage = `url(${tile.toDataURL()})`;
-
-  /* ---------- Motion ---------- */
-  gsap.registerPlugin(ScrollTrigger, SplitText);
-  const fontsReady = Promise.race([
-    Promise.all([document.fonts.ready, document.fonts.load(`800 100px "Handjet"`), document.fonts.load(`700 100px "Handjet"`)]).then(() => 'fonts', () => 'fonts'),
-    new Promise((r) => setTimeout(() => r('timeout'), 1500))
-  ]);
-  let played = false, nameLit = false;
-  // Start the opening only on a visible page: with lagSmoothing(0), a timeline started in a background tab
-  // would jump to its end on return, and the visitor would miss the wake that teaches the mechanic.
-  const visible = new Promise((r) => {
-    if (document.visibilityState === 'visible') return r();
-    const f = () => { if (document.visibilityState === 'visible') { document.removeEventListener('visibilitychange', f); r(); } };
-    document.addEventListener('visibilitychange', f);
-  });
-
-  const mm = gsap.matchMedia();
-  mm.add({
-    motion: '(prefers-reduced-motion: no-preference)',
-    reduce: '(prefers-reduced-motion: reduce)',
-    fine: '(hover: hover) and (pointer: fine)',
-    wide: '(min-width: 992px)'
-  }, (ctx) => {
-    const { motion, fine } = ctx.conditions;
-    let dead = false, ready = false, lastW = 0, lastH = 0, st = null;
-    const off = [];
-    const on = (el, type, fn, opt) => { el.addEventListener(type, fn, opt); off.push(() => el.removeEventListener(type, fn, opt)); };
-
-    // Rebuild the field whenever the section changes size (cells, DPR, wordmark mask).
-    const rebuild = () => {
-      const w = sec.offsetWidth, h = sec.offsetHeight;
-      if (!ready || (w === lastW && h === lastH)) return;
-      water.build(motion ? (st ? st.progress : 0) : 1);
-      lastW = sec.offsetWidth; lastH = sec.offsetHeight; // build sets the band height; don't rebuild for that
-      water.draw();
-      if (st) ScrollTrigger.refresh();
-    };
-    const ro = new ResizeObserver(rebuild);
-    ro.observe(sec);
-    off.push(() => ro.disconnect());
-    const start = (how) => {
-      ready = true; sec.classList.add('is-drawn'); rebuild();
-      if (motion) {
-        // TX11 in cells: the name rises into place one row at a time as the page ends. Its climbing top edge
-        // lights, brighter on a fast flick; when it has fully surfaced, one wave writes it (lightName).
-        st = ScrollTrigger.create({
-          trigger: mark, start: 'top bottom', end: 'bottom bottom', scrub: true,
-          onUpdate: (self) => {
-            const e = gsap.utils.clamp(.4, .95, .62 * (.7 + Math.abs(self.getVelocity()) / 2500));
-            if (water.rise(self.progress, e)) wake();
-            if (self.progress > .97) lightName();
-          }
-        });
-        if (water.rise(st.progress, 0)) water.draw();
-        if (st.progress > .97) lightName();
-      }
-      if (how === 'timeout') document.fonts.ready.then(() => { if (!dead) { lastW = 0; rebuild(); } });
-    };
-
-    if (!motion) {
-      // Reduced motion: final states, native scroll, a still lattice and the name risen at its resting glow.
-      root.classList.add('go');
-      fontsReady.then((how) => { if (!dead) start(how); });
-      return () => { dead = true; off.forEach((f) => f()); water.clear(); sec.classList.remove('is-drawn'); mark.style.height = ''; };
-    }
-
-    const T = Object.fromEntries(['press', 'release', 'fill-in', 'fill-out', 'backdrop', 'dlg-in', 'dlg-out', 'clip', 'rules', 'wake', 'mark-wake', 'burst', 'pop']
-      .map((k) => [k, parseFloat(read(`--d-${k}`))]));
-
-    root.classList.add('fx');
-    hint.textContent = fine ? 'Move through the water to light it.' : 'Drag through the water to light it.';
-    hint.hidden = false;
-
-    // Lenis on GSAP's clock. Touch keeps native scrolling.
-    lenis = new Lenis({ lerp: .1, smoothWheel: true, autoRaf: false, anchors: true });
-    lenis.on('scroll', ScrollTrigger.update);
-    const tick = (t) => lenis.raf(t * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-
-    /* The light loop runs only while something is lit, and sleeps off screen. */
-    let awake = false, inView = true, dy = 0, lastY = window.scrollY, ptr = null;
-    const frame = (t, dms) => {
-      if (dy) { // SC10 as a bow wave: scrolling pushes the water at the viewport's leading edge
-        const r = sec.getBoundingClientRect();
-        if (ptr) disturb(ptr[0] - r.left, ptr[1] - r.top, 3); // the water moves under a still hand: a trail
-        if (Math.abs(dy) > 2) {
-          const edge = (dy > 0 ? innerHeight : 0) - r.top;
-          water.sweep(edge - dy, edge, gsap.utils.clamp(.2, .9, Math.abs(dy) / 40));
-        }
-        dy = 0;
-      }
-      const alive = water.step(Math.min(dms, 100) / 1000);
-      water.draw();
-      if (!alive) sleep();
-    };
-    const wake = () => { if (awake || !inView || !ready) return; awake = true; gsap.ticker.add(frame); };
-    const sleep = () => { if (!awake) return; awake = false; gsap.ticker.remove(frame); };
-    const io = new IntersectionObserver(([e]) => { inView = e.isIntersecting; sec.classList.toggle('is-away', !inView); inView ? wake() : sleep(); });
-    io.observe(sec);
-    off.push(() => io.disconnect());
-
-    const local = (e) => { const r = sec.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    let last = null, lastT = 0;
-    const disturb = (x, y, base) => {
-      const now = performance.now();
-      if (last && now - lastT < 120) {
-        const speed = Math.hypot(x - last[0], y - last[1]) / Math.max(1, now - lastT); // px per ms
-        water.trail(last[0], last[1], x, y, Math.min(5, base + speed * 1.5));
-      } else water.stamp(x, y, base);
-      last = [x, y]; lastT = now;
-      wake();
-    };
-    const burst = (x, y, R) => {
-      const p = { r: 0 };
-      gsap.to(p, { r: R, duration: T.burst, ease: 'power2.out', onUpdate: () => { water.stamp(x, y, p.r); wake(); } });
-    };
-    const haloAt = (el, R) => {
-      const a = el.getBoundingClientRect(), r = sec.getBoundingClientRect(), p = { r: 0 };
-      gsap.to(p, { r: R, duration: T.burst, ease: 'power2.out', onUpdate: () => { water.ring(a.left - r.left, a.top - r.top, a.right - r.left, a.bottom - r.top, p.r); wake(); } });
-    };
-    // A virtual boat crossing the water (the opening wake and the crossing over the name).
-    const crossing = (dur, path, R, onX) => {
-      const p = { t: 0 };
-      let prev = null;
-      return gsap.to(p, {
-        t: 1, duration: dur, ease: 'power1.inOut',
-        onUpdate: () => {
-          const [x, y] = path(p.t);
-          if (prev) water.trail(prev[0], prev[1], x, y, R);
-          else water.stamp(x, y, R);
-          prev = [x, y];
-          onX?.(x, y);
-          wake();
-        }
-      });
-    };
-
-    if (fine) {
-      on(sec, 'pointermove', (e) => { if (e.pointerType === 'touch') return; ptr = [e.clientX, e.clientY]; disturb(...local(e), 3); });
-      on(sec, 'pointerleave', () => { last = null; ptr = null; });
-    }
-    on(sec, 'touchstart', (e) => { const [x, y] = local(e.touches[0]); burst(x, y, 4); last = [x, y]; lastT = performance.now(); }, { passive: true });
-    on(sec, 'touchmove', (e) => disturb(...local(e.touches[0]), 3), { passive: true });
-    on(window, 'scroll', () => { const y = window.scrollY; dy += y - lastY; lastY = y; if (dy) wake(); }, { passive: true });
-    // Keyboard focus disturbs the water around the control. Text fields have their own cell strip, and the
-    // confirmation heading takes focus only to be read.
-    on(sec, 'focusin', (e) => { if (e.target.matches(':focus-visible:not([type=email]):not([tabindex="-1"])')) haloAt(e.target, 3); });
-
-    /* ---------- Interactive items ---------- */
-    const btns = $$('.btn'), us = $$('.u'), stores = $$('.store'), box = $('.check input');
-
-    // MI1 press and release
-    const press = (el, s) => {
-      on(el, 'pointerdown', (e) => {
-        if (e.pointerType === 'touch') el.classList.add('is-tap'); // the touch fill, where :active does not apply
-        gsap.to(el, { scale: s, duration: T.press, ease: 'power2.out', overwrite: 'auto' });
-      });
-      const up = () => { el.classList.remove('is-tap'); gsap.to(el, { scale: 1, duration: T.release, ease: 'power3.out', overwrite: 'auto' }); };
-      ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => on(el, t, up));
-    };
-    btns.forEach((b) => press(b, .96));
-    stores.forEach((s) => press(s, .985));
-    us.forEach((u) => press(u, u.closest('.studio') ? .98 : .96));
-
-    // HV4: light grows from the entry point as a square, the board's own geometry, and leaves toward the exit.
-    btns.forEach((btn) => {
-      const inner = $('.inner', btn), fill = $('.fill', btn);
-      let hover = false, focus = false;
-      const at = (e) => { const r = inner.getBoundingClientRect(); return [gsap.utils.clamp(0, r.width, e.clientX - r.left), gsap.utils.clamp(0, r.height, e.clientY - r.top)]; };
-      const place = (x, y) => { const r = inner.getBoundingClientRect(), s = 2 * Math.max(r.width, r.height); gsap.set(fill, { width: s, height: s, x: x - s / 2, y: y - s / 2 }); };
-      const grow = (x, y) => {
-        if (gsap.getProperty(fill, 'scale') < .05) place(x, y);
-        gsap.to(fill, { scale: 1, duration: T['fill-in'], ease: 'power3.out', overwrite: true });
-        btn.classList.add('is-hot');
-      };
-      const shrink = (x, y) => {
-        if (hover || focus) return;
-        if (gsap.getProperty(fill, 'scale') > .95) place(x, y);
-        gsap.to(fill, { scale: 0, duration: T['fill-out'], ease: 'power3.in', overwrite: true });
-        btn.classList.remove('is-hot');
-      };
-      on(btn, 'pointerenter', (e) => { if (e.pointerType === 'touch') return; hover = true; grow(...at(e)); });
-      on(btn, 'pointerleave', (e) => { if (!hover) return; hover = false; shrink(...at(e)); });
-      on(btn, 'focus', () => { if (!btn.matches(':focus-visible')) return; focus = true; grow(0, inner.offsetHeight / 2); });
-      on(btn, 'blur', () => { if (!focus) return; focus = false; shrink(inner.offsetWidth, inner.offsetHeight / 2); });
+    /* Letters: where each one stands. */
+    const M = mk(W, H), spots = [];
+    rows.forEach((word, n) => {
+      const a = cap, y = foot - a - Math.round((rows.length - 1 - n) * a * lead);
+      let x = Math.round((W - wide(word) * a) / 2);
+      for (const c of word) { spots.push({ c, x, y, a }); x += Math.round((GL[c][0] + GAP) * a); }
     });
+    const light0 = spots.find((p) => p.c === 'I'), lx = light0.x + Math.round(.17 * cap), ly = light0.y - Math.round(cap * .13);
+    stampShape(S, W, H, C.sky[2], (t) => { t.beginPath(); t.moveTo(lx, ly); t.lineTo(W, ly - cap * .62); t.lineTo(W, ly - cap * .12); t.fill(); t.beginPath(); t.moveTo(lx, ly); t.lineTo(0, ly - cap * .3); t.lineTo(0, ly + cap * .1); t.fill(); });
 
-    // HV2 directional underline: in from the entry side, out toward the exit side.
-    us.forEach((el) => {
-      let hover = false, focus = false;
-      const side = (e) => { const r = el.getBoundingClientRect(); return e.clientX < r.left + r.width / 2 ? '0%' : '100%'; };
-      const set = (x, lit) => { el.style.setProperty('--ux', x); el.classList.toggle('is-on', lit); };
-      on(el, 'pointerenter', (e) => { if (e.pointerType === 'touch') return; hover = true; set(side(e), true); });
-      on(el, 'pointerleave', (e) => { if (!hover) return; hover = false; if (!focus) set(side(e), false); });
-      on(el, 'focus', () => { if (!el.matches(':focus-visible')) return; focus = true; set('0%', true); });
-      on(el, 'blur', () => { if (!focus) return; focus = false; if (!hover) set('100%', false); });
-    });
+    /* Two lines of hills and the town's windows. */
+    const hill = (c, amp, off, f) => { for (let x = 0; x < W; x++) { const u = Math.round(off + amp * (.5 + .5 * Math.sin(x * f + off)) + amp * .4 * Math.sin(x * f * 2.7 + 1)); r(S, c, x, hy - u, 1, u); } };
+    const hu = Math.max(6, hy * .11);
+    hill(C.hill, hu, hu * .7, .021); hill(C.hill2, hu * .5, hu * .25, .043);
+    for (let i = 0; i < W / 7; i++) r(S, C.window, R() * W, hy - 2 - R() * hu * .5, R() > .7 ? 2 : 1, 1);
 
-    // MI3 checkbox pop (the tick draws in CSS).
-    on(box, 'change', () => { if (box.checked) gsap.fromTo(box, { scale: .9 }, { scale: 1, duration: T.pop, ease: 'back.out(2)' }); });
+    /* Water, dark. */
+    r(S, C.sea, 0, hy, W, H - hy);
+    r(S, C.sea3, 0, hy, W, 1);
+    for (let i = 0; i < W * (qy - hy) / 90; i++) { const u = R(), y = hy + 2 + u * u * (qy - hy); const l = 2 + Math.round((y - hy) / (qy - hy) * 8 * R()); r(S, R() > .5 ? C.sea2 : C.sea3, R() * W, y, l, 1); }
 
-    /* ---------- Hooks for the plain-JS flows ---------- */
-    const rows = $$('[data-row]', dlg);
-    const fromButton = (btn) => {
-      const d = dlg.getBoundingClientRect(), b = btn.getBoundingClientRect();
-      const ix = Math.max(0, (d.width - b.width) / 2), iy = Math.max(0, (d.height - b.height) / 2);
-      return { x: b.left + b.width / 2 - (d.left + d.width / 2), y: b.top + b.height / 2 - (d.top + d.height / 2), clipPath: `inset(${iy}px ${ix}px ${iy}px ${ix}px)` };
+    /* Water, lit: the light, its ripples, and a whale asleep across the whole bay. */
+    const wh = qy - hy;
+    for (let y = hy; y < qy; y++) { const t = (y - hy) / wh * 2.4, i = Math.floor(t); r(D, C.lit[i], 0, y, W, 1); if (i < 2) { D.fillStyle = C.lit[i + 1]; for (let x = 0; x < W; x++) if (t - i > (BAYER[(y & 3) * 4 + (x & 3)] + .5) / 16) D.fillRect(x, y, 1, 1); } }
+    for (let i = 0; i < W * wh / 60; i++) { const y = hy + 1 + R() * wh, l = 2 + Math.round((y - hy) / wh * 10 * R()); r(D, R() > .4 ? C.lit[3] : C.lit[0], R() * W, y, l, 1); }
+    const bw = Math.min(W * .82, wh * 4.4), bh = bw * .19, bx = (W - bw) / 2, by = hy + wh * (W < 200 ? .62 : .6);
+    const body = (t) => {
+      const X = (u) => bx + u * bw, Y = (v) => by + v * bh;
+      t.beginPath(); t.moveTo(X(0), Y(.1)); t.quadraticCurveTo(X(.05), Y(-.75), X(.3), Y(-.95)); t.quadraticCurveTo(X(.52), Y(-1.05), X(.62), Y(-.78)); t.lineTo(X(.66), Y(-1.05)); t.lineTo(X(.69), Y(-.62));
+      t.quadraticCurveTo(X(.82), Y(-.3), X(.9), Y(-.22)); t.quadraticCurveTo(X(.93), Y(-.9), X(1), Y(-1.15)); t.quadraticCurveTo(X(.98), Y(-.4), X(.945), Y(-.05)); t.quadraticCurveTo(X(.985), Y(.2), X(1), Y(.8)); t.quadraticCurveTo(X(.92), Y(.55), X(.89), Y(.12));
+      t.quadraticCurveTo(X(.7), Y(.55), X(.45), Y(.95)); t.quadraticCurveTo(X(.12), Y(1.15), X(0), Y(.1)); t.fill();
     };
-    fx = {
-      // Form success fires the signature: a burst from the confirmation, a boat down to the name, the name lit.
-      success() { ctx.add(() => {
-        const a = doneTitle.getBoundingClientRect(), r = sec.getBoundingClientRect();
-        const x0 = a.left - r.left + Math.min(a.width, 240) / 2, y0 = a.top - r.top + a.height / 2;
-        burst(x0, y0, 5);
-        const [[by]] = water.bands, x1 = sec.offsetWidth * .5, c = water.cell;
-        gsap.delayedCall(.15, () => crossing(.9, (t) => [x0 + (x1 - x0) * t + Math.sin(t * Math.PI * 3) * 2 * c, y0 + (by - y0) * t], 3)
-          .eventCallback('onComplete', () => nameWake()));
-      }); },
-      dialogReset() { gsap.killTweensOf([dlg, ...rows]); gsap.set([dlg, ...rows], { clearProps: 'all' }); },
-      dialogIn(btn) { // CD7: the panel opens out of the button that asked for it
-        gsap.fromTo(dlg, fromButton(btn), { x: 0, y: 0, clipPath: 'inset(0px 0px 0px 0px)', duration: T['dlg-in'], ease: 'expo.out', overwrite: true });
-        gsap.fromTo(rows, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: .4, ease: 'expo.out', stagger: .05, delay: .1, overwrite: true });
-      },
-      dialogOut(btn, end) {
-        gsap.to(rows, { opacity: 0, duration: T['dlg-out'] * .8, ease: 'power2.in', overwrite: true });
-        gsap.to(dlg, { ...fromButton(btn), duration: T['dlg-out'], ease: 'expo.in', overwrite: true,
-          onComplete: () => { gsap.set([dlg, ...rows], { clearProps: 'all' }); end(); } });
-      },
-      swap(from, to, toDone, finish) {
-        gsap.to(from, { opacity: 0, duration: .2, ease: 'power1.out', overwrite: true, onComplete: () => {
-          finish();
-          gsap.set(from, { clearProps: 'opacity' });
-          if (!toDone) { gsap.fromTo(to, { opacity: 0 }, { opacity: 1, duration: .3, clearProps: 'opacity' }); return; }
-          const split = SplitText.create($$(':scope > h3, :scope > p:not([hidden])', to), { type: 'lines', mask: 'lines', linesClass: 'line' });
-          gsap.timeline({ onComplete: () => split.revert() })
-            .from(split.lines, { yPercent: 110, duration: .6, ease: 'expo.out', stagger: .06 })
-            .from(again, { opacity: 0, y: 8, duration: .4, ease: 'expo.out', clearProps: 'all' }, .18);
-        } });
+    stampShape(D, W, H, C.lit[3], (t) => { t.translate(0, -2); body(t); });
+    stampShape(D, W, H, C.deep, body);
+    stampShape(D, W, H, C.deep2, (t) => { t.save(); t.beginPath(); t.rect(0, by + bh * .25, W, bh * 2); t.clip(); body(t); t.restore(); });
+    D.fillStyle = C.pale;                                                                             // throat grooves
+    for (let n = 0; n < 5; n++) for (let u = .04 + n * .012; u < .4 - n * .03; u += 2 / bw) { const px = Math.round(bx + u * bw), py = Math.round(by + bh * (.33 + n * .12 + Math.sin(u * 7) * .16)); if ((px >> 1) % 3) D.fillRect(px, py, 1, 1); }
+    stampShape(D, W, H, C.lit[1], (t) => { t.beginPath(); t.moveTo(bx + bw * .24, by + bh * .42); t.quadraticCurveTo(bx + bw * .36, by + bh * 1.1, bx + bw * .46, by + bh * 1.5); t.quadraticCurveTo(bx + bw * .29, by + bh * 1.35, bx + bw * .2, by + bh * .55); t.fill(); });
+    r(D, C.lit[3], bx + bw * .135, by + bh * .02, Math.max(3, bw * .018), 1); r(D, C.side, bx + bw * .135, by + bh * .02 - 1, Math.max(3, bw * .018), 1);   // the closed eye
+    for (let i = 0; i < bw / 5; i++) { const u = .1 + R() * .55; r(D, C.lit[2], bx + u * bw, by - bh * (.2 + R() * .55) * (1 - Math.abs(u - .35)), 1, 1); }
+    for (const [fx, fy, d] of [[.07, .2, 1], [.12, .28, 1], [.9, .2, -1], [.86, .13, -1], [.5, .14, 1], [.56, .2, 1]]) { const a = W * fx, b = hy + wh * fy; r(D, C.deep, a, b, 6, 2); r(D, C.deep, a + (d > 0 ? -2 : 6), b - 1, 2, 4); }
+
+    /* The letters over it all: side, face, and the part that stands in the water. */
+    spots.forEach((p) => stampShape(M, W, H, '#fff', (t) => { t.translate(p.x, p.y); GL[p.c][1](t, p.a, s); }));
+    const m = M.getImageData(0, 0, W, H).data, on = (x, y) => x >= 0 && y >= 0 && x < W && y < H && m[(y * W + x) * 4 + 3] > 0;
+    const dep = Math.max(2, Math.round(cap * .09));
+    for (let y = 0; y < hy; y++) for (let x = 0; x < W; x++) {
+      if (on(x, y)) r(O, y > foot - cap * .52 && rows.length < 2 && y % 2 === 0 && y > hy - 6 ? C.faceLo : C.face, x, y, 1, 1);
+      else for (let d = 1; d <= dep; d++) if (on(x - d, y - d)) { r(O, C.side, x, y, 1, 1); break; }
+    }
+    for (let y = hy; y < foot; y++) { const j = Math.round(Math.sin(y * 1.7) * 1.4); for (let x = 0; x < W; x++) if (on(x + j, y)) { r(O, y === hy ? C.lit[3] : (y - hy) % 3 === 2 ? C.lit[1] : C.lit[2], x, y, 1, 1); } }
+    for (let y = 0; y < cap * .8; y += 2) { const j = Math.round(Math.sin(y * .9) * 2); for (let x = 0; x < W; x++) if ((x + y) % 5 && on(x + j, hy - 1 - Math.round(y * 1.05)) && foot + y < qy) r(S, C.sea3, x, foot + y, 1, 1); }
+    // The moon.
+    const mo = spots[1], mr = cap / 2, mx = mo.x + mr, my = mo.y + mr;
+    for (let y = mo.y; y < Math.min(hy, mo.y + cap); y++) for (let x = mo.x; x < mo.x + cap; x++) if (on(x, y)) r(O, Math.hypot(x - mx + mr * .24, y - my + mr * .2) > mr * .92 ? C.moonLo : C.moon, x, y, 1, 1);
+    for (const [a, b, u] of [[-.4, -.3, .17], [.2, -.5, .11], [.28, .1, .2], [-.2, .35, .12], [-.05, -.08, .07]]) stampShape(O, W, H, C.moonLo, (t) => { t.beginPath(); t.arc(mx + a * mr, my + b * mr, Math.max(1, u * mr), 0, 7); t.fill(); });
+    // The lighthouse.
+    const li = light0, lw = Math.round(.34 * cap);
+    for (let n = 0; n < 2; n++) { const y0 = Math.round(li.y + cap * (.2 + n * .34)), t = Math.round(cap * .17); for (let y = y0; y < y0 + t && y < hy; y++) for (let x = li.x; x <= li.x + lw; x++) if (on(x, y)) r(O, C.coral, x, y, 1, 1); }
+    const gx = li.x + Math.round(.07 * cap), gw = Math.round(.2 * cap) + 1, gh = Math.max(3, Math.round(cap * .14));
+    r(O, C.side, gx - 2, li.y - 1, gw + 4, 2); r(O, C.window, gx, li.y - 1 - gh, gw, gh); r(O, '#FFF3CF', gx + 1, li.y - gh, Math.max(1, gw - 3), gh - 2); r(O, C.coral, gx - 1, li.y - 3 - gh, gw + 2, 2); r(O, C.coral, gx + 1, li.y - 4 - gh, gw - 2, 1);
+
+    /* Moored at the edges. */
+    const trawler = (x, y, d) => {
+      const f = (c, a, b, u, v) => r(O, c, d > 0 ? x + a : x - a - u, y + b, u, v);
+      f(C.side, 13, -30, 1, 24); f(C.side, 6, -27, 1, 9); f(C.side, 7, -27, 7, 1); f(C.side, 31, -20, 1, 12); f(C.side, 14, -24, 17, 1);
+      f(C.face, 6, -17, 13, 9); f(C.faceLo, 6, -10, 13, 2); f(C.window, 8, -15, 3, 3); f(C.window, 13, -15, 3, 3); f(C.coral, 5, -19, 15, 2);
+      f(C.coralLo, 0, -8, 40, 2); f(C.coral, 1, -8, 41, 2); f('#17566E', 2, -6, 38, 4); f(C.side, 3, -2, 35, 2); f(C.window, 13, -31, 1, 2);
+      for (let i = 1; i < 7; i++) f(C.window, 10 + (i % 2), i * 2, 3 - (i >> 2), 1);
+    };
+    if (W > 260) { trawler(Math.round(W * .015), hy + Math.round(wh * .2), 1); trawler(Math.round(W * .985), hy + Math.round(wh * .13), -1); }
+
+    /* The quay: a lit stone edge, then one flat ground for the words. */
+    r(O, C.quay, 0, qy, W, H - qy); r(O, C.stoneHi, 0, qy, W, 1); r(O, C.stone, 0, qy + 1, W, 3); r(O, C.stoneLo, 0, qy + 4, W, 1);
+    for (let x = 9; x < W; x += 17) r(O, C.stoneLo, x, qy + 1, 1, 3);
+    for (const fx of W > 260 ? [.06, .2, .8, .94] : [.12, .88]) { const x = Math.round(W * fx); r(O, C.side, x - 4, qy - 5, 8, 6); r(O, C.stone, x - 5, qy - 7, 10, 3); r(O, C.stoneHi, x - 5, qy - 7, 10, 1); }
+
+    base = S.canvas; over = O.canvas;
+    const area = [0, hy, W, qy - hy];
+    dark = new Uint32Array(S.getImageData(...area).data.buffer); lit = new Uint32Array(D.getImageData(...area).data.buffer);
+    img = S.createImageData(W, qy - hy); out = new Uint32Array(img.data.buffer);
+    light = new Float32Array(W * (qy - hy)); seen = new Float32Array(W * (qy - hy));
+  }
+
+  const inWater = (x, y) => [Math.max(6, Math.min(W - 6, x)), Math.max(hy + 8, Math.min(qy - 9, y))];
+  function shine(x, y, R, a = 1) {
+    const h = qy - hy, cy = y - hy;
+    for (let j = Math.max(0, Math.floor(cy - R * .6)); j < Math.min(h, cy + R * .6); j++) for (let i = Math.max(0, Math.floor(x - R)); i < Math.min(W, x + R); i++) {
+      const d = Math.hypot(i - x, (j - cy) / .6) / R;
+      if (d >= 1) continue;
+      const v = a * Math.min(1, (1 - d) * 2.2), n = j * W + i;
+      if (v > light[n]) light[n] = v;
+      if (v * .5 > seen[n]) seen[n] = v * .5;
+    }
+  }
+  function draw() {
+    const h = qy - hy;
+    for (let j = 0, n = 0; j < h; j++) for (let i = 0; i < W; i++, n++) { const v = light[n] > seen[n] ? light[n] : seen[n]; out[n] = v > (BAYER[(j & 3) * 4 + (i & 3)] + .5) / 16 ? lit[n] : dark[n]; }
+    g.drawImage(base, 0, 0); g.putImageData(img, 0, hy); g.drawImage(over, 0, 0);
+    // The boat, its lamp and the one who rows.
+    const x = Math.round(boat.x), y = Math.round(boat.y), d = boat.dir, f = (c, a, b, u, v) => { g.fillStyle = c; g.fillRect(d > 0 ? x + a : x - a - u, y + b, u, v); };
+    f(C.side, -13, 2, 27, 1); f(C.coralLo, -11, -1, 23, 3); f(C.coral, -13, -3, 27, 2); f(C.face, -13, -4, 27, 1);
+    f('#F2A93B', -4, -11, 6, 7); f('#C97A1E', -4, -6, 6, 2); f('#F2A93B', -3, -15, 5, 5); f(C.side, 0, -13, 2, 2);
+    f(C.faceLo, 2, -8, 7, 1); f(C.faceLo, 7, -8, 1, 11);
+    f(C.side, 12, -12, 1, 9); f(C.window, 11, -13, 3, 3); f('#FFF3CF', 12, -12, 1, 1);
+  }
+
+  function step(t) {
+    raf = requestAnimationFrame(step);
+    if (t - last < 30) return;
+    const dt = Math.min(.1, (t - last) / 1000); last = t;
+    if (script) { script.t += dt / 2.6; const u = Math.min(1, script.t), e = u * u * (3 - 2 * u); [boat.tx, boat.ty] = script.at(e); boat.x = boat.tx; boat.y = boat.ty; if (u >= 1) script = null; }
+    const dx = boat.tx - boat.x, dy = boat.ty - boat.y, far = Math.hypot(dx, dy), go = Math.min(far, W * .55 * dt);
+    if (far > .6) { boat.x += dx / far * go; boat.y += dy / far * go; if (Math.abs(dx) > 3) boat.dir = Math.sign(dx); still = 0; } else still += dt;
+    const fade = Math.pow(.5, dt / .5);
+    for (let n = 0; n < light.length; n++) light[n] *= fade;
+    shine(boat.x, boat.y, W < 200 ? 26 : 34);
+    draw();
+    if (still > 2.5 && !script) stop();
+  }
+  const start = () => { if (raf || document.hidden || !onScreen) return; last = performance.now(); still = 0; raf = requestAnimationFrame(step); };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; };
+  let onScreen = true;
+  new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; onScreen ? start() : stop(); }).observe(screen);
+
+  const route = (u) => inWater(W * (-.02 + .76 * u), hy + (qy - hy) * (.42 + .2 * Math.sin(u * 5.2)));
+  function set(first) {
+    build();
+    screen.classList.add('is-drawn');
+    if (first && !calm.matches) { [boat.x, boat.y] = route(0); script = { t: 0, at: route }; draw(); start(); return; }
+    for (let u = 0; u <= 1; u += .02) shine(...route(u), W < 200 ? 26 : 34, .9);
+    light.fill(0); [boat.x, boat.y] = [boat.tx, boat.ty] = route(1); shine(boat.x, boat.y, 34); draw();
+  }
+
+  const point = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / k, (e.clientY - b.top) / k]; };
+  const steer = (e) => {
+    const [x, y] = point(e);
+    if (y < hy - 6 || y > qy) return;
+    script = null; [boat.tx, boat.ty] = inWater(x, y);
+    shine(x, y, e.pointerType === 'touch' ? 26 : 22);
+    if (calm.matches) { boat.x = boat.tx; boat.y = boat.ty; draw(); } else start();
+  };
+  screen.addEventListener('pointermove', steer);
+  screen.addEventListener('pointerdown', steer);
+
+  /* ================= One puzzle, drawn once =================
+     # stone, . dark water, b c d lit water with a current (left, up, down), * lit, o buoy, B boat, J jetty, L lamp */
+  const MAP = ['#####.....#####', '##...o...*bbd##', '#........*##.d#', '#..##....*#..d.', '..###..**B...d.', '.....*b*#...od.', '...**c**##..*d*', '#..*c*.###..*LJ', '##.*c*......*JJ', '###*c*##..o..##'];
+  function drawBoard() {
+    const el = $('#board'), room = el.parentElement.clientWidth, wideRoom = innerWidth >= 980;
+    const z = room < 700 ? 2 : 3, cols = Math.min(15, Math.floor((wideRoom ? room * .6 : room) / 16 / z)), rowsN = 10, off = Math.floor((15 - cols) / 2) + (cols < 12 ? 2 : 0);
+    el.width = cols * 16; el.height = rowsN * 16; el.style.width = cols * 16 * z + 'px'; el.style.height = rowsN * 16 * z + 'px';
+    const x = el.getContext('2d'), R = rnd(3), r = (c, a, b, u, v) => { x.fillStyle = c; x.fillRect(a, b, u, v); };
+    const at = (i, j) => MAP[j]?.[i] ?? '#';
+    const litAt = (i, j) => '*abcdBL'.includes(at(i, j));
+    x.translate(-off * 16, 0);
+    for (let j = 0; j < rowsN; j++) for (let i = 0; i < 15; i++) {
+      const c = at(i, j), a = i * 16, b = j * 16;
+      if (litAt(i, j)) {
+        r(C.lit[2], a, b, 16, 16); r(C.lit[1], a, b + 11, 16, 5);
+        for (let n = 0; n < 5; n++) r(n % 2 ? C.lit[3] : C.lit[1], a + Math.floor(R() * 12), b + Math.floor(R() * 15), 2 + Math.floor(R() * 4), 1);
+        if (!litAt(i - 1, j)) for (let y = 0; y < 16; y += 2) r(C.sea, a, b + y, 1 + (y % 4 ? 2 : 0), 1);
+        if (!litAt(i + 1, j)) for (let y = 0; y < 16; y += 2) r(C.sea, a + 14 - (y % 4 ? 1 : 0), b + y, 3, 1);
+        if (!litAt(i, j - 1)) for (let y = 0; y < 16; y += 2) r(C.sea, a + y, b, 1, 1 + (y % 4 ? 2 : 0));
+        if (!litAt(i, j + 1)) for (let y = 0; y < 16; y += 2) r(C.sea, a + y, b + 14 - (y % 4 ? 1 : 0), 1, 3);
+        const ch = { b: [[5, 7], [7, 5], [7, 9], [9, 3], [9, 11]], c: [[7, 5], [5, 7], [9, 7], [3, 9], [11, 9]], d: [[7, 9], [5, 7], [9, 7], [3, 5], [11, 5]] }[c];
+        if (ch) for (const [u, v] of ch) r('#0B6A72', a + u, b + v, 2, 2);
+      } else {
+        r(C.sea, a, b, 16, 16); if (R() > .4) r(C.sea2, a + R() * 9 | 0, b + R() * 14 | 0, 5, 1); if (R() > .6) r(C.sea3, a + R() * 9 | 0, b + R() * 14 | 0, 3, 1);
       }
-    };
+      if (c === '#') {
+        r(C.side, a, b + 2, 16, 14); r('#3C7D8A', a, b, 16, 13); r('#5BA0A6', a, b, 16, 1);
+        r('#2C6472', a, b + 10, 16, 3); r('#2C6472', a + (j % 2 ? 5 : 11), b, 1, 13); r('#2C6472', a, b + 6, 16, 1); if (R() > .6) { r('#7CB45A', a + 3, b + 2, 4, 2); r('#A6D672', a + 3, b + 2, 3, 1); }
+      }
+      if (c === 'o') { r(C.side, a + 3, b + 12, 11, 2); r(C.coral, a + 4, b + 5, 8, 8); r('#FFA08E', a + 4, b + 5, 8, 2); r(C.face, a + 4, b + 8, 8, 2); r(C.side, a + 7, b + 1, 2, 4); }
+      if (c === 'J' || c === 'L') { r(C.side, a, b + 2, 16, 14); for (let n = 0; n < 4; n++) { r('#C98B4E', a + n * 4, b, 3, 14); r('#E6B377', a + n * 4, b, 3, 1); } }
+      if (c === 'L') { r(C.side, a + 7, b + 3, 2, 9); r('#FFC247', a + 4, b - 3, 8, 7); r('#FFF3CF', a + 6, b - 1, 4, 3); }
+    }
+    MAP.forEach((row, j) => { const i = row.indexOf('B'); if (i < 0) return; const a = i * 16, b = j * 16; r(C.side, a + 2, b + 13, 13, 2); r(C.coral, a + 1, b + 5, 14, 8); r('#FFA08E', a + 1, b + 5, 14, 1); r(C.coralLo, a + 3, b + 7, 10, 4); r('#F2A93B', a + 5, b + 2, 6, 8); r('#FFD98C', a + 5, b + 2, 6, 1); r(C.side, a + 8, b + 4, 2, 2); r('#FFF3CF', a + 13, b + 3, 3, 3); });
+  }
 
-    /* ---------- Load sequence and scroll moments ---------- */
-    const h2 = $('.h2'), soft = $$('.copy [data-rv], .studio'), cta = $$('.actions .btn');
-    const rules = $$('.rule'), bits = $$('.panel [data-rv]');
-
-    // The payoff: the name is dormant in the water. The first time it is mostly in view, after the opening,
-    // one slanted wave front crosses each line of it, and the letter points hold the light three times longer
-    // than the water, so the whole name is written left to right and fades back.
-    const nameWake = () => ctx.add(() => {
-      const W = sec.offsetWidth;
-      water.bands.forEach((_, n) => {
-        const p = { t: 0 };
-        gsap.to(p, { t: 1, duration: T['mark-wake'], ease: 'power1.inOut', delay: n * .3,
-          onUpdate: () => { // read the band each update: the name may still be rising
-            const [y0, y1] = water.bands[n], lean = (y1 - y0) * .25, x = W * (-.1 + 1.2 * p.t);
-            water.trail(x + lean, y0, x - lean, y1, 2); wake();
-          } });
-      });
-    });
-    let nameDue = false;
-    const lightName = () => {
-      if (nameLit) return;
-      if (!played) { nameDue = true; return; }
-      nameLit = true; nameWake();
-    };
-
-    Promise.all([fontsReady, visible]).then(([how]) => ctx.add(() => {
-      if (dead) return;
-      start(how);
-      if (played) { root.classList.add('go'); return; }
-
-      // L1-L4: the opening boat crosses the headline, and each line is uncovered exactly where the water
-      // lights, in whole cells. As it leaves the headline, the rest surfaces.
-      const split = SplitText.create(h2, { type: 'lines', linesClass: 'line' });
-      const r = sec.getBoundingClientRect(), W = r.width, c = water.cell;
-      const L = split.lines.map((el) => {
-        const a = el.getBoundingClientRect(), t = document.createRange();
-        t.selectNodeContents(el);
-        return { el, x: a.left - r.left, w: a.width, end: t.getBoundingClientRect().right - r.left, y: a.top - r.top + a.height * .6 };
-      });
-      const x0 = L[0].x, x1 = Math.max(...L.map((l) => l.end)), y0 = L[0].y, y1 = L[L.length - 1].y;
-      const uncover = (x) => L.forEach((l) => {
-        const shown = Math.max(0, Math.floor((x - l.x) / c) * c);
-        l.el.style.clipPath = `inset(-25% ${Math.max(0, l.w - shown)}px -25% -4px)`;
-      });
-      uncover(-Infinity);
-      gsap.set(h2, { visibility: 'visible' });
-      gsap.set(soft, { opacity: 0 });
-      gsap.set(cta, { clipPath: 'inset(0% 100% 0% 0%)' });
-      gsap.set(bits, { clipPath: 'inset(0% 100% 0% 0%)' });
-      gsap.set(rules, { scaleX: (i, el) => el.classList.contains('rule-left') ? 1 : 0, scaleY: (i, el) => el.classList.contains('rule-left') ? 0 : 1 });
-      root.classList.add('go');
-
-      let rest = false;
-      const surfaceRest = () => {
-        rest = true;
-        gsap.to(soft, { opacity: 1, duration: .45, ease: 'steps(3)', stagger: .06 });
-        gsap.to(cta, { clipPath: 'inset(0% 0% 0% 0%)', duration: T.clip, ease: 'expo.out', stagger: .08, clearProps: 'clipPath' });
-      };
-      const path = (t) => {
-        const x = W * (-.1 + 1.2 * t), k = gsap.utils.clamp(0, 1, (x - x0) / (x1 - x0)); // line 1, dipping to the last line
-        return [x, y0 + (y1 - y0) * k + Math.sin(t * Math.PI * 2) * 2 * c];
-      };
-      const tl = gsap.timeline({ onComplete: () => { split.revert(); played = true; if (nameDue) lightName(); } });
-      tl.add(crossing(T.wake, path, 3, (x) => { uncover(x); if (!rest && x > x1) surfaceRest(); }), .15)
-        .add(() => { if (!rest) surfaceRest(); }, .15 + T.wake);
-
-      // L5 / S3: the tray's rules draw in at load on wide screens, on entering view on narrow ones. A boat runs
-      // down the left rule and each row is uncovered in eight whole steps as the wake passes it.
-      ScrollTrigger.create({
-        trigger: panel, start: 'top 85%', once: true,
-        onEnter: () => ctx.add(() => {
-          const r = sec.getBoundingClientRect(), pr = panel.getBoundingClientRect(), x = pr.left - r.left + 1;
-          const left = bits.map((el) => ({ el, y: el.getBoundingClientRect().top - r.top + 6 }));
-          gsap.timeline({ delay: Math.max(0, .95 - tl.time()) })
-            .to(rules, { scaleX: 1, scaleY: 1, duration: T.rules, ease: 'expo.inOut' }, 0)
-            .add(crossing(T.rules + .3, (t) => [x, pr.top - r.top + pr.height * t], 3, (_, y) => {
-              while (left.length && left[0].y <= y) {
-                gsap.to(left.shift().el, { clipPath: 'inset(0% 0% 0% 0%)', duration: .4, ease: 'steps(8)', clearProps: 'clipPath' });
-              }
-            }), .1)
-            .add(() => left.splice(0).forEach(({ el }) => gsap.set(el, { clearProps: 'clipPath' })));
-        })
-      });
-    }));
-
-    return () => {
-      dead = true;
-      off.forEach((f) => f());
-      sleep();
-      fx = null;
-      gsap.ticker.remove(tick);
-      gsap.ticker.lagSmoothing(500, 33);
-      lenis.destroy(); lenis = null;
-      gsap.killTweensOf([...btns, ...us, ...stores, box, ...$$('.fill')]);
-      gsap.set([...btns, ...us, ...stores, box, ...$$('.fill')], { clearProps: 'all' });
-      btns.forEach((b) => b.classList.remove('is-hot'));
-      us.forEach((u) => u.classList.remove('is-on'));
-      root.classList.remove('fx');
-      hint.hidden = true;
-      water.clear();
-      sec.classList.remove('is-drawn');
-      mark.style.height = '';
-    };
-  });
+  set(true); drawBoard();
+  let lw = innerWidth, lh = innerHeight, wait = 0;
+  addEventListener('resize', () => { if (innerWidth === lw && Math.abs(innerHeight - lh) < 120) return; lw = innerWidth; lh = innerHeight; clearTimeout(wait); wait = setTimeout(() => { set(false); drawBoard(); }, 150); });
+  document.fonts?.ready.then(() => { if (Math.round(quay.offsetTop / k) !== qy) { const s = script; set(false); if (s) { script = s; light.fill(0); seen.fill(0); start(); } } });
 })();
 </script>
 </body>

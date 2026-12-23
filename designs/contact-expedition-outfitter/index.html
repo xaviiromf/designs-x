@@ -11,11 +11,12 @@
 <style>
   :root {
     /* colour: the morning ice chart, with the page as pale sea and fields as land */
-    --ground: #E0ECF5;     /* page ground: the pale sea of the chart */
+    --ground: #FFFFFF;     /* the planner's margin, white like the land on the chart */
     --land: #FFFFFF;       /* chart land, fields, rows, chips, inner focus gap */
-    --ink: #22272B;        /* text, coast, primary button, focus ring (12.6:1 on ground, 15.1:1 on land) */
-    --ink-2: #4F5A63;      /* secondary text (5.9:1 on ground, 7.1:1 on land) */
-    --fjord: #24567A;      /* water lettering and inline links only (6.5:1 on ground, 4.7:1 on sea) */
+    --ink: #22272B;        /* text, coast, primary button, focus ring (15.1:1 on ground and land) */
+    --chart-ink: #05080B; /* text set straight on the ice colours (4.7:1 on the red) */
+    --ink-2: #4F5A63;      /* secondary text (7.1:1 on ground) */
+    --fjord: #24567A;      /* water lettering and inline links only (7.6:1 on ground, 4.7:1 on sea) */
     --night: #13263A;      /* the direct-channels band */
     --on-night: #E0ECF5;   /* text on night (12.8:1) */
     --ice-blue: #A9CCEB;   /* rules on night when a row is active (9.2:1) */
@@ -32,12 +33,13 @@
     --ice-ow: #A9CCEB;     /* open water, also the chart sea */
 
     --font: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
-    --fs-xs: .8125rem;   /* 13: chart lettering, legend, counters */
-    --fs-sm: .9375rem;   /* 15: hints, errors, meta */
-    --fs-md: 1.0625rem;  /* 17: body, inputs */
+    --fs-xs: .875rem;    /* 14: chart lettering, key, counters */
+    --fs-sm: 1rem;       /* 16: hints, errors, meta */
+    --fs-md: 1.125rem;   /* 18: body, inputs */
     --fs-lg: 1.3125rem;  /* 21: lede, route names, channel values */
     --fs-xl: 1.75rem;    /* 28: step legends, h3 */
-    --fs-2xl: clamp(2.5rem, 1.6rem + 3.6vw, 5.25rem); /* 40-84: h2 */
+    --fs-2xl: clamp(3.25rem, 1.4rem + 3.4vw, 4.75rem); /* 52-76: h2 */
+    --panel: clamp(26rem, 32vw, 32rem);   /* the planner beside the chart */
 
     --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
     --sp-6: 32px; --sp-7: 48px; --sp-8: 72px; --sp-9: 112px;
@@ -77,21 +79,19 @@
   }
 
   .wrap { max-width: var(--max); margin-inline: auto; padding-inline: var(--gutter); }
-  .enq { padding-top: var(--sp-8); }
-  .grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--sp-5); row-gap: var(--sp-7); padding-bottom: var(--sp-9); }
-  .opening { grid-column: 1 / 7; grid-row: 1; }
-  .planner { grid-column: 1 / 7; grid-row: 2; scroll-margin-top: var(--sp-4); }
-  .chart { grid-column: 8 / 13; grid-row: 1 / 3; align-self: start; position: sticky; top: 24px; max-height: calc(100svh - 48px);
-    display: flex; flex-direction: column; gap: var(--sp-3); margin: 0; }
-  @media (min-width: 1280px) { .chart { grid-column: 7 / 13; } }
-  @media (min-width: 992px) and (max-width: 1279px) { .opening, .planner { grid-column: 1 / 8; } }
-  @media (min-width: 992px) { .planner { min-height: calc(100svh - 48px); } } /* keeps the sticky chart whole beside a short step */
+  /* the chart runs to three edges of the window; the planner is its margin */
+  .grid { max-width: none; padding-inline: 0; display: grid; grid-template-columns: var(--panel) minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .opening, .planner { grid-column: 1; padding-inline: var(--gutter); }
+  .opening { grid-row: 1; padding-top: var(--sp-5); }
+  .planner { grid-row: 2; padding-top: var(--sp-6); padding-bottom: var(--sp-8); scroll-margin-top: 0; }
+  .chart { grid-column: 2; grid-row: 1 / 3; align-self: start; position: sticky; top: 0; height: 100svh; min-height: 34rem;
+    display: flex; flex-direction: column; margin: 0; border-left: 1px solid var(--ink); }
 
   /* ---------- opening ---------- */
-  .opening h2 { font-size: var(--fs-2xl); font-weight: 700; line-height: .98; letter-spacing: -.025em; max-width: 14ch; text-wrap: balance; }
+  .opening h2 { font-size: var(--fs-2xl); font-weight: 700; line-height: .9; letter-spacing: -.035em; margin-left: -.04em; }
   .opening h2 .ln-mask { padding-bottom: .1em; margin-bottom: -.1em; }
-  .lede { margin-top: var(--sp-5); font-size: var(--fs-lg); line-height: 1.45; max-width: 34em; }
-  .opening-links { margin-top: var(--sp-6); display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-6); }
+  .lede { margin-top: var(--sp-4); max-width: 34em; text-wrap: balance; }
+  .opening-links { margin-top: var(--sp-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-4) var(--sp-6); }
 
   /* ---------- links and buttons ---------- */
   .lk { color: var(--fjord); text-decoration: none; padding-bottom: .12em;
@@ -126,9 +126,14 @@
   .roll::after { content: attr(data-longest); visibility: hidden; height: 0; }
 
   /* ---------- chart ---------- */
-  .plate { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; aspect-ratio: 750 / 780; background: var(--ice-ow);
-    border: 1px solid var(--ink); border-radius: var(--r-plate); overflow: hidden; }
-  .map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; --k: .8; font-family: var(--font); }
+  .plate { position: relative; flex: 1 1 auto; min-height: 0; width: 100%; background: var(--ice-ow); overflow: hidden; container-type: inline-size; }
+  /* the chart's date, as large as the open sea east of Edgeøya allows (--len is the month's letter count) */
+  .date { position: absolute; display: flex; flex-direction: column-reverse; right: var(--sp-5); bottom: var(--sp-4); text-align: right; pointer-events: none; color: var(--chart-ink); }
+  .date b { display: block; padding-bottom: .12em; font-size: min(calc(78cqw / var(--len, 5)), 17cqw); font-weight: 700; line-height: .82; letter-spacing: -.05em; }
+  .date em { display: block; font-style: normal; font-weight: 400; }
+  @media (max-width: 1239px) { .date em { display: none; } }
+  .date span { display: block; margin-bottom: .2em; font-weight: 500; line-height: 1.3; }
+  .map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; --k: .8; font-family: var(--font); }
   /* each region is stroked in its own colour so neighbours meet without anti-aliasing seams */
   .map .ice use { stroke-width: calc(1px / var(--k)); stroke-linejoin: round; }
   .map .c-F { fill: var(--ice-fast); stroke: var(--ice-fast); } .map .c-V { fill: var(--ice-vcd); stroke: var(--ice-vcd); } .map .c-C { fill: var(--ice-cd); stroke: var(--ice-cd); }
@@ -145,41 +150,41 @@
   .map .place { fill: var(--ink); stroke: var(--land); stroke-width: calc(1px / var(--k)); r: calc(3px / var(--k)); }
   .map .pick { fill: none; stroke: var(--ink); stroke-width: calc(1.5px / var(--k)); opacity: 0; transition: opacity var(--t-fast); }
   .map .pick.on { opacity: 1; }
-  .map .ghost { fill: none; stroke: var(--ink); stroke-width: calc(2px / var(--k)); stroke-linejoin: round;
-    stroke-dasharray: calc(5px / var(--k)) calc(4px / var(--k)); opacity: 0; transition: opacity var(--t-mid); }
-  .map .ghost.on { opacity: .5; }
+  .map .ghost { fill: none; stroke: var(--ink); stroke-width: calc(4px / var(--k)); stroke-linejoin: round;
+    stroke-dasharray: calc(9px / var(--k)) calc(6px / var(--k)); opacity: 0; transition: opacity var(--t-mid); }
+  .map .ghost.on { opacity: .75; }
   .map .route path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
-  .map .route .casing { stroke: var(--land); stroke-width: calc(5px / var(--k)); }
-  .map .route .line { stroke: var(--ink); stroke-width: calc(2px / var(--k)); }
-  .map .route .blk-c { stroke: var(--land); stroke-width: calc(9px / var(--k)); }
-  .map .route .blk-h { stroke: var(--ink); stroke-width: calc(9px / var(--k)); stroke-linecap: butt;
-    stroke-dasharray: calc(2.5px / var(--k)) calc(2.5px / var(--k)); }
-  .map .route .dot { fill: var(--land); stroke: var(--ink); stroke-width: calc(1.5px / var(--k)); r: calc(4px / var(--k)); transform-box: fill-box; transform-origin: center; }
+  .map .route .casing { stroke: var(--land); stroke-width: calc(8px / var(--k)); }
+  .map .route .line { stroke: var(--ink); stroke-width: calc(4px / var(--k)); }
+  .map .route .blk-c { stroke: var(--land); stroke-width: calc(15px / var(--k)); }
+  .map .route .blk-h { stroke: var(--ink); stroke-width: calc(15px / var(--k)); stroke-linecap: butt;
+    stroke-dasharray: calc(3.5px / var(--k)) calc(3.5px / var(--k)); }
+  .map .route .dot { fill: var(--land); stroke: var(--ink); stroke-width: calc(2.5px / var(--k)); r: calc(6px / var(--k)); transform-box: fill-box; transform-origin: center; }
   .map .scale line, .map .scale path { stroke: var(--ink); stroke-width: calc(1.5px / var(--k)); fill: none; }
   .map .scale text { stroke: none; }
 
-  .key { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-1) var(--sp-4);
-    font-size: var(--fs-xs); line-height: 1.3; color: var(--ink); }
-  .key li, .kbtn { display: flex; align-items: center; gap: var(--sp-2); padding: 2px 4px; margin-inline: -4px; border-radius: var(--r-btn); transition: background-color var(--t-fast); }
-  .key li:has(.kbtn) { padding: 0; margin: 0; }
-  .kbtn { width: 100%; min-height: 24px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-  .key li.on .kbtn { background: var(--land); }
-  @media (hover: hover) and (pointer: fine) { .kbtn:hover { background: var(--land); } }
+  /* the key is a bar of the six colours along the foot of the chart */
+  .key { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-top: 1px solid var(--ink);
+    font-size: var(--fs-xs); line-height: 1.2; color: var(--chart-ink); }
+  .kbtn { width: 100%; height: 100%; min-height: 60px; padding: var(--sp-2) var(--sp-3); border: 0; background: var(--c); font: inherit; font-weight: 500; color: inherit; text-align: left; cursor: pointer; }
+  .kbtn .kx { display: block; }
+  .key li.on .kbtn { box-shadow: inset 0 5px 0 var(--ink); }
+  .key .kbtn:focus-visible { outline-offset: -5px; box-shadow: none; }
+  @media (hover: hover) and (pointer: fine) { .kbtn:hover { box-shadow: inset 0 5px 0 var(--ink); } }
+  .key [data-c="F"] { --c: var(--ice-fast); } .key [data-c="V"] { --c: var(--ice-vcd); } .key [data-c="C"] { --c: var(--ice-cd); }
+  .key [data-c="O"] { --c: var(--ice-od); } .key [data-c="L"] { --c: var(--ice-vod); } .key [data-c="W"] { --c: var(--ice-ow); }
   .map .ice > g { transition: opacity var(--t-fast), filter var(--t-fast); }
   .map .ice > g.dim { opacity: .6; filter: saturate(.3) brightness(1.12); }   /* month preview: these regions change (open water too, so not opacity alone) */
   .map .ice > g.mute { opacity: .25; } /* legend reading: every other class */
   .sw { flex: none; width: 22px; height: 12px; border: 1px solid var(--rule); transform-origin: left center; }
   .sw.c-F { background: var(--ice-fast); } .sw.c-V { background: var(--ice-vcd); } .sw.c-C { background: var(--ice-cd); }
   .sw.c-O { background: var(--ice-od); } .sw.c-L { background: var(--ice-vod); } .sw.c-W { background: var(--ice-ow); }
-  .sw.k-route { height: 0; border: 0; border-top: 2px solid var(--ink); }
-  .sw.k-blk { border: 0; background: repeating-linear-gradient(90deg, var(--ink) 0 2.5px, var(--land) 2.5px 5px); }
-  .chart figcaption { font-size: var(--fs-xs); line-height: 1.4; color: var(--ink-2); max-width: 62ch; }
-  .chart figcaption strong { color: var(--ink); font-weight: 500; }
-  .pickline { font-size: var(--fs-xs); line-height: 1.4; min-height: 2.8em; color: var(--ink); max-width: 62ch; } /* two lines reserved: a legend reading never resizes the chart */
+  .pickline { display: none; position: absolute; left: var(--sp-4); top: var(--sp-4); max-width: min(30rem, 100% - 2 * var(--sp-4)); padding: var(--sp-2) var(--sp-3); background: var(--ink); color: var(--land); font-size: var(--fs-sm); line-height: 1.35; pointer-events: none; z-index: 1; }
+  .pickline.is-reading { display: block; }
   .verdict { display: none; font-size: var(--fs-sm); font-weight: 500; line-height: 1.4; }
 
   /* ---------- planner ---------- */
-  .rail { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-2); margin-bottom: var(--sp-6); }
+  .rail { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-1); margin-bottom: var(--sp-5); }
   .rail-btn { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0 0 var(--sp-2); cursor: pointer; border-radius: var(--r-btn); color: var(--ink);
     transition: transform var(--t-sweep) var(--ease-out); }
   .rail-btn:active:not(:disabled) { transform: scale(.975); transition-duration: var(--t-press); }
@@ -188,7 +193,7 @@
   .seg { display: block; height: 3px; background: var(--rule); overflow: hidden; margin-bottom: var(--sp-2); }
   .seg i { display: block; height: 100%; background: var(--ink); transform: scaleX(0); transform-origin: left; transition: transform var(--t-sweep) var(--ease-step); }
   .is-done .seg i, [aria-current] .seg i { transform: scaleX(1); }
-  .rail-name { font-size: var(--fs-sm); font-weight: 500; }
+  .rail-name { font-size: var(--fs-xs); font-weight: 500; }
   .rail-name .n { font-variant-numeric: tabular-nums; margin-right: .35em; }
   .is-done .rail-name .u { padding-bottom: .1em; background: linear-gradient(currentColor, currentColor) 100% 100% / 0 .07em no-repeat; transition: background-size var(--t-sweep) var(--ease-sweep); }
   .is-done:hover .rail-name .u, .is-done:focus-visible .rail-name .u { background-position: 0 100%; background-size: 100% .07em; }
@@ -203,7 +208,7 @@
   html:not(.js) .steps { display: block; }
   html.js .step { display: none; }
   html.js .step.is-active, html.js .step.is-leaving { display: block; }
-  legend { padding: 0; font-size: var(--fs-xl); font-weight: 700; letter-spacing: -.01em; line-height: 1.15; margin-bottom: var(--sp-5); }
+  legend { padding: 0; font-size: var(--fs-xl); font-weight: 700; letter-spacing: -.01em; line-height: 1.15; margin-bottom: var(--sp-4); }
   .hint { font-size: var(--fs-sm); color: var(--ink-2); max-width: 62ch; }
   .sub { font-size: var(--fs-sm); font-weight: 500; margin: var(--sp-6) 0 var(--sp-2); }
 
@@ -231,7 +236,7 @@
   .ring .badge { inset: -1.5px; width: 22px; height: 22px; }
   :checked ~ * .badge, :checked ~ .badge, .chip:has(:checked) .badge { opacity: 1; transform: none; }
 
-  .itin { list-style: none; padding: 0; font-size: var(--fs-sm); columns: 2 14em; column-gap: var(--sp-6); }
+  .itin { list-style: none; padding: 0; font-size: var(--fs-sm);  }
   .itin li { break-inside: avoid; padding: 3px 0; border-top: 1px solid var(--rule); }
 
   .chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
@@ -244,7 +249,7 @@
   .chip:has(input:checked) { outline-color: var(--ink); border-color: var(--ink); }
   .chip.is-out { border-style: dashed; }
   @media (min-width: 992px) {
-    .chips { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
     .chip { justify-content: center; padding: 0 2px; font-size: var(--fs-sm); }
   }
   .chip .badge { top: -7px; right: -5px; width: 18px; height: 18px; }
@@ -271,7 +276,7 @@
   .check input:checked + .box path { stroke-dashoffset: 0; }
   .checks { display: grid; gap: var(--sp-2); }
 
-  .sum { position: relative; overflow: hidden; margin-top: var(--sp-5); padding: var(--sp-4) var(--sp-5); background: var(--land); border-radius: var(--r-row); }
+  .sum { position: relative; overflow: hidden; margin-top: var(--sp-5); padding: var(--sp-4) var(--sp-5); background: var(--tint); border-radius: var(--r-row); }
   .sum-old { position: absolute; top: var(--sp-4); left: var(--sp-5); right: var(--sp-5); }
   .sum .ln { overflow: hidden; }
   .sum .ln > span { display: block; padding-bottom: .08em; }
@@ -331,7 +336,7 @@
   html:not(.js) .nav .js-only { display: none; }
   .nav [hidden] { display: none; }
 
-  .result { padding: var(--sp-6) var(--sp-5); background: var(--land); border-radius: var(--r-row); align-self: start; }
+  .result { padding: var(--sp-6) var(--sp-5); background: var(--tint); border-radius: var(--r-row); align-self: start; }
   .result[hidden] { display: none; }
   .result h3 { font-size: var(--fs-xl); font-weight: 700; letter-spacing: -.01em; line-height: 1.15; }
   .result h3 .ln-mask { padding-bottom: .1em; margin-bottom: -.1em; }
@@ -366,17 +371,16 @@
 
   /* ---------- below 992px: one column, chart sticky on steps 1-2 only ---------- */
   @media (max-width: 991px) {
-    .grid { grid-template-columns: minmax(0, 1fr); row-gap: var(--sp-6); }
+    .grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
     .opening, .chart, .planner { grid-column: 1; grid-row: auto; }
-    /* plate and key side by side, so the sticky chart stays short */
-    .chart { position: static; max-height: none; display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--sp-3); row-gap: var(--sp-2); align-items: start; }
-    .plate { flex: none; width: min(34svh * 750 / 780, 100vw - 2 * var(--gutter) - 12rem - var(--sp-3)); height: auto; aspect-ratio: 750 / 780; justify-self: start; }
-    .key { display: flex; flex-direction: column; gap: 3px; }
-    .chart figcaption, .pickline, .verdict { grid-column: 1 / -1; }
-    /* once a month is picked, the verdict replaces the chart hint; a region reading still takes its place */
-    .chart.has-verdict .verdict { display: block; }
-    .chart.has-verdict .pickline:not(.is-reading), .chart.has-verdict .pickline.is-reading + .verdict { display: none; }
-    .grid[data-step="1"] .chart, .grid[data-step="2"] .chart { position: sticky; top: 0; z-index: 3; background: var(--ground); padding: var(--sp-2) 0 var(--sp-3); margin-top: calc(-1 * var(--sp-2)); border-bottom: 1px solid var(--rule); }
+    .planner { padding-top: var(--sp-5); }
+    .chart { position: static; height: auto; min-height: 0; margin-top: var(--sp-5); border-left: 0; border-top: 1px solid var(--ink); }
+    .plate { flex: none; height: clamp(230px, 41svh, 560px); }
+    .kbtn { min-height: 48px; }
+    .date { right: var(--sp-3); bottom: var(--sp-3); }
+    .date span { font-size: var(--fs-xs); }
+    .chart.has-verdict .verdict { display: block; padding: var(--sp-2) var(--gutter); background: var(--ink); color: var(--land); }
+    .grid[data-step="1"] .chart, .grid[data-step="2"] .chart { position: sticky; top: 0; z-index: 3; background: var(--ground); border-bottom: 1px solid var(--ink); }
     .row .k { grid-column: 1 / -1; }
     .row .v { grid-column: 1 / 9; }
     .row .rn { grid-column: 1 / 9; }
@@ -388,16 +392,17 @@
     .seg { margin: 0; }
     .rail-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .rail-status { display: block; margin-top: calc(-1 * var(--sp-3)); }
-    .key .kx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .key .sw { width: 18px; }
+    .kbtn { padding: var(--sp-1) 5px; font-weight: 500; line-height: 1.1; }
+    .kbtn .kx { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .map .minor { display: none; }
     .map .north { transform: translateX(40px); }   /* clear of the larger "50 km" */
     .map .lbl-na { transform: translateX(72px); }  /* clear of Hinlopenstretet */
     .map .lbl-sf { transform: translate(64px, 44px); } /* off the sail route */
-    .map text { font-size: calc(11px / var(--k)); }
+    .map text { font-size: calc(14px / var(--k)); }
+    .map .lbl-xs { display: none; }
     .chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .chip { justify-content: center; padding: 0 2px; font-size: var(--fs-sm); }
-    .plate { width: min(28svh * 750 / 780, 100vw - 2 * var(--gutter) - 6.5rem - var(--sp-3)); }
+    .opening h2 { font-size: 19vw; }
     .nav .btn { flex: 1 1 auto; }
     .review > div { grid-template-columns: minmax(0, 1fr) auto; }
     .review dt { grid-column: 1 / -1; }
@@ -418,17 +423,16 @@
   <div class="wrap grid" id="grid">
 
     <div class="opening">
-      <h2 id="enq-title">Pick a route and a month. We’ll tell you what the ice allows.</h2>
-      <p class="lede">Ski crossings, snowmobile trips and sailing circuits from Longyearbyen, March to September. Send us your plan and a guide replies within two working days with dates, a kit list and a price.</p>
+      <h2 id="enq-title">What will<br>the ice allow?</h2>
+      <p class="lede">Ski, snowmobile and sailing trips from Longyearbyen, March to September. Send a plan and a guide replies within two working days with dates, a kit list and a price.</p>
       <p class="opening-links">
-        <a class="btn" href="#planner" data-go="planner">Start the planner</a>
         <a class="lk" href="#direct" data-go="direct">Call or email instead</a>
       </p>
     </div>
 
     <figure class="chart" id="chart">
       <div class="plate">
-        <svg class="map" viewBox="0 0 750 780" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Chart of Svalbard with typical sea ice in April.">
+        <svg class="map" viewBox="0 0 750 780" preserveAspectRatio="xMinYMid meet" role="img" aria-label="Chart of Svalbard with typical sea ice in April.">
           <defs>
 <path id="r-adventfjorden" d="M183 505L182 498L177 492L177 484L175 477L181 471L180 463L185 457L186 450L192 450L197 448L202 448L207 446L214 451L217 459L217 468L224 474L231 479L232 488L234 496L238 503L231 507L225 510L218 508L211 508L205 502L197 501L191 505Z"/>
 <path id="r-isfjorden" d="M186 450L185 457L180 463L181 471L175 477L177 484L177 492L182 498L183 505L180 507L178 510L175 509L172 510L167 501L157 498L159 488L155 479L151 471L149 462L145 453L137 449L137 445L139 441L141 438L145 435L156 437L164 446L175 451Z"/>
@@ -455,18 +459,18 @@
 <path id="r-northna" d="M481 -320L860 -320L838 -285L813 -252L790 -218L770 -182L748 -148L726 -114L703 -79L681 -45L657 -12L635 23L609 55L581 85L563 122L539 156L513 188L489 221L483 223L477 223L471 222L465 221L457 220L450 219L443 218L436 217L430 213L424 208L417 204L409 205L408 191L407 178L406 164L400 152L402 138L403 125L402 111L398 98L393 85L393 71L392 58L386 45L383 32L382 18L381 5L385 -9L390 -29L390 -49L392 -70L397 -90L403 -110L411 -129L415 -149L421 -168L429 -187L437 -206L443 -225L450 -245L459 -263L468 -281L477 -300Z"/>
 <path id="r-farnorth" d="M109 -320L481 -320L477 -300L468 -281L459 -263L450 -245L443 -225L437 -206L429 -187L421 -168L415 -149L411 -129L403 -110L397 -90L392 -70L390 -49L390 -29L385 -9L382 2L375 11L368 21L361 30L352 37L342 43L335 51L326 58L314 60L304 64L293 68L284 76L277 85L268 92L257 96L247 101L235 99L223 98L210 97L198 97L194 85L185 75L171 73L161 65L160 41L162 16L162 -8L159 -32L159 -57L160 -81L156 -106L150 -129L146 -154L140 -177L138 -202L136 -226L129 -250L126 -274L115 -296Z"/>
 <path id="r-farnorthwest" d="M-320 -320L109 -320L115 -296L126 -274L129 -250L136 -226L138 -202L140 -177L146 -154L150 -129L156 -106L160 -81L159 -57L159 -32L162 -8L162 16L160 41L161 65L155 76L148 86L138 93L132 104L124 109L116 112L107 113L99 117L95 126L87 131L78 132L71 138L62 139L54 144L46 148L39 153L30 153L21 156L13 159L4 158L-17 160L-37 161L-58 159L-78 156L-98 150L-118 145L-138 144L-158 141L-179 140L-199 134L-220 137L-241 139L-260 133L-281 130L-301 126L-320 118Z"/>
-<path id="r-kvitoya" d="M860 -320L1070 -320L1070 394L1038 390L1007 382L976 375L946 365L914 360L884 350L852 349L820 345L789 336L757 332L726 327L695 316L664 312L632 309L600 304L569 300L562 287L558 273L552 259L538 252L527 242L515 234L505 223L489 221L513 188L539 156L563 122L581 85L609 55L635 23L657 -12L681 -45L703 -79L726 -114L748 -148L770 -182L790 -218L813 -252L838 -285Z"/>
+<path id="r-kvitoya" d="M860 -320L1700 -320L1700 394L1038 390L1007 382L976 375L946 365L914 360L884 350L852 349L820 345L789 336L757 332L726 327L695 316L664 312L632 309L600 304L569 300L562 287L558 273L552 259L538 252L527 242L515 234L505 223L489 221L513 188L539 156L563 122L581 85L609 55L635 23L657 -12L681 -45L703 -79L726 -114L748 -148L770 -182L790 -218L813 -252L838 -285Z"/>
 <path id="r-olgastretet" d="M465 221L471 222L477 223L483 223L489 221L505 223L515 234L527 242L538 252L552 259L558 273L562 287L569 300L564 308L555 312L555 321L550 328L547 336L541 343L534 348L527 353L528 361L527 370L527 378L524 386L517 392L513 400L511 409L511 418L499 414L486 411L473 407L465 396L453 389L439 391L427 386L418 376L417 365L418 355L421 345L421 335L423 324L423 314L429 305L434 296L442 289L446 279L450 270L458 262L461 252L465 242L467 232Z"/>
-<path id="r-kkl" d="M1070 394L1070 694L1053 687L1036 684L1018 680L1000 677L982 673L966 665L948 661L930 662L912 660L894 654L876 654L858 651L841 646L824 640L806 636L790 627L773 616L757 604L738 597L720 588L701 582L683 572L665 562L650 549L631 541L612 534L595 523L578 512L560 503L542 494L525 482L511 467L505 455L505 442L511 431L511 418L511 409L513 400L517 392L524 386L527 378L527 370L528 361L527 353L534 348L541 343L547 336L550 328L555 321L555 312L564 308L569 300L600 304L632 309L664 312L695 316L726 327L757 332L789 336L820 345L852 349L884 350L914 360L946 365L976 375L1007 382L1038 390Z"/>
+<path id="r-kkl" d="M1700 394L1700 694L1053 687L1036 684L1018 680L1000 677L982 673L966 665L948 661L930 662L912 660L894 654L876 654L858 651L841 646L824 640L806 636L790 627L773 616L757 604L738 597L720 588L701 582L683 572L665 562L650 549L631 541L612 534L595 523L578 512L560 503L542 494L525 482L511 467L505 455L505 442L511 431L511 418L511 409L513 400L517 392L524 386L527 378L527 370L528 361L527 353L534 348L541 343L547 336L550 328L555 321L555 312L564 308L569 300L600 304L632 309L664 312L695 316L726 327L757 332L789 336L820 345L852 349L884 350L914 360L946 365L976 375L1007 382L1038 390Z"/>
 <path id="r-barentsoyaeast" d="M392 391L399 388L407 387L411 380L418 376L427 386L439 391L453 389L465 396L473 407L486 411L499 414L511 418L511 431L505 442L505 455L511 467L504 472L495 473L487 475L479 478L476 487L468 493L461 498L451 499L447 486L449 472L438 466L430 455L422 445L413 437L404 427L391 426L393 417L395 408L391 400Z"/>
 <path id="r-freemansundet" d="M344 503L345 492L341 481L335 472L328 463L337 460L347 458L355 451L357 441L364 434L373 432L382 428L391 426L404 427L413 437L422 445L430 455L438 466L449 472L447 486L451 499L449 506L447 514L443 520L441 528L435 533L426 534L421 541L419 549L409 542L402 533L391 530L379 530L370 524L360 519L352 512Z"/>
 <path id="r-storfjordbays" d="M263 560L261 553L259 545L254 540L248 535L247 527L242 521L244 513L244 506L251 497L252 487L261 481L271 477L273 467L280 459L288 453L293 444L302 448L310 453L319 458L328 463L335 472L341 481L345 492L344 503L332 506L321 512L307 514L299 525L285 527L276 537L271 549Z"/>
 <path id="r-storfjorden" d="M262 578L262 573L260 569L263 565L263 560L271 549L276 537L285 527L299 525L307 514L321 512L332 506L344 503L352 512L360 519L370 524L379 530L391 530L402 533L409 542L419 549L418 559L419 569L416 578L417 588L408 596L399 602L388 610L376 608L362 602L349 596L335 588L320 590L305 584L290 588L275 584Z"/>
 <path id="r-storfjordsouth" d="M267 697L268 684L271 670L265 658L265 644L263 631L259 618L253 606L244 597L250 592L251 586L257 582L262 578L275 584L290 588L305 584L320 590L335 588L349 596L362 602L376 608L373 616L370 623L368 631L365 639L361 646L353 649L349 656L344 662L336 667L330 672L327 680L325 689L323 697L327 705L326 714L320 720L312 719L304 719L299 713L294 706L287 705L280 702L274 698Z"/>
 <path id="r-edgeoyaeast" d="M417 588L416 578L419 569L418 559L419 549L421 541L426 534L435 533L441 528L443 520L447 514L449 506L451 499L461 498L468 493L476 487L479 478L487 475L495 473L504 472L511 467L525 482L542 494L560 503L578 512L595 523L612 534L631 541L650 549L665 562L683 572L701 582L720 588L738 597L757 604L773 616L790 627L770 625L751 624L731 625L711 628L691 627L671 632L651 632L632 627L612 632L592 631L572 635L554 642L534 645L514 644L494 643L474 639L465 635L461 625L454 619L448 611L442 603L436 595L427 590Z"/>
-<path id="r-hopen" d="M1070 694L1070 1100L442 1100L438 1085L440 1070L441 1055L443 1040L442 1026L442 1011L442 995L437 981L436 966L433 951L429 937L421 924L417 910L414 895L406 882L402 868L408 853L413 839L412 824L414 808L418 794L421 779L422 764L427 750L433 735L433 720L442 707L448 693L455 679L457 664L466 652L474 639L494 643L514 644L534 645L554 642L572 635L592 631L612 632L632 627L651 632L671 632L691 627L711 628L731 625L751 624L770 625L790 627L806 636L824 640L841 646L858 651L876 654L894 654L912 660L930 662L948 661L966 665L982 673L1000 677L1018 680L1036 684L1053 687Z"/>
+<path id="r-hopen" d="M1700 694L1700 1100L442 1100L438 1085L440 1700L441 1055L443 1040L442 1026L442 1011L442 995L437 981L436 966L433 951L429 937L421 924L417 910L414 895L406 882L402 868L408 853L413 839L412 824L414 808L418 794L421 779L422 764L427 750L433 735L433 720L442 707L448 693L455 679L457 664L466 652L474 639L494 643L514 644L534 645L554 642L572 635L592 631L612 632L632 627L651 632L671 632L691 627L711 628L731 625L751 624L770 625L790 627L806 636L824 640L841 646L858 651L876 654L894 654L912 660L930 662L948 661L966 665L982 673L1000 677L1018 680L1036 684L1053 687Z"/>
 <path id="r-edgeoyasouth" d="M320 720L326 714L327 705L323 697L325 689L327 680L330 672L336 667L344 662L349 656L353 649L361 646L365 639L368 631L370 623L373 616L376 608L388 610L399 602L408 596L417 588L427 590L436 595L442 603L448 611L454 619L461 625L465 635L474 639L466 652L457 664L455 679L448 693L442 707L433 720L433 735L427 750L422 764L421 779L418 794L414 808L412 824L413 839L408 853L402 868L396 859L391 849L387 839L387 828L379 820L375 810L370 801L361 794L357 784L350 776L347 766L344 755L335 748L328 740L322 731Z"/>
-<path id="r-sorkapp" d="M442 1100L146 1100L142 1076L141 1053L145 1029L143 1005L149 982L155 959L155 935L159 911L161 887L169 865L174 842L179 818L185 796L191 772L194 749L196 725L205 729L216 727L226 725L235 721L242 713L250 708L261 706L267 697L274 698L280 702L287 705L294 706L299 713L304 719L312 719L320 720L322 731L328 740L335 748L344 755L347 766L350 776L357 784L361 794L370 801L375 810L379 820L387 828L387 839L391 849L396 859L402 868L406 882L414 895L417 910L421 924L429 937L433 951L436 966L437 981L442 995L442 1011L442 1026L443 1040L441 1055L440 1070L438 1085Z"/>
+<path id="r-sorkapp" d="M442 1100L146 1100L142 1076L141 1053L145 1029L143 1005L149 982L155 959L155 935L159 911L161 887L169 865L174 842L179 818L185 796L191 772L194 749L196 725L205 729L216 727L226 725L235 721L242 713L250 708L261 706L267 697L274 698L280 702L287 705L294 706L299 713L304 719L312 719L320 720L322 731L328 740L335 748L344 755L347 766L350 776L357 784L361 794L370 801L375 810L379 820L387 828L387 839L391 849L396 859L402 868L406 882L414 895L417 910L421 924L429 937L433 951L436 966L437 981L442 995L442 1011L442 1026L443 1040L441 1055L440 1700L438 1085Z"/>
 <path id="r-bjornoya" d="M146 1100L-320 1100L-320 789L-291 784L-261 781L-231 779L-201 775L-172 770L-143 765L-113 760L-84 751L-55 745L-25 741L4 732L31 720L60 712L87 699L116 693L145 685L152 689L160 691L168 696L171 704L178 708L185 713L187 722L196 725L194 749L191 772L185 796L179 818L174 842L169 865L161 887L159 911L155 935L155 959L149 982L143 1005L145 1029L141 1053L142 1076Z"/>
 <path id="r-erikeriksen" d="M368 378L364 369L368 360L366 351L360 344L355 336L355 327L351 320L345 313L353 301L358 287L356 273L356 258L360 244L372 235L381 224L386 211L392 208L397 204L403 203L409 205L417 204L424 208L430 213L436 217L443 218L450 219L457 220L465 221L467 232L465 242L461 252L458 262L450 270L446 279L442 289L434 296L429 305L423 314L423 324L421 335L421 345L418 355L417 365L418 376L411 380L407 387L399 388L392 391L385 389L378 387L373 382Z"/>
 <path id="r-heleysundet" d="M293 444L292 437L292 430L290 423L285 419L283 416L283 412L284 409L284 406L296 403L308 409L318 403L328 397L340 400L351 394L357 383L368 378L373 382L378 387L385 389L392 391L391 400L395 408L393 417L391 426L382 428L373 432L364 434L357 441L355 451L347 458L337 460L328 463L319 458L310 453L302 448Z"/>
@@ -482,8 +486,8 @@
 <path data-n="kkl" d="M535 383L542 383L549 384L556 387L562 390L566 393L570 395L573 400L577 402L572 402L568 401L564 404L559 405L555 402L552 397L547 395L541 393L538 391L538 388Z"/>
 <path data-n="sjuoyane" d="M338 93L342 94L345 97L348 100L353 101L351 103L348 103L347 106L345 108L342 107L339 104L335 104L332 102L333 99L336 98Z"/>
             </g>
-            <mask id="seamask" maskUnits="userSpaceOnUse" x="-320" y="-320" width="1390" height="1420">
-              <rect x="-320" y="-320" width="1390" height="1420" fill="#fff"/>
+            <mask id="seamask" maskUnits="userSpaceOnUse" x="-320" y="-320" width="2020" height="1420">
+              <rect x="-320" y="-320" width="2020" height="1420" fill="#fff"/>
               <use href="#landshapes" fill="#000"/>
             </mask>
           </defs>
@@ -494,12 +498,12 @@
           <use class="coast-u" href="#landshapes"/>
           <g class="coast"></g>
           <g class="grat">
-            <line x1="-320" x2="1070" y1="60" y2="60"/><line x1="-320" x2="1070" y1="210" y2="210"/><line x1="-320" x2="1070" y1="360" y2="360"/>
-            <line x1="-320" x2="1070" y1="510" y2="510"/><line x1="-320" x2="1070" y1="660" y2="660"/>
+            <line x1="-320" x2="1700" y1="60" y2="60"/><line x1="-320" x2="1700" y1="210" y2="210"/><line x1="-320" x2="1700" y1="360" y2="360"/>
+            <line x1="-320" x2="1700" y1="510" y2="510"/><line x1="-320" x2="1700" y1="660" y2="660"/>
             <line y1="-320" y2="1100" x1="29.9" x2="29.9"/><line y1="-320" y2="1100" x1="179.4" x2="179.4"/><line y1="-320" y2="1100" x1="329" x2="329"/>
             <line y1="-320" y2="1100" x1="478.5" x2="478.5"/><line y1="-320" y2="1100" x1="628" x2="628"/>
-            <g class="minor" text-anchor="end"><text x="744" y="54">81°N</text><text x="744" y="204">80°N</text><text x="744" y="354">79°N</text><text x="744" y="504">78°N</text><text x="744" y="654">77°N</text></g>
-            <text x="184" y="772" class="minor">15°E</text><text x="334" y="772" class="minor">20°E</text><text x="483" y="772" class="minor">25°E</text><text x="633" y="772" class="minor">30°E</text>
+            <g class="minor"><text x="8" y="54">81°N</text><text x="8" y="204">80°N</text><text x="8" y="354">79°N</text><text x="8" y="504">78°N</text><text x="8" y="654">77°N</text></g>
+            <text x="184" y="18" class="minor">15°E</text><text x="334" y="18" class="minor">20°E</text><text x="483" y="18" class="minor">25°E</text><text x="633" y="18" class="minor">30°E</text>
           </g>
           <path class="ghost" d=""/>
           <g class="routes"></g>
@@ -509,7 +513,7 @@
             <text class="land-n minor" x="410" y="560" text-anchor="middle">Edgeøya</text>
             <text class="land-n minor" x="381" y="430" text-anchor="middle">Barentsøya</text>
             <text class="land-n minor" x="674" y="160" text-anchor="middle">Kvitøya</text>
-            <text class="land-n minor" x="502" y="722">Hopen</text>
+            <text class="land-n minor" x="466" y="712" text-anchor="end">Hopen</text>
             <text class="land-n minor" x="568" y="366" text-anchor="middle">Kong Karls Land</text>
             <text class="land-n minor" x="342" y="80" text-anchor="middle">Sjuøyane</text>
             <circle class="place" r="3" cx="198.3" cy="476.6"/><text x="205" y="492">Longyearbyen</text>
@@ -518,7 +522,7 @@
             <text class="water lbl-sf" x="326" y="640" text-anchor="middle">Storfjorden</text>
             <g transform="rotate(65 290 278)"><text class="water" x="290" y="278" text-anchor="middle">Hinlopenstretet</text></g>
             <text class="water minor" x="30" y="615">Greenland Sea</text>
-            <text class="water minor" x="560" y="684" text-anchor="middle">Barents Sea</text>
+            <text class="water minor" x="620" y="520" text-anchor="middle">Barents Sea</text>
             <text class="water minor" x="96" y="40">Arctic Ocean</text>
           </g>
           <g class="scale">
@@ -527,19 +531,17 @@
             <g class="north"><line x1="116" y1="766" x2="116" y2="738"/><text x="116" y="732" text-anchor="middle">N</text></g>
           </g>
         </svg>
+        <p class="pickline" id="pickline"></p>
+        <p class="date" id="date" style="--len:5"><b id="cap-month">April</b><span>Typical sea ice<em>We check that morning’s chart before we leave.</em></span></p>
       </div>
       <ul class="key" aria-label="Ice classes. Pick one to see where it lies.">
-        <li data-c="F"><button type="button" class="kbtn" aria-describedby="pickline"><span class="sw c-F"></span>Fast ice</button></li>
-        <li data-c="V"><button type="button" class="kbtn" aria-describedby="pickline"><span class="sw c-V"></span><span><span class="kx">Very close drift, </span>9–10/10</span></button></li>
-        <li data-c="C"><button type="button" class="kbtn" aria-describedby="pickline"><span class="sw c-C"></span><span><span class="kx">Close drift, </span>7–8/10</span></button></li>
-        <li data-c="O"><button type="button" class="kbtn" aria-describedby="pickline"><span class="sw c-O"></span><span><span class="kx">Open drift, </span>4–6/10</span></button></li>
-        <li data-c="L"><button type="button" class="kbtn" aria-describedby="pickline"><span class="sw c-L"></span><span><span class="kx">Very open drift, </span>1–3/10</span></button></li>
-        <li data-c="W"><button type="button" class="kbtn" aria-describedby="pickline"><span class="sw c-W"></span>Open water</button></li>
-        <li><span class="sw k-route"></span>Your route</li>
-        <li><span class="sw k-blk"></span><span>Blocked<span class="kx"> by ice</span></span></li>
+        <li data-c="F"><button type="button" class="kbtn" aria-describedby="pickline">Fast ice</button></li>
+        <li data-c="V"><button type="button" class="kbtn" aria-describedby="pickline"><span class="kx">Very close drift </span>9–10/10</button></li>
+        <li data-c="C"><button type="button" class="kbtn" aria-describedby="pickline"><span class="kx">Close drift </span>7–8/10</button></li>
+        <li data-c="O"><button type="button" class="kbtn" aria-describedby="pickline"><span class="kx">Open drift </span>4–6/10</button></li>
+        <li data-c="L"><button type="button" class="kbtn" aria-describedby="pickline"><span class="kx">Very open drift </span>1–3/10</button></li>
+        <li data-c="W"><button type="button" class="kbtn" aria-describedby="pickline">Open water</button></li>
       </ul>
-      <figcaption><strong id="cap-month">Typical sea ice in April</strong>, not a forecast. Every trip is checked against that morning’s ice chart before we leave.</figcaption>
-      <p class="pickline" id="pickline">Point at the sea or a legend row, or tap one, to read the ice.</p>
       <p class="verdict" id="verdict" aria-hidden="true"><span class="roll"><span class="t"></span></span></p>
     </figure>
 
@@ -945,7 +947,7 @@
     let t = `Chart of Svalbard with typical sea ice in ${MONTHS[m][0]}`;
     if (R && R.xy) { const a = assess(S.route, m); t += ` and the ${R.short}` + (S.month == null ? '' : a.blocked.length ? `, blocked by ice in ${a.blocked.length} place${a.blocked.length > 1 ? 's' : ''}` : ', clear of blocking ice'); }
     map.setAttribute('aria-label', t + '.');
-    $('#cap-month').textContent = `Typical sea ice in ${MONTHS[m][0]}`;
+    $('#cap-month').textContent = MONTHS[m][0]; $('#date').style.setProperty('--len', Math.max(4.6, MONTHS[m][0].length));
   }
   function setRoute(rid) {
     if (S.route === rid) return;
@@ -1419,7 +1421,7 @@
        then the April ice arrives from the north through the signature's own front */
     const h2 = $('#enq-title');
     const parts = { grat: $$('.grat line', map), coast: $$('.coast path', map), land: $('.land', map),
-      lbls: $$('.lbls text, .lbls circle, .grat text', map), scale: $$('.scale path, .scale line', map), scaleT: $$('.scale text', map), sw: $$('.key .sw') };
+      lbls: $$('.lbls text, .lbls circle, .grat text', map), scale: $$('.scale path, .scale line', map), scaleT: $$('.scale text', map), sw: $$('.key li') };
     if (!introDone) {
       gsap.set(h2, { autoAlpha: 0 });
       gsap.set(parts.grat, { drawSVG: '50% 50%' }); gsap.set([...parts.coast, ...parts.scale], { drawSVG: 0 });
@@ -1469,7 +1471,7 @@
       fx = FX0;
       // settle anything an event started: ice, routes, steps, labels
       FX0.ice(Object.fromEntries(Object.keys(iceG).map(id => [id, clsOf(id, S.month == null ? 1 : S.month)])));
-      gsap.set($$('.route path, .route .dot, .route .blk, .key .sw, .badge, .roll .t, .digits > span, .step, #plan, #result'), { clearProps: 'all' });
+      gsap.set($$('.route path, .route .dot, .route .blk, .key li, .badge, .roll .t, .digits > span, .step, #plan, #result'), { clearProps: 'all' });
       $$('.roll .old').forEach(o => o.remove());
       if (S.routeG) paintBlocked(S.routeG, S.month);
       introDone = true;
