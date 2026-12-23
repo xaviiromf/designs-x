@@ -195,6 +195,7 @@ p { max-width: 64ch; }
 .graph svg { position: absolute; inset: 0; width: 100%; height: 100%; user-select: none; -webkit-user-select: none; }
 .g-hill { fill: var(--ink); }
 .g-title text { font-family: var(--f-display); font-weight: 900; fill: var(--ink); text-anchor: middle; }
+.g-title, .g-title text { transition-property: none !important; }   /* the script sets their size and measures them at once, also under the reduced-motion rule */
 .g-title.g-under text { fill: var(--hot); }   /* what sinks into the hill turns orange: the tail of the y, a corner on a steep slope */
 .g-hl { stroke: #fff; stroke-width: 2.5; }
 .g-ph { stroke: #fff; stroke-width: 2; opacity: 0; transition: opacity var(--d-halo) var(--ease-lo); }
@@ -304,7 +305,11 @@ input[type="range"]:focus-visible { outline-offset: 0; border-radius: 4px; }
 .k-look { background: var(--axis-x); fill: var(--axis-x); }
 .k-anim { background: var(--axis-y); fill: var(--axis-y); }
 .k-render { background: var(--axis-z); fill: var(--axis-z); }
+.chart-svg { container-type: inline-size; }
 .chart-svg svg { display: block; width: 100%; overflow: visible; }
+/* The heights buildDays() and buildRps() come to, held open until they run after the first screen */
+#days-svg { height: 418px; } #rps-svg { height: 350px; }
+@container (max-width: 559.98px) { #days-svg { height: 562px; } #rps-svg { height: 462px; } }
 .chart-svg text { font-family: var(--f-text); font-weight: 500; font-variant-numeric: tabular-nums; font-size: 15px; fill: var(--ink); }
 .chart-svg .lab { font-weight: 700; font-size: 18px; }
 .chart-svg .yr, .chart-svg .tag, .ticks text, .tick-t { fill: var(--ink-2); }
@@ -428,7 +433,7 @@ dialog.closing::backdrop { opacity: 0; }
 .pj-frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .pj-frame .btn { position: absolute; left: 12px; bottom: 12px; background: var(--cyc); }
 .pj-body { display: grid; gap: var(--s-4); padding: var(--s-6); align-content: start; }
-.pj-tm { overflow: hidden; padding-bottom: .08em; }
+.pj .pj-tm { font-size: clamp(1.75rem, 4.2vw, 3rem); overflow: hidden; padding-bottom: .08em; }
 .pj-tt { display: block; }
 .pj-rest { display: grid; gap: var(--s-4); }
 .pj-rest h3 { font-size: var(--t-base); margin-top: var(--s-2); }
@@ -785,6 +790,10 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
   const live = msg => { $('#live').textContent = ''; setTimeout(() => { $('#live').textContent = msg; }, 30); };
   const ro = new ResizeObserver(es => es.forEach(e => e.target._fit && e.target._fit()));
   const fit = (el, fn) => { el._fit = fn; ro.observe(el); };
+  // Everything below the first screen is set up after it, one piece to a task, so the page answers in between.
+  const queue = []; let pumping = false;
+  const pump = () => { const fn = queue.shift(); if (!fn) { pumping = false; return; } fn(); setTimeout(pump, 20); };
+  const soon = fn => { queue.push(fn); if (!pumping) { pumping = true; setTimeout(pump, 60); } };
 
   /* ---------- The house curve: one cubic-bezier for CSS (--ease) and GSAP ('house') ---------- */
   const C = { x1: .16, y1: 1, x2: .3, y2: 1 };
@@ -806,17 +815,22 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
   const ix = x => x / Q.W, iy = y => (Q.y0 - y) / (Q.y0 - Q.y1);
   const PLAY = { t: 1, tl: null, loop: false };
   const WORDS = 'timed by hand', letters = [...WORDS].map(ch => { const els = titles.map(g => { const el = document.createElementNS('http://www.w3.org/2000/svg', 'text'); el.textContent = ch; g.append(el); return el; }); return { el: els[0], els, ch, u: 0, w: 0 }; });
+  let laid = '';
   function layoutHero() {
-    const W = hero.clientWidth, H = hero.clientHeight;
+    const W = hero.clientWidth, H = hero.clientHeight, key = [W, H, foot.offsetHeight, document.fonts.status, document.fonts.check('900 20px "Science Gothic"')].join();
+    if (key === laid) return;   // the observer, the fonts and the script all ask at load
+    laid = key;
     Q.W = W; Q.H = H; svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     Q.y0 = H - foot.offsetHeight - (W < 992 ? 56 : 88);
     $$('.g-h', svg).forEach(c => c.setAttribute('r', W < 700 ? 6 : 12));
     // One size and one width for every letter: as tall as the sky allows, then stretched or narrowed to fill the line.
     const pad = W * .012, inner = W - 2 * pad, top = $('#hero-h').offsetTop + $('#hero-h').offsetHeight + 10, room = Q.y0 - top;
     let f = Math.min(room * .62, W * .24), wd = 100, sum = 1;
-    const measure = () => { Q.gap = Math.max(5, f * .055); titles.forEach(g => { g.style.fontSize = `${f}px`; g.style.fontStretch = `${wd}%`; }); sum = letters.reduce((a, l) => a + (l.w = l.ch === ' ' ? f * .13 : l.el.getComputedTextLength()), 0); };
-    for (let k = 0; k < 5; k++) { measure(); wd = clamp(wd * inner / sum, 50, 200); }
+    const setType = g => { g.style.fontSize = `${f}px`; g.style.fontStretch = `${wd}%`; };
+    const measure = () => { Q.gap = Math.max(5, f * .055); setType(titles[0]); sum = letters.reduce((a, l) => a + (l.w = l.ch === ' ' ? f * .13 : l.el.getComputedTextLength()), 0); };
+    for (let k = 0; k < 5; k++) { measure(); const next = clamp(wd * inner / sum, 50, 200), same = Math.abs(next - wd) < .02; wd = next; if (same) break; }
     measure(); if (sum > inner) { f *= inner / sum; measure(); }
+    titles.slice(1).forEach(setType);
     let x = pad + (inner - sum) / 2;
     letters.forEach(l => { l.u = (x + l.w / 2) / W; l.h = l.w / 2 / W * .97; x += l.w; l.els.forEach(e => e.setAttribute('x', gx(l.u))); });
     Q.y1 = Math.min(Q.y0 - 60, top + f * .78);
@@ -834,7 +848,7 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
   }
   const ranges = $$('#ranges input'), presetBox = $('#presets'), fmt = n => n.toFixed(2);
   const cssCurve = () => `cubic-bezier(${fmt(C.x1)}, ${fmt(C.y1)}, ${fmt(C.x2)}, ${fmt(C.y2)})`;
-  let presetTween = false;
+  let presetTween = false, shownCurve = '';
 
   function renderCurve() {
     if (!Q.W) return;
@@ -846,9 +860,13 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
     });
     $('#rise').setAttribute('d', `M0,1C${C.x1},${1 - C.y1} ${C.x2},${1 - C.y2} 1,0V1.02H0Z`);
     const css = cssCurve();
+    if (css !== shownCurve) {
+    shownCurve = css;
     $$('.ease-read').forEach(el => { el.textContent = css; });
+    if (css !== 'cubic-bezier(0.16, 1.00, 0.30, 1.00)' || root.style.length) {   // the stylesheet already holds the first curve
     root.style.setProperty('--ease', css);
     root.style.setProperty('--ease-lo', `cubic-bezier(${C.x1}, ${clamp(C.y1, 0, 1)}, ${C.x2}, ${clamp(C.y2, 0, 1)})`);
+    }
     ranges.forEach(r => {
       const v = C[r.dataset.k];
       if (document.activeElement !== r) r.value = v;
@@ -861,6 +879,7 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
       $$('input', presetBox).forEach(r => { r.checked = !!hit && r.value === hit[0]; });
       moveInd(presetBox);
     }
+    } else if (HOUSE && !presetTween) HOUSE.setData(pathData());
     dirtyVP();
   }
 
@@ -896,7 +915,7 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
     if (G && motionOK) {
       presetTween = true;
       gsap.to(C, { x1, y1, x2, y2, duration: .5, ease: CustomEase.create('houseFrom', pathData()), overwrite: true,
-        onUpdate: () => schedule(renderCurve), onComplete: () => { presetTween = false; schedule(renderCurve); changed(); } });
+        onUpdate: () => schedule(renderCurve), onComplete: () => { presetTween = false; shownCurve = ''; schedule(renderCurve); changed(); } });
     } else { Object.assign(C, { x1, y1, x2, y2 }); renderCurve(); changed(); }
   }
   presetBox.addEventListener('change', e => { moveInd(presetBox); tweenCurve(PRESETS[e.target.value]); });
@@ -963,7 +982,14 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
   playBtn.addEventListener('click', () => (PLAY.loop ? stopCube() : playCube(true)));
 
   /* ---------- Work: generated loops (HV10 hover-to-play), poster = frame 0 ---------- */
-  const shadow = (c, x, y, rx, ry, a) => { c.save(); c.filter = `blur(${Math.max(2, ry * .7)}px)`; c.fillStyle = inkA(a); c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill(); c.restore(); };
+  // A blurred ellipse is blurred once for each proportion, then drawn as a picture: a live blur is the dearest thing in a frame.
+  const blots = {};
+  const blot = q => blots[q] || (blots[q] = (() => {
+    const b = document.createElement('canvas'), R = 24, m = 54; b.width = Math.ceil(2 * (R * q + m)); b.height = 2 * (R + m);
+    const x = b.getContext('2d'); x.filter = `blur(${R * .7}px)`; x.fillStyle = inkA(1); x.beginPath(); x.ellipse(b.width / 2, b.height / 2, R * q, R, 0, 0, TAU); x.fill();
+    return b;
+  })());
+  const shadow = (c, x, y, rx, ry, a) => { const b = blot(Math.round(rx / ry * 8) / 8), k = ry / 24, w = b.width * k, h = b.height * k; c.save(); c.globalAlpha *= a; c.drawImage(b, x - w / 2, y - h / 2, w, h); c.restore(); };
   const SCENES = {
     pour(c, w, h, t) {   // grounds stream into a clay cup
       const s = Math.min(w, h * .8), cx = w / 2, y0 = h * .58, rx = s * .2, ry = rx * .3, ch = s * .25, rb = rx * .74;
@@ -1029,14 +1055,19 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
   };
   const loops = new Set();
   const mkLoop = (cv, scene) => {
-    const L = { cv, scene, t: 0, start: 0, w: 0, h: 0, dpr: 1 };
-    fit(cv.parentNode, () => { L.dpr = Math.min(2, devicePixelRatio || 1); L.w = cv.parentNode.clientWidth; L.h = cv.parentNode.clientHeight; cv.width = Math.round(L.w * L.dpr); cv.height = Math.round(L.h * L.dpr); drawLoop(L); });
+    const L = { cv, scene, near: false, drawn: false, t: 0, start: 0, w: 0, h: 0, dpr: 1 };
+    fit(cv.parentNode, () => { L.dpr = Math.min(2, devicePixelRatio || 1); L.w = cv.parentNode.clientWidth; L.h = cv.parentNode.clientHeight; cv.width = Math.round(L.w * L.dpr); cv.height = Math.round(L.h * L.dpr); L.drawn = false; if (L.near) drawLoop(L); });
     return L;
   };
-  function drawLoop(L) { if (!L.w) return; const c = L.cv.getContext('2d'); c.setTransform(L.dpr, 0, 0, L.dpr, 0, 0); c.clearRect(0, 0, L.w, L.h); COL.cyc = hex(CLAY[L.scene]); L.cv.parentNode.style.background = sh(.9); c.save(); SCENES[L.scene](c, L.w, L.h, L.t); c.restore(); }
+  function drawLoop(L) { if (!L.w) return; L.drawn = true; const c = L.cv.getContext('2d'); c.setTransform(L.dpr, 0, 0, L.dpr, 0, 0); c.clearRect(0, 0, L.w, L.h); COL.cyc = hex(CLAY[L.scene]); L.cv.parentNode.style.background = sh(.9); c.save(); SCENES[L.scene](c, L.w, L.h, L.t); c.restore(); }
   function play(L, force) { if (!G || (!motionOK && !force) || loops.has(L)) return; L.start = gsap.ticker.time - L.t; loops.add(L); L.cv.parentNode.classList.add('playing'); }
-  function stop(L, reset = true) { loops.delete(L); L.cv.parentNode.classList.remove('playing'); if (reset) { L.t = 0; drawLoop(L); } }
-  if (G) gsap.ticker.add(time => loops.forEach(L => { L.t = time - L.start; drawLoop(L); }));
+  function stop(L, reset = true) { loops.delete(L); L.cv.parentNode.classList.remove('playing'); if (reset && (L.t || !L.drawn) && L.near) { L.t = 0; drawLoop(L); } }
+  let lastScroll = -1e4; addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
+  if (G) gsap.ticker.add(time => loops.forEach(L => {
+    if (performance.now() - lastScroll < 140) { L.start = time - L.t; return; }   // hold the frame while the page moves
+    if (time - L.start - L.t < .03) return;
+    L.t = time - L.start; drawLoop(L);
+  }));
 
   const featured = PROJECTS.filter(p => p.featured);
   $('#work-grid').innerHTML = featured.map((p, i) => `<li class="card">
@@ -1046,6 +1077,11 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
       <dl class="card-meta"><div><dt>Client</dt><dd>${esc(p.client)}</dd></div><div><dt>Year</dt><dd>${p.year}</dd></div><div><dt>Runtime</dt><dd>${esc(p.runtime)}</dd></div></dl>
     </li>`).join('');
   const cardLoops = $$('#work-grid canvas').map((cv, i) => mkLoop(cv, featured[i].scene));
+  const nearIO = new IntersectionObserver(([en]) => {   // posters: one to a task, a screen before the reel arrives
+    if (!en.isIntersecting) return;
+    nearIO.disconnect(); cardLoops.forEach(L => soon(() => { L.near = true; if (!L.drawn) drawLoop(L); }));
+  }, { rootMargin: '100% 0px' });
+  nearIO.observe($('#work-grid'));
   // One card plays at a time: the hovered or focused one, otherwise the first card fully inside the reel while the reel is 60% in view.
   const frames = $$('#work-grid .card-frame'), seenRatio = new Map();
   let held = null, reelIn = false;
@@ -1053,7 +1089,7 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
     if (!motionOK) return;
     const full = L => (seenRatio.get(L) || 0) >= .97, cur = cardLoops.find(L => loops.has(L));
     const L = held || (reelIn ? (cur && full(cur) ? cur : cardLoops.find(full)) : null);
-    cardLoops.forEach(x => { if (x !== L) stop(x); });
+    cardLoops.forEach(x => { if (x !== L && (loops.has(x) || x.t)) stop(x); });
     if (L) play(L);
   }
   $$('.card-open').forEach(b => {
@@ -1092,7 +1128,7 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
   fit(reel, reelState);
 
   /* ---------- Project dialog: CD7 open, TR1 next ---------- */
-  const dlg = $('#proj'), pjLoop = mkLoop($('#pj-cv'), 'pour'), loopBtn = $('#pj-loop');
+  const dlg = $('#proj'), pjLoop = Object.assign(mkLoop($('#pj-cv'), 'pour'), { near: true }), loopBtn = $('#pj-loop');
   let cur = 0, opener = null, closing = false;
   function fillProject(i) {
     const p = featured[i];
@@ -1164,6 +1200,7 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
     else g.innerHTML = html;
   }
   function layoutDays(animate, fadeTicks) {
+    if (!days.rows.length) return;
     days.rows.forEach(r => {
       const tot = total(r.p), k = days.mode === 'days' ? days.pw / 40 : days.pw / tot;
       let cum = 0;
@@ -1223,7 +1260,7 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
     layoutDays(!!G && motionOK && days.played, true);
   }));
   NS_ROWS(days.svg, $('#days-read'), 'Point at, tap or tab to a row to read its days by stage.', i => daysLine(PROJECTS[i]));
-  $('#days-table').innerHTML = `<caption class="vh">Days by stage for eight jobs</caption><thead><tr><th scope="col">Job</th><th scope="col">Year</th>${STAGES.map(s => `<th scope="col" class="num">${s.name}</th>`).join('')}<th scope="col" class="num">Total days</th></tr></thead><tbody>${PROJECTS.map(p => `<tr><th scope="row">${esc(p.title)}</th><td>${p.year}</td>${STAGES.map(s => `<td class="num">${p.days[s.k]}</td>`).join('')}<td class="num">${total(p)}</td></tr>`).join('')}</tbody>`;
+  soon(() => { $('#days-table').innerHTML = `<caption class="vh">Days by stage for eight jobs</caption><thead><tr><th scope="col">Job</th><th scope="col">Year</th>${STAGES.map(s => `<th scope="col" class="num">${s.name}</th>`).join('')}<th scope="col" class="num">Total days</th></tr></thead><tbody>${PROJECTS.map(p => `<tr><th scope="row">${esc(p.title)}</th><td>${p.year}</td>${STAGES.map(s => `<td class="num">${p.days[s.k]}</td>`).join('')}<td class="num">${total(p)}</td></tr>`).join('')}</tbody>`; });
 
   // Chart 2: lollipops, render hours per finished second, sorted.
   const RPS = PROJECTS.map(p => ({ p, v: perSec(p) })).sort((a, b) => b.v - a.v);
@@ -1255,9 +1292,8 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
     $$('.n', rps.svg).forEach((n, i) => { const o = { v: RPS[i].v * .85 }; tl.to(o, { v: RPS[i].v, duration: 1.1, ease: houseClamp, onUpdate: () => { n.textContent = o.v.toFixed(1); } }, i * .05); });
   }
   NS_ROWS(rps.svg, $('#rps-read'), 'Point at, tap or tab to a row to read its render hours.', rpsLine);
-  $('#rps-table').innerHTML = `<caption class="vh">Render hours per finished second</caption><thead><tr><th scope="col">Job</th><th scope="col">Year</th><th scope="col" class="num">Render hours</th><th scope="col" class="num">Finished seconds</th><th scope="col" class="num">Hours per second</th><th scope="col">Simulation</th></tr></thead><tbody>${RPS.map(({ p, v }) => `<tr><th scope="row">${esc(p.title)}</th><td>${p.year}</td><td class="num">${p.renderHours.toLocaleString('en-US')}</td><td class="num">${p.seconds}</td><td class="num">${v.toFixed(1)}</td><td>${p.sim || 'None'}</td></tr>`).join('')}</tbody>`;
-  fit(days.wrap, buildDays); fit(rps.wrap, buildRps);
-  buildDays(); buildRps();
+  soon(() => { $('#rps-table').innerHTML = `<caption class="vh">Render hours per finished second</caption><thead><tr><th scope="col">Job</th><th scope="col">Year</th><th scope="col" class="num">Render hours</th><th scope="col" class="num">Finished seconds</th><th scope="col" class="num">Hours per second</th><th scope="col">Simulation</th></tr></thead><tbody>${RPS.map(({ p, v }) => `<tr><th scope="row">${esc(p.title)}</th><td>${p.year}</td><td class="num">${p.renderHours.toLocaleString('en-US')}</td><td class="num">${p.seconds}</td><td class="num">${v.toFixed(1)}</td><td>${p.sim || 'None'}</td></tr>`).join('')}</tbody>`; });
+  soon(() => { buildDays(); fit(days.wrap, buildDays); }); soon(() => { buildRps(); fit(rps.wrap, buildRps); });
   function finalCharts() {
     if (!days.played) { days.played = true; gsap.set($$('.rl', days.svg), { clearProps: 'strokeDasharray,strokeDashoffset' }); days.rows.forEach(r => { r.tot.textContent = total(r.p); }); layoutDays(false); }
     if (!rps.played) { rps.played = true; rps.W = 0; buildRps(); }
@@ -1404,8 +1440,6 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
     const side = e => { const r = b.getBoundingClientRect(); b.style.setProperty('--from', e.clientX < r.left + r.width / 2 ? 'left' : 'right'); };
     b.addEventListener('pointerenter', side); b.addEventListener('pointerleave', side);
   });
-  layoutHero();
-  moveInd($('#mode'));
 
   /* ---------- Motion: everything time-based lives in gsap.matchMedia ---------- */
   if (!G) { PLAY.t = 1; dirtyVP(); return; }
@@ -1435,15 +1469,17 @@ html:not(.js) #play, html:not(.js) #pj-loop { display: none; }
     if (!booted) { booted = true; intro(ctx); }
 
     // S4: section and row boundaries draw from the left.
-    $$('.has-rule').forEach(el => gsap.fromTo(el, { '--rl': 0 }, { '--rl': 1, duration: .8, ease: houseLo, scrollTrigger: { trigger: el, start: 'top 90%', once: true } }));
+    const late = fn => soon(() => { if (motionOK) ctx.add(fn); });
+    late(() => $$('.has-rule').forEach(el => gsap.fromTo(el, { '--rl': 0 }, { '--rl': 1, duration: .8, ease: houseLo, scrollTrigger: { trigger: el, start: 'top 90%', once: true } })));
     // S2, S3: the charts draw once on enter.
+    late(() => {
     ScrollTrigger.create({ trigger: days.wrap, start: 'top 75%', once: true, onEnter: playDays });
     ScrollTrigger.create({ trigger: rps.wrap, start: 'top 75%', once: true, onEnter: playRps });
+    });
     // S6: TX1 bookend on the closing heading.
-    document.fonts.ready.then(() => ctx.add(() => {
+    document.fonts.ready.then(() => { late(() => {
       SplitText.create('#book-h', { type: 'lines', mask: 'lines', autoSplit: true, onSplit: self => gsap.from(self.lines, { yPercent: 130, duration: 1, ease: 'house', stagger: .08, scrollTrigger: { trigger: '#book-h', start: 'clamp(top 85%)', once: true } }) });
-      ScrollTrigger.refresh();
-    }));
+    }); late(() => ScrollTrigger.refresh()); });
 
     return () => {
       gsap.ticker.remove(tick);

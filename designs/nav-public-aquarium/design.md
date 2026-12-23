@@ -44,6 +44,8 @@ avoid_when:
 - The focus ring: the glass covers the held word, so `.ring` draws the ring round the glass. Keep it.
 - Keyboard: Enter or Space opens at once, arrows move along the bar, Tab goes from an open word into its menu, Escape closes and returns focus. No travel on any of these.
 - The canvas draws only while something moves. Do not turn it into a constant loop.
+- `#glass` is only as large as the glass and its shadow. `frame()` sizes it once for a move and slides it with the lens; a canvas over the whole photograph costs ten times as much.
+- `ready()` builds the shader and runs it once out of sight while the canvas is hidden. Nothing may be uploaded or drawn before it is done, or the page stops until the graphics driver answers.
 
 ## Motion
 

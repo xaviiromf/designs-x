@@ -40,7 +40,9 @@ avoid_when:
 
 ## Motion
 
-GSAP 3.15 and Lenis 1.3.26. On load the ground rises along the curve in 1.6 s and the letters stop one by one. It replays once after every change and loops only after Play. Presets morph the curve in 0.5 s. One clay loop runs at a time, only while its card is in view. Charts draw once. Reduced motion: the title stands on the finished curve, loops hold their first frame, handles still work.
+GSAP 3.15 and Lenis 1.3.26. On load the ground rises along the curve in 1.6 s and the letters stop one by one. It replays once after every change and loops only after Play. Presets morph the curve in 0.5 s. One clay loop runs at a time, only while its card is in view, at 30 frames a second, and holds its frame while the page scrolls. Charts draw once. Reduced motion: the title stands on the finished curve, loops hold their first frame, handles still work.
+
+Load order: only the hero is set up at once. Charts, tables, posters and scroll triggers go through `soon()`, one to a task, and the posters wait until the reel is a screen away. `#days-svg` and `#rps-svg` have their heights in the stylesheet so nothing shifts: change them if you change the number of `PROJECTS`. Soft shadows are blurred once in `blot()` and drawn as pictures; do not put a live `filter` back in a scene.
 
 ## Adapting
 

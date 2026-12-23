@@ -28,6 +28,7 @@ avoid_when:
 - **Four grounds, all taken from the ship.** Red sails, dark sea, the yellow flag that asks the port for clearance, the white hull. No tints, no cards.
 - **The hold is the hull.** The stowage plan is a white hull as wide as the page on sail red, bow to the left like the photograph. Every square is four pallets, and the colours in it are the keys of the list below.
 - **You book into the same ship.** The last chapter shows her again in sea blue, loaded for Voyage 15: 350 pallets taken, 226 open, one cell each. The pallets you ask for turn yellow, by the stepper or by pressing a cell.
+- **On a phone the ship is cut at the bulkhead.** Both hold plans show hold 1 above hold 2, each as wide as the screen. They are the same drawing, reused with `<use>`, so a lit lot or a pallet of yours changes in both.
 - **The land is red on the chart.** It ties the chart to the sails, and it leaves yellow free for the route already sailed.
 - **2.4 t against 13 t.** The two bars are to scale across the page, with the figures as tall as the bars.
 - **Goblin One** is wide, fat and a little old, like a name painted on a transom.
@@ -70,5 +71,5 @@ Cropped, water and shore darkened. The credit is in the booking chapter.
 
 ## Lineage
 
-Whole-page pass, December 2026: the Voyage 15 hold plan, and phone reports that cover each other.
+Whole-page pass, December 2026: hold by hold plans on phones, the Voyage 15 hold plan, and phone reports that cover each other.
 Art direction pass, December 2026.
