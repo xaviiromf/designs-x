@@ -27,6 +27,8 @@ avoid_when:
 - **The two colours are the argument.** A sodium lamp burns at about 2,000 K, and that is the orange of the ground. Under it only the stars brighter than magnitude 3 are left: about 80. Put the lamps out and the page goes to the ultramarine and gold of painted star ceilings, with about 2,500. That difference is why a town builds a planetarium.
 - **The count is the headline.** It counts the stars actually above the horizon at that minute, for the limit in force, and it climbs as they arrive. It lies under the horizon, where the town is, so that it never covers a star.
 - **The sky is true.** Positions come from a catalogue and are turned for the latitude, the longitude and the minute. The Moon and planets, which have no letters, are printed as words. The formulas were checked against the solar eclipse of 12 August 2026, the 2020 meeting of Jupiter and Saturn and the March 2026 equinox. Refraction and precession since 2000 are left out; both are smaller than a letter.
+- **Show times are sized like stars.** The next show is the brightest, the ones after it grow fainter, and those already gone are thin. The row is worked out from `OPEN`, and turns to the next open day once the last show has begun.
+- **The switch stands in the town.** On a phone the button that puts out the street lights is under the horizon, so it covers no star.
 - **It says so when it is not dark.** In the daytime the footer tells you these stars are only here for now, and offers tonight instead.
 - **Letters give way like names on a map.** Stars of similar brightness that would collide both shrink, a faint one next to a bright one shrinks alone. That is what keeps Orion's belt three stars. A star that falls inside the body of a much brighter letter is counted but not printed: β Canis Majoris disappears into Sirius.
 - **The grid is the light itself.** Skyglow over the town and the Milky Way are the same field of small Greek letters, ordered by how much ink each one measures in the real font. The Milky Way thins out at its edges, letter by letter, so that it never reads as a block of text.
@@ -41,7 +43,7 @@ avoid_when:
 - The horizon is a straight line because the projection is stereographic and centred on it. Changing the projection bends it.
 - The number is counted, never written. If the limits `TOWN` and `DOME` change, it follows.
 - The daylight sentence. Without it the footer would claim stars nobody can see.
-- On a phone the two neighbouring compass points stay at the edges, so that a tap can always turn the sky, and the constellations sit in one row that scrolls.
+- On a phone the two neighbouring compass points stay at the edges, so that a tap can always turn the sky, and the constellations sit in one row that scrolls and fades at its right edge to say so.
 - One sentence stands for the canvas for screen readers; turning and picking are real buttons below it.
 - The licence notice of the star data in the script.
 
