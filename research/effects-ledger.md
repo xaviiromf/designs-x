@@ -406,4 +406,8 @@ Pointer engine: a glyph editor whose edits are used at once by a live specimen l
 
 ## State of the collection
 
-Thirty-one designs in this family: the seven from the Arcade series, the nineteen of series two (fifteen plus the four background-field designs) and the five of the About me series. Before adding a thirty-second, read every block above; its subject, its ground and each of its effects must be new.
+Twenty designs are in this family now: the ones in the table at the top of this file, which is the current state. The blocks above are history.
+
+What the family gave up in the 2026-12-23 rework, and a new design should not bring back by default: animation libraries, canvases redrawn in a loop with nothing changing, pinned stages, HUD bars, hit sparks and pile simulations. Motion now runs once per action: the green drum comes into register (riso), ships fly to the chosen stop (convoy), scroll moves the level (speedrun), a portrait slides in (fighting game), a capsule closes and opens with a turn of the crank (capsule club). The net cafe has none.
+
+Before adding a design, read the table; its subject, its ground and its main effect must be new.
