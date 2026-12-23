@@ -15,16 +15,16 @@ use_when:
   - Civic launches that should feel cheerful and still answer "does it stop near me?".
 avoid_when:
   - The items are not places in an order. Sideways travel would be a gimmick.
-  - The hero must show everything without interaction. Only the first two stations are visible at the start.
+  - The hero must show everything without interaction. Only the first two stations and a slice of the third are visible at the start.
 ---
 
 ## Why it works
 
 **The one bold idea: the line is as long as the line.** The first screen is a piece of platform wall. The magenta band runs through it and off the right edge, carrying the station names at sign size, and the wall continues for the whole 24 minutes: one minute of travel is always the same width.
 
-- **Every stop has its own wall.** Market awnings, hides for Tannery Lane, sparks for Foundry Yard, mill water, park leaves, rush crosses for St Brigid's, copper discs, ash trunks, open books, a kestrel's barring. Real metros use tiled murals so that passengers know their stop without reading, and here they make people want to see the next one.
-- **One grid.** Murals are 120 px repeats on 60 px tiles, with the grout drawn over the pattern. Ten different pictures look like one contract.
-- **Calm where you read.** The announcement stands on plain white tile above Central Station. Everything you can press is on the dark floor or is a station name.
+- **Every stop has its own wall.** Central's interlaced tracks in the colours of Lines 1 and 2, market awnings, hides for Tannery Lane, sparks for Foundry Yard, mill water, park leaves, rush crosses for St Brigid's, copper discs, ash trunks, open books, a kestrel's barring. Real metros use tiled murals so that passengers know their stop without reading, and here they make people want to see the next one.
+- **One grid.** Murals are 120 px repeats on 60 px tiles, with the grout drawn over the pattern. Eleven different pictures look like one contract.
+- **Calm where you read.** The announcement stands on plain white tile above Central Station. Central's mural takes only the rows of tile left free under it: none on a wide laptop screen, three on a phone, five on a tablet. Everything you can press is on the dark floor or is a station name.
 - **The names are the controls.** Pressing a name opens the planner with the journey time from Central already worked out.
 
 ## Do not touch
@@ -47,6 +47,7 @@ avoid_when:
 | `--tactile` | Platform edge, focus on dark and hover on the main button |
 | `--ink` | Text and the platform floor |
 | `--l1`, `--l2` | Interchange lines |
+| `--intro` | Height kept free for the announcement above the Central mural |
 | `--min`, `--band`, `--floor` | Width of a minute, thickness of the line, height of the floor |
 | `--t-*`, `--s-*`, `--gutter` | Type, spacing, margin |
 
@@ -56,4 +57,4 @@ The wall moves only when someone moves it: drag, trackpad, keys or the two arrow
 
 ## Lineage
 
-Art direction pass, December 2026: the strip map with slanted labels became the platform wall.
+Art direction pass, December 2026: the strip map with slanted labels became the platform wall. Later that month: a narrower minute, so that a third station's wall shows at the start, and a mural for Central on phones and tablets.

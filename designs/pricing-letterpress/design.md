@@ -29,7 +29,7 @@ avoid_when:
 - **Every option changes the card.** Inks go word by word, the paper changes face colour, the edge takes its paint. The buyer sees what each price line is for.
 - **White above, ink below.** The sheet is the lit object. The form is a flat navy field, with the docket as the only other piece of paper.
 - **The total is set in Fell.** Its old-style figures are the one flourish in the form.
-- **On phones the sheet slides up** until its last line, the running price and the edge stay in view while you choose.
+- **On phones the card comes along.** When the big card has scrolled away, the whole of it returns small at the top of the screen, names on one line, with the running price and the edge, and it changes with every choice.
 
 Contrast: white on navy 13:1, tint on navy 8:1, rubine on paper 6.9:1, secondary on paper 7:1.
 
@@ -53,7 +53,7 @@ Art direction pass, December 2026.
 2. Replace the content tables in the script: `JOB` (quantities, prices in cents, the printed `line` and `whose` names it), `PAPER` (caliper in mm, face colour, label), `BITE` (depths in mm), `INK`, `EDGE`, `BACK`, `PLATE` and `EDGE_SETUP`. `TYPE_MM` is the real type size the enlargement stands for. The static HTML shows the default quote so the page reads correctly before the script runs; update those numbers too.
 3. For another craft, keep the idea of the finished surface seen very close. Embossing reverses the filter's offsets; foil replaces the ink fill with a metal gradient. Rewrite `setLine()` and `bite()` and leave the rest.
 4. Copy length: option names should stay short (weight or name only) with detail in the description line, because the price column takes the right edge. Docket labels should fit one line at about 300px.
-5. Layout: at 1180px and wider the form has four tracks: product and quantity (`--col-a`, 12.5rem) | paper and impression | inks and edges | the sticky docket (1.15fr). Below that it is two columns with the docket beside inks and edges. On phones it is one column (`.col` becomes `display: contents`, so one `--s-6` gap governs every fieldset) with the sticky bar. Cut options, not columns: paper sizes, foil, envelope liners and a printed back are real upsells, but they would dilute the drawing. Add them as further fieldsets only if each one changes the drawing.
+5. Layout: at 1180px and wider the form has four tracks: product and quantity (`--col-a`, 12.5rem) | paper and impression | inks and edges | the sticky docket (1.15fr). Below that it is two columns with the docket beside inks and edges. On phones it is one column (`.col` becomes `display: contents`, so one `--s-6` gap governs every fieldset) with the small card pinned at the top. Cut options, not columns: paper sizes, foil, envelope liners and a printed back are real upsells, but they would dilute the drawing. Add them as further fieldsets only if each one changes the drawing.
 6. Replace the placeholder `proofs@quarrylane.example` (the dialog's `mailto:`) with the shop's address. To send the request to a real endpoint, `fetch` it from the `submit` handler and open the dialog on success; never give the form an `action`, so the file stays safe inside an iframe. Keep the button label "Request a proof".
 7. Fonts load with `display=swap` and no metric-matched fallback. The names are fitted to the sheet again when Fell arrives.
 
@@ -66,7 +66,7 @@ Art direction pass, December 2026.
 | `--tint` | Secondary text and control outlines on navy |
 | `--rubine` | Total and button |
 | `--t, --edge, --back` | Set by the script: edge thickness, edge paint, duplex back colour |
-| `--slide, --sticky-h` | Set by the script on phones: how far the sheet slides up, and what stays visible |
+| `--sticky-h` | Set by the script on phones: height of the small card, for scroll padding |
 | `--f-display, --f-text` | IM Fell English, Work Sans |
 | `--t-sm to --t-xl` | 15, 17, 28, 25 and 60px |
 | `--s-1 to --s-9` | 4 to 112px |

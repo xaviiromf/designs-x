@@ -26,6 +26,7 @@ avoid_when:
 - **Red light only.** Astronomers use it to keep their night vision. One hue at four strengths, no white, no second colour.
 - **The sky is right.** About 150 stars, the Milky Way and both Clouds are placed from their coordinates for latitude 23 south, on 14 November. The dust is drawn dot by dot along the galactic plane; the dark lane near the centre is left out on purpose.
 - **The ground is for reading.** The horizon separates the picture from the words, so no text has to fight stars.
+- **The night as a constellation.** Under the ground a second dome of sky rises. Pickup, start and return are three stars joined by a line, in type as large as the headline, and they change with the hour you chose. The fares close the page at the full width.
 - **Thin type.** A 300 weight puts out less light than a bold one and lets the hour you chose turn bold.
 - **Few lines.** No rings, no grid, no month scale. Only Orion and the Great Dog are joined.
 
@@ -33,6 +34,7 @@ avoid_when:
 
 - **One hue.** Hover and focus use it too.
 - **`--turn` is 15 degrees for each hour** after 9 pm. Labels turn back by the same amount so they stay level.
+- **The three stars under the fold** take their place from `--k` (down the band, wide screens) and `--h` (across the column, phones). The two paths in the same SVG use the same numbers.
 - **Labels with `off21`, `off23`, `off01`** hide when their star is under the horizon at that hour.
 - **Dots are zero-length strokes in one path.** Four thousand circles would be slow; four paths are not.
 
@@ -56,4 +58,4 @@ None. A photograph of the sky could not be shown in red light without recolourin
 
 ## Lineage
 
-- Art direction pass, December 2026. The small whole wheel beside a list became the page; the star list was extended and the rings removed.
+- Art direction pass, December 2026. The small whole wheel beside a list became the page; the star list was extended and the rings removed. Later that month the three columns of small text became the constellation and the fares.

@@ -28,15 +28,16 @@ avoid_when:
 - **One voice at a time.** The quote has the size of a headline and the whole middle of the screen. Turn the crank and the capsule closes, changes colour and opens on the next.
 - **The figure is the evidence.** Each subscriber comes with the creature they talk about, in the slip, in the globe and on the shelf below.
 - **Two ways of drawing, kept apart.** The machine is smooth with one thick outline; the creatures are pixels, because that is what the club sells.
-- **Colour has a job.** Aqua, coral and lime are the three series and appear on capsules and in the form. Violet is the machine, brass is the thing to turn.
-- **The shelf is an index.** Nine figures in a row; press one to read its story.
+- **Colour has a job.** Aqua, coral and lime are the three series and appear only on capsules, in the globe and in the tray. Violet is the machine, brass is the thing to turn.
+- **The shelf is an index.** Nine creatures in a row; press one to read its story.
+- **You order from the tray.** Under the shelf the machine comes back: three capsules, each the size of a football, hold the creatures of a series. Choosing one lifts its lid. The order slip lies in front of them on the same cream paper as the stories.
 
 ## Do not touch
 
 - **The globe stays cropped.** Shown whole, it becomes an illustration of a machine.
 - **Slip between the halves,** 40px over each seam. On phones the halves go above and below.
 - **One outline colour,** `--ink`, everywhere, including the creatures.
-- **Quotes under forty-five words,** so that the slip keeps its height.
+- **Quotes under forty-five words,** so that the slip keeps its height. On phones a short quote is set larger (`--fit`) so that the slip is full and the crank does not move.
 
 ## Adapting
 
@@ -48,6 +49,7 @@ Edit `S`: series, creature, name, place, quote. A creature is sixteen rows of ei
 |---|---|
 | Crank turns once round | on press, 550ms |
 | Capsule closes and opens | on press, 160ms each way |
+| Lid of the chosen series lifts | on choice, 220ms |
 
 With reduced motion the story simply changes. Nothing loops.
 
@@ -57,10 +59,10 @@ With reduced motion the story simply changes. Nothing loops.
 |---|---|
 | `--violet`, `--deep`, `--glass` | Body, rim and inside of the machine |
 | `--ink`, `--milk`, `--rule` | Outline and text, paper, table lines |
-| `--pond`, `--attic`, `--rooftop` | The three series; pond is also the form's ground |
+| `--pond`, `--attic`, `--rooftop` | The three series |
 | `--brass`, `--brass2` | Crank and focus |
 | `--body` | Height of the machine's body, in hundredths of the window |
 
 ## Lineage
 
-Art direction pass, December 2026: a small machine beside a card and a grid of nine quotes became a cropped machine with one open capsule and a shelf; Mochiy Pop One and M PLUS Rounded 1c replaced the shared family faces; the pile simulation, GSAP and Lenis were removed.
+Art direction pass, December 2026: a small machine beside a card and a grid of nine quotes became a cropped machine with one open capsule and a shelf; Mochiy Pop One and M PLUS Rounded 1c replaced the shared family faces; the pile simulation, GSAP and Lenis were removed. Later that month the form left its flat aqua ground for the machine's tray.

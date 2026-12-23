@@ -69,7 +69,7 @@ avoid_when:
 | Token | Role |
 |---|---|
 | `--mask`, `--mask-lo` | Page, and the shadow under the deck |
-| `--silk`, `--silk-2` | Text and secondary text on green |
+| `--silk` | All text on green; the specification lines are bold, not paler |
 | `--gold`, `--gold-hi`, `--ink` | Numbers, the action and the last section; hover; text on gold |
 | `--fault` | Errors on gold |
 | `--t-*`, `--gut`, `--tap`, `--max-w` | Type scale, side gutter, control height, content width |

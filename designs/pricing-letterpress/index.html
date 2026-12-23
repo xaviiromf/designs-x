@@ -195,12 +195,16 @@ input[type="checkbox"]:checked { box-shadow: none; background: var(--tick) cente
 /* phone: one column, drawing and total stay in view */
 @media (max-width: 759.98px) {
   html { scroll-padding-top: calc(var(--sticky-h) + var(--s-3)); }
-  .press { position: sticky; top: var(--slide, 0px); z-index: 2; }
+  /* past the card, the whole of it comes back small, on one line, at the top of the screen */
+  .press.stuck { position: fixed; z-index: 2; inset: 0 0 auto; padding-top: 6px; }
+  .press.stuck .press-top { padding: 0; }
+  .press.stuck h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .run { position: absolute; left: var(--side); bottom: calc(var(--t, 8px) + 10px); }
   .press-top { padding-top: var(--s-3); }
   #names { margin-top: -4px; padding: 0 10px; }
   .cap { margin-bottom: var(--s-6); }
   .builder fieldset { width: 100%; }
+  .builder .back { width: auto; }
   .builder { display: flex; flex-direction: column; gap: var(--s-6); }
   .col { display: contents; }
   .docket { width: 100%; }
@@ -228,7 +232,7 @@ input[type="checkbox"]:checked { box-shadow: none; background: var(--tick) cente
 <body>
 <main>
 <section class="quote" aria-labelledby="quote-title">
-  <div class="press" id="press">
+  <div id="slot"><div class="press" id="press">
     <div class="press-top">
       <h2 id="quote-title">Letterpress, priced by paper, ink and bite</h2>
       <p class="run" aria-hidden="true"><b id="run">$565</b> for <span id="run-qty">100</span></p>
@@ -260,7 +264,7 @@ input[type="checkbox"]:checked { box-shadow: none; background: var(--tick) cente
     </svg>
     <div class="grain" aria-hidden="true"></div>
     <div class="edge" id="edge" aria-hidden="true"></div>
-  </div>
+  </div></div>
 
   <div class="wrap">
     <p class="cap" id="cut" aria-live="polite">Your names, enlarged, on 600gsm cotton 0.9 mm thick.</p>
@@ -288,13 +292,13 @@ input[type="checkbox"]:checked { box-shadow: none; background: var(--tick) cente
           <legend>Paper</legend>
           <label class="opt"><input type="radio" name="paper" value="p300"><span class="opt-name">300gsm Lettra</span><span class="opt-price" data-price="p300">$1.60 a card</span><span class="opt-desc">Pearl white cotton that takes a gentle bite</span></label>
           <label class="opt"><input type="radio" name="paper" value="p600" checked><span class="opt-name">600gsm Lettra</span><span class="opt-price" data-price="p600">$2.40 a card</span><span class="opt-desc">Fluorescent white cotton, thick enough for a deep impression</span></label>
-          <label class="opt"><input type="radio" name="paper" value="duplex"><span class="opt-name">1200gsm duplex</span><span class="opt-price" data-price="duplex">$3.90 a card</span><span class="opt-desc">Two sheets pasted back to back. Choose the back colour.</span></label>
+          <label class="opt"><input type="radio" name="paper" value="duplex"><span class="opt-name">1200gsm duplex</span><span class="opt-price" data-price="duplex">$3.90 a card</span><span class="opt-desc">Two sheets pasted back to back. Choose the back color.</span></label>
           <fieldset class="back">
-            <legend>Back colour</legend>
+            <legend>Back color</legend>
             <div class="chips">
               <label class="chip"><input type="radio" name="back" value="pearl" checked><span class="sw" data-c="pearl"></span>Pearl</label>
               <label class="chip"><input type="radio" name="back" value="blush"><span class="sw" data-c="blush"></span>Blush</label>
-              <label class="chip"><input type="radio" name="back" value="sage"><span class="sw" data-c="sage"></span>Sage grey</label>
+              <label class="chip"><input type="radio" name="back" value="sage"><span class="sw" data-c="sage"></span>Sage gray</label>
             </div>
           </fieldset>
         </fieldset>
@@ -330,7 +334,7 @@ input[type="checkbox"]:checked { box-shadow: none; background: var(--tick) cente
       <div class="docket" role="group" aria-labelledby="docket-title">
         <h3 id="docket-title">Quote</h3>
         <dl class="lines" id="lines">
-          <div class="line"><dt>Plates, 2 colours</dt><dd>$190</dd></div>
+          <div class="line"><dt>Plates, 2 colors</dt><dd>$190</dd></div>
           <div class="line"><dt>Paper and printing &times;100</dt><dd>$240</dd></div>
           <div class="line"><dt>Deep impression</dt><dd>$35</dd></div>
           <div class="line"><dt>Gold edges</dt><dd>$100</dd></div>
@@ -382,7 +386,7 @@ input[type="checkbox"]:checked { box-shadow: none; background: var(--tick) cente
   function price(s) {
     const j = JOB[s.product], n = s.inks.length, lines = [];
     const colours = s.inks.filter(i => i !== "blind").length;
-    let what = colours + (colours === 1 ? " colour" : " colours");
+    let what = colours + (colours === 1 ? " color" : " colors");
     if (s.inks.includes("blind")) what = colours ? what + " and blind" : "blind";
     lines.push(["Plates, " + (n ? what : "none chosen"), n * PLATE]);
     lines.push(["Paper and printing ×" + s.qty, j.paper[s.paper] * s.qty]);
@@ -405,7 +409,16 @@ input[type="checkbox"]:checked { box-shadow: none; background: var(--tick) cente
   });
 
   const phone = matchMedia("(max-width: 759.98px)");
-  let product = "inv";
+  let product = "inv", stuck = false;
+
+  // Phones: when the big card has scrolled up to the height of the small one, the small one takes over. The slot keeps the room.
+  const slot = $("slot"), SMALL = 132;
+  function stick(on) {
+    if (on === stuck) return;
+    slot.style.height = on ? press.offsetHeight + "px" : "";
+    stuck = on; press.classList.toggle("stuck", on); update();
+  }
+  new IntersectionObserver(([e]) => stick(phone.matches && !e.isIntersecting && e.boundingClientRect.bottom < SMALL + 1), { rootMargin: `-${SMALL}px 0px 0px 0px` }).observe(slot);
 
   function read() {
     const f = new FormData(form);
@@ -418,15 +431,13 @@ input[type="checkbox"]:checked { box-shadow: none; background: var(--tick) cente
     const words = JOB[s.product].line.split(" "), inks = s.inks.length ? s.inks : ["blind"];
     const face = `color-mix(in srgb, ${PAPER[s.paper].face} 91%, #2A2A48)`, last = words.length - 1;
     const spans = words.map((w, i) => `<tspan style="fill: ${INK[inks[i % inks.length]] || face}"${w === "&" ? ' font-style="italic"' : ""}>${w === "&" ? "&amp;" : w}</tspan>`);
-    const lines = phone.matches ? [spans.slice(0, last).join(" "), spans[last]] : [spans.join(" ")]; // phones: the last word gets its own line
+    const two = phone.matches && !stuck, lines = two ? [spans.slice(0, last).join(" "), spans[last]] : [spans.join(" ")]; // phones: the last word gets its own line
     text.setAttribute("font-size", 100);
     const width = Math.max(...lines.map(l => { text.innerHTML = l; return text.getComputedTextLength(); }));
     const fs = 1344 / width * 100, base = fs * (phone.matches ? 0.76 : 0.86), lead = fs * 0.84, x = (-0.012 * fs).toFixed(1);
     text.innerHTML = lines.map((l, i) => `<tspan x="${x}" y="${(base + i * lead).toFixed(1)}">${l}</tspan>`).join("");
     text.setAttribute("font-size", fs.toFixed(1));
-    svg.setAttribute("viewBox", `0 0 1344 ${(base + (lines.length - 1) * lead + fs * (phone.matches ? 0.36 : 0.27)).toFixed(0)}`);
-    // on phones the sheet slides up until only its last line, the price and the edge are left in view
-    if (phone.matches) press.style.setProperty("--slide", `${-Math.round(svg.getBoundingClientRect().top - press.getBoundingClientRect().top + lead * svg.clientWidth / 1344)}px`);
+    svg.setAttribute("viewBox", `0 0 1344 ${(base + (lines.length - 1) * lead + fs * (stuck ? 0.62 : phone.matches ? 0.36 : 0.27)).toFixed(0)}`);
     return fs / TYPE_MM; // drawing units per mm
   }
 
@@ -481,7 +492,7 @@ input[type="checkbox"]:checked { box-shadow: none; background: var(--tick) cente
     press.style.setProperty("--t", Math.round(pp.mm * scale * svg.clientWidth / 1344) + "px");
     if (EDGE[s.edge]) press.style.setProperty("--edge", EDGE[s.edge]); else press.style.removeProperty("--edge");
     edge.classList.toggle("two", duplex); edge.classList.toggle("painted", !!EDGE[s.edge]);
-    if (phone.matches) document.documentElement.style.setProperty("--sticky-h", press.offsetHeight + (parseInt(press.style.getPropertyValue("--slide")) || 0) + "px");
+    if (stuck) document.documentElement.style.setProperty("--sticky-h", press.offsetHeight + "px");
 
     // words
     const inkWords = s.inks.filter(i => i !== "blind");
@@ -509,7 +520,7 @@ input[type="checkbox"]:checked { box-shadow: none; background: var(--tick) cente
   $("proof-back").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); }); // click on the backdrop
   let w0 = 0;
-  new ResizeObserver(() => requestAnimationFrame(() => { if (svg.clientWidth !== w0) { w0 = svg.clientWidth; update(); } })).observe(svg);
+  new ResizeObserver(() => requestAnimationFrame(() => { if (svg.clientWidth !== w0) { w0 = svg.clientWidth; if (stuck) { stick(false); stick(phone.matches); } else update(); } })).observe(svg);
   // the names are fitted to the sheet, so fit them again once the typeface arrives
   Promise.all([document.fonts.load('100px "IM Fell English"'), document.fonts.load('italic 100px "IM Fell English"', "&")]).then(update);
 })();

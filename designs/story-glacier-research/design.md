@@ -1,7 +1,7 @@
 ---
 title: Bring the ice back
 section: story
-subject: Tarrant Glacier Station, a fictional research station in the Southern Alps of Canterbury, New Zealand (43°S), whose two-person team has surveyed the glacier front from one rock cairn, T3, every March since 1986, laying down forty years of retreat on one photograph and opening the record to researchers.
+subject: Tarrant Glacier Station, a fictional research station in the Kenai Mountains of Alaska (60°N), whose two-person team has surveyed the glacier front from one rock cairn, T3, every September since 1986, laying down forty years of retreat on one photograph and opening the record to researchers.
 aesthetic: A glacier photograph fills the screen, with 41 yearly lines laid on the lake in true perspective and the retreat in metres painted across the water in survey orange. Scrolling goes back in time and white ice covers the lake until it stands at your feet.
 mode: light
 style: technical
@@ -23,7 +23,7 @@ avoid_when:
 
 ## Why it works
 
-**The one bold idea: you stand at the cairn and the ice comes back to you.** The page opens in 2026, with the ice 1,870 m away at the end of the lake. Scroll and the years run backwards. Each line comes nearer, the water disappears under white, the number falls, and in 1986 it says 0 m.
+**The one bold idea: you stand at the cairn and the ice comes back to you.** The page opens in 2026, with the ice 1,870 m away at the end of the lake. Scroll and the years run backwards. Each line comes nearer, the water disappears under white, the number falls, and in 1986 it says 0 m. The number always belongs to the survey named under it and matches the table; only the line glides between surveys.
 
 - **The lines are where they would be.** They lie on the lake surface as seen from the shore, so the early years are wide apart at your feet and the last twenty crowd together against the ice. The distance is felt before it is read.
 - **The number is the size of the loss.** It covers the water where the ice was. Everything else in the picture is small.
@@ -65,9 +65,9 @@ Nothing moves by itself. Scroll sets the year; the six year buttons travel there
 | `img/valley.webp` | Spencer Glacier, Alaska | Qwen Wan | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Flickr](https://www.flickr.com/photos/8655495@N07/4981154910) |
 | `img/crevasse.webp` | Crevasse and moraine dust | Dave Lonsdale | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | [Flickr](https://www.flickr.com/photos/davelonsdale/5577333978) |
 
-The water was darkened and the sky lightened. The footer says that Spencer Glacier stands in for the invented Tarrant Glacier.
+The water was darkened and the sky lightened. The footer says that Spencer Glacier stands in for the invented Tarrant Glacier, which is set in the same mountains.
 
 ## Lineage
 
 
-Art direction pass, December 2026.
+Art direction pass, December 2026. Later that month the station moved from New Zealand to Alaska, where its photograph was taken.
