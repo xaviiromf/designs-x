@@ -40,7 +40,7 @@ avoid_when:
 
 ## Adapting
 
-Edit `P` for the text and `LOOK` for the drawings. A new person needs a skin pair, a jaw (`narrow`, `square`, `round`, `long`), brows, `lid`, `mouth`, and two hair shapes, `back` and `front`, on a 600 by 600 sheet with the eyes at 262. `staff: 1` gives the dark jacket and `kit` any other four colours. `RIVAL` holds the opponents in the order of the results. In a result, `--cut` is where the two halves meet and `data-us` is the number of our player.
+Edit `P` for the text and `LOOK` for the drawings. A new person needs a skin pair, a jaw (`narrow`, `square`, `round`, `long`), brows, `lid`, `mouth`, and two hair shapes, `back` and `front`, on a 600 by 600 sheet with the eyes at 262. `staff: 1` gives the dark jacket and `kit` any other four colours. `RIVAL` holds the opponents in the order of the results. In a result, `--cut` is where the two halves meet and `data-us` is the number of our player. Under 760 px the score leaves the cut and takes a strip of its own, so it never covers a face.
 
 ## Motion
 
@@ -62,4 +62,4 @@ Off with reduced motion. Nothing loops.
 
 ## Lineage
 
-Art direction pass, December 2026: 20-pixel sprites in a grid with a panel became two drawn portraits at full height; Potta One and Barlow replaced the shared family faces; stat bars, life bars, hit sparks, GSAP and Lenis were removed. Full-page pass, same month: five rivals drawn, results as versus bars, the chosen player beside the form, the title plate moved off the portraits.
+Art direction pass, December 2026: 20-pixel sprites in a grid with a panel became two drawn portraits at full height; Potta One and Barlow replaced the shared family faces; stat bars, life bars, hit sparks, GSAP and Lenis were removed. Full-page pass, same month: five rivals drawn, results as versus bars, the chosen player beside the form, the title plate moved off the portraits. On phones the score then moved into its own strip under the faces, and below 1100 px the form went under its opponent.

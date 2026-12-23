@@ -242,7 +242,7 @@ h3 {
   .head .lead { padding: 0; margin-top: var(--s4); }
   .pull { position: relative; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; background: linear-gradient(var(--stone) 0 var(--street), var(--below) var(--street)); }
   .pull::-webkit-scrollbar { display: none; }
-  .strip { position: relative; width: 1240px; height: calc(var(--street) + 478px * var(--k)); }
+  .strip { position: relative; width: 1240px; height: var(--cut, calc(var(--street) + 478px * var(--k))); overflow-y: clip; } /* --cut: only as deep as the venues in view (set by the script) */
   .rock { height: 64px; }
   .vpanels { position: relative; left: 0; top: 0; width: auto; padding: var(--s4) var(--gutter) var(--s6); background: var(--deep); }
   .vpanel:not(.is-on) { display: none; }
@@ -850,6 +850,25 @@ html:has(dialog[open]) { overflow: clip; } /* no scroll behind the modal, with o
     const t = tabs[i];
     pull.scrollTo({ left: t.offsetLeft - (pull.clientWidth - t.offsetWidth) / 2, behavior: anim() ? 'smooth' : 'auto' });
   };
+  // Phones: the earth is cut just under the venues in view, and deepens as the cistern and the tunnel are pulled in.
+  const strip = $('.strip'), labels = $$('.venue .at');
+  let settle = 0;
+  const dig = () => {
+    if (!matchMedia('(max-width: 899px)').matches) return strip.style.removeProperty('--cut');
+    const l = pull.scrollLeft, w = pull.clientWidth, foot = (el) => el.offsetTop + el.offsetHeight;
+    const base = foot($('.water')) + 36;
+    const need = tabs.map((t, i) => {
+      const seen = Math.min(l + w, t.offsetLeft + t.offsetWidth) - Math.max(l, t.offsetLeft);
+      return base + Math.max(0, foot(labels[i]) + 40 - base) * Math.min(1, Math.max(0, seen / 48));
+    });
+    strip.style.setProperty('--cut', Math.round(Math.max(...need)) + 'px');
+    clearTimeout(settle);
+    settle = setTimeout(() => window.ScrollTrigger?.refresh(), 250);
+  };
+  pull.addEventListener('scroll', dig, { passive: true });
+  addEventListener('resize', dig);
+  document.fonts.ready.then(dig);
+  dig();
   const select = (i, focus) => {
     if (focus) tabs[i].focus({ preventScroll: true });
     bring(i);

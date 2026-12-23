@@ -36,7 +36,7 @@ avoid_when:
 - Street level is `y = 300` in each 288 x 780 drawing and `--street` on the page.
 - `.room` is the only shape that changes colour with hover and selection.
 - The last drawing runs past its box to x = 1300, so the tunnel always leaves the page.
-- Phones keep the scale and pull the drawing sideways. The five levels stand above it as a line of steps, 3 px to the metre, so all five are seen at once; a step or a building brings that venue to the middle.
+- Phones keep the scale and pull the drawing sideways. The five levels stand above it as a line of steps, 3 px to the metre, so all five are seen at once; a step or a building brings that venue to the middle. The earth is cut just below the venues in view (`--cut`, set by `dig()`) and deepens as the cistern and the tunnel come in.
 - The confirmed copy rules in the script (closed days, plurals, totals). `#selftest` checks them.
 - The profile on the tickets uses the real levels, 6 units to the metre with street level at y = 30. If the venues change, redraw it.
 - The rising wordmark fills the measure between the page margins and ends exactly at the page end; `fit()` recomputes its cut.

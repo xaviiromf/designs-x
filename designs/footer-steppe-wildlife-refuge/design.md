@@ -35,7 +35,7 @@ avoid_when:
 
 - `--x` and `--y` place each ring in percent of the picture; `--sky` is how far down its line the sky ends, where the line turns from ink to white. Reset all three if the picture or its crop changes.
 - The refuge name and the blurb stay in the cloud, in dark ink (9:1 or better).
-- On phones the picture keeps its height and scrolls sideways inside `.land`, which is focusable; the refuge name stays still over it.
+- On phones and small tablets the picture is a closer crop (178vw wide, nothing scrolls) that still shows the guanaco and all four grounds. The lines have their own `--x`, `--y` and `--top` there, and Coirón steppe hangs from a row above the others, to the left of its line.
 - The caption says where the photograph was really taken. Do not claim it was taken in the refuge.
 - `[hidden] { display: none !important; }` keeps the form from showing under its confirmation.
 

@@ -37,7 +37,7 @@ avoid_when:
 - **Blocks come from the data.** Length is worked out in `parse()` (until the next note, four rows at most). Change the pattern text, never the drawing.
 - **The rows are drawn twice** so the second half can run on under the play row; the copy is hidden from assistive technology, and the row being played is announced only when the arrow keys move it.
 - **Hard steps.** The pattern jumps a whole row at a time. Do not ease it.
-- **No title or heading starts a word with T, O or R.** In Jacquard 24 those capitals read as V, V and K.
+- **No title or heading starts a word with T, O or R.** In Jacquard 24 those capitals read as V, V and K. Figures in a heading are set in VT323, because the blackletter 5 reads as a z.
 - **Dark text on every channel colour.** Volume never changes the colour, only the width, so contrast holds.
 
 ## Adapting
