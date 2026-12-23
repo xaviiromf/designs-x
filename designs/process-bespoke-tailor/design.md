@@ -2,13 +2,13 @@
 title: Fittings on a week tape
 section: process
 subject: Okafor & Lind (fictional), bespoke tailors at 14 Bernard Street, Leith, explaining to someone about to commission a first suit what happens between the first measure and collection, five visits over about ten weeks.
-aesthetic: A coat front at more than life size. A photograph of navy broadcloth with brass buttons is the first screen; its navy is the ground of the whole page, with manila card, white basting thread and a yellow tape measure on top; the finished suit closes it as a second photograph.
+aesthetic: A coat front at more than life size. A photograph of navy broadcloth with brass buttons is the first screen; its navy is the ground of the whole page, with manila card, white basting thread and a yellow tape measure on top; week ten arrives on shirt white with a photograph of the finished navy suit.
 mode: dark
 style: handmade
 fonts:
   - Sorts Mill Goudy 400 and 400 italic (Google Fonts), for everything except the tape
   - Fjalla One 400 (Google Fonts), only for what is printed on the tape, the needle reading and each panel's week line
-js: Runs the load sequence (hook, headline lines, pattern pieces, name), pins the fittings and slides the week tape left under a fixed chalk needle that reads in half weeks (a vertical tape where there is no room or no motion), bastes each fitting's coat drawing as its week reaches the needle, draws the measure-book and dress-form chalk lines, opens the finished cloth from the tape's end to full bleed, sews on the woven label, moves a soft band of light across the finished cloth under the pointer or a dragged finger, jumps from the tape's week numerals to each visit, and runs the booking dialog with inline validation. Nothing is sent anywhere.
+js: Runs the load sequence (hook, headline lines, pattern pieces, name), pins the fittings and slides the week tape left under a fixed chalk needle that reads in half weeks (under 992px the whole tape lies across the top of the screen and the fittings pass under it; with reduced motion a vertical tape), bastes each fitting's coat drawing as its week reaches the needle, draws the measure-book and dress-form chalk lines, brings the finished suit in on the end of the tape until it fills the screen, sews on the woven label, jumps from the tape's week numerals to each visit, and runs the booking dialog with inline validation. Nothing is sent anywhere.
 libraries: ["GSAP 3.15 (ScrollTrigger, SplitText, DrawSVGPlugin)", "Lenis 1.3.26"]
 tags: [timeline, tailoring, tape-measure, craft, scroll-scrub, svg, pointer, dialog, form]
 use_when:
@@ -26,18 +26,19 @@ avoid_when:
 **The bold idea: you stand as close to the cloth as the cutter does.** The first screen is one photograph of a navy wool coat front, cropped until the lapel, the hand-worked buttonholes and the brass buttons fill it, with three words set in the size of the garment: "Cut, unpicked, cut again". That is what bespoke means, and it is what the page then explains.
 
 - **The tape is the timeline.** `#fittings` pins, and scrolling slides a yellow tape, graduated in ten weeks, under the cutter's needle at true scale. One coat is seen in its states above it: the pattern, the baste with one sleeve, the forward with collar and pockets, the final fitting.
-- **Week ten is a real suit.** Over the last week a photograph opens from the end of the tape to the whole screen. After four drawings the finished thing is not a drawing.
+- **Week ten is a real suit.** The last thing on the tape is a photograph of the finished coat on a white ground, the only white on the page. The drawings before it show the same double-breasted coat with peaked lapels.
 - **Tape numerals are controls.** 1, 3, 6 and 9 are buttons that put that week on the needle; 0 and 10 link to the measure book and the collection.
 - **Measurements are shown where they are taken.** Choosing a row in the measure book draws a chalk line on the dress form.
 - **Materials as palette.** Navy comes from the photograph; manila appears only on card, yellow only on the tape, red only as the cutter's correction, brass only on real or printed brass.
 - **One text face, by size alone.** Sorts Mill Goudy, a revival of the face of tailors' shop cards, from 19 px to a tenth of the window. Fjalla One is only what is printed on the tape.
-- **It degrades.** With reduced motion, without the libraries or when a panel would not fit, the same tape hangs vertically down the page.
+- **Phones get their own tape.** Ten weeks fit across a phone, so the tape sticks to the top edge and the needle walks along it while the four fittings pass below, each about a screen tall.
+- **It degrades.** On wide screens with reduced motion, without the libraries or when a panel would not fit, the tape hangs vertically down the page.
 
 ## Do not touch
 
 - **The scale is the content.** On the pinned tape each panel is centred on `--needle-x + --w * --week` and is `--pw` (1.95 weeks) wide, the tape is exactly `10 * --week` long from `--needle-x`, and the ticks are gradients on the same token. On the vertical tape the panels sit at `top: calc(var(--w) * var(--week))` in a ruler exactly `10 * --week` tall. Do not let panels push the tape or space them with margins. If you change `--week`, check the vertical fallback: each panel must be shorter than the gap to the next one (the tightest are weeks 9 to 10 and 1 to 3; the phone week is `max(48svh, 22rem)` and drawings float beside the heading so week 9 fits).
-- **Layers on the pinned tape.** The handoff cloth sits above the track but under the tape and the panels (`z-index` 1 and 2), so the week-9 text stays readable while the cloth opens, and the needle (4) stays on top of everything.
-- **The needle reading is geometry.** On the pinned tape it is the pin's progress times ten, because `x` runs linearly from 0 to `-10 * week`; tape jumps use the same map (`pin start + week * W`). On the vertical tape it is the sticky needle's position on the ruler. Either way it matches where the chalk mark visibly sits. The per-panel scrub ends with the week mark on the needle, so a tape jump always lands on a finished drawing. The needle is hidden when the script never ran (`html.run`).
+- **Week ten is part of the track.** `#collection` sits inside `.track`, `--tail` after the tape's end clip, and is one viewport wide. The track runs `10 * week + needle x + tail`, so week ten ends exactly filling the screen and the pin releases onto the next section. Nothing opens over the week-9 text. After week 10 the needle leaves with the tape.
+- **The needle reading is geometry.** On the pinned tape it is scrolled distance divided by one week, capped at ten. On the vertical tape it is the sticky needle's position on the ruler. On the lying tape (`.now`) it is interpolated between the tops of the panels. Tape jumps use the same map (`pin start + week * W`).
 - **The pin only runs when it fits.** After `html.trk` is set, every panel's week line must sit inside its panel and every coat must be at least 140px tall, or the class comes off and the vertical tape is used. Keep that check if you change copy length or `--tape-h`.
 - **Stitches are dashed paths revealed by a mask.** A dashed path cannot be drawn with its own dash offset. Each stitch path has a twin solid path inside a `<mask>` (ids `m3`, `m6`), and DrawSVG animates the twin. Keep the two `d` attributes identical.
 - **CSS-drawn marks use `pathLength="1"` with `stroke-dasharray: 1 2` and a hidden offset of `1.01`.** The long gap stops round caps from leaving a dot at the end of an undrawn line. Do not add `vector-effect: non-scaling-stroke` to these paths: it puts the dash pattern in screen units and breaks the draw.
@@ -56,8 +57,8 @@ Tier: detailed. Every time-based move uses `expo.out` (CSS `--ease-out: cubic-be
 | S1 | Dress-form outline draws; measure-book rules scale in from the left; the chosen chalk line follows | SC16 + DrawSVG | scroll, figure at `top 75%`, once | 1.2 s outline, .8 s rules stagger .04, chalk line at .55 s | static |
 | S2 | **Signature.** `#ruler` pins and the track (tape, panels, cloth) slides left by `10 * week`; the needle reading is `progress * 10`, snapped to half weeks and written only when it changes. Per panel: the coat goes from ghosted (.3) to present and the tacking stitches draw (DrawSVG on a solid mask path over the dashed stitch path; week 1 draws the pencil pattern, week 9 the chalked buttonholes and sleeve length), then the thread is pulled tight | SC4 + DrawSVG | pin `top top` to `+= 10 * week`, `scrub: true` (not .6, so the reading never runs ahead of the tape); per panel `containerAnimation`, `start: 'left 85%'`, `end: 'center <needle x>px'` | scrubbed, `ease: 'none'` | vertical tape, no pin; everything drawn; reading still updates |
 | S2v | Vertical fallback when panels do not fit: the reading follows the sticky needle (`(needle.top - ruler.top) / week`); per panel the pin pushes in and the same basting scrubs | custom + DrawSVG | per panel `start: 'top 75%'`, `end` = the needle line | scrubbed | same |
-| S3 | Over the last week the framed cloth opens from `inset(12% 22% 12% <needle x> round 4px)` to the whole screen, the cloth settling from 1.2, so the pin releases onto `#collection`'s identical cloth; wide screens then raise the H2 | MD2 inside the track (`containerAnimation`) + TX1 | last week of the pin; H2 once at `top 40%` | scrubbed; H2 1.0 s | full frame, static text |
-| S3v | Without the pin: the cloth unrolls down from the tape's end | clip-path `inset(0 0 100% 0)` to `inset(0)` | scrub `top bottom` to `top 30%` | scrubbed | full frame |
+| S3 | Week ten slides in on the end of the track until it fills the screen; the needle leaves with the tape | same pinned track | last part of the pin | scrubbed | a section below the vertical tape |
+| S2p | Under 992px: the tape sticks to the top and the needle walks along it; each drawing bastes as it rises | sticky + custom property, DrawSVG | scroll | scrubbed | same, drawings finished |
 | S4 | The woven label is sewn on: its two woven borders run out from opposite ends, then the lettering appears in place | CSS transitions on `.sewn` | once at `top 85%` | borders .7 s, text .5 s after .35 s, no y offset | shown |
 | I1 | Buttons: the fill sweeps in from the side the pointer entered and leaves the way it goes; label flips colour; press 0.97 | HV4 + MI1 | hover, `:focus-visible` (fills from the left), press | in .45 s, out .3 s, press .12 s, release .45 s `power3.out` | colour change only, no scale |
 | I2 | Every text link: a hand-drawn chalk underline draws over a faint resting rule | HV11 | hover, `:focus-visible` | .4 s in, .2 s out | shown instantly; static on touch |
@@ -78,10 +79,10 @@ Cut on purpose: the site header, nav, menu sheet and section spy (this is a sect
 Change the `:root` tokens first, then the scale, then the copy.
 
 - **Another process on a tape.** Keep the ruler and change the unit. Set the tape length (the `10` in `grid-template-rows: calc(10 * var(--week))`, in the `html.trk` track and tape widths, in `setWeek`'s clamp, in `readNeedle`, and in the track tween's `-10 * W`), the marks (`style="--w:N"`), and each panel's `--w`. Use any unit that fits in about ten to fifteen steps: days for a sourdough course, months for a timber frame. Rename the reading prefix ("Week") in the `.rw` span.
-- **Retiming or removing motion.** CSS durations live in `--t-in`, `--t-out`, `--t-press`, `--t-release`, `--t-draw-in`, `--t-draw-out`, `--t-chalk`, `--t-ring`, `--t-field`, `--t-rule`, `--t-err` and `--t-mark`. GSAP timings are literals in the matchMedia callback: the load timeline offsets (.1, .35, .55, 1.0 s), the S1 timeline (1.2 s, .8 s, .55 s), and the per-panel scrub (`start: 'left 85%'` pinned, `'top 75%'` vertical). To drop the basting scrub, delete the `$$('.panel').forEach(baste)` line and the drawings show finished. To drop the pin, delete the `if (motion && tall)` fit check and the `if (trk)` block; the vertical tape then runs with motion too. To drop the cloth handoff, delete the second timeline in `if (trk)` and the `.handoff` element. To drop the cloth nap, delete the "Cloth nap" block and its `unNap()` call, and the `.nap` element; retime it with the two `quickTo` durations (.6 s) and the fade tweens (.4 s in, .6 s out). To drop the load sequence, delete the first `gsap.timeline()` and the `fontsReady.then` SplitText block, and remove the matching `html.js` hidden states in CSS. Never remove the reduced-motion branch.
+- **Retiming or removing motion.** CSS durations live in `--t-in`, `--t-out`, `--t-press`, `--t-release`, `--t-draw-in`, `--t-draw-out`, `--t-chalk`, `--t-ring`, `--t-field`, `--t-rule`, `--t-err` and `--t-mark`. GSAP timings are literals in the matchMedia callback: the load timeline offsets (.1, .35, .55, 1.0 s), the S1 timeline (1.2 s, .8 s, .55 s), and the per-panel scrub (`start: 'left 85%'` pinned, `'top 75%'` vertical). To drop the basting scrub, delete the `$$('.panel').forEach(baste)` line and the drawings show finished. To drop the pin, delete the `if (motion && tall)` fit check and the `if (trk)` block; the vertical tape then runs with motion too. To drop the load sequence, delete the first `gsap.timeline()` and the `fontsReady.then` SplitText block, and remove the matching `html.js` hidden states in CSS. Never remove the reduced-motion branch.
 - **Copy.** Panel paragraphs are about 35 to 50 words. Longer text needs a larger `--week` on phones. Week lines are full sentences ("Week 6. About 30 minutes."), not meta strings. Keep the visit count consistent across the H1, the lead and the H2.
 - **Headings.** The intro uses an `h1` because the section opens the page. Inside a larger page, demote it to `h2` and the section H2s and the dialog title to `h3`, and keep the order.
-- **Layout.** At 992px and wider, the hero text spans 7 columns and the pattern 5. The measure intro and dress form take columns 1 to 5 and the book 7 to 12. On the pinned tape the needle is at 38vw (50vw below 992px), the tape is `--tape-h` tall along the bottom, and each panel puts the coat (`--coat-w`, capped by the screen height) beside its text, stacked under the text on phones. In the collection section the cloth is always full bleed once you reach it (the handoff or the unroll has already opened it), so the text never straddles a frame edge; the woven label moves beside the text from 992px. On the vertical fallback the tape sits in column 2 with the reading in column 1 and the panels in columns 3 to 12; below 992px the tape is a 44px strip and the reading is printed on the tape between two blue needle lines.
+- **Layout.** At 992px and wider, the hero text spans 7 columns and the pattern 5. The measure intro and dress form take columns 1 to 5 and the book 7 to 12. On the pinned tape the needle is at 38vw, the tape is `--tape-h` tall along the bottom, and each panel puts the coat (`--coat-w`, capped by the screen height) beside its text. In week ten the coat bleeds off the left edge and the words start at 63vw; under 992px the coat runs into the navy ground and the words follow. On the vertical fallback the tape sits in column 2 with the reading in column 1 and the panels in columns 3 to 12.
 
 | Token | Role |
 |---|---|
@@ -90,6 +91,7 @@ Change the `:root` tokens first, then the scale, then the copy.
 | `--chalk-blue` | Tailor's blue chalk: the needle line and wedge only, never text |
 | `--brass` | The tape's end clips |
 | `--tape` | The tape measure; also the focus ring on cloth |
+| `--shirt` | Ground of week ten |
 | `--card` | Manila pattern card: pattern pieces, measure book, week-1 card, dialog |
 | `--black` | Ink on card and tape; the button hover fill on cloth |
 | `--red-pencil` | Alteration mark on the forepart and form error marks (never text) |
@@ -104,22 +106,22 @@ Change the `:root` tokens first, then the scale, then the copy.
 | `--font-text`, `--font-tape` | Sorts Mill Goudy, one weight, for everything; Fjalla One only for what is printed on the tape |
 | `--step--1` to `--step-4` | Perfect-fourth type scale from 1.125rem; H1 is a clamp |
 | `--s-1` to `--s-10`, `--gutter`, `--gap`, `--measure` | 4px-based spacing, page gutter, grid gap, 34em text measure |
-| `--week` | Length of one week on the tape, the scale of the whole timeline (vertical: `max(44svh, 19rem)`, phones `max(48svh, 22rem)`; pinned: 32vw, 48vw below 992px, 72vw below 600px) |
+| `--week` | Length of one week on the tape, the scale of the whole timeline (vertical: `max(44svh, 19rem)`, phones `max(48svh, 22rem)`; pinned: 32vw; under 992px a tenth of the screen) |
 | `--needle-at` | Where the sticky needle sits on the vertical tape (45% of the viewport) |
-| `--needle-x`, `--tape-h`, `--pw`, `--coat-w`, `--open-from` | Pinned tape only (`html.trk`): the needle's x, the tape's height, a panel's width, the coat's width, the handoff cloth's starting frame |
+| `--needle-x`, `--tape-h`, `--pw`, `--coat-w`, `--tail` | Pinned tape only (`html.trk`): the needle's x, the tape's height, a panel's width, the coat's width, the bare cloth between the tape and week ten |
 | `--tape-w`, `--pin-len` | Tape width (4.25rem, 44px on phones); length of the drawn pin to each panel |
 | `--r-card`, `--r-btn` | 2px radii for card objects and buttons |
 | `--t-*`, `--ease-*` | Durations and curves for every CSS transition |
 
 ## Lineage
 
-Art direction pass, December 2026: photographs of a coat front and a finished suit replaced the grey flannel pattern and the drawn stripe cloth; the hanging pattern moved to the booking block; the pointer light on the cloth was removed.
+Art direction pass, December 2026: photographs of a coat front and a finished suit replaced the grey flannel pattern and the drawn stripe cloth; the hanging pattern moved to the booking block; the pointer light on the cloth was removed. Full-page pass, same month: week ten moved into the track with a modern navy suit, the drawn coats became double-breasted to match, phones got the lying tape.
 
 ## Photographs
 
 | File | Subject | Photographer | Licence | Source |
 |---|---|---|---|---|
 | `img/tailcoat.webp` | Tailcoat of a suit, wool, British, 1829 (detail) | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/79838 |
-| `img/suit.webp` | Suit, wool, silk and cotton, British, 1865–70 (cropped) | The Metropolitan Museum of Art | CC0 | https://www.metmuseum.org/art/collection/search/83181 |
+| `img/navy-suit.webp` | A double-breasted suit on a stand (IMG_3014), background cleaned and black cloth toned navy | Robert Sheie | CC BY 2.0 | https://www.flickr.com/photos/85546319@N04/13969326482 |
 
 `--flannel` (page ground) and `--shade` (the drawn coats) are sampled from `tailcoat.webp`.

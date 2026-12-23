@@ -60,6 +60,8 @@ Round 4 (December 2026), from the third set of source projects. The pictures wer
 
 What we took: the engine's pixel layers with depth, its lighting and bloom, the soft volumes used for smoke and fog, and its method of looking at rendered frames in rounds. What is ours: the island as a height field with traced buildings and shadows, the water and the way it plays from sheets, the twelve months, the sun calculation, the form and the copy. No artwork from the project is used.
 
+A second pass (December 2026) set the plate of facts in from the corner and made its text larger.
+
 ## Adapting
 
 Words, boat days and weather lines are in the page: `YEAR`, `SUN`, `OUT` and the options. Sea colours and weather are in `MONTHS`; the sea can be recoloured there without rendering anything.

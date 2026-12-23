@@ -27,10 +27,12 @@ avoid_when:
 - **The label at the foot does a label's work.** Where a library sticks the call number, each spine carries the one fact you might not need to open it for: Central is open until 8 pm, you have 3 on loan, a card is free.
 - **What opens is useful at once.** Branches and Hours shows every branch on one ruler with a red line at the current time; pick another day or set your branch. Borrow and Renew lists loans with a button each, or says why not. Search takes the page's largest field and results replace nothing else.
 - **Turned on its side for a phone.** Below 1000px the same books lie in a pile with their titles upright, and a book opens under itself.
-- **Colour comes from binding cloth**: black, oxblood, mustard, bottle green, bone and navy, with gilt stamping. The page below is paper, with the same six colours as a band above each branch.
+- **Colour comes from binding cloth**: black, oxblood, mustard, bottle green, bone and navy, with gilt stamping. The page below uses the same six cloths and nothing else.
+- **The bookcase goes on.** Under the menu, the six branches stand face out on two more shelves as cloth covers of uneven height, each with its week pasted on as a paper label. The events are set by day on the mustard cloth of the Events book. The loan periods are a pile of books, each as thick as its loan is long: three weeks, one week, two weeks, seven days.
 
 ## Do not touch
 
+- **Covers stand on their board.** They align at the foot and differ at the head (`--t`). Do not equalise them.
 - **Uneven heights and widths.** `--w`, `--h` and `--v` on each spine are set by hand so every title fills its book. Equal books become a bar chart.
 - **Titles read top to bottom**, the American convention. For a French or Spanish library, turn them the other way.
 - **One book open at a time,** its spine left standing beside its pages. That is what tells you where you are.
@@ -45,7 +47,7 @@ Opening a book changes the flex sizes of the six spines over 0.32 s while the pa
 
 Round 2 (December 2026), as a site header with today's hours on a ruler. The ruler is still here, inside the second book.
 
-Art direction pass, December 2026: the header bar became a full-height shelf; GSAP and Lenis were removed.
+Art direction pass, December 2026: the header bar became a full-height shelf; GSAP and Lenis were removed. Later that month the page below the menu, once three text grids on cream, became shelves of covers, a mustard week and a pile.
 
 ## Adapting
 

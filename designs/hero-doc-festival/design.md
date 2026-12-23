@@ -27,6 +27,7 @@ avoid_when:
 - **Cropped to be big.** The masts leave the top of the screen, so the hull is three quarters of the width.
 - **Medium weight, tight.** The type is calm because the photograph is loud.
 - **Then a change of light.** The programme is as dark as a cinema, with titles up to 96 px and everything else small. The box office is one orange-red field with three prices.
+- **The rest of the print closes the page.** The masts the first screen cut off stand beside the five cinemas, fading into the same ice.
 
 ## Do not touch
 
@@ -39,7 +40,7 @@ avoid_when:
 - Use a real archival picture with one clear subject and an empty third. Say what it is and who made it.
 - If your picture is a different shape, change the hull ratio in `.frame img { top }`: distance from the top of the picture to the line the sentence must clear, divided by its width.
 - Films are `details` elements: date and time, title, director and country, then synopsis, venue and language.
-- Under 820 px the whole ship is shown and fades into `--ice`.
+- Under 820 px the whole ship is shown and fades into `--ice`, and the masts move under the list of cinemas.
 
 | Token | Role |
 |---|---|

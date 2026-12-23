@@ -38,6 +38,7 @@ The version rejected first: a cream page, a high-contrast serif on the left, a s
 ## Do not touch
 
 - The sail stays above the headline. The `guard` plane and the self-tightening halyard (`hoist`) keep the cloth out of the text; without them a dropped sail covers the words.
+- The two sheets are made fast wide and high (`lines`, the two clew entries), so at desktop height they leave the frame above or beside the lettering. Lower fastening points draw a rope through the headline. On a phone the sail is fitted to the width so that both clews stay in the frame.
 - The sun direction is behind the sail (`SUN` has a negative z). Lit from the front the cloth looks like painted plastic.
 - `press` (the steady pressure) goes with wind speed squared. Without it the edges collapse inwards.
 - `apart()` keeps the cloth from passing through itself, `EASE` lets the sheets out in light air and `REACH` limits how far a hand can pull. Remove any of the three and calm or a hard pull ties the sail in a knot.

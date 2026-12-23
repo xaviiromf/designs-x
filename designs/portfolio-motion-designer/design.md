@@ -26,13 +26,13 @@ avoid_when:
 **The one bold idea: the curve is the ground and the title climbs it.** Time runs across the whole first screen, value runs up it. Everything under the curve is black, everything over it is orange, and "timed by hand" stands on the edge. Drag a handle and the land and the words move together. On Play the ground rises, and each letter stops when the playhead passes it, so the finished title is a row of frozen frames.
 
 - **Type that fits itself.** Science Gothic is variable in width. The script stretches or narrows all thirteen letters by one amount until they fill the line, so the title runs edge to edge on a phone and on a wide screen.
-- **What sinks turns orange.** The tail of the y and the corners of letters on a steep slope are drawn again in orange inside the hill, so no letter is ever lost.
+- **Every letter stays whole.** Each one rests a few pixels clear of the hill, measured across its full width, so black never closes over black. Only the tail of the y goes under, and there it is drawn again in orange.
 - **The curve is real.** The same four numbers go to `--ease` and to GSAP. Links, dialogs, bars and the scroll all use them.
-- **Five jobs, five clays.** Each loop is rendered in one saturated colour on black. White paper follows for the days and render hours, then orange again to book.
+- **Five jobs, five clays.** Each loop is rendered in one saturated colour on black. White paper follows for the days, the render hours and the three figures a producer asks for (day rate, week rate, next free date). Then the ground rises again in orange along the same live curve: drag a handle and the edge of the booking section changes too.
 
 ## Do not touch
 
-- `layoutHero()` sets the two heights (value 0 and value 1), the size and the width of the letters. Do not place letters by hand.
+- `layoutHero()` sets the two heights (value 0 and value 1), the size and the width of the letters. Do not place letters by hand. `Q.gap` is the clearance under the letters; without it they sink into the hill.
 - `hill` and the clip path share one path. The under-title must stay inside the clip.
 - The four sliders: they are the keyboard way to move the handles.
 - `house`, `houseLo`, `houseClamp`: scale, clip and opacity must use the clamped versions, or Anticipate goes negative.
@@ -59,7 +59,5 @@ GSAP 3.15 and Lenis 1.3.26. On load the ground rises along the curve in 1.6 s an
 
 ## Lineage
 
-
-Art direction pass, December 2026.
-
+Whole-page pass, December 2026: letters cleared the hill, the phone curve got shallower, rates became three large figures and the curve returned as the edge of the booking section.
 Art direction pass, December 2026.

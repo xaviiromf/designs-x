@@ -2,13 +2,13 @@
 title: Diary week appointment request
 section: contact
 subject: The appointment-request section of Wellgate Dental, a fictional independent two-dentist practice with a hygienist in a small UK town, for the first week after its Christmas closure.
-aesthetic: "The practice's appointment book lying open: oxblood leather, two pages of ruled paper with a red margin, everyone else's visits as handwriting you can't read, and the free times left blank for you."
+aesthetic: "The practice's appointment book lying open: oxblood leather, two pages of ruled paper with a red margin, everyone else's visits shaded and noted by the work, never by name, and the free times left white for you."
 mode: light
 style: professional
 fonts:
   - "Ovo (Google Fonts, 400): title, days, hours and the times themselves, like the lettering of a printed diary"
   - "Source Sans 3 (Google Fonts, 400/700, 400 italic): everything you read or type"
-  - "La Belle Aurore (Google Fonts): the receptionist's hand, only for your choices"
+  - "La Belle Aurore (Google Fonts): the receptionist's hand, for your choices and, paler, the work noted in taken time"
 js: "Plain JavaScript draws the week for the chosen kind of visit from a fixed diary, keeps up to three choices in order, checks the form and returns a request slip. No libraries; nothing is sent."
 libraries: []
 tags: [dental, healthcare, clinic, appointment-request, booking, availability, diary, form, opening-hours, emergency]
@@ -26,17 +26,17 @@ avoid_when:
 
 **The one bold idea: you are shown the book.** Reception has always answered this question by turning a big diary round on the desk. So the form is that diary, open at the first week of January, across the whole window with the fold down the middle.
 
-- **Space means free.** Visits already taken are lines of handwriting, illegible on purpose: nobody's name is on show. What is left white, with a printed time, is yours to pick. No key and no colour code are needed.
-- **Your choices are written in.** Pick a time and the line is marked and "first choice" appears in pen. Up to three, in order. They are copied onto the lines beside the form below.
+- **Space means free.** Visits already taken are shaded and carry the receptionist's note of the work ("crown prep", "root canal") for as long as they last; nobody's name is on show. What is left white, with a printed time, is yours to pick. No key and no colour code are needed.
+- **Your choices are written in.** Pick a time and the line is marked and "first choice" appears in pen. Up to three, in order. They are copied beside the form below, where each line says first, second or third choice, or "not picked yet".
 - **Four index tabs replace step one.** Check-up, toothache, hygienist, nervous visit. Each turns the same week to a page that fits it: toothache opens the held slots, the hygienist's days are Tuesday, Thursday and Saturday.
 - **One light serif on dark leather.** Ovo is wide, quiet and slightly old, at one large size for the title and a small one for the times. Nothing is bold except labels.
 - **The number is there first.** Someone in pain should ring, so the phone number is as large as the days, top right.
 
 ## Do not touch
 
-- **Never write a readable name in another person's slot**, not even an invented one. That the names can't be read is a promise.
+- **Never write a readable name in another person's slot**, not even an invented one. The book shows the work and its length; the person stays private. That is a promise.
 - **Red is print.** Margin rules, hours, "held for pain" and errors. Not a button colour.
-- **One pen.** The handwriting belongs to the visitor's choices only.
+- **One pen, two strengths.** Reception's notes are paler, on shaded paper; the visitor's choices are full ink on yellow.
 - **Real minutes.** A slot is as tall as it is long. `--u` is ten minutes; change it and the whole page scales.
 
 ## Motion
@@ -47,7 +47,7 @@ None beyond colour under the pointer. A book does not animate, and the page is r
 
 Round 2 (December 2026), from the desk diaries still used at small practices.
 
-Art direction pass, December 2026: a three-step card on mint became the open book; GSAP, Lenis and the numbered steps were removed.
+Art direction pass, December 2026: a three-step card on mint became the open book; GSAP, Lenis and the numbered steps were removed. Taken time then changed from scribbles to shaded visits of varied length.
 
 ## Adapting
 
@@ -62,6 +62,6 @@ Art direction pass, December 2026: a three-step card on mint became the open boo
 | `--paper`, `--rule`, `--red` | Page, feint rules, printed margin and errors |
 | `--ink`, `--ink-2` | Text and pen; quieter text |
 | `--pick` | A time under the pointer or chosen |
-| `--scrawl` | The unreadable handwriting, one SVG tile |
+| `--taken` | Shading on time that is already someone else's |
 | `--display`, `--font`, `--hand` | Printed, read, handwritten |
 | `--u` | Height of ten minutes |

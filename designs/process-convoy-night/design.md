@@ -6,9 +6,9 @@ aesthetic: "A flat, printed star chart in petrol green: a coral ringed planet in
 mode: dark
 style: retro
 fonts:
-  - "A stroke alphabet drawn in the page (a 4 by 6 grid, angled corners): the title, the five step names and their times."
-  - "Chakra Petch (Google Fonts, 400 to 700): everything that is read, 17 to 20px, and the sign-up heading."
-js: "Builds the chart as SVG for the size of the window, moves nine ships along the route when a step is chosen, picks out one wing, opens the rules and runs the sign-up form (nothing is sent). No library."
+  - "A stroke alphabet drawn in the page (a 4 by 6 grid, angled corners): the title, the five step names and their times, the sign-up heading and the callsign on the hull."
+  - "Chakra Petch (Google Fonts, 400 to 700): everything that is read, 17 to 24px."
+js: "Builds the chart as SVG for the size of the window, moves nine ships along the route when a step is chosen, picks out one wing, draws the ship you sign up for with your callsign on it, opens the rules and runs the form (nothing is sent). No library."
 libraries: []
 tags: [process, steps, route, star-chart, space, convoy, guild, illustration, svg, tabs, form, dialog]
 use_when:
@@ -29,24 +29,26 @@ avoid_when:
 - **Every place is drawn,** with its own colour and shape, so the steps are told apart before their names are read.
 - **The route goes behind things.** It passes under the rings and the planet, which gives a flat drawing its depth.
 - **The strip below stays calm:** what happens on the left, what each of the three wings does on the right. The wing names are buttons that pick out their three ships.
-- **The page turns yellow for the sign-up,** the colour of the haulers and of the times.
+- **The sign-up is the next sheet of the same chart.** Your ship fills it, seen from the side, with the edge of the ringed planet under it. The hull carries the callsign as you type it, in the page's own stroke alphabet; choosing a wing changes the ship; a smaller one marked MENTOR flies ahead on the route. The form is one yellow strip below, in the place of the dark strip above.
 
 ## Do not touch
 
 - **`P`, `B` and `L` in `draw()`** (stops, bodies, labels), in fractions of the chart, once for wide windows and once for phones. Move a stop and check its body and label too.
+- **On phones the route zigzags** and the labels follow its order from top to bottom, so Muster is always read first.
 - **Drawing order:** sky, route, bodies, lettering, stops, ships.
 - **Flat colour only.** Shadows are shapes. No glow and no gradient.
 - **Labels carry a wide edge of the sky colour** so that lines never cut a letter.
 
 ## Adapting
 
-Edit `STEPS` (name, time, heading, text and one line per wing) and `WINGS`. The alphabet has A to P, R to V, Y and most digits; add a letter as pairs of grid points. To change the journey, redraw the five bodies: each is one line of SVG around its own centre, about 200 units across.
+Edit `STEPS` (name, time, heading, text and one line per wing) and `WINGS`. The alphabet has A to Z, the digits, hyphen, full stop, underscore and apostrophe; a callsign with any other character is set in Chakra Petch. `HULL` holds the three large ships, about 1000 units long, each with the box its name must fit. To change the journey, redraw the five bodies: each is one line of SVG around its own centre, about 200 units across.
 
 ## Motion
 
 | What | Values |
 |---|---|
 | Ships fly to the chosen stop | once per choice, 0.7s plus a little for distance, ease in and out |
+| The large ship pulls forward | once when another wing is chosen, 0.6s |
 
 Nothing moves otherwise. With reduced motion the ships are simply there.
 
@@ -62,4 +64,4 @@ Nothing moves otherwise. With reduced motion the ships are simply there.
 
 ## Lineage
 
-Art direction pass, December 2026: a pixel viewport beside a numbered list became one illustrated chart across the window; the shared family faces gave way to a drawn stroke alphabet and Chakra Petch; the canvas, GSAP and Lenis were removed.
+Art direction pass, December 2026: a pixel viewport beside a numbered list became one illustrated chart across the window; the shared family faces gave way to a drawn stroke alphabet and Chakra Petch; the canvas, GSAP and Lenis were removed. Later the same month the plain yellow sign-up became a second sheet with the ship and its name.

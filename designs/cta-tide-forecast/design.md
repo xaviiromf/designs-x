@@ -48,7 +48,7 @@ avoid_when:
 2. **Another product.** In the model block change `SITE`, `SUN`, `SWELL`, `MAX_SWELL`, `Z0`, `HW` and `CONSTITUENTS`. The same structure suits any curve with a threshold: river level for a put-in, snow depth at a pass, a tariff through the day.
 3. **The display face** needs a heavy, narrow figure set. Eleven characters fill the width at 1440 px.
 4. **Copy.** One heading line (day and place), one paragraph, one button. Keep the verdict words to two.
-5. **Layout.** One breakpoint at 760 px: below it the two times stack, the plate narrows and the button takes the full width. The section is 100svh, between 650 and 1080 px.
+5. **Layout.** One breakpoint at 760 px: below it the two times stack, the second with the dash in front of it, the hill starts lower so that its crest leaves the first time readable, the plate narrows and the button takes the full width. The section is 100svh, between 650 and 1080 px.
 6. **Context.** It starts at an `<h2>`, to sit under the page's `<h1>`.
 
 ## Motion

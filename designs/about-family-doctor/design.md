@@ -27,9 +27,9 @@ avoid_when:
 
 - **The tool and the headline are the same thing.** Pick one of six common words, or type one from your letter ("HbA1c", "BD", "2/52"), and the two pages change. The field answers as you type.
 - **Two voices, two typefaces.** Old Standard is the face of old medical textbooks: thin, exact, a little cold. Signika was drawn for signs people read in a hurry. You can tell who is speaking before you read a word.
-- **Yellow is a field, not an accent.** Half the first screen is highlighter. It returns once, on the page where the reader does the answering (register), and otherwise only behind the chosen word.
-- **The fold runs down the whole page.** Every part keeps it: what to expect, the career, the notes and the contact details put the term or question on the left page and the answer on the right.
-- **Answers first.** Each health note shows its full one-sentence answer; "Read the note" adds the reasons, when to be seen and when to call 999.
+- **Yellow is a field, not an accent.** Half the first screen is highlighter. It returns behind the short answers and the chosen word, and as a full page once more, where the reader does the answering (register).
+- **The fold runs down the whole page.** Every part keeps it: the question or term sits on the left page and the answer on the right. Two photographs each take a whole page and run off the edge: a row of waiting-room chairs facing the introduction, two Dales sheep facing the career.
+- **Answers first.** Each health note opens with a two- or three-word answer at display size, gone over with the marker, then one or two sentences; "Read the note" adds the reasons, when to be seen and when to call 999.
 - **Reading size.** Text is 20px, note answers 24px, nothing below 17px. Controls are at least 44px high.
 
 ## Do not touch
@@ -44,17 +44,26 @@ avoid_when:
 
 One response: when the word changes, the yellow is drawn across the right page like a marker stroke (0.42 s, transform only) and the new meaning appears in it. Nothing moves on load. With reduced motion the words simply change.
 
+## Photographs
+
+| File | Subject | Photographer | Licence | Source |
+|---|---|---|---|---|
+| `img/waiting-chairs.webp` | Four red chairs in a waiting room | jojo nicdao | CC BY 2.0 | https://www.flickr.com/photos/jonicdao/22030183868 |
+| `img/dales-sheep.webp` | Two sheep near Richmond, Yorkshire Dales | J (12452432@N03) | CC BY 2.0 | https://www.flickr.com/photos/12452432@N03/5565616024 |
+
+Cropped by the layout, not retouched.
+
 ## Lineage
 
 Round 2 (December 2026). The translation pairs come from the plain-language glossaries that GP practices and patient charities publish.
 
-Art direction pass, December 2026: a boxed list of six highlighted answers beside an introduction became the facing dictionary pages.
+Art direction pass, December 2026: a boxed list of six highlighted answers beside an introduction became the facing dictionary pages; the lower page gained the two photographs and the marked answers.
 
 ## Adapting
 
 1. **Change the words first.** `WORDS` in the script holds every term and meaning; the six buttons must exist in it, and the first pair is also in the HTML. Keep meanings under about 75 characters.
 2. **Recolour.** `--marker` carries the page: it needs ink on it at 7:1 or better and enough saturation to read as a field.
-3. **Notes.** Four to six, each a question, a one or two sentence answer and a short body.
+3. **Notes.** Four to six, each a question, a short answer that fits one line (about 18 characters), one or two sentences and a body.
 4. **Below 900px** the meaning sits under the word and the index, still at full width.
 
 | Token | Role |

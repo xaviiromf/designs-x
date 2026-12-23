@@ -8,7 +8,7 @@ style: atmospheric
 fonts:
   - Rosario 500/700 (Google Fonts, Omnibus-Type, Buenos Aires)
   - Faustina 400/600 with italic (Google Fonts, Omnibus-Type, Buenos Aires)
-js: Fires the opening flash, draws the 296-trigger chart with a legend that isolates one cause, builds the gallery with a region filter and a field-note dialog, the expeditions table with an hour chart that works by pointer and arrow keys, and a form that drafts an email or WhatsApp message without sending anything.
+js: Fires the opening flash, draws the 296-trigger chart with a legend that isolates one cause, builds the gallery with a region filter and a field-note dialog, the expeditions table with an hour chart that works by pointer and arrow keys, a print hung on a wall at its real scale, and a form that drafts an email or WhatsApp message without sending anything.
 libraries: []
 tags: [photography, wildlife, full-bleed, camera-trap, chart, dialog, filter, form, big-type]
 use_when:
@@ -28,6 +28,8 @@ avoid_when:
 - **41 nights as a wall of tiny frames.** Each of the 296 triggers is a 4:3 rectangle, stacked by night, from edge to edge. One is lit. Under it, the three frames the camera took in two seconds.
 - **Photographs butt together with no gutter.** Big, half, big, half, big: a rhythm of screens, with the species name set on the picture. The field note opens over it.
 - **The ground turns from night to dusk.** The first half is the unlit corner of the infrared frame; the second half is the lilac sky behind the taruca. The one accent is the ear of Darwin's fox.
+- **You hang the print before you ask for it.** The contact section is a wall 170 cm wide. Choosing a frame and a size changes the framed print at that scale, and the choice goes into the drafted message.
+- **Triggers are not frames kept.** The table and the hour chart count every time a camera fired, whatever set it off; the güiña is one trigger of 296.
 - **Only the animals carry colour.** The infrared frames are grey because infrared frames are grey.
 
 ## Do not touch
@@ -52,7 +54,7 @@ avoid_when:
 | chungungo.webp | Marine otter (*Lontra felina*), Coquimbo coast | Ben Lyle Bedard | CC BY 4.0 | https://www.inaturalist.org/photos/133368271 |
 | huemul.webp | Huemul (*Hippocamelus bisulcus*), Cerro Castillo area | nleiva | CC BY 4.0 | https://www.inaturalist.org/photos/450908607 |
 
-Cropped and resized only; the camera's data strip is cropped off the trap frames and its date, time and temperature set as text. The opening lowers the opacity of the whole frame, it does not alter it.
+Cropped and resized only, except the monito frame, which is cropped to the animal and printed darker because the flash had burnt out the trunk; the camera's data strip is cropped off the trap frames and its date, time and temperature set as text. The opening lowers the opacity of the whole frame, it does not alter it.
 
 ## Motion
 
@@ -60,6 +62,7 @@ Cropped and resized only; the camera's data strip is cropped off the trap frames
 |---|---|---|---|
 | The flash: the frame goes from 3.5% to full opacity | 1.3 s after the photograph loads | .7 s, almost all of it in the first tenth | The full frame at once |
 | Trigger columns grow night by night | Chart enters the view, once | .5 s each, 24 ms apart | Final |
+| The framed print changes width | Choosing a size | .45 s | Instant |
 | Photograph grows 1.5% inside its frame | Hover | .5 s | None |
 
 ## Adapting
@@ -80,4 +83,4 @@ Cropped and resized only; the camera's data strip is cropped off the trap frames
 
 ## Lineage
 
-- Art direction pass, December 2026. The drawn animals and the scroll-pinned chart were replaced by real photographs and the flash; GSAP and Lenis were removed.
+- Art direction pass, December 2026. The drawn animals and the scroll-pinned chart were replaced by real photographs and the flash; GSAP and Lenis were removed. Second pass, same month: the wait starts on 26 March so that the count holds, the chart counts triggers, and the contact form gained the wall.

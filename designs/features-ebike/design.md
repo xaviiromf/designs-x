@@ -27,7 +27,8 @@ avoid_when:
 - **The camera moves, not the content.** Scrolling walks along the bike: box, drive, front wheel, then a step back to see all 2.46 m. Each claim appears beside the part it is about, in the red space that part leaves free. On the first stop the print on the box changes to the load it carries, 100 kg.
 - **The drawing is a real layout.** Drawn in millimetres: a 26-inch rear and 20-inch front wheel, mid-drive motor, belt, linkage rod under the box to the fork, centre stand, disc brakes. A mechanic can read it.
 - **Three materials, three colours.** Lane red is the field, birch is the box, white enamel is the frame. Blue-black is the printing ink and the only action colour.
-- **One bike, four boxes.** The second part of the section uses the same drawing at almost the same size. Choosing a box changes the box, the load and a very large price; nothing is repeated four times in small.
+- **One bike, four boxes, one screen.** Heading, price, the whole bike and the four options fit in one window, so a choice is seen where it is made. The bike is parked on the same red lane, and the options are printed on the asphalt. On a phone the rear wheel leaves the screen; the box never does.
+- **The children are drawn.** Two profiles with helmets, chin straps and belts, leaning on the bench under the hood. Heads without faces made the load look like a fault.
 - **Two sizes of type.** The display face is set from 44 px to 170 px, text at 17 to 22 px, and nothing in between.
 
 Reasoned exception: the ground is a strong red with white type, so secondary text stays white and full strength instead of being tinted.
@@ -38,6 +39,7 @@ Reasoned exception: the ground is a strong red with white type, so secondary tex
 - The bike must stay wider than the window on a landscape screen, or the page becomes text beside a picture.
 - Wheel sizes, frame angles and the linkage are correct. Change the design of the bike only with a drawing of the new one.
 - `portrait` in the script and the `(max-width:760px),(orientation:portrait)` media query must match; the first camera exists in both so the page is right before the script runs.
+- The box section must fit in 100svh on a landscape screen: `--mm` there is limited by height first. Keep option texts to two lines.
 - The base price without a box is 5,600 in the script. The headline price is that plus the kids bench.
 
 ## Adapting

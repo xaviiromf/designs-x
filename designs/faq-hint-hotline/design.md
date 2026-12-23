@@ -6,9 +6,9 @@ aesthetic: "A terracotta desk telephone seen so close that the window crops it: 
 mode: dark
 style: retro
 fonts:
-  - "Doto (Google Fonts, 800 to 900): the display and the message pad's titles, a dot-matrix face large enough to see its dots."
+  - "Doto (Google Fonts, 800 to 900): the display's headlines, questions and call-back titles, a dot-matrix face large enough to see its dots."
   - "Atkinson Hyperlegible Next (Google Fonts, 400 to 800): answers, keys, the index card and the form."
-js: "Dials the FAQ (keypad, computer keyboard, index card), writes branches and answers to the display, tells whether the line is open from the visitor's clock, draws the handset once, and runs the call-back form (nothing is sent). No libraries."
+js: "Dials the FAQ (keypad, computer keyboard, index card), writes branches and answers to the display, tells whether the line is open from the visitor's clock, draws the handset and its cord once, and runs the call-back form (nothing is sent). No libraries."
 libraries: []
 tags:
   - "telephone"
@@ -35,8 +35,8 @@ avoid_when:
 - **Scale does the work.** The handset is cropped on three sides, the keys are 120px wide and the display takes almost half the window. The object is recognised from its parts.
 - **Two ways in, one place to read.** Dial a branch and a question, or press a line on the card. Either way the answer appears on the display in the same position, with the question in dots and the answer in a face made for low vision.
 - **After the first digit the display is a menu.** Dialling 3 lists the games questions there, so nobody has to memorise the card.
-- **The second half is paper.** The call-back form sits on a cream message pad with the hours and numbers beside it, quiet after the plastic.
-- **Everything fits a phone.** The handset goes, the display and keypad fill the first screen, the card follows, and choosing a question brings the display back into view.
+- **The form is the same telephone.** Its coiled cord runs down the left edge, the fields are written on a second display, the half hours are keys that stay down when chosen, and the one orange key books. The number to call is the largest thing on a second paper card.
+- **Everything fits a phone.** The handset goes, the display and keypad fill the first screen, the card follows, the cord crosses the page before the form, and choosing a question brings the display back into view.
 
 ## Do not touch
 
@@ -60,13 +60,13 @@ avoid_when:
 2. **Keys.** The small words on 1 to 4 name the branches; `press` holds what star, zero and hash do.
 3. **Display copy.** A headline of four words, then two sentences.
 4. **Opening hours.** `status` compares the visitor's clock with the time zone and the closed days.
-5. **Colour.** Change `--shell` with its darker and lighter steps, and the handset's `C` object with it; keep keys and card cream.
+5. **Colour.** Change `--shell` with its darker and lighter steps, and the `C` object of the handset and cord with it; keep keys and card cream.
 6. **The form.** `RULES` holds the messages; nothing is sent.
 
 | Token | Role |
 |---|---|
 | `--shell`, `--shell-lo`, `--shell-hi` | Plastic, its seams and shadows, its lit edges |
-| `--cream`, `--cream-lo` | Keys, card and message pad; key sides and paper rules |
+| `--cream`, `--cream-lo` | Keys and cards; key sides and paper rules |
 | `--ink`, `--ink-2` | Text and secondary text on cream |
 | `--lcd`, `--lcd-2`, `--lcd-ink` | Display, its pressed tone, its text |
 | `--t-lcd-xl`, `--t-lcd-l`, `--t-answer` | Display headline, question and answer sizes |

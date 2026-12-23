@@ -25,12 +25,13 @@ avoid_when:
 
 **The bold idea: the shelf goes from wall to wall.** The first thing on the page is not a sentence but a birch board with four toys on it, photographed near enough to see the beater resting on the bars and the grain in the blocks. The words come under it, where a child would stand.
 
-- **An empty place is information.** The pull-along duck is out, so its stretch of shelf shows the wall. The label still works and offers the queue.
+- **An empty place is information.** The pull-along duck is out, so its place shows the duck's shape painted on the wall, as on a tool board, and the library's date slip with the day it is due back. The label still works and offers the queue.
 - **Fewer, larger.** Four photographs in place of nine drawings. Choosing one widens it and hangs its tag from the shelf: age, tub, pieces to count, loan.
 - **Colour comes from paint.** Sunflower wall and navy letters are plain and loud; the reds, greens and blues belong to the toys. The tomato button is the only painted control.
 - **Two honest voices.** Londrina Solid looks cut out with a jigsaw. Andika was drawn for early readers, which is who this place is for.
 - **The rule is real in the interaction.** Holding a toy takes a copy off the shelf (the label count drops) and counts toward the household's four.
-- **Numeral blocks are a real sequence.** "How borrowing works" is four steps in order, so they are numbered.
+- **The shelf goes on into the next room.** "How borrowing works" is the same board on a blue wall: four numeral blocks stand on it and each step hangs under its block on a tag. The steps are in order, so they are numbered.
+- **Hours you can read from the pavement.** The three opening times are set as large as a door sign.
 
 ## Do not touch
 
@@ -40,7 +41,7 @@ avoid_when:
 - **The buttons are blocks.** `::before` is the painted face and `::after` the side face, both inside the button's own stacking context (`isolation: isolate`). A press moves the face down onto its base; the release springs back with a small overshoot. Do not replace this with a box-shadow transition (only transform animates).
 - **Accessibility.** Cubbies are `<button aria-pressed>` with a label that includes availability; pressing the chosen cubby again puts the toy back. The tag is `aria-live="polite"`, and after a hold, queue or "Put it back" focus moves to the next sensible control (the new tag's button, or the cubby). The dialog is native `showModal()`, closes on Escape, the backdrop or either Close button, and returns focus to whichever Join button opened it; "Back to the shelves" lands focus on the shelf. Form errors are inline `role="alert"` messages tied with `aria-describedby`. Toy drawings are `aria-hidden`; the button labels carry their meaning.
 - **The shelf comes first, in the markup too.** Focus order follows what is seen: toys, title, button, tag. Up to 1080 px the shelf slides sideways and a chosen toy's tag moves directly under it.
-- **Out on loan is an empty place.** `.cubby.out` has no picture. Keep it a real button: its tag offers the queue.
+- **Out on loan is an empty place.** `.cubby.out` has no photograph: `.bay` holds the painted shape and the date slip. Keep it a real button: its tag offers the queue. The last date on the slip and `due` in `TOYS` are the same day.
 - **Hidden states only under `html.js`.** Toys start at opacity 0 only when the script runs.
 
 ## Motion
@@ -62,6 +63,7 @@ House curve: `power3.out` for arrivals, `back.out` for anything a hand sets down
 
 ## Lineage
 
+Whole-page pass, December 2026: the blank place got its painted duck and date slip; the steps moved onto a second shelf with tags; the opening times became large.
 Art direction pass, December 2026: nine drawn toys in a boxed grid became four photographed ones on a shelf from edge to edge, with the title below it.
 Round 2 (December 2026), built to fill the playful gap in research/style-gaps.md. One of the three designs that define `playful` for the collection.
 
@@ -77,7 +79,8 @@ Map a brand onto the paints first, then redraw the toys as the real stock. Keep 
 | `--at` (on each photo) | Crop point |
 | `--birch`, `--beech`, `--beech-deep` | Tag eyelet, step blocks |
 | `--wall` | Page ground, the painted wall |
-| `--wall-deep` | Skirting band behind "How borrowing works" |
+| `--wall-deep` | Blue room behind "How borrowing works" |
+| `--wall-shade`, `--wall-duck` | The wall behind an empty place, and the missing toy painted on it |
 | `--ink` | All text, outlines, the selected label |
 | `--ink-soft` | Secondary text on the wall (a shade of its yellow) |
 | `--ink-soft-paper` | Secondary text on white (tag, dialog) |

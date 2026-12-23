@@ -35,7 +35,7 @@
     --font-display: "Sixtyfour", "Courier New", monospace;   /* the character set of a home computer of 1982, double width */
     --font-text: "Overpass", system-ui, sans-serif;       /* drawn from road signs */
     --t-tag: 15px;                   /* labels on the chart */
-    --t-small: 15px;
+    --t-small: 16px;
     --t-ctl: 16px;                   /* chart controls and the readout */
     --t-body: 18px;
     --t-lede: 21px;
@@ -57,7 +57,7 @@
     --k: 3;                  /* screen pixels per chart pixel; the script picks 2, 3 or 4 to fit the window */
     --echo-1: 3px;           /* how far outside the button its first echo sits */
     --echo-2: 6px;           /* and its second */
-    --nz: 6px;               /* height of the noise strip under a field */
+    --nz: 6px;               /* height of the waterline under a field */
     --unit: 2px;             /* the pixel of every line: underlines, Morse dots, rules, the settled strip */
 
     /* Motion: all of it stepped (CSS and the script read these) */
@@ -321,6 +321,12 @@
   .part:first-child { margin-top: 0; }
   .parts { padding-bottom: var(--s8) !important; }
   @media (max-width: 959px) { .part { margin-top: 0; padding-inline: 0; } }
+  /* Small screens: the big chart has scrolled away, so each part opens with its own cut of it, at its own range. */
+  .band { position: relative; overflow: hidden; background: var(--deep); margin: 0 calc(var(--s4) * -1) var(--s5); }
+  .band canvas { display: block; image-rendering: pixelated; }
+  .band .tag { display: block; }
+  .band::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, var(--dust) 0 16px, var(--deep) 0 32px) 0 0 / 100% 8px no-repeat, repeating-linear-gradient(90deg, var(--deep) 0 16px, var(--dust) 0 32px) 0 100% / 100% 8px no-repeat; pointer-events: none; }
+  @media (min-width: 960px) { .band { display: none; } }
   .part-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0 var(--s4); }
   .part h3, .done h3, .dlg h2 { margin: 0; font: 700 var(--t-h3)/1.1 var(--font-text); letter-spacing: -.02em; }
   .part-range { margin: 0; color: var(--sweep); font-size: var(--t-small); font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -340,7 +346,7 @@
     .ways li, .facts > div { grid-template-columns: 4.6em minmax(0, 1fr); column-gap: var(--s2); }
   }
 
-  /* ---------- Form: every field stands on a strip of noise that settles when the value is good ---------- */
+  /* ---------- Form: every field stands on a waterline that goes flat when the value is good ---------- */
   .swap { display: grid; }
   .swap > * { grid-area: 1 / 1; align-self: start; min-width: 0; }
   .swap > .is-off { visibility: hidden; }
@@ -371,8 +377,8 @@
   }
   .field option { background: var(--deep); color: var(--bone); }
   .field :focus { outline: var(--unit) solid var(--sweep); outline-offset: var(--unit); }
-  /* The strip: a jagged profile, masked from one tile the script draws once per field (the gradients are the
-     stand-in). data-nz moves it from noise to a quieter profile to a flat line, in two cuts. */
+  /* The waterline: a regular stepped wave under the field, masked from one tile the script draws (the gradients
+     are the stand-in). data-nz moves it from a wave to a lower one to a flat line, in two cuts. */
   .nz {
     position: absolute; left: 0; right: 0; bottom: 0;
     height: var(--nz);
@@ -512,6 +518,7 @@
 
     <div class="parts">
       <div class="part" id="reach" data-range="0" data-rv>
+        <div class="band" data-band="0" aria-hidden="true"><canvas></canvas></div>
         <div class="part-head">
           <h3>Reach us</h3>
           <p class="part-range">Chart at 2 km</p>
@@ -542,6 +549,7 @@
       </div>
 
       <div class="part" id="write" data-range="1" data-rv>
+        <div class="band" data-band="1" aria-hidden="true"><canvas></canvas></div>
         <div class="part-head">
           <h3 id="msg-title">Tell us what you are bringing</h3>
           <p class="part-range">Chart at 500 m</p>
@@ -604,6 +612,7 @@
       </div>
 
       <div class="part" id="find" data-range="2" data-rv>
+        <div class="band" data-band="2" aria-hidden="true"><canvas></canvas></div>
         <div class="part-head">
           <h3>Find the door</h3>
           <p class="part-range">Chart at 100 m</p>
@@ -876,7 +885,37 @@
 
     /* Fit: whole screen pixels per chart pixel, so that the last named ring stays on the sheet. Wide windows put the
        door right of the middle, with open water under the copy. */
+    /* Bands: the same drawing, cut for the head of each part on small screens. The sheet's size is borrowed for the
+       length of one drawing. One still picture each: no pings, no loop. */
+    const BANDS = [{ h: 264, x: .4, y: .33, tag: 'lrl  r' }, { h: 236, x: .36, y: .45, tag: 'll  l ' }, { h: 264, x: .34, y: .5, tag: 'l  r  ' }];
+    const bands = () => $$('.band').forEach((box, i) => {
+      const w = box.clientWidth, B = BANDS[i], z = 2, c = $('canvas', box);
+      if (!w || box.w === w) return;
+      box.w = w;
+      const keep = [NX, NY, CX, CY, FAR, grid];
+      NX = Math.ceil(w / z); NY = B.h / z; CX = Math.round(Math.min(NX * B.x, 150)); CY = Math.round(NY * B.y); FAR = Math.ceil(Math.hypot(NX, NY));
+      c.width = NX; c.height = NY; c.style.width = NX * z + 'px'; c.style.height = B.h + 'px';
+      drawGrid();
+      const s = drawScene(RANGES[i], i), o = c.getContext('2d');
+      o.drawImage(s.pic, 0, 0); o.drawImage(grid, 0, 0);
+      s.dots.forEach((d) => { o.fillStyle = shade[d.kind][0]; o.fillRect(d.x, d.y, 1, 1); });
+      box.replaceChildren(c);
+      BLIPS.forEach((b, n) => {
+        if (!b.on.includes(i)) return;
+        const x = s.X(b.x), y = s.Y(b.y), h = n ? 3 : 4, e = document.createElement('p'), name = document.createElement('b');
+        o.fillStyle = col.deep; o.fillRect(x - h - 1, y - h - 1, 2 * h + 3, 2 * h + 3);
+        o.fillStyle = shade[b.kind][0]; o.fillRect(x - h, y - h, 2 * h + 1, 2 * h + 1);
+        if (!n) { o.fillStyle = col.deep; o.fillRect(x - 1, y - 1, 3, 3); }
+        e.className = 'tag'; e.dataset.kind = b.kind; name.textContent = b.name; e.append(name);
+        if (n) { const d = Math.hypot(b.x, b.y); e.append(' ' + (d >= 995 ? (d / 1000).toFixed(1) + ' km' : Math.round(d / 5) * 5 + ' m')); }
+        e.style.top = (y + .5) * z - (b.id === 'rack' ? 20 : 0) + 'px';   // the rack's label clears the door
+        if (B.tag[n] === 'r') e.style.left = (x + h + 2) * z + 'px'; else e.style.right = w - (x - h - 1) * z + 'px';
+        box.append(e);
+      });
+      [NX, NY, CX, CY, FAR, grid] = keep;
+    });
     const fit = () => {
+      bands();
       const wide = matchMedia('(min-width: 960px)').matches, w = radar.clientWidth, h = wide ? radar.clientHeight : Math.round(clamp(320, 520, window.innerHeight * .56));
       if (!w || !h) return;
       k = wide ? clamp(2, 6, Math.round(Math.min(h / 250, w / 380))) : w >= 700 ? 2 : 1.5;
@@ -1149,12 +1188,12 @@
     },
     note: (v) => !v ? 'Write a line or two about what you are bringing or asking.' : v.length < 10 ? 'Add a little more. Ten characters is enough for a member to answer.' : ''
   };
-  const tile = (heights) => { // a stepped profile, 2px columns, drawn at screen resolution
-    const dpr = Math.min(2, Math.ceil(window.devicePixelRatio || 1)), c = document.createElement('canvas'), W = 512, H = parseFloat(css('--nz')) || 6;
+  const tile = (steps) => { // one wave of the waterline: a stepped profile, 4px columns, drawn at screen resolution
+    const dpr = Math.min(2, Math.ceil(window.devicePixelRatio || 1)), c = document.createElement('canvas'), W = steps.length * 4, H = parseFloat(css('--nz')) || 6;
     c.width = W * dpr; c.height = H * dpr;
     const o = c.getContext('2d');
     o.scale(dpr, dpr);
-    for (let x = 0; x < W; x += 2) { const h = heights(); o.fillRect(x, H - h, 2, h); }
+    steps.forEach((h, i) => o.fillRect(i * 4, H - h, 4, h));
     return `url(${c.toDataURL()})`;
   };
   const settleTimers = {};
@@ -1169,9 +1208,9 @@
   };
   fields.forEach((k) => {
     const box = el(k).closest('.field');
-    box.style.setProperty('--nz-a', tile(() => 1 + Math.floor(Math.random() * 6)));
-    box.style.setProperty('--nz-b', tile(() => Math.random() < .3 ? 3 : 2));
-    box.style.setProperty('--nz-w', '512px');
+    box.style.setProperty('--nz-a', tile([2, 2, 4, 6, 6, 4]));
+    box.style.setProperty('--nz-b', tile([2, 2, 2, 4, 4, 2]));
+    box.style.setProperty('--nz-w', '24px');
     box.dataset.nz = 'noise';
   });
   const mark = (k, msg) => {

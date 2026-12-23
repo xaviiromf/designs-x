@@ -2,7 +2,7 @@
 title: Fog oasis, 720 metres to the sea
 section: features
 subject: Reserva Camanchaca, a fictional small private reserve on the coastal cliff between Paposo and Taltal, where the coastal fog (camanchaca) keeps cactus, lizards and spring flowers alive on a coast with almost no rain; the section shows what the guided walk passes and what a visit includes.
-aesthetic: A real photograph of cactus standing in the camanchaca above Paposo, with the word itself set huge in the fog behind the cactus; below it the page is the slope, drawn at true height, fog grey above 300 metres and red coastal soil below, each stop a very large photograph and a very large altitude.
+aesthetic: A real photograph of cactus standing in the camanchaca above Paposo, with the word itself set huge in the fog beside the cactus; below it the page is the slope, drawn at true height, fog grey above 300 metres and red coastal soil below, each stop a very large photograph and a very large altitude.
 mode: light
 style: atacama
 fonts:
@@ -25,16 +25,16 @@ avoid_when:
 
 **The one bold idea: the page is the hill.** On wide screens one metre of slope is a fixed length of page (`--m`, about 6 px), so 720, 520, 250, 60 and 0 metres sit exactly as far apart as they are on the walk. The empty stretch between the nets and the cactus is empty because the climb is.
 
-- **The first screen is the fog.** A copao cactus photographed in thick camanchaca near Paposo fills the window. The word is set in two lines at about 300 px in a fog-shadow grey and blended with `darken`, so the darker cactus stands in front of the last letter. No filter, no retouching.
+- **The first screen is the fog.** A copao cactus photographed in thick camanchaca near Paposo fills the window. The word is set in two lines at about 290 px in a fog-shadow grey and blended with `darken`, so the far cactus stand in front of its feet and the big one touches the last letter without covering it. The photograph is a tenth wider than the window to make that room. No filter, no retouching.
 - **The ground changes where the fog ends.** Fog grey down to about 300 metres, then the red-brown soil under the cactus in the first photograph, then the sea.
 - **Scale does the talking.** Altitudes are up to 25rem, photographs bleed off alternate edges, text is 18 px and short.
-- **The nets stay a drawing** because they are the reserve's own equipment; a photograph would show someone else's. They are drawn with posts, sagging cables, guys, gutter and pipe, the second one half lost in fog.
+- **The nets stay a drawing** because they are the reserve's own equipment; a photograph would show someone else's. They fill the width of the page and come right up to the reader, drawn with posts, sagging cables, guys, gutter and pipe, the second one half lost in fog.
 - **The visit opens with its hour,** 08:00 at the gate, then six facts and one email link.
 
 ## Do not touch
 
 - `--at` on each stop and the `800 - var(--at)` calculation: that is the true scale.
-- `mix-blend-mode: darken` with a word colour lighter than the cactus and darker than the fog. Outside that range either the cactus stops covering the letters or the word loses contrast.
+- `mix-blend-mode: darken` with a word colour lighter than the cactus and darker than the fog. Outside that range either the cactus stops standing in front of the letters or the word loses contrast. Keep every letter of the name readable: the big cactus may touch the n, not cross it.
 - One warm colour, the terciopelo petal, on the button and on hovered links only.
 - The visible credit for every photograph.
 

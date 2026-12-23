@@ -27,7 +27,7 @@ avoid_when:
 - **Text and sound are the same thing twice.** The strikes in the transcript and the red on the waveform sit on the same seconds.
 - **The marker has the weight of a marker.** The strokes are thick, broken at the edges and drawn from a wax texture. The words stay readable under them, as an editor would leave them.
 - **It is a page of text.** One size, one block, no cards and no portrait. Her name is small because the voice is large.
-- **Tape is the measure everywhere.** Each documentary has a strip as long as it runs. Sixty-one hours of recording cross the page with nine thin marks: that is what was used.
+- **Tape is the measure everywhere.** Each documentary has a strip as long as it runs. Sixty-one hours of recording cross the page as one waveform with nine thin red marks: that is what was used.
 - **Three materials.** Paper, grease red, oxide brown.
 
 Contrast: ink on paper 15.3:1, secondary 6.3:1, small red text 6.3:1, paper on tape 10.7:1. Struck words are 3.5:1 on the wax, at 27px and more.
@@ -65,6 +65,6 @@ On load the strikes are drawn one after another, 0.42s each. The cut removes the
 
 ## Lineage
 
-Art direction pass, December 2026.
+Art direction pass, December 2026; a second pass corrected the bell-ringing facts and drew the 61 hours as a waveform.
 
 

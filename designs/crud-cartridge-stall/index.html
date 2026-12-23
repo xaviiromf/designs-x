@@ -277,6 +277,20 @@
     .floor { width: calc(var(--cols) * var(--c)); }
     .crate .tag, .tidy-note { display: none; }
   }
+  /* The rest of the crate: a tab on the cut edge that slides it along, and back. */
+  .slide { display: none; }
+  @media (max-width: 699px) {
+    .crate-wrap { position: relative; }
+    .slide.is-on {
+      position: absolute; z-index: 6; right: 0; top: 50%; translate: 0 -50%;
+      display: grid; place-items: center; width: 44px; height: 76px; padding: 0; border: 0;
+      background: var(--card); color: var(--rust-deep); box-shadow: -4px 0 0 var(--rust-deep);
+      cursor: pointer;
+    }
+    .slide.is-end { right: auto; left: 0; box-shadow: 4px 0 0 var(--rust-deep); }
+    .slide.is-end svg { scale: -1 1; }
+    .slide svg { width: 20px; height: 28px; fill: currentColor; }
+  }
   .crate-empty[hidden] { display: none; }
   .crate-empty p { margin: 0; max-width: 36ch; }
   .cell { position: relative; min-width: 0; }
@@ -448,6 +462,10 @@
   .pick:focus-visible { outline-offset: -2px; }
   .stock .empty td { padding: var(--s3) 0; height: auto; }
   .stock .empty p { margin: 0 0 var(--s1); }
+
+  .stock .num, .stock td[data-label="Bought on"], .stock td[data-label="Tested"] { white-space: nowrap; }
+
+  @media (min-width: 720px) and (max-width: 999px) { .stock th, .stock td { padding-right: 14px; } .stock tr > :first-child { width: 42%; } }
 
   /* Phones: stacked records */
   @media (max-width: 719px) {
@@ -621,9 +639,12 @@
         </div>
         <h3 class="vh" id="crate-title">The crate</h3>
         <p class="vh" id="crate-help">Each item is a tile sized by its kind. Use the arrow keys to move between tiles and Enter to select one. Drag a tile, or press Shift with an arrow key, to move it to a free space.</p>
+        <div class="crate-wrap">
         <div class="crate" id="crate">
           <div class="floor" id="floor" role="grid" aria-labelledby="crate-title" aria-describedby="crate-help"></div>
           <div class="crate-empty" id="crate-empty" hidden><p id="crate-empty-text">The crate is empty.</p></div>
+        </div>
+        <button class="slide" id="slide" type="button" aria-label="Slide the crate to see the rest"><svg viewBox="0 0 5 7" aria-hidden="true"><path d="M0 0h2v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-2v-1h1v-1h1v-1h1v-1h-1v-1h-1v-1h-1z"/></svg></button>
         </div>
         <div class="status-row">
           <p class="status" id="status" role="status">22 items in the crate.</p>
@@ -655,7 +676,7 @@
         <label class="tick"><input type="checkbox" id="untested"><span class="tick-box" aria-hidden="true"><svg viewBox="0 0 11 11"><path d="M8 3h1v1h-1zM7 4h1v1h-1zM6 5h1v1h-1zM5 6h1v1h-1zM4 7h1v1h-1zM3 6h1v1h-1zM2 5h1v1h-1z"/></svg></span>Untested only</label>
         <div class="search fld">
           <label class="lbl" for="q">Find</label>
-          <span class="ftag" style="width: 15em; max-width: 100%"><span class="ftag-paper" aria-hidden="true"></span><span class="ftag-hole" aria-hidden="true"></span><span class="f-string" aria-hidden="true"></span><span class="f-knot" aria-hidden="true"></span><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="cartridge, boxed" aria-describedby="q-reading"></span>
+          <span class="ftag" style="width: 15em; max-width: 100%"><span class="ftag-paper" aria-hidden="true"></span><span class="ftag-hole" aria-hidden="true"></span><span class="f-string" aria-hidden="true"></span><span class="f-knot" aria-hidden="true"></span><input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="e.g. boxed" aria-describedby="q-reading"></span>
           <span class="reading" id="q-reading">Shows 22 of 22</span>
         </div>
         <button class="chalk" id="clear" type="button" hidden>Clear the filters</button>
@@ -788,28 +809,28 @@
   const KIND_ORDER = ['cartridge', 'disc', 'console', 'accessory'];
   // id, item (text), kind (choice), qty (integer), price (decimal, kept in cents), bought (date), tested (boolean)
   const SEED = [
-    ['s01', 'Grey 8-bit console, no leads', 'console', 1, 3500, '2026-10-04', false],
-    ['s02', 'Platformer cartridge, label torn', 'cartridge', 1, 1250, '2026-09-13', true],
-    ['s03', 'Racing disc in a cracked case', 'disc', 1, 600, '2026-10-18', true],
-    ['s04', 'Two-button pad, 2 m cable', 'accessory', 3, 450, '2026-08-30', true],
-    ['s05', 'Handheld, green screen, no back', 'console', 1, 2800, '2026-11-01', false],
-    ['s06', 'Puzzle cartridge, Japanese label', 'cartridge', 2, 900, '2026-07-19', true],
-    ['s07', 'Football disc, no manual', 'disc', 2, 350, '2026-09-27', true],
-    ['s08', 'Light gun, orange tip', 'accessory', 1, 1400, '2026-10-11', false],
-    ['s09', 'Shooter cartridge, boxed with manual', 'cartridge', 1, 2400, '2026-06-14', true],
-    ['s10', 'Black 16-bit console with two pads', 'console', 1, 6500, '2026-10-25', true],
-    ['s11', 'Fighting disc, sleeve only', 'disc', 1, 250, '2026-11-08', false],
-    ['s12', 'RF lead and power brick', 'accessory', 2, 600, '2026-09-06', true],
-    ['s13', 'Sports cartridge, sticker residue', 'cartridge', 3, 300, '2026-08-16', true],
-    ['s14', 'Role-playing disc set, 3 discs', 'disc', 1, 1800, '2026-10-04', true],
-    ['s15', 'White disc console, lid sticks', 'console', 1, 4200, '2026-09-20', false],
-    ['s16', 'Multitap for four players', 'accessory', 1, 1100, '2026-07-05', false],
-    ['s17', 'Maze cartridge, loose', 'cartridge', 4, 200, '2026-05-31', true],
-    ['s18', 'Rhythm disc, case scuffed', 'disc', 1, 1500, '2026-10-18', false],
-    ['s19', 'Steering wheel, pedals missing', 'accessory', 1, 950, '2026-08-09', false],
-    ['s20', 'Pinball cartridge, end label faded', 'cartridge', 1, 750, '2026-11-08', false],
-    ['s21', 'Demo disc from a magazine', 'disc', 5, 100, '2026-06-28', true],
-    ['s22', 'Adventure cartridge, battery dead', 'cartridge', 1, 800, '2026-10-11', false]
+    ['s01', 'Grey 8-bit console, no leads', 'console', 1, 3500, '2026-10-03', false],
+    ['s02', 'Platformer cartridge, label torn', 'cartridge', 1, 1250, '2026-09-12', true],
+    ['s03', 'Racing disc in a cracked case', 'disc', 1, 600, '2026-10-17', true],
+    ['s04', 'Two-button pad, 2 m cable', 'accessory', 3, 450, '2026-08-29', true],
+    ['s05', 'Handheld, green screen, no back', 'console', 1, 2800, '2026-10-31', false],
+    ['s06', 'Puzzle cartridge, Japanese label', 'cartridge', 2, 900, '2026-07-18', true],
+    ['s07', 'Football disc, no manual', 'disc', 2, 350, '2026-09-26', true],
+    ['s08', 'Light gun, orange tip', 'accessory', 1, 1400, '2026-10-10', false],
+    ['s09', 'Shooter cartridge, boxed with manual', 'cartridge', 1, 2400, '2026-06-13', true],
+    ['s10', 'Black 16-bit console with two pads', 'console', 1, 6500, '2026-10-24', true],
+    ['s11', 'Fighting disc, sleeve only', 'disc', 1, 250, '2026-11-07', false],
+    ['s12', 'RF lead and power brick', 'accessory', 2, 600, '2026-09-05', true],
+    ['s13', 'Sports cartridge, sticker residue', 'cartridge', 3, 300, '2026-08-15', true],
+    ['s14', 'Role-playing disc set, 3 discs', 'disc', 1, 1800, '2026-10-03', true],
+    ['s15', 'White disc console, lid sticks', 'console', 1, 4200, '2026-09-19', false],
+    ['s16', 'Multitap for four players', 'accessory', 1, 1100, '2026-07-04', false],
+    ['s17', 'Maze cartridge, loose', 'cartridge', 4, 200, '2026-05-30', true],
+    ['s18', 'Rhythm disc, case scuffed', 'disc', 1, 1500, '2026-10-17', false],
+    ['s19', 'Steering wheel, pedals missing', 'accessory', 1, 950, '2026-08-08', false],
+    ['s20', 'Pinball cartridge, end label faded', 'cartridge', 1, 750, '2026-11-07', false],
+    ['s21', 'Demo disc from a magazine', 'disc', 5, 100, '2026-06-27', true],
+    ['s22', 'Adventure cartridge, battery dead', 'cartridge', 1, 800, '2026-10-10', false]
   ].map(([id, item, kind, qty, price, bought, tested]) => ({ id, item, kind, qty, price, bought, tested }));
 
   /* ---------- Formats ---------- */
@@ -856,7 +877,7 @@
       const s = String(v ?? '').trim();
       if (!s) return no('Pick the day you bought it.');
       const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
-      if (!m) return no('Write the date as year-month-day, like 2026-11-08.');
+      if (!m) return no('Write the date as year-month-day, like 2026-11-07.');
       const t = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
       if (t.getUTCFullYear() !== +m[1] || t.getUTCMonth() !== +m[2] - 1 || t.getUTCDate() !== +m[3]) return no('That day does not exist. Check the day and the month.');
       if (+m[1] < 1970) return no('Pick a day from 1970 on.');
@@ -953,7 +974,7 @@
     eq(totals([{ qty: 2, price: 150, tested: true }, { qty: 1, price: 1000, tested: false }]), { items: 2, qty: 3, value: 1300, untested: 1 }, 'totals');
     eq(sortItems(SEED, 'price', 1)[0].id, 's21', 'cheapest first');
     eq(sortItems(SEED, 'price', -1)[0].id, 's10', 'dearest first');
-    eq(sortItems(SEED, 'bought', -1)[0].bought, '2026-11-08', 'newest first');
+    eq(sortItems(SEED, 'bought', -1)[0].bought, '2026-11-07', 'newest first');
     eq(filterItems(SEED, { kinds: ['console'], untested: true, q: '' }).map((r) => r.id), ['s01', 's05', 's15'], 'filter by kind and untested');
     eq(filterItems(SEED, { kinds: KIND_ORDER, untested: false, q: 'CARTRIDGE' }).length, 7, 'text filter ignores case');
     for (const key of Object.keys(CMP)) for (const dir of [1, -1]) {
@@ -1601,6 +1622,12 @@
   // The crate sizes its cells to the room below its top edge, so it stays above the fold on short, wide windows.
   const fitCrate = () => { crate.style.setProperty('--crate-top', Math.round(crate.getBoundingClientRect().top + window.scrollY) + 'px'); };
   let lastW = 0;
+  // On a phone part of the crate is off the edge: the tab says so, and slides it there and back.
+  const slide = $('#slide');
+  const cue = () => { const room = crate.scrollWidth - crate.clientWidth; slide.classList.toggle('is-on', room > 8); slide.classList.toggle('is-end', crate.scrollLeft > room - 24); slide.setAttribute('aria-label', slide.classList.contains('is-end') ? 'Slide the crate back' : 'Slide the crate to see the rest'); };
+  crate.addEventListener('scroll', cue, { passive: true });
+  new ResizeObserver(cue).observe(crate);
+  slide.addEventListener('click', () => { const back = slide.classList.contains('is-end'); crate.scrollTo({ left: back ? 0 : crate.scrollLeft + crate.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   window.addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; fitCrate(); renderCrate(); });
   document.fonts?.ready.then(() => { fitCrate(); renderCrate(); });
 

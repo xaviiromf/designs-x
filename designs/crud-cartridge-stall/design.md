@@ -29,7 +29,7 @@ avoid_when:
 - **The price sticker is the only label on a thing.** Yellow means money and nothing else; a tick on the sticker means it was tested; a paper corner says how many.
 - **The card.** Picking a thing up lays a paper card over the half of the crate the thing is not in, so the choice stays visible. On narrow screens the card follows the crate.
 - **The stock book is paper.** A cream ledger from edge to edge under the crate, with a thumbnail of the same drawing on every line, so book and crate read as one list. On phones each record is two lines.
-- **On a phone the crate slides sideways** with cells of 66px, big enough for a thumb.
+- **On a phone the crate slides sideways** with cells of 66px, big enough for a thumb. A paper tab with an arrow sits on the cut edge, slides it along and turns round at the end.
 - **Cheap to run.** Each drawing is painted once into a small canvas, kept in a cache and copied after that; nothing runs between interactions.
 
 ## Do not touch

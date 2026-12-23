@@ -6,7 +6,7 @@ aesthetic: The green-coffee warehouse. A photograph of hessian fills the first s
 mode: light
 style: handmade
 fonts:
-  - Stick No Bills 700/800 (Google Fonts), stencil. The lot number at 800 and 46.6vw, the sack print and the closing at 700/800 in capitals, panel H3s at 700 in sentence case
+  - Stick No Bills 700/800 (Google Fonts), stencil. The lot number at 800 and 46.6vw, the sack print and the closing at 700/800 in capitals, panel H3s at 700 in sentence case, one figure per panel at 800
   - Rethink Sans 400-600 variable (Google Fonts). Body 400, buttons, labels, index and readout keys 600, readout values 500 with tabular figures
 js: Sprays the lot number in on six stepped strokes; on wide windows pins the box and slides its six panels on one scrubbed timeline that roasts batch 26-10-A along the roast log and lets go at the drop; on touch, narrow or short windows lets the page scroll, then the native snap row, roast it; then lets the reader scrub the log by pointer, drag, tap or keys while a bean sample, readouts and event ticks follow one time value; runs the box index with a sliding indicator, Previous/Next and counter, the copper sheen on the bags, the cupping hold, both dialogs and the validated subscription form. Without the CDN libraries everything except the motion still works.
 libraries: ["GSAP 3.15 (ScrollTrigger)", "Lenis 1.3.26"]
@@ -28,7 +28,7 @@ avoid_when:
 
 - **One thing dominates.** The number is about 46% of the window width tall in type size; the next size down is a fifth of it, and everything else is label text. The ink is multiplied into the photograph, so the weave shows through it as it does on a real sack.
 - **The offer is a sewn label.** Price, promise and both actions sit on one white cotton label with red running stitch, sewn slightly over the last figure. It is the only bright object on the sack, so the action is found at once.
-- **Colour in three fields.** Hessian, stencil blue, hessian again. Paper objects (bags, brew card, lot card) are white on the blue and carry the detail; the red thread appears only on the labels and as the exhaust curve.
+- **Colour in three fields.** Hessian, stencil blue, hessian again. On the blue each panel carries one thing at sack scale: two kraft bags drawn with crimp, tin tie, valve and gussets, the lot card with the price paid, the brew card in stencilled quantities, or a single stencilled figure (Day 7–35, 7 Nov, £16). The red thread appears only on the labels and as the exhaust curve.
 - **The roast log is the working part.** One batch, 10 minutes 40 seconds: bean temperature, exhaust, events and a bean that changes colour follow one time value. On a wide window the scroll slides the six panels and roasts the batch together; anywhere it can be dragged, tapped or driven with the arrow keys.
 - **It closes on the bottom of the sack** with the only date that matters, and the order deadline on a second label.
 
@@ -38,7 +38,7 @@ avoid_when:
 - The pin's length is the track's real overflow times 1.4 (`end: '+=' + maxX() * 1.4`), with `scrub: .6`. It must let go exactly at the drop: the track's last position and `RESTS_T`'s last entry (640) are the same moment.
 - `RESTS_T`, `tAt()` and `fAt()` map panel position to roast time and back. The track, the index, `goPanel()`, `seek()` and the native row all go through them; change one and the others follow.
 - `free` and `seek()`: while pinned, clicks and keys on the plot scroll the page and hover only previews. Letting the pointer set the log during the pin makes the scroll and the readout fight.
-- The focusin guard: keyboard focus on a control outside the row's visible box brings its panel in (through the pin scroll when pinned). Pinned panels must fit the row; `measureRow()` warns in the console if one overflows, and the short-window rules (`@media (max-height: 759px)`, `--bag-k` zoom, panel 1 with text beside the bags) exist for that.
+- The focusin guard: keyboard focus on a control outside the row's visible box brings its panel in (through the pin scroll when pinned). Pinned panels must fit the row; `measureRow()` warns in the console if one overflows, and the short-window rules (`@media (max-height: 759px)`, bags sized from the window height, panel 1 with text beside the bags) exist for that.
 - The curve reveal is `clip-path: inset()` on the live layer, not DrawSVG or `stroke-dashoffset`. The ghost curve always shows the rest of the roast behind the crosshair.
 - The slider semantics: `role="slider"` on the plot with `aria-valuetext` ("8:50, bean 196 °C, brown"), readouts `aria-live="off"`, a visually hidden events table (inside a `.sr-only` wrapper, because a table ignores the 1px box and would widen the phone layout), and a polite live region that says only the event name when keyboard stepping lands on one. The help line is set per mode.
 - `touch-action: pan-y` on the plot and the 6px horizontal threshold before a touch drags. Vertical swipes must stay page scrolls.
@@ -50,7 +50,7 @@ avoid_when:
 
 ## Motion
 
-GSAP 3.15 (ScrollTrigger) on Lenis 1.3.26, all inside `gsap.matchMedia` with five conditions: `motion` (no-preference), `reduce`, `fine` ((hover: hover) and (pointer: fine)), `wide` ((min-width: 992px) and (min-height: 600px)) and `coarse` ((pointer: coarse)). The stage pins when `wide && !coarse`; otherwise the row stays native. Lenis runs on `gsap.ticker` (`autoRaf: false`, `lagSmoothing(0)`), stops while a dialog is open, and the cleanup removes the tick, restores lag smoothing, destroys Lenis and unpins. House easing is `expo.out` (`--ease`, cubic-bezier(.16,1,.3,1)) for every timed move and `none` for every scrub; hovers enter in 0.45s and leave in 0.3s; press 0.12s, release 0.4s. Reduced motion: no Lenis, no pin, nothing hidden, the log drawn and parked at the drop, every response instant.
+GSAP 3.15 (ScrollTrigger) on Lenis 1.3.26, all inside `gsap.matchMedia` with five conditions: `motion` (no-preference), `reduce`, `fine` ((hover: hover) and (pointer: fine)), `wide` ((min-width: 1080px) and (min-height: 640px)) and `coarse` ((pointer: coarse)). The stage pins when `wide && !coarse`; otherwise the row stays native. Lenis runs on `gsap.ticker` (`autoRaf: false`, `lagSmoothing(0)`), stops while a dialog is open, and the cleanup removes the tick, restores lag smoothing, destroys Lenis and unpins. House easing is `expo.out` (`--ease`, cubic-bezier(.16,1,.3,1)) for every timed move and `none` for every scrub; hovers enter in 0.45s and leave in 0.3s; press 0.12s, release 0.4s. Reduced motion: no Lenis, no pin, nothing hidden, the log drawn and parked at the drop, every response instant.
 
 | Moment | Technique | Trigger | Timing | Reduced motion |
 |---|---|---|---|---|
@@ -62,7 +62,7 @@ GSAP 3.15 (ScrollTrigger) on Lenis 1.3.26, all inside `gsap.matchMedia` with fiv
 | **Signature, native row: the batch roasts** | Page scroll drives `render()` until the row is scrolled sideways; then the row position drives `render(tAt(panel))` | Log card clamp(top 85%) to clamp(bottom 60%); then row scroll | Scroll-linked | Parked at the drop |
 | Event ticks pop | Class toggle from `render()` | Crossing each event, either direction | scale 0.6 to 1, 0.35s | Instant |
 | Bean colour, swell and crack | Five stacked fills crossfaded by BT; scale 1 to 1.48, most of it from 8:50 to 9:30; crease clip-path opens | From `render()` | Follows the time value; crease 0.45s | Final state |
-| Closing H3 opens | Clip-path wipe left to right, linear | clamp(top 85%), once | 0.9s | Static |
+| Closing H3 opens | Clip-path wipe left to right on `steps(6)`, like the lot number; the clip is cleared at the end so it never shaves a letter | clamp(top 85%), once | 0.5s | Static |
 | Index indicator rides the slide or swipe | NV4, scroll-linked | Pin progress or row scroll | Every frame | Same, no tween on hover |
 | Crosshair follows a fine pointer | Data crosshair (I6), after the pin lets go or when unpinned | Pointer over the plot | Tween on the time value, 0.25s | Instant |
 | Touch drag and tap | Same; while pinned a tap scrolls to that minute | Horizontal drag past 6px; tap | Drag direct; tap 0.35s | Instant |
@@ -84,26 +84,26 @@ GSAP 3.15 (ScrollTrigger) on Lenis 1.3.26, all inside `gsap.matchMedia` with fiv
 - **Brand.** Change the colour tokens first. Keep one ground the paper clearly lifts off (1.5:1 here), ink at 10:1 on it, one blue that reaches 4.5:1 on the ground for links and buttons, and a second data colour that is only used as text on paper. Recheck every pair; the current ones are in the table below.
 - **Data.** Replace `#bt` and `#et` (`viewBox 0 0 640 200`, one point per 2 s, y = 240 minus °C) with your own log, then update `END`, `FC`, `EVENTS`, `RESTS_T` (one roast moment per panel, first 0, last `END`), the `.ev` elements (`data-t`, `--t`, `--v`), the x-axis spans, the events table and `runSelfTest`. The bean thresholds are the `data-from` and `data-span` attributes on the four upper layers, in °C; the swell is the `--bs` line in `render()`; the "Probe" label switches at the turning point in `render()`.
 - **Other processes.** A kiln firing or a bread bake fits the same structure: keep one curve that matters to the customer, three to five named events, and a drawn sample that changes with it.
-- **Retiming.** The pin's length is the `end` of the pin ScrollTrigger (`maxX() * 1.4`) and its smoothing `scrub: .6`; the pin threshold is the `wide` condition. The unpinned pass is the `start` and `end` of the log ScrollTrigger in the `else` branch. Link arrival is the `1.6` in the anchor handler; pointer follow and key steps are `.25` and `.35` in the plot handlers; `seek()` scrolls in 1s. The spray is `WIPE_FROM`, `WIPE_TO`, `0.7`, `steps(6)` and the 0.2s plate offset in the `intro` timeline; the closing wipe is the `0.9` in its `onEnter`. Durations and the ease also live in `--dur-in`, `--dur-out`, `--dur-press`, `--dur-release` and `--ease`.
+- **Retiming.** The pin's length is the `end` of the pin ScrollTrigger (`maxX() * 1.4`) and its smoothing `scrub: .6`; the pin threshold is the `wide` condition. The unpinned pass is the `start` and `end` of the log ScrollTrigger in the `else` branch. Link arrival is the `1.6` in the anchor handler; pointer follow and key steps are `.25` and `.35` in the plot handlers; `seek()` scrolls in 1s. The spray is `WIPE_FROM`, `WIPE_TO`, `0.7`, `steps(6)` and the 0.2s plate offset in the `intro` timeline; the closing wipe is the `.5` in its `onEnter`. Durations and the ease also live in `--dur-in`, `--dur-out`, `--dur-press`, `--dur-release` and `--ease`.
 - **Removing effects.** Without the pin, delete the `if (wide && !coarse)` branch and the `.stage.is-pinned` rules; the native-row branch then runs everywhere. Without the sheen, delete the `fine` block and `.bag-label::before`. Without the spray pass, delete the `gsap.set` on `.title, .plate-ink` and the `intro` timeline. Without the closing wipe, delete its `ScrollTrigger.create`. The rest of the page does not depend on any of them.
-- **Copy.** Panels hold a stencil H3 of up to about six words and one to three sentences of up to 38 characters a line (46 on short pinned windows). Longer copy can overflow a pinned panel on a 600px-tall window; watch for the `measureRow()` console warning. More than six panels make the index scroll on desktop too, and need one more entry in `RESTS_T`.
+- **Copy.** Panels hold a stencil H3 of up to about six words and one to three sentences of up to 38 characters a line (46 on short pinned windows). Longer copy can overflow a pinned panel on a 640px-tall window; watch for the `measureRow()` console warning. More than six panels make the index scroll on desktop too, and need one more entry in `RESTS_T`.
 
 | Token | Role |
 |---|---|
 | `--sack-ink`, `--red-thread` | Stencil ink on the hessian (4.6:1 on its mean tone, large type only); label stitching, label buttons and links (7:1 on paper) |
-| `--paper` | Bags, brew card, log card, dialogs (ink 15.3:1, blue 8.2:1, red 5.6:1, `--roast-2` 7.7:1) |
+| `--paper` | Bag labels, lot card, brew card, log card, dialogs (ink 15.3:1, blue 8.2:1, red 5.6:1, `--roast-2` 7.7:1) |
 | `--roast` | Ink, button hover fill, bag labels (paper text on it 15.3:1) |
 | `--roast-2` | Secondary text, axis labels, readout keys |
 | `--stencil-blue` | The field behind the box (paper on it 8.2:1); on paper objects, links, BT curve and crosshair. On the field it is overridden to paper |
 | `--exhaust-red` | ET curve, first-crack tick and label, form errors; text only on paper |
-| `--foil` | Copper foil band and pointer sheen on the bag labels; never text |
+| `--foil` | Copper pointer sheen on the bag labels; never text |
 | `--jute` | Fallback under the photograph, sampled from it |
 | `--bean-green` to `--bean-city` | The five bean drawings |
 | `--chaff`, `--crease` | The bean's crease line and the chaff that opens along it at first crack |
 | `--rule`, `--rule-strong`, `--grid` | Panel dividers, field and card rules, plot grid |
 | `--font-stencil`, `--font-text` | Stick No Bills and Rethink Sans |
-| `--step--1` to `--step-3`, `--step-closing` | Perfect-fourth scale from 17px |
-| `--space-1` to `--space-9`, `--gutter`, `--max`, `--panel-w` | Spacing, page edge, panel width (44vw desktop, 62vw tablet, 86vw phone) |
+| `--step--1` to `--step-3`, `--step-stamp`, `--step-closing` | Perfect-fourth scale from 17px; the panel figures and the closing sit outside it |
+| `--space-1` to `--space-9`, `--gutter`, `--max`, `--panel-w` | Spacing, page edge, panel width (55vw desktop, 62vw tablet, 86vw phone) |
 | `--r-btn`, `--r-paper`, `--r-plate`, `--r-dialog`, `--shadow-paper` | Radius per kind of object; one hard shadow for paper |
 | `--ease`, `--dur-in`, `--dur-out`, `--dur-press`, `--dur-release` | Motion |
 
@@ -115,4 +115,4 @@ GSAP 3.15 (ScrollTrigger) on Lenis 1.3.26, all inside `gsap.matchMedia` with fiv
 
 ## Lineage
 
-Art direction pass, December 2026: the drawn sack tag became the whole first screen.
+Art direction pass, December 2026: the drawn sack tag became the whole first screen; the panels below took the same stencil scale and the bags were redrawn.
