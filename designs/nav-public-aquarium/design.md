@@ -28,7 +28,7 @@ avoid_when:
 - **The bar solves contrast.** Section names are ink on flat orange (7.1:1; 5:1 in the darkest part of the lens, at 54px bold), never on the photograph. In the menu the glass is clear at its rim and milky in its body, so the text measured at least 7.1:1 on the rendered pixels over all four photographs, at 1440 and 390 wide.
 - **The rim looks outwards.** The bend samples beyond the lens instead of towards its centre, as a slab lying on a picture does. The held word is never doubled, and the photograph always shows inside the lens.
 - **Every page has its water.** Each page names one of four photographs, so choosing a hall changes what the glass is bending. The stripes stay the same.
-- **Phone: the words move, the lens does not.** The bar drops to the thumb and becomes a row you swipe under a fixed lens. The menu grows upwards from it. The next word always shows at the edge, so no hamburger is needed. A phone on its side gets the desktop order at a lower height, with menus that fit under the bar.
+- **Phone: the words move, the lens does not.** The bar drops to the thumb and becomes a row you swipe under a fixed lens. The menu grows upwards from it. The words either side show whole, and an ink chevron at the edge says there are more and moves the row by one, so no hamburger is needed. A phone on its side gets the desktop order at a lower height, with menus that fit under the bar.
 - **Hours without a click.** The white strip carries today's hours, read from the weekly table in the Visit menu (with "closed now" once the day is over), with today marked there in bold and in words.
 
 **Rejected first version:** a navy or teal page with a frosted pill bar floating at the top, a glowing jellyfish and "Discover the ocean" on the left. It is default 12 and every aquarium template.
@@ -77,6 +77,8 @@ Found through Open Images. The page credits the photograph on screen. Species ar
 ## Lineage
 
 Round 4 (December 2026), from [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) (MIT, commit 7c332aa, Copyright (c) 2026 Bilal Abdullah Gürşen; the full notice is at the top of the script and must stay there). Adapted from React to plain JavaScript: the lens shape and smooth union, the bevel height field, the graded bend with colour split, the golden-angle frost, inner shading, rim light and caustic, the spring solver and the idea of a tab lens. Changed: the rim bends outwards, lens and menu are one shape in one canvas, the photograph and stripes are composed in the shader. Left out: the mirror of nearby elements and the kit's other components.
+
+Whole-page pass, December 2026: the white strip is taller (96px) so the lens stands clear of the name, and the phone row got smaller words and chevrons.
 
 ## Fallbacks
 

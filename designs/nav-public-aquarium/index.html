@@ -30,7 +30,7 @@
   --s1: .25rem; --s2: .5rem; --s3: .75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2rem; --s7: 3rem;
   --edge: clamp(1rem, 4.8vw, 4.375rem);
   /* The three stripes, and the glass that stands over them */
-  --strip-h: 72px;
+  --strip-h: 96px;
   --line: 5px;
   --band-h: 104px;
   --lens-over: 24px;          /* how far the lens stands out of the band, above and below */
@@ -53,7 +53,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tank { position: absolute; inset: 0; z-index: -1; }
 .water { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--ox, 50%) var(--oy, 50%); }
 #water-b { opacity: 0; }
-.strip { background: var(--white); display: flex; align-items: center; justify-content: space-between; gap: var(--s5); min-height: var(--strip-h); padding: 0 var(--edge) var(--s2); }
+.strip { background: var(--white); display: flex; align-items: center; justify-content: space-between; gap: var(--s5); min-height: var(--strip-h); padding: 0 var(--edge) calc(var(--lens-over) + var(--s1)); }
 .strip h1 { font-size: 1.375rem; font-weight: 700; letter-spacing: -.01em; line-height: 1; }
 .strip a { text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .strip p { font-size: 1.0625rem; }
@@ -67,6 +67,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .word:active span { background-size: 100% 5px; }
 .word:focus-visible { outline-offset: -14px; border-radius: 14px; }
 
+.more { display: none; }
 /* The glass. The canvas draws it; .lens and .panel only say where it is. */
 #glass { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 .lens { position: absolute; z-index: 2; left: 0; top: 0; pointer-events: none; border-radius: 999px; display: none; }
@@ -116,16 +117,21 @@ html:not(.js) .tank { position: fixed; }
 
 /* Phone: the band drops to the thumb and the words run through a lens that stays put. */
 @media (max-width: 759px) and (min-height: 501px) {
-  :root { --strip-h: 56px; --band-h: 88px; --lens-over: 17px; --t-word: 2.375rem; }
+  :root { --strip-h: 56px; --band-h: 88px; --lens-over: 17px; --t-word: 2rem; }
   .strip h1 { font-size: 1.125rem; }
   .strip p { font-size: .9375rem; text-align: right; line-height: 1.2; }
-  .strip { gap: var(--s4); }
+  .strip { gap: var(--s4); padding-bottom: 0; }
   .js .nav { order: 4; background: var(--white); padding-bottom: max(1.625rem, env(safe-area-inset-bottom)); }
   .js .tank { order: 2; position: relative; inset: auto; flex: 1; min-height: 14rem; }
   .js .words { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; justify-content: flex-start; padding: 0 50vw; padding-bottom: 0; }
   .words::-webkit-scrollbar { display: none; }
   .words li { scroll-snap-align: center; flex: none; }
-  .word { padding-inline: 46px; }
+  .word { padding-inline: 19px; }
+  .js .more { display: grid; place-items: center; position: absolute; z-index: 4; inset-block: 0; right: 0; width: 34px; background: linear-gradient(90deg, transparent, var(--orange) 45%); }
+  .js .more.back { right: auto; left: 0; background: linear-gradient(270deg, transparent, var(--orange) 45%); }
+  .js .more[hidden] { display: none !important; }
+  .more::after { content: ""; width: 13px; height: 13px; margin-left: 2px; border: solid var(--ink); border-width: 4px 4px 0 0; transform: rotate(45deg); }
+  .more.back::after { margin: 0 0 0 8px; transform: rotate(-135deg); }
   .js .label { order: 3; margin: 0; width: auto; padding: var(--s4) var(--edge) calc(var(--lens-over) + var(--s4)); }
   .label p { text-wrap: pretty; }
   .label dl { margin-top: var(--s3); }
@@ -174,6 +180,8 @@ html:not(.js) .tank { position: fixed; }
         <li><button class="word" type="button" aria-expanded="false" aria-controls="m-learn"><span>Learn</span></button></li>
         <li><button class="word" type="button" aria-expanded="false" aria-controls="m-tickets"><span>Tickets</span></button></li>
       </ul>
+      <button class="more back" id="back" type="button" tabindex="-1" aria-hidden="true" hidden></button>
+      <button class="more" id="more" type="button" tabindex="-1" aria-hidden="true"></button>
     </div>
     <div class="panels">
       <div class="panel" id="m-halls" style="--w:640px">
@@ -359,7 +367,7 @@ const WATER = {
 const now = new Date(), row = $('hours').rows[(now.getDay() + 6) % 7];
 row.className = 'today';
 const [shut] = row.cells[1].textContent.match(/\d+(?=:\d+$)/);
-$('today').innerHTML = 'Today <b>' + row.cells[1].textContent + '</b>' + (now.getHours() >= +shut ? ', closed now' : '');
+$('today').innerHTML = 'Today <b>' + row.cells[1].textContent + '</b>' + (now.getHours() >= +shut ? ', closed\u00a0now' : '');
 
 /* ---------- springs ---------- */
 const spring = x => ({ x, v: 0 });
@@ -391,9 +399,8 @@ function measure() {
   box.panels = panels.map(p => ({ w: p.offsetWidth, h: p.offsetHeight }));
   box.lensH = box.band.h + 2 * over;
 }
-const padX = () => phone.matches ? 34 : box.h < 501 ? 32 : box.w < 1021 ? 34 : 50;
+const padX = () => phone.matches ? 30 : box.h < 501 ? 32 : box.w < 1021 ? 34 : 50;
 function reach(u) { // how far sideways the rim may look, 0 to 1: never as far as the next word, which would show as a cut-off letter
-  if (phone.matches) return 1;
   const W = box.words, half = w => Math.max(w.w + 2 * padX(), box.lensH) / 2 * 1.02;
   let gap = 1e3; W.forEach((w, i) => { if (i) { const v = W[i - 1], d = w.x - v.x; gap = Math.min(gap, d - half(v) - w.w / 2, d - half(w) - v.w / 2); } });
   return clamp((gap - 5) / (55 * u), 0, 1);
@@ -450,6 +457,10 @@ function centre(i, instant) {
   const x = box.words[i].x - box.w / 2;
   if (Math.abs(words.scrollLeft - x) > 1) goalX = x, words.scrollTo({ left: x, behavior: instant || calm.matches ? 'instant' : 'smooth' });
 }
+const ends = () => { $('back').hidden = held === 0; $('more').hidden = held === btns.length - 1; };
+[['back', -1], ['more', 1]].forEach(([id, d]) => $(id).addEventListener('click', () => { // phone: one word along, menu or no menu
+  const i = clamp(held + d, 0, btns.length - 1); if (open >= 0) setOpen(i); else { held = i; centre(i); } ends();
+}));
 function syncRing() { // the glass covers the held word, so its focus ring goes round the glass
   const on = btns[held].matches(':focus-visible'); ring.hidden = !on;
   if (on) { const g = lensGoal(), h = box.lensH + 14, w = g.w + 14; ring.style.cssText = `width:${w}px;height:${h}px;transform:translate(${g.x - w / 2}px,${lensY() - h / 2}px)`; }
@@ -503,7 +514,7 @@ words.addEventListener('scroll', () => {
   box.words.forEach((w, i) => { if (Math.abs(w.x - c) < Math.abs(box.words[best].x - c)) best = i; });
   if (goalX !== null) { if (Math.abs(box.scroll - goalX) < 2) goalX = null; }
   else if (best !== held) { held = best; if (open >= 0) { swiping = true; setOpen(best); swiping = false; } }
-  jumpLens(); wake();
+  ends(); jumpLens(); wake();
 }, { passive: true });
 for (const t of ['touchstart', 'wheel', 'pointerdown']) words.addEventListener(t, () => goalX = null, { passive: true });
 const jumpLens = () => { const g = lensGoal(); S.x.x = g.x; S.w.x = g.w; };
@@ -517,7 +528,7 @@ function show(id, instant, focus) {
   btns.forEach((b, i) => { if (i === section) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
   document.title = art.querySelector('h2').textContent + ' · Port Ellery Aquarium';
   if (open >= 0) setOpen(-1, instant); held = section;
-  measure(); if (phone.matches) centre(section, instant);
+  ends(); measure(); if (phone.matches) centre(section, instant);
   pour(art.dataset.water, instant);
   if (focus) { const h = art.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); }
   if (instant) jump();

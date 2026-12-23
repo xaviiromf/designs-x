@@ -29,7 +29,7 @@ avoid_when:
 - **Drops show the view upside down**, as real ones do: bright sky at the bottom, dark hill at the top. That detail does more for belief than any highlight.
 - **A finger leaves grease.** Mist hardly settles on it, so after a full wipe the writing comes back when the glass mists again. It is true of real windows and rewards a second look.
 - **A scroll leaves no mark.** On a touch screen the glass waits until the finger moves sideways, or lifts as a tap. If the browser takes the gesture for scrolling after all, the glass goes back to how it was.
-- **The invitation never depends on the glass.** The heading, the price, the form and the button stand on the sill, in solid colour, readable from the first paint. On a phone a link to the form stands in the first screen, under the price. The writing on the pane repeats the message as a picture.
+- **The invitation never depends on the glass.** The heading, the price, the form and the button stand on the sill, in solid colour, readable from the first paint. On a phone the form follows directly under the text. The writing on the pane repeats the message as a picture.
 - **The colours are one light.** Coral from the sunlit cliff, lavender from the sky above it, violet-black from the hill in shadow.
 
 The version rejected first: a slate page, a thin serif headline on the left over a darkened mountain, a frosted card on the right with a "breathe" slogan.

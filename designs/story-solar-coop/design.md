@@ -25,7 +25,7 @@ avoid_when:
 **The one bold idea: the owners are written on the roof.** The first screen is the array itself, cropped by all the edges, with 236 lit across the panels at almost the full width of the window. The silver frames run over the figure, so it belongs to the roof and not to the page. The sentence finishes underneath: neighbours own this roof.
 
 - **Then the same roof becomes the chart.** All 288 panels stay in place while the story runs beside them: empty frames for the money raised, fitted panels, a row for each month, the split between baths and grid, and the split of the income. The amounts are printed on the panels they describe, so there is no legend to decode.
-- **Three whole fields.** Panel navy for the roof, pool aqua for the words, sun yellow for what the sun and the members earned. The calculator at the end is a full yellow field because it is the reader's own money.
+- **Three whole fields.** Panel navy for the roof, pool aqua for the words, sun yellow for what the sun and the members earned. The calculator at the end is a full yellow field because it is the reader's own money, and above it lie all 288 panels once more, with the reader's own share lit. It follows the amount as it is typed.
 - **A poster face, then a plain one.** Bowlby One is a fat wood-type face of the kind used on co-op and jumble-sale bills. It appears only at 34 px and above. Everything that has to be read closely is Fira Sans at 17 to 25 px.
 - **Every figure is checked.** The script asserts that months, sales, payouts and printed numbers agree.
 
@@ -52,8 +52,8 @@ avoid_when:
 
 ## Motion
 
-On load the number lights from left to right in 24 steps, one column of panels at a time (1.3 s, once). When the chapter changes, the panels repaint in 0.35 s with a short stagger across the roof. The calculator fills one small panel per share of roof. Under reduced motion all of it is immediate. Nothing runs while the page is still.
+On load the number lights from left to right in 24 steps, one column of panels at a time (1.3 s, once). When the chapter changes, the panels repaint in 0.35 s with a short stagger across the roof. The band over the calculator changes at once, without animation. Under reduced motion all of it is immediate. Nothing runs while the page is still.
 
 ## Lineage
 
-Art direction pass, December 2026: new first screen, colour, type and labels; the data model and calculator are the original ones.
+Art direction pass, December 2026: new first screen, colour, type and labels; the data model and calculator are the original ones. Later the same month the calculator got its own band of panels.

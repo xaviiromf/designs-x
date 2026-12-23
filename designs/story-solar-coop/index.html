@@ -88,8 +88,12 @@ summary{padding:14px 0;font-weight:600;cursor:pointer}
 .pay{gap:14px var(--s-3);margin-bottom:var(--s-3)}
 .figs dd,.pay dd{text-align:right;font-weight:600}
 
-/* your share */
-.share{background:var(--sun);padding:var(--s-6) var(--gutter);outline:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--s-4) var(--s-5);align-items:end;position:relative}
+/* your share: all 288 panels again, in one band across the page; yours are lit */
+.owned{position:relative;height:21.6vw;min-height:210px;background:var(--gap);display:grid;grid-template:repeat(6,minmax(0,1fr))/repeat(48,minmax(0,1fr));grid-auto-flow:column;gap:3px;padding:3px 0}
+.owned .cell{transition:none}
+.owned .mine{--c1:var(--sun)}
+.owned p{position:absolute;top:3px;left:calc(var(--n)*100%/48);height:calc(100%/3 - 3px);display:flex;align-items:center;background:var(--panel);color:var(--sun);padding:0 .5em 0 .35em;font:400 clamp(28px,4.4vw,70px)/1 var(--font-display);letter-spacing:-.03em;white-space:nowrap}
+.share{background:var(--sun);padding:var(--s-5) var(--gutter) var(--s-6);outline:0;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:var(--s-4) var(--s-5);align-items:end;position:relative}
 .share h3{font-size:var(--t-xl);line-height:.96}
 .note{margin-top:var(--s-3);max-width:44ch}
 form label{display:block;font-weight:600;margin-bottom:10px}
@@ -103,13 +107,8 @@ button{font:600 var(--t-m)/1 var(--font-text);cursor:pointer;color:inherit}
 .go:hover{background:#24418f}.go:active{transform:scale(.98)}
 .err{color:var(--error);font-weight:600}.err.on{margin-top:10px}
 .result{grid-column:1/-1;border-top:6px solid var(--ink);padding-top:var(--s-4)}
-.sentence{font-size:var(--t-l);max-width:62ch;outline:0}
+.sentence{font-size:var(--t-l);max-width:62ch;outline:0;margin-bottom:var(--s-3)}
 .sentence .total{display:block;font:400 clamp(92px,17vw,270px)/.92 var(--font-display);letter-spacing:-.045em;margin:.04em 0 .1em -.03em}
-.glyphs{display:flex;flex-wrap:wrap;gap:4px;margin:var(--s-3) 0}
-.glyph{width:34px;height:56px;background:#d99300;position:relative;overflow:hidden}
-.glyph i{position:absolute;inset:0;background:var(--panel);transform:scaleY(var(--f));transform-origin:50% 100%;transition:transform .35s var(--d) var(--ease)}
-.glyph::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 2px var(--ink);background:repeating-linear-gradient(0deg,transparent 0 10px,var(--cell) 0 11px),linear-gradient(90deg,transparent 48%,var(--cell) 0 52%,transparent 0)}
-.pre .glyph i{transform:scaleY(0)}
 .actions{display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center}
 .again{border:3px solid var(--ink);background:none;min-height:50px;padding:0 20px}.again:hover{background:var(--ink);color:#fff}
 
@@ -127,6 +126,10 @@ button{font:600 var(--t-m)/1 var(--font-text);cursor:pointer;color:inherit}
   .prose{padding-bottom:var(--s-5)}
   .share{grid-template-columns:1fr;padding-block:var(--s-5)}
   .up{gap:.2em}
+}
+@media (max-width:599px){
+  .owned{height:auto;min-height:0;aspect-ratio:24/21;grid-template:repeat(12,minmax(0,1fr))/repeat(24,minmax(0,1fr));gap:1.5px}
+  .owned p{top:1.5px;left:calc(var(--n)*100%/24);height:calc(100%/4 - 1.5px);font-size:34px;line-height:.98;white-space:normal;width:9em}
 }
 @media (prefers-reduced-motion:reduce){*,.js .big span{animation:none!important;transition:none!important}}
 </style>
@@ -198,6 +201,7 @@ button{font:600 var(--t-m)/1 var(--font-text);cursor:pointer;color:inherit}
           <p>This year the fund draught-proofed 31 homes on the Hollins estate.</p>
         </article></div>
   </div>
+  <div class="owned" aria-hidden="true"></div>
   <div class="share" id="your-share" tabindex="-1">
     <header><h3>What would your shares have paid?</h3><p class="note">The AGM sets interest each year and it is not guaranteed. The next share offer opens in spring 2027.</p></header>
     <form id="calc" novalidate>
@@ -205,9 +209,8 @@ button{font:600 var(--t-m)/1 var(--font-text);cursor:pointer;color:inherit}
       <div class="row"><div class="field"><span aria-hidden="true">£</span><input id="amount" name="amount" type="number" inputmode="numeric" min="250" max="20000" step="50" value="1000" aria-describedby="amount-err"></div><button class="go" type="submit">Work out my year</button></div>
       <div class="err" id="amount-err"><p role="alert"></p></div>
     </form>
-    <div class="result pre" id="result" hidden>
+    <div class="result" id="result" hidden>
       <p class="sentence" tabindex="-1"></p>
-      <div class="glyphs" aria-hidden="true"></div>
       <div class="actions"><button class="again" type="button">Change the amount</button><a href="#story-top">Back to the roof</a></div>
     </div>
   </div>
@@ -309,9 +312,23 @@ const form = document.getElementById('calc');
 const input = document.getElementById('amount');
 const err = document.getElementById('amount-err');
 const result = document.getElementById('result');
+/* the band above the form: your panels are filled down the columns, the last one in part */
+const band = document.querySelector('.owned');
+band.innerHTML = '<span class="cell"></span>'.repeat(DATA.panels) + '<p></p>';
+const cells = [...band.querySelectorAll('.cell')], tag = band.querySelector('p'), small = matchMedia('(max-width: 599px)');
+function own(v) {
+  const share = v / DATA.raised * DATA.panels, whole = Math.floor(share), part = Math.round((share - whole) * 100);
+  cells.forEach((c, i) => {
+    c.classList.toggle('mine', i < whole);
+    c.style.cssText = i === whole && part ? `--c1:linear-gradient(0deg,var(--sun) ${part}%,var(--panel) 0)` : '';
+  });
+  tag.textContent = `${share.toFixed(1)} panels are yours`;
+  tag.style.setProperty('--n', Math.ceil(share / (small.matches ? 12 : 6)));
+}
+const typed = () => { const v = Number(input.value); if (v >= 250 && v <= 20000) own(v); };
+input.addEventListener('input', typed); small.addEventListener('change', typed); typed();
 function showError(msg) {
   result.hidden = true; // an error always replaces the previous answer
-  result.classList.add('pre');
   err.firstElementChild.textContent = msg;
   err.classList.add('on');
   input.setAttribute('aria-invalid', 'true');
@@ -331,15 +348,11 @@ form.addEventListener('submit', e => {
   const interest = v * DATA.rate.int, back = v * DATA.rate.cap, share = v / DATA.raised * DATA.panels;
   result.querySelector('.sentence').innerHTML =
     `For ${money(v)} you’d have received ${money(interest)} in interest and ${money(back)} of your money back: <strong class="total">${money(interest + back)}</strong> for the year to March 2026. Your shares paid for ${share.toFixed(1)} of the ${DATA.panels} panels.`;
-  const n = Math.ceil(share), step = Math.min(80, 600 / n);
-  result.querySelector('.glyphs').innerHTML = Array.from({ length: n }, (_, k) =>
-    `<span class="glyph"><i style="--f:${Math.min(1, share - k).toFixed(3)};--d:${Math.round(k * step)}ms"></i></span>`).join('');
-  result.classList.add('pre');
+  own(v);
   result.hidden = false;
   const sentence = result.querySelector('.sentence');
   sentence.focus({ preventScroll: true }); // read the answer out, keep it in view
   result.scrollIntoView({ block: 'nearest' });
-  requestAnimationFrame(() => requestAnimationFrame(() => result.classList.remove('pre')));
 });
 result.querySelector('.again').addEventListener('click', () => {
   result.hidden = true;

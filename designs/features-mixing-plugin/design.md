@@ -23,13 +23,14 @@ avoid_when:
 
 ## Why it works
 
-**The one bold idea: you stand in front of the meter.** The first screen is a peak programme meter cut into the desk, edge to edge, with its lamps on. The product's name is printed on the face, where a maker's name goes, and the needle crosses its last figure. When the page loads the desk powers up: the knobs recall, each lamp is tested in signal order, the face warms from 12% to full and the needle snaps to Test. It stays there while nothing plays, as a desk idles on its line-up tone. Press play and it reads the real sound.
+**The one bold idea: you stand in front of the meter.** The first screen is a peak programme meter cut into the desk, edge to edge, with its lamps on. The product's name is printed on the face, where a maker's name goes, and it stands a little left of centre so the needle, resting on Test, clears its last figure. When the page loads the desk powers up: the knobs recall, each lamp is tested in signal order, the face warms from 12% to full and the needle snaps to Test. It stays there while nothing plays, as a desk idles on its line-up tone. Press play and it reads the real sound.
 
 - **Knobs at hand size.** Ten knobs and a lamp run across the full width under the meter, in signal order. Each stage has its colour: preamp red, EQ cream, dynamics blue, bus black. The illuminated key above each group is the tab for that stage and is exactly as wide as its knobs.
 - **Colour in real proportions.** Green enamel is the field, amber light the event, red a single 9 dB. Dark text sits only on lit things (the face, a lens, a cream key).
 - **Light and depth.** The window has an inner shadow, the needle a second blade offset as its shadow, the knob a fluted skirt, a turned cap and a soft fall of light below. All of it is static CSS and SVG.
 - **A real meter.** Nordic scale, linear in dB from -36 to +9 (80 degrees for 45 dB), red from +6, Test at 0 dB = -18 dBFS. Fast rise (0.03 s), return of 20 dB in 1.7 s. The red mark holds the highest peak for two bars.
-- **Measured, then drawn.** The statement fills a darker band at poster size; under it 24 faders show the gain offset of each channel, with the figure printed below.
+- **Measured, then drawn.** The statement fills a darker band at poster size; under it 24 faders show the gain offset of each channel, with the figure printed below (three rows of eight on phones, so the figures stay upright).
+- **The desk ends as it began.** The trial is a second lit window with 21 days on its scale, no needle because nothing is measured, and the form sits on its shelf where the play key was. The specs run across the desk between them like engraved legends, value first.
 - **One weight, two voices.** Hedvig Letters comes from a Swedish foundry, like the fictional desk. The sans is the engraving, the serif is the manual. Hierarchy is size alone.
 
 ### Audio, so the needle is honest
@@ -49,7 +50,7 @@ A 92 BPM loop of five voices runs through an input trim, a WaveShaper preamp (on
 
 ## Motion
 
-GSAP 3.15 and Lenis 1.3.26, inside `gsap.matchMedia`. Load: header 0.5 s, knob recall 0.6 s, lamp test 0.06 s a lamp, face warm-up 0.5 s on a filament curve, needle to Test in 0.03 s, then one flash of the play key. Scroll: the statement lights word by word (60% to 100%), 24 faders climb to the mix, spec rules draw once. Response: lamps on in 0.08 s and off in 0.28 s, keys travel 1 to 2 px, tabs crossfade in 0.25 s, stepped knobs land on their detent in 0.35 s. The glass reflection drifts up to 16 px against a fine pointer. Reduced motion: native scroll, final states, instant lamps; the needle rests on Test and, while the loop plays, a number replaces it four times a second.
+GSAP 3.15 and Lenis 1.3.26, inside `gsap.matchMedia`. Load: header 0.5 s, knob recall 0.6 s, lamp test 0.06 s a lamp, face warm-up 0.5 s on a filament curve, needle to Test in 0.03 s, then one flash of the play key. Scroll: the statement lights word by word (60% to 100%), 24 faders climb to the mix, the lines beside the specs draw down once. Response: lamps on in 0.08 s and off in 0.28 s, keys travel 1 to 2 px, tabs crossfade in 0.25 s, stepped knobs land on their detent in 0.35 s. The glass reflection drifts up to 16 px against a fine pointer. Reduced motion: native scroll, final states, instant lamps; the needle rests on Test and, while the loop plays, a number replaces it four times a second.
 
 ## Adapting
 
@@ -73,4 +74,4 @@ GSAP 3.15 and Lenis 1.3.26, inside `gsap.matchMedia`. Load: header 0.5 s, knob r
 ## Lineage
 
 
-Art direction pass, December 2026.
+Art direction pass, December 2026; the closing section became a second meter window in the same pass's review.
